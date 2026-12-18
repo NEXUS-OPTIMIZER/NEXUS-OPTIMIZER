@@ -1,0 +1,11 @@
+[package]
+name = "nexus-optimizer"
+version = "0.1.0"
+edition = "2021"
+description = "NEXUS Optimizer for Windows"
+
+[dependencies]
+eframe = "0.31"
+reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10"
