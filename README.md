@@ -1,28 +1,36 @@
 # NEXUS OPTIMIZER
 
-Minimal desktop system information and diagnostics app for Windows 10 LTSC x64.
+Minimalistyczna aplikacja diagnostyczna dla Windows 10 LTSC x64, tworzona w Rust.
 
-## Current status — v0.1.0
+## Aktualny etap — v0.1.0
 
-- Read-only Windows / hardware scan (Windows edition/build, CPU, visible RAM, GPU, last boot).
-- Manual GitHub Releases update check.
-- No registry, service, network, driver, or power-plan changes are made.
+- Osobny skan systemu i skan hardware.
+- Pasek postępu w procentach.
+- Rozwijane szczegóły: aktualnie sprawdzany element i następny krok.
+- Wyniki prezentowane w rozwijanych sekcjach.
+- Kontrola dostępności wydań GitHub.
 
-## Build locally
+Skanowanie jest obecnie wyłącznie odczytowe. Nie zmienia rejestru, usług, sterowników, planów zasilania ani konfiguracji sieci.
 
-Install the stable Rust toolchain from https://rustup.rs/ and the Microsoft C++ Build Tools (Desktop development with C++ workload).
+## Plan rozwoju
+
+- Rekomendacje optymalizacji generowane na podstawie wyników skanowania.
+- Zatwierdzanie zmian przez użytkownika, opisy skutków i poziomu ryzyka.
+- Kopie zapasowe zmian rejestru oraz możliwość przywrócenia poprzednich wartości.
+- Wi-Fi Optimizer: diagnostyka adaptera, połączenia i parametrów sieci; zmiany dopiero po zatwierdzeniu.
+- Centrum przywracania i dziennik wykonanych zmian.
+
+## Budowanie lokalne
+
+Zainstaluj stabilny Rust z https://rustup.rs/ oraz Microsoft C++ Build Tools (Desktop development with C++ workload).
 
 ```powershell
 cargo run --release
 cargo build --release
 ```
 
-The executable is created at `target\release\nexus-optimizer.exe`.
+Plik wykonywalny: `target\release\nexus-optimizer.exe`.
 
-## Safety
+## Wydania
 
-NEXUS is being developed with a conservative approach: diagnostic first, then explicit opt-in changes with clear explanations and rollback where practical. Do not run untrusted builds. The update checker currently reports a release and links to GitHub; it does not silently replace the running executable.
-
-## Releases
-
-Push a version tag such as `v0.1.0` to trigger the Windows build workflow. GitHub Actions will attach the executable and a SHA-256 checksum to the release.
+Tag w formacie `vX.Y.Z` uruchamia workflow GitHub Actions, który buduje aplikację dla Windows i dołącza plik EXE oraz sumę SHA-256 do wydania.
