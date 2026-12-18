@@ -1,137 +1,50 @@
 use eframe::egui;
-use std::process::Command;
-use std::sync::mpsc::{self, Receiver};
-use std::thread;
-
-const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
-const RELEASES_API: &str = "https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-
-#[derive(Default)]
-struct NexusApp {
-    scan: String,
-    scanning: bool,
-    scan_rx: Option<Receiver<String>>,
-    update: String,
-    checking_update: bool,
-    update_rx: Option<Receiver<String>>,
-    release_url: Option<String>,
+use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
+const VERSION:&str=env!("CARGO_PKG_VERSION");
+const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
+#[derive(Clone,Copy)] enum Kind{System,Hardware}
+struct Check{name:&'static str,cmd:&'static str}
+enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None}}}
+fn checks(k:Kind)->Vec<Check>{
+let raw:Vec<(&'static str,&'static str)>=match k{
+Kind::System=>vec![
+("Windows: wersja i build",r#"$o=Get-CimInstance Win32_OperatingSystem; "OS: $($o.Caption), wersja $($o.Version), build $($o.BuildNumber), $($o.OSArchitecture)""#),
+("Czas pracy i rozruch",r#"$o=Get-CimInstance Win32_OperatingSystem; "Start: $($o.LastBootUpTime); uptime: $((Get-Date)-$o.LastBootUpTime)""#),
+("CPU i obciążenie",r#"$c=Get-CimInstance Win32_Processor|select -First 1; "CPU: $($c.Name); rdzenie: $($c.NumberOfCores); wątki: $($c.NumberOfLogicalProcessors); load: $($c.LoadPercentage)%""#),
+("RAM i dostępna pamięć",r#"$o=Get-CimInstance Win32_OperatingSystem; "RAM: $([math]::Round($o.TotalVisibleMemorySize/1MB,2)) GB; wolne: $([math]::Round($o.FreePhysicalMemory/1MB,2)) GB""#),
+("Wolne miejsce na dyskach",r#"Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3'|%{"$($_.DeviceID): $([math]::Round($_.FreeSpace/1GB,1)) GB wolne z $([math]::Round($_.Size/1GB,1)) GB"}"#),
+("Autostart",r#"$x=Get-CimInstance Win32_StartupCommand; "Wpisy autostartu: $($x.Count)"; $x|select -First 20 Name,Location|Format-Table -AutoSize|Out-String"#),
+("Plan zasilania",r#"(powercfg /getactivescheme) -join '; '"#),
+("Usługi systemowe",r#"$s=Get-Service; "Wszystkie: $($s.Count); uruchomione: $(($s|? Status -eq Running).Count); zatrzymane: $(($s|? Status -eq Stopped).Count)""#),
+("Defender i Windows Update",r#"$p=Get-MpComputerStatus -ErrorAction SilentlyContinue; if($p){"Defender: $($p.AntivirusEnabled); realtime: $($p.RealTimeProtectionEnabled)"}else{'Status Defendera niedostępny'}; (Get-Service wuauserv -ErrorAction SilentlyContinue).Status"#),
+("Game Mode i Game DVR",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; "AutoGameModeEnabled=$($a.AutoGameModeEnabled); AllowAutoGameMode=$($a.AllowAutoGameMode); GameDVR_Enabled=$($b.GameDVR_Enabled)""#)
+],
+Kind::Hardware=>vec![
+("CPU — parametry",r#"Get-CimInstance Win32_Processor|%{"$($_.Name); cores=$($_.NumberOfCores); threads=$($_.NumberOfLogicalProcessors); maxMHz=$($_.MaxClockSpeed)"}"#),
+("GPU — karty i sterowniki",r#"Get-CimInstance Win32_VideoController|%{"$($_.Name); driver=$($_.DriverVersion); VRAM raportowany=$([math]::Round($_.AdapterRAM/1GB,2)) GB"}"#),
+("Płyta główna i BIOS",r#"$b=Get-CimInstance Win32_BaseBoard;$z=Get-CimInstance Win32_BIOS;"Płyta: $($b.Manufacturer) $($b.Product); BIOS: $($z.SMBIOSBIOSVersion); data: $($z.ReleaseDate)""#),
+("Moduły RAM",r#"Get-CimInstance Win32_PhysicalMemory|%{"$([math]::Round($_.Capacity/1GB,2)) GB; $($_.Speed) MHz; $($_.Manufacturer); $($_.PartNumber)"}"#),
+("Dyski fizyczne i stan",r#"Get-PhysicalDisk -ErrorAction SilentlyContinue|%{"$($_.FriendlyName); $($_.MediaType); health=$($_.HealthStatus); $([math]::Round($_.Size/1GB,1)) GB; $($_.BusType)"}"#),
+("Karty sieciowe",r#"Get-NetAdapter -ErrorAction SilentlyContinue|%{"$($_.Name); $($_.InterfaceDescription); $($_.Status); $($_.LinkSpeed)"}"#),
+("Wi-Fi — interfejs i połączenie",r#"Get-NetAdapter -Physical -ErrorAction SilentlyContinue|? Name -Match 'Wi-Fi|Wireless'|%{"$($_.Name); $($_.Status); $($_.LinkSpeed)"}; netsh wlan show interfaces"#),
+("Urządzenia ze błędami sterowników",r#"$e=Get-CimInstance Win32_PnPEntity|? ConfigManagerErrorCode -ne 0;if($e){$e|select -First 25 Name,ConfigManagerErrorCode|Format-Table -AutoSize|Out-String}else{'Nie wykryto błędów urządzeń'}"#),
+("Temperatury ACPI (jeśli dostępne)",r#"$t=Get-CimInstance -Namespace root/wmi -ClassName MSAcpi_ThermalZoneTemperature -ErrorAction SilentlyContinue;if($t){$t|%{"ACPI: $([math]::Round($_.CurrentTemperature/10-273.15,1)) C"}}else{'Firmware nie udostępnia temperatur przez ACPI'}"#)
+]};
+raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
+impl App{
+fn start(&mut self,k:Kind){let list=checks(k);let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
+fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases"))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
+fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag.starts_with("ERROR|"){tag.to_string()}else{format!("Dostępna wersja: {tag}")};self.url=url.map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
-
-impl NexusApp {
-    fn start_scan(&mut self) {
-        let (tx, rx) = mpsc::channel();
-        self.scan_rx = Some(rx);
-        self.scanning = true;
-        thread::spawn(move || {
-            let script = r#"$os=Get-CimInstance Win32_OperatingSystem; $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; $ram=[math]::Round($os.TotalVisibleMemorySize/1MB,1); $gpu=(Get-CimInstance Win32_VideoController | ForEach-Object {$_.Name}) -join ', '; @("Windows: $($os.Caption) (build $($os.BuildNumber))","CPU: $($cpu.Name)","RAM: $ram GB","GPU: $gpu","Last boot: $($os.LastBootUpTime)") -join [Environment]::NewLine"#;
-            let output = Command::new("powershell")
-                .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script])
-                .output();
-            let result = match output {
-                Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
-                Ok(o) => format!("Scan failed: {}", String::from_utf8_lossy(&o.stderr)),
-                Err(e) => format!("Could not start PowerShell: {e}"),
-            };
-            let _ = tx.send(result);
-        });
-    }
-
-    fn check_updates(&mut self) {
-        let (tx, rx) = mpsc::channel();
-        self.update_rx = Some(rx);
-        self.checking_update = true;
-        thread::spawn(move || {
-            let result = (|| -> Result<(String, String), String> {
-                let response = reqwest::blocking::Client::builder()
-                    .user_agent("NEXUS-OPTIMIZER")
-                    .build().map_err(|e| e.to_string())?
-                    .get(RELEASES_API).send().map_err(|e| e.to_string())?
-                    .error_for_status().map_err(|e| e.to_string())?;
-                let json: serde_json::Value = response.json().map_err(|e| e.to_string())?;
-                let tag = json["tag_name"].as_str().ok_or("Release has no tag_name")?.to_string();
-                let url = json["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases").to_string();
-                Ok((tag, url))
-            })();
-            let message = match result {
-                Ok((tag, url)) => format!("{tag}|{url}"),
-                Err(e) => format!("ERROR|{e}"),
-            };
-            let _ = tx.send(message);
-        });
-    }
-}
-
-impl eframe::App for NexusApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if let Some(rx) = &self.scan_rx {
-            if let Ok(result) = rx.try_recv() {
-                self.scan = result;
-                self.scanning = false;
-                self.scan_rx = None;
-            }
-        }
-        if let Some(rx) = &self.update_rx {
-            if let Ok(result) = rx.try_recv() {
-                self.checking_update = false;
-                self.update_rx = None;
-                if let Some(err) = result.strip_prefix("ERROR|") {
-                    self.update = format!("Update check failed: {err}");
-                    self.release_url = None;
-                } else if let Some((tag, url)) = result.split_once('|') {
-                    self.update = if tag.trim_start_matches('v') == CURRENT_VERSION {
-                        format!("You're up to date ({tag}).")
-                    } else {
-                        format!("New release available: {tag} (current: v{CURRENT_VERSION}).")
-                    };
-                    self.release_url = Some(url.to_string());
-                }
-            }
-        }
-        ctx.request_repaint_after(std::time::Duration::from_millis(250));
-
-        egui::CentralPanel::default().show(ctx, |ui| {
-            ui.add_space(12.0);
-            ui.heading("NEXUS OPTIMIZER");
-            ui.label(format!("Version {CURRENT_VERSION} • Windows x64"));
-            ui.separator();
-            ui.heading("System Scanner");
-            ui.label("Read-only hardware and Windows information. No settings are changed.");
-            if ui.add_enabled(!self.scanning, egui::Button::new(if self.scanning { "Scanning..." } else { "Run system scan" })).clicked() {
-                self.start_scan();
-            }
-            if !self.scan.is_empty() {
-                ui.add_space(8.0);
-                ui.group(|ui| { ui.label(egui::RichText::new(&self.scan).monospace()); });
-            }
-            ui.add_space(18.0);
-            ui.heading("Updates");
-            if ui.add_enabled(!self.checking_update, egui::Button::new(if self.checking_update { "Checking..." } else { "Check for updates" })).clicked() {
-                self.check_updates();
-            }
-            if !self.update.is_empty() { ui.label(&self.update); }
-            if let Some(url) = &self.release_url {
-                if ui.link("Open GitHub Releases").clicked() {
-                    let _ = webbrowser_open(url);
-                }
-            }
-            ui.add_space(18.0);
-            ui.separator();
-            ui.label("Optimization features are not enabled yet. Future tweaks will be explained and require confirmation.");
-        });
-    }
-}
-
-fn webbrowser_open(url: &str) -> Result<(), std::io::Error> {
-    #[cfg(target_os = "windows")]
-    { Command::new("cmd").args(["/C", "start", "", url]).spawn().map(|_| ()) }
-    #[cfg(not(target_os = "windows"))]
-    { let _ = url; Ok(()) }
-}
-
-fn main() -> eframe::Result<()> {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([760.0, 620.0]).with_min_inner_size([620.0, 480.0]),
-        ..Default::default()
-    };
-    eframe::run_native("NEXUS OPTIMIZER", options, Box::new(|_cc| { let mut app = NexusApp::default(); app.check_updates(); Ok(Box::new(app)) }))
-}
+fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
+impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
+ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui.separator();ui.heading("Diagnostyka");
+ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}});
+if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
+if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Możliwe optymalizacje");ui.label("Następny etap: rekomendacje oparte na wynikach, z opisem skutków, poziomem ryzyka, zgodą użytkownika i cofnięciem zmian. Zmiany rejestru będą poprzedzone kopią zapasową. Wi-Fi Optimizer dostanie osobną analizę adaptera i połączenia.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
+ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update)}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
+});}}
+fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
+fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();a.updates();Ok(Box::new(a))}))}
