@@ -5,8 +5,10 @@ const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/rele
 #[derive(Clone,Copy)] enum Kind{System,Hardware}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None}}}
+#[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
+struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień.")}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -36,7 +38,7 @@ raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
 impl App{
 fn start(&mut self,k:Kind){let list=checks(k);let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases"))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
-fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else{format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")};self.url=url.map(str::to_string);ud=true}}if ud{self.urx=None}}
+fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;self.changes=default_changes();self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else{format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")};self.url=url.map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
@@ -44,7 +46,72 @@ ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui
 ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}});
 if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
 if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Możliwe optymalizacje");ui.label("Następny etap: rekomendacje oparte na wynikach, z opisem skutków, poziomem ryzyka, zgodą użytkownika i cofnięciem zmian. Zmiany rejestru będą poprzedzone kopią zapasową. Wi-Fi Optimizer dostanie osobną analizę adaptera i połączenia.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
+ui.separator();
+ui.horizontal(|ui|{
+if ui.selectable_label(self.tab==0,"Optymalizacje").clicked(){self.tab=0}
+if ui.selectable_label(self.tab==1,"Rollback").clicked(){self.tab=1}
+});
+if self.tab==0 {
+ if !self.changes.is_empty(){
+  ui.heading("Wybierz zmiany do zastosowania");
+  ui.label("Zmiany standardowe są zaznaczone domyślnie. Rejestr i Wi-Fi wymagają ręcznego zaznaczenia.");
+  ui.horizontal(|ui|{
+   if ui.button("Select all").clicked(){for c in &mut self.changes{c.selected=true}}
+   if ui.button("Unselect all").clicked(){for c in &mut self.changes{c.selected=false}}
+  });
+  egui::ScrollArea::vertical().max_height(240.0).show(ui,|ui|{
+   for c in &mut self.changes{
+    ui.horizontal(|ui|{
+     ui.checkbox(&mut c.selected,"");
+     ui.vertical(|ui|{
+      ui.label(egui::RichText::new(&c.name).strong());
+      ui.label(&c.description);
+      let label=match c.kind{ChangeKind::Standard=>"STANDARD",ChangeKind::Registry=>"REJESTR",ChangeKind::Wifi=>"WI-FI"};
+      ui.small(label);
+     });
+    });
+    ui.separator();
+   }
+  });
+  let selected=self.changes.iter().filter(|c|c.selected).count();
+  ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
+  let needs_backup=self.changes.iter().any(|c|c.selected&&c.kind!=ChangeKind::Standard);
+  if ui.add_enabled(selected>0,egui::Button::new("Przejdź do zastosowania")).clicked(){
+   if needs_backup{self.backup_dialog=true}else{self.rollback_note="Wybrane zmiany nie wymagają kopii rejestru ani Wi-Fi. Silnik zastosowania zmian zostanie uruchomiony po wdrożeniu i przetestowaniu bezpiecznych procedur.".into();}
+  }
+ }
+}else{
+ ui.heading("Rollback");
+ ui.label("Tutaj będą widoczne zapisane kopie poprzednich ustawień oraz opcje ich przywracania.");
+ ui.label(&self.rollback_note);
+ ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Nie wykonuj zmian, jeśli kopia nie została poprawnie zapisana.");
+}
+if self.backup_dialog{
+ egui::Window::new("Kopia zapasowa przed zmianą").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("Wybrano zmianę rejestru lub Wi-Fi. Czy zapisać obecne ustawienia w zakładce Rollback przed kontynuowaniem?");
+  ui.checkbox(&mut self.backup_choice,"Zapisz kopię obecnych ustawień");
+  ui.horizontal(|ui|{
+   if ui.button("Kontynuuj").clicked(){
+    if self.backup_choice{
+     self.rollback_note="Kopia zapasowa nie została jeszcze utworzona: zapis i przywracanie konkretnych wartości zostaną włączone razem z silnikiem zmian. Żadna zmiana nie została zastosowana.".into();
+    }else{
+     self.rollback_note="Anulowano: bez kopii zapasowej zmiany rejestru i Wi-Fi nie mogą być zastosowane.".into();
+    }
+    self.backup_dialog=false;
+   }
+   if ui.button("Anuluj").clicked(){self.backup_dialog=false;}
+  });
+ });
+}
 ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update)}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
 });}}
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();a.updates();Ok(Box::new(a))}))}
+
+fn default_changes()->Vec<Change>{vec![
+ Change{name:"Ograniczenie zbędnych efektów wizualnych".into(),description:"Propozycja ustawień interfejsu Windows; wymaga osobnego bezpiecznego handlera.".into(),kind:ChangeKind::Standard,selected:true},
+ Change{name:"Optymalizacja autostartu".into(),description:"Przegląd aplikacji uruchamianych z systemem; użytkownik wybiera konkretne wpisy.".into(),kind:ChangeKind::Standard,selected:true},
+ Change{name:"Ustawienia planu zasilania".into(),description:"Zmiana aktywnego planu zasilania po pokazaniu skutków i potwierdzeniu.".into(),kind:ChangeKind::Standard,selected:true},
+ Change{name:"Optymalizacje rejestru Windows".into(),description:"Zmiany rejestru — domyślnie wyłączone, wymagają kopii zapasowej i możliwości przywrócenia.".into(),kind:ChangeKind::Registry,selected:false},
+ Change{name:"Optymalizacja ustawień Wi-Fi".into(),description:"Zmiany parametrów adaptera/połączenia — wyłącznie ręcznie, domyślnie wyłączone.".into(),kind:ChangeKind::Wifi,selected:false}
+]}
