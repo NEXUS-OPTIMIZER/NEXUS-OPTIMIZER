@@ -23,7 +23,7 @@ impl NexusApp {
         self.scan_rx = Some(rx);
         self.scanning = true;
         thread::spawn(move || {
-            let script = r#"$os=Get-CimInstance Win32_OperatingSystem; $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; $ram=[math]::Round($os.TotalVisibleMemorySize/1MB,1); $gpu=(Get-CimInstance Win32_VideoController | ForEach-Object {$_.Name}) -join ', '; @("Windows: $($os.Caption) (build $($os.BuildNumber))","CPU: $($cpu.Name)","RAM: $ram GB","GPU: $gpu","Last boot: $($os.LastBootUpTime)") -join "`n""#;
+            let script = r#"$os=Get-CimInstance Win32_OperatingSystem; $cpu=Get-CimInstance Win32_Processor | Select-Object -First 1; $ram=[math]::Round($os.TotalVisibleMemorySize/1MB,1); $gpu=(Get-CimInstance Win32_VideoController | ForEach-Object {$_.Name}) -join ', '; @("Windows: $($os.Caption) (build $($os.BuildNumber))","CPU: $($cpu.Name)","RAM: $ram GB","GPU: $gpu","Last boot: $($os.LastBootUpTime)") -join [Environment]::NewLine"#;
             let output = Command::new("powershell")
                 .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script])
                 .output();
@@ -133,5 +133,5 @@ fn main() -> eframe::Result<()> {
         viewport: egui::ViewportBuilder::default().with_inner_size([760.0, 620.0]).with_min_inner_size([620.0, 480.0]),
         ..Default::default()
     };
-    eframe::run_native("NEXUS OPTIMIZER", options, Box::new(|_cc| Ok(Box::<NexusApp>::default())))
+    eframe::run_native("NEXUS OPTIMIZER", options, Box::new(|_cc| { let mut app = NexusApp::default(); app.check_updates(); Ok(Box::new(app)) }))
 }
