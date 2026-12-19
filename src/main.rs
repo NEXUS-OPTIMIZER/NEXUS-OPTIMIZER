@@ -763,6 +763,7 @@ fn is_newer_version(latest:&str,current:&str)->bool{
 
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
+ let mut should_add_gaming_mode=false;
  let mut add=|name:&str,description:&str|{
   if !out.iter().any(|c|c.name==name){
    out.push(Change{name:name.into(),description:description.into(),kind:ChangeKind::Standard,selected:false});
@@ -806,9 +807,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    add("Sprawdź profil zasilania","Aktywny jest plan zrównoważony. Możesz porównać go z profilem wysokiej wydajności podczas grania, ale uwzględnij wyższy pobór energii i temperatury. Nie wymuszaj go stale bez potrzeby.");
   }
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
-   if !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
-    out.push(Change{name:"Włącz Gaming Mode".into(),description:"Automatyczna akcja: włączy Windows Game Mode i wyłączy Game DVR dla bieżącego konta. NEXUS zapisze kopię rejestru, zastosuje zmiany i odczyta każdą wartość kontrolnie. Game DVR może odpowiadać za nagrywanie w tle.".into(),kind:ChangeKind::Registry,selected:false});
-   }
+   should_add_gaming_mode=true;
   }
   if name=="RAM i dostępna pamięć" {
    let free=detail.split("wolne:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
@@ -822,6 +821,10 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
    add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");
   }
+ }
+ drop(add);
+ if should_add_gaming_mode && !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
+  out.push(Change{name:"Włącz Gaming Mode".into(),description:"Automatyczna akcja: włączy Windows Game Mode i wyłączy Game DVR dla bieżącego konta. NEXUS zapisze kopię rejestru, zastosuje zmiany i odczyta każdą wartość kontrolnie. Game DVR może odpowiadać za nagrywanie w tle.".into(),kind:ChangeKind::Registry,selected:false});
  }
  out
 }
