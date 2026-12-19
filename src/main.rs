@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![]}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -302,6 +302,7 @@ if self.tab==0 {
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
   if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
+ if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
   if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
   let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")).count();
   let unsupported=selected>supported;
@@ -354,9 +355,10 @@ if self.tab==0 {
 }else if self.tab==9 {
  ui.heading("Optimization Library");
  ui.label("Biblioteka optymalizacji NEXUS. Dostępne akcje wykonuje aplikacja po zatwierdzeniu; kolejne moduły są dodawane po testach.");
- ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🚀 Autostart")).clicked(){match list_user_startup(){Ok(e)=>{self.startup_selected=vec![false;e.len()];self.startup_entries=e;self.startup_dialog=true;self.startup_status.clear();},Err(e)=>self.startup_status=format!("Błąd odczytu autostartu: {e}")}}});
  if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
+ if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
  ui.separator();
  ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
  egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
@@ -399,6 +401,14 @@ if self.install_dialog{
   ui.label("NEXUS utworzy punkt przywracania Windows i wyeksportuje obecne pakiety sterowników. Następnie poprosi o uprawnienia administratora (UAC), pobierze i zainstaluje aktualizacje oferowane przez Windows Update. Aktualizacje wymagające niezaakceptowanej licencji zostaną pominięte.");
   ui.label("Komputer może wymagać ponownego uruchomienia. Nie wyłączaj go w trakcie instalacji.");
   ui.horizontal(|ui|{if ui.button("Zgadzam się — utwórz kopie i instaluj").clicked(){self.install_dialog=false;self.begin_driver_install();}if ui.button("Anuluj").clicked(){self.install_dialog=false;}});
+ });
+}
+if self.startup_dialog{
+ egui::Window::new("Autostart — bieżący użytkownik").collapsible(false).resizable(true).default_width(620.0).show(ctx,|ui|{
+  ui.label("Zaznacz aplikacje, których nie chcesz uruchamiać razem z Windowsem. Obsługiwane są tylko wpisy Run i RunOnce bieżącego konta. Nie modyfikujemy usług, sterowników ani zabezpieczeń.");
+  egui::ScrollArea::vertical().max_height(340.0).show(ui,|ui|{for (i,(n,p,k,c)) in self.startup_entries.iter().enumerate(){ui.checkbox(&mut self.startup_selected[i],n);ui.label(egui::RichText::new(format!("{k} • {p}")).small().color(egui::Color32::GRAY));ui.label(egui::RichText::new(c).small().color(egui::Color32::GRAY));ui.separator();}});
+  let count=self.startup_selected.iter().filter(|x|**x).count();ui.label(format!("Wybrane: {count}"));
+  ui.horizontal(|ui|{if ui.add_enabled(count>0,egui::Button::new("Zapisz kopię i wyłącz")).clicked(){self.startup_status=match disable_startup(&self.startup_entries,&self.startup_selected){Ok(p)=>format!("Wpisy wyłączone i zweryfikowane. Kopia: {}",p.display()),Err(e)=>format!("Błąd autostartu: {e}")};self.startup_dialog=false;}if ui.button("Anuluj").clicked(){self.startup_dialog=false;}});
  });
 }
 if self.maintenance_dialog{
@@ -729,6 +739,29 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
   }
  }
  Ok(())
+}
+fn list_user_startup()->Result<Vec<(String,String,String,String)>,String>{
+ let script=r#"$ErrorActionPreference='Stop'; $paths=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'); $out=@(); foreach($p in $paths){if(Test-Path -LiteralPath $p){$k=Get-Item -LiteralPath $p; foreach($n in $k.GetValueNames()){if($n){$kind=$k.GetValueKind($n).ToString();$value=[string]$k.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$out+= [pscustomobject]@{name=$n;path=$p;kind=$kind;command=$value}}}}}; ConvertTo-Json -InputObject @($out) -Compress"#;
+ let o=Command::new("powershell.exe").args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|e.to_string())?;
+ if !o.status.success(){return Err(String::from_utf8_lossy(&o.stderr).to_string());}
+ let raw=String::from_utf8_lossy(&o.stdout);if raw.trim().is_empty(){return Ok(vec![]);}
+ let v:serde_json::Value=serde_json::from_str(raw.trim()).map_err(|e|e.to_string())?;let a=v.as_array().ok_or("Nieprawidłowa lista autostartu")?;
+ Ok(a.iter().filter_map(|x|{let g=|k:&str|x[k].as_str().unwrap_or("").to_string();let n=g("name");let p=g("path");let t=g("kind");let c=g("command");if !n.is_empty()&&!c.is_empty()&&matches!(t.as_str(),"String"|"ExpandString"){Some((n,p,t,c))}else{None}}).collect())
+}
+fn disable_startup(entries:&[(String,String,String,String)],selected:&[bool])->Result<std::path::PathBuf,String>{
+ let chosen=entries.iter().zip(selected).filter(|(_,b)|**b).map(|(e,_)|e.clone()).collect::<Vec<_>>();if chosen.is_empty(){return Err("Nie zaznaczono wpisów".into());}
+ let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;let dir=root.join(format!("startup-{}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
+ let data=serde_json::to_vec_pretty(&chosen).map_err(|e|e.to_string())?;std::fs::write(dir.join("startup.json"),data).map_err(|e|e.to_string())?;
+ for (name,path,_,_) in chosen{let key=path.replace("HKCU:\\","HKCU\\");let o=Command::new("reg.exe").args(["delete",&key,"/v",&name,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){let _=restore_startup(&dir);return Err(format!("Nie udało się wyłączyć {name}: {}",String::from_utf8_lossy(&o.stderr)));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if v.status.success(){let _=restore_startup(&dir);return Err(format!("Nie potwierdzono wyłączenia {name}"));}}
+ Ok(dir)
+}
+fn restore_startup(dir:&std::path::Path)->Result<(),String>{
+ let b=std::fs::read(dir.join("startup.json")).map_err(|e|e.to_string())?;let entries:Vec<(String,String,String,String)>=serde_json::from_slice(&b).map_err(|e|e.to_string())?;
+ for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=Command::new("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if !v.status.success(){return Err(format!("Brak potwierdzenia przywrócenia {name}"));}}
+ Ok(())
+}
+fn restore_latest_startup()->Result<std::path::PathBuf,String>{
+ let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)
 }
 fn run_safe_maintenance()->String{
  let mut removed=0usize;let mut skipped=0usize;let mut errors=0usize;
