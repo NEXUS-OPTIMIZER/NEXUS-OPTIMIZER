@@ -16,7 +16,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
 - Gaming Mode: po osobnym potwierdzeniu tworzy kopię kluczy rejestru bieżącego użytkownika, włącza wybrane ustawienia Game Mode i wyłącza Game DVR.
 - Rollback: przywraca kopię rejestru Gaming Mode i może ponownie dodać pakiety INF z ostatniego eksportu sterowników przez pnputil.
-- Zakładka Profile pozostaje na razie informacyjna.
+- Profile Balanced i Gaming są zapisywane lokalnie; przełączanie używa kopii/rollbacku Gaming Mode. Profile Performance i Custom pozostają wyłączone do czasu wdrożenia bezpiecznych ustawień.
 
 ## Ważne ograniczenie obecnej wersji
 
