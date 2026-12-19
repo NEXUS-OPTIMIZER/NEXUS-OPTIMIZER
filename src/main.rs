@@ -61,9 +61,9 @@ fn begin_driver_restore(&mut self){
  thread::spawn(move||{let result=restore_driver_packages();let _=tx.send(result);});
 }
 fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);self.driver_updates_checked=false;self.driver_update_count=0;if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
-fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);self.update_status="Sprawdzanie najnowszego wydania…".into();thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(20)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;let assets=j["assets"].as_array();let asset=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("nexus-optimizer.exe"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");let checksum=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("SHA256SUMS.txt"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");Ok(format!("{}|{}|{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases"),asset,checksum))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
+fn updates(&mut self){self.downloaded_update=None;self.update_asset=None;self.update_checksum=None;let(tx,rx)=mpsc::channel();self.urx=Some(rx);self.update_status="Sprawdzanie najnowszego wydania…".into();thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(20)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;let assets=j["assets"].as_array();let asset=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("nexus-optimizer.exe"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");let checksum=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("SHA256SUMS.txt"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");Ok(format!("{}|{}|{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases"),asset,checksum))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
 fn begin_update_download(&mut self,tag:String){
- if self.downloading_update{return;}let (Some(asset),Some(checksum))=(self.update_asset.clone(),self.update_checksum.clone())else{return};
+ if self.downloading_update{return;}self.downloaded_update=None;let (Some(asset),Some(checksum))=(self.update_asset.clone(),self.update_checksum.clone())else{return};
  let(tx,rx)=mpsc::channel();self.download_rx=Some(rx);self.downloading_update=true;self.update_status=format!("Pobieranie i weryfikacja wydania {tag}…");
  thread::spawn(move||{let result=download_verified_update(&tag,&asset,&checksum);let _=tx.send(result);});
 }
@@ -100,7 +100,7 @@ fn poll(&mut self){
   let checksum=p.next().unwrap_or("");
   if tag=="ERROR"{
    self.update=format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"));
-   self.update_status.clear();self.update_asset=None;self.update_checksum=None;
+   self.update_status.clear();self.update_asset=None;self.update_checksum=None;self.downloaded_update=None;
   }else{
    self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);
    if tag.trim_start_matches('v')==VERSION{
@@ -218,8 +218,8 @@ if self.tab==0 {
  ui.heading("Driver Center");
  if let Some((_,detail))=self.rows.iter().find(|(n,_)|n=="Wszystkie wykryte sterowniki PnP"){ui.label(format!("Wpisy sterowników PnP w raporcie: {}",detail.matches("Urządzenie:").count()));}
  ui.label("Skan obejmuje sterowniki PnP widoczne dla Windows, urządzenia z kodami błędów oraz pakiety Driver Store.");
- ui.label("Na tym etapie moduł zbiera inwentaryzację i problemy urządzeń. Nie pobiera ani nie instaluje sterowników.");
- ui.label("Skanowanie aktualizacji korzysta z mechanizmu Windows Update. W tej wersji aplikacja tylko wyświetla dostępne pozycje — niczego nie pobiera ani nie instaluje.");
+ ui.label("Moduł skanuje wszystkie urządzenia PnP i pakiety Driver Store. Dostępne aktualizacje są wyszukiwane przez Windows Update.");
+ ui.label("Instalacja wszystkich znalezionych aktualizacji wymaga osobnego potwierdzenia, punktu przywracania Windows, eksportu pakietów i zgody UAC.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki")).clicked(){self.start(Kind::Drivers)}if ui.add_enabled(!self.busy,egui::Button::new("Sprawdź aktualizacje sterowników")).clicked(){self.start(Kind::DriverUpdates)}});
  if self.driver_updates_checked{ui.label(format!("Znalezione aktualizacje sterowników: {}",self.driver_update_count));if self.driver_update_count>0&&ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("Zainstaluj aktualizacje sterowników…")).clicked(){self.install_dialog=true;}}
  if self.installing{ui.label("Trwa przygotowanie i instalacja sterowników…");}
@@ -299,7 +299,7 @@ if self.backup_dialog{
   });
  });
 }
-ui.separator();ui.heading("Aktualizacje NEXUS");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update);}if !self.update_status.is_empty(){ui.label(&self.update_status);}if self.downloading_update{ui.label("Pobieranie i sprawdzanie sumy SHA256…");}if self.downloaded_update.is_some()&&!self.downloading_update&&ui.button("Zainstaluj pobraną aktualizację…").clicked(){self.update_install_dialog=true;}if self.previous_update.as_ref().map(|p|p.is_file()).unwrap_or(false)&&ui.button("Cofnij ostatnią aktualizację programu…").clicked(){self.update_rollback_dialog=true;}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
+ui.separator();ui.heading("Aktualizacje NEXUS");if ui.add_enabled(self.urx.is_none()&&!self.downloading_update&&!self.installing,egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update);}if !self.update_status.is_empty(){ui.label(&self.update_status);}if self.downloading_update{ui.label("Pobieranie i sprawdzanie sumy SHA256…");}if self.downloaded_update.is_some()&&!self.downloading_update&&ui.button("Zainstaluj pobraną aktualizację…").clicked(){self.update_install_dialog=true;}if self.previous_update.as_ref().map(|p|p.is_file()).unwrap_or(false)&&ui.button("Cofnij ostatnią aktualizację programu…").clicked(){self.update_rollback_dialog=true;}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
 });}}
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
