@@ -242,6 +242,19 @@ if self.tab==0 {
  ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }
+if self.update_install_dialog{
+ egui::Window::new("Zainstaluj aktualizację NEXUS").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("Pobrany plik został zweryfikowany sumą SHA256 z wydania GitHub. Instalator zapisze kopię obecnego EXE, podmieni plik po zamknięciu programu i uruchomi nową wersję.");
+  ui.label("Jeśli podmiana się nie powiedzie, skrypt spróbuje przywrócić poprzedni plik. Nie zamykaj komputera podczas aktualizacji.");
+  ui.horizontal(|ui|{if ui.button("Zainstaluj i uruchom ponownie").clicked(){if let Some(path)=self.downloaded_update.clone(){match schedule_self_update(&path){Ok(())=>std::process::exit(0),Err(e)=>self.update_status=format!("Nie można uruchomić aktualizatora: {e}")}}self.update_install_dialog=false;}if ui.button("Anuluj").clicked(){self.update_install_dialog=false;}});
+ });
+}
+if self.update_rollback_dialog{
+ egui::Window::new("Cofnij aktualizację NEXUS").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS przywróci poprzedni plik EXE zapisany przed ostatnią aktualizacją i ponownie uruchomi program.");
+  ui.horizontal(|ui|{if ui.button("Przywróć poprzednią wersję").clicked(){if let Some(path)=self.previous_update.clone(){match schedule_self_update(&path){Ok(())=>std::process::exit(0),Err(e)=>self.update_status=format!("Nie można uruchomić rollbacku: {e}")}}self.update_rollback_dialog=false;}if ui.button("Anuluj").clicked(){self.update_rollback_dialog=false;}});
+ });
+}
 if self.driver_restore_dialog{
  egui::Window::new("Przywróć sterowniki").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS ponownie doda pakiety sterowników z ostatniego eksportu przez pnputil. Windows może wybrać je dla podłączonych urządzeń. Operacja może wymagać administratora i restartu.");
@@ -285,7 +298,7 @@ if self.backup_dialog{
   });
  });
 }
-ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update);}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
+ui.separator();ui.heading("Aktualizacje NEXUS");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update);}if !self.update_status.is_empty(){ui.label(&self.update_status);}if self.downloading_update{ui.label("Pobieranie i sprawdzanie sumy SHA256…");}if self.downloaded_update.is_some()&&!self.downloading_update&&ui.button("Zainstaluj pobraną aktualizację…").clicked(){self.update_install_dialog=true;}if self.previous_update.as_ref().map(|p|p.is_file()).unwrap_or(false)&&ui.button("Cofnij ostatnią aktualizację programu…").clicked(){self.update_rollback_dialog=true;}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
 });}}
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
