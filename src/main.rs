@@ -57,15 +57,15 @@ if !self.agreement_accepted {
   ui.label("Samo skanowanie jest odczytowe. Żadna optymalizacja nie powinna być wykonywana bez osobnego, świadomego zatwierdzenia. Zmiany rejestru i Wi-Fi wymagają dodatkowego potwierdzenia i kopii zapasowej.");
   ui.heading("3. Kopie zapasowe i odpowiedzialność");
   ui.label("Użytkownik powinien mieć aktualną kopię ważnych danych. Rollback może nie obejmować wszystkich ustawień, sterowników, aplikacji ani zmian zewnętrznych. Nie zastępuje pełnej kopii systemu.");
-  ui.heading("4. Ryzyko");
+  ui.heading("5. Ryzyko");
   ui.label("Zmiana ustawień systemu, sieci, usług, rejestru lub planu zasilania może powodować utratę funkcji, problemy z łącznością albo niestabilność. Nie zatwierdzaj zmian, których skutków nie rozumiesz.");
-  ui.heading("5. Uprawnienia i kompatybilność");
+  ui.heading("6. Uprawnienia i kompatybilność");
   ui.label("Użytkownik odpowiada za legalne korzystanie z aplikacji i posiadanie uprawnień do zarządzania komputerem. Obsługa zależy od wersji Windows, sterowników i sprzętu. Nie wymagaj uprawnień administratora, jeśli funkcja ich nie potrzebuje.");
-  ui.heading("6. Prywatność");
+  ui.heading("7. Prywatność");
   ui.label("Diagnostyka jest wykonywana lokalnie. Obecny moduł aktualizacji łączy się z GitHub, aby sprawdzić informacje o wydaniu. Wyniki skanowania nie są wysyłane do twórcy. Każda przyszła telemetria wymaga osobnej, dobrowolnej zgody.");
-  ui.heading("7. Brak gwarancji");
+  ui.heading("8. Brak gwarancji");
   ui.label("Oprogramowanie jest udostępniane w stanie takim, w jakim jest, bez gwarancji nieprzerwanego działania, przydatności do określonego celu ani bezbłędności. Ograniczenia odpowiedzialności obowiązują wyłącznie w zakresie dozwolonym przez prawo.");
-  ui.heading("8. Aktualizacje warunków");
+  ui.heading("9. Aktualizacje warunków");
   ui.label("Istotne zmiany warunków powinny być przedstawione użytkownikowi przed dalszym korzystaniem z odpowiedniej wersji aplikacji.");
  });
  ui.checkbox(&mut self.agreement_checked,"Przeczytałem(-am) i akceptuję User Agreement.");
@@ -172,7 +172,7 @@ fn agreement_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("agreement.accepted")
 }
-fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.0").unwrap_or(false)}
+fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.1").unwrap_or(false)}
 fn save_agreement_acceptance()->std::io::Result<()>{
  let path=agreement_file();
  if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
