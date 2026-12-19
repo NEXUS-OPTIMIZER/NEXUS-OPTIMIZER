@@ -310,16 +310,24 @@ try {
  }
 }
 
+fn directory_contains_inf(path:&std::path::Path)->bool{
+ let Ok(entries)=std::fs::read_dir(path) else{return false};
+ for entry in entries.flatten(){
+  let p=entry.path();
+  if p.is_file()&&p.extension().map(|x|x.eq_ignore_ascii_case("inf")).unwrap_or(false){return true;}
+  if p.is_dir()&&directory_contains_inf(&p){return true;}
+ }
+ false
+}
 fn latest_driver_backup()->Option<std::path::PathBuf>{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  let root=base.join("NEXUS-OPTIMIZER").join("DriverBackups");
- let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("install-result.json").is_file()).collect::<Vec<_>>();
+ let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("install-result.json").is_file()&&directory_contains_inf(&e.path())).collect::<Vec<_>>();
  dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
 }
 fn restore_driver_packages()->String{
  let Some(backup)=latest_driver_backup() else{return "Nie znaleziono eksportu pakietów sterowników.".into()};
- let infs=match std::fs::read_dir(&backup){Ok(x)=>x,Err(e)=>return format!("Nie można odczytać kopii: {e}")};
- let _=infs;
+ let _=backup.as_path();
  let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
  let script_path=backup.join("restore-drivers.ps1");let result_path=backup.join("restore-result.txt");
  let script=format!("$ErrorActionPreference='Stop'; $backup='{}'; $result='{}'; try {{$infs=Get-ChildItem -Path $backup -Filter '*.inf' -Recurse; if(-not $infs -or $infs.Count -eq 0){{throw 'Nie znaleziono plików INF w kopii.'}}; & pnputil.exe /add-driver (Join-Path $backup '*.inf') /subdirs /install | Out-String | Out-Null; if($LASTEXITCODE -ne 0){{throw \"pnputil zakończył się kodem $LASTEXITCODE\"}}; 'OK: Przywrócono pakiety sterowników. Restart może być wymagany.' | Set-Content -Encoding UTF8 $result}} catch {{($_.Exception.Message) | Set-Content -Encoding UTF8 $result; exit 1}}",q(&backup),q(&result_path));
