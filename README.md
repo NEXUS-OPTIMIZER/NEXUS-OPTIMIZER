@@ -2,10 +2,11 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.9
+## Aktualny stan projektu — v0.3.11
 
 - Osobny skan systemu i sprzętu.
-- Biblioteka 150 porad i kontroli w 15 kategoriach, z wyszukiwaniem i filtrowaniem. Pozycje katalogu są instrukcjami, a nie automatycznymi tweakami.
+- Biblioteka 150 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
+- Obecnie bezpośrednio z biblioteki można zastosować Windows Game Mode oraz konserwację TEMP/DNS (pliki TEMP starsze niż 7 dni); przed wykonaniem pojawia się potwierdzenie. Zmiany odwracalne tworzą kopie i są weryfikowane.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
@@ -23,7 +24,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
 ## Ważne ograniczenie obecnej wersji
 
-Biblioteka 150 pozycji jest katalogiem informacyjnym. Nie oznacza 150 automatycznie wykonywanych zmian ani gwarantowanego wzrostu FPS. Automatyczne działania pozostają ograniczone do funkcji wyraźnie opisanych w interfejsie i wymagają osobnego potwierdzenia.
+Biblioteka zawiera 150 pozycji, ale nie wszystkie mogą być automatycznymi tweakami: część zależy od konkretnej gry, urządzenia, BIOS-u, routera lub decyzji użytkownika. Nie wykonujemy automatycznie zmian w zabezpieczeniach, usługach systemowych ani ustawieniach sprzętowych. Liczba pozycji w katalogu nie oznacza gwarantowanego wzrostu FPS.
 
 
 
