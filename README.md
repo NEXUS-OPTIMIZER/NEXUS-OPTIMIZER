@@ -1,59 +1,52 @@
 # NEXUS OPTIMIZER
 
-Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
+Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.23
+## Stan projektu — v0.3.32
 
-- Biblioteka ma czytelny układ kafelków w dwóch kolumnach, osobne przyciski zaznaczania wszystkich obsługiwanych pozycji i zaznaczania rzeczywistych automatycznych zmian. Kafelek „Zobacz więcej” wyświetla opis działania automatu, informację o diagnostyce tylko do odczytu albo instrukcję ręczną krok po kroku.
-- Widok biblioteki ukrywa duży nagłówek pulpitu, aby przeznaczyć więcej miejsca na listę narzędzi.
+### Skanowanie i diagnostyka
+- Skan systemu, podzespołów, sterowników i urządzeń PnP.
+- Biblioteka 170 pozycji: 80 uruchamialnych kontroli diagnostycznych tylko do odczytu oraz pozycje wymagające automatycznej obsługi lub ręcznej decyzji.
+- Raporty diagnostyczne, testy systemu plików, dysków, sieci, usług, zdarzeń Windows, pamięci, sterowników, zabezpieczeń, audio i monitorów.
+- Diagnostyka nie zmienia ustawień systemu.
 
-- Osobny skan systemu i sprzętu.
+### Istniejące automatyczne działania
+- Windows Game Mode — kopia rejestru, zmiana ustawień bieżącego użytkownika i weryfikacja.
+- Bezpieczna konserwacja — usuwa tylko pliki z głównego folderu TEMP użytkownika starsze niż 7 dni; pliki używane są pomijane. Czyści również pamięć DNS. Usuniętych plików nie można odzyskać z kopii NEXUS.
+- Aktualizacja sygnatur Microsoft Defender — po zgodzie użytkownika, z weryfikacją raportowanej wersji.
+- Punkt przywracania Windows — dla istniejących pozycji katalogu, po potwierdzeniu UAC. Wymaga aktywnej Ochrony systemu i może podlegać ograniczeniom Windows (np. limitowi częstotliwości). Nie zastępuje kopii plików.
+- Zalecenia systemowe obejmują również plan wysokiej wydajności, wyłączenie akceleracji myszy i skrócenie opóźnienia menu. Każda zmiana ma kopię i kontrolę wyniku.
+- Startup Manager pozwala wybrać wpisy Run/RunOnce bieżącego użytkownika, zapisać ich kopię, wyłączyć je i przywrócić.
 
-- Nowe ekrany Intelligence: Hardware Intelligence (karty podzespołów), Smart Gaming Mode (wykrywanie wybranych procesów gier bez ich zamykania i bez automatycznych zmian), Privacy Center (odczyt wybranych ustawień), App Manager (inwentaryzacja aplikacji i autostart), Network Optimizer (podstawowe testy łączności), Storage Cleaner (bezpieczna konserwacja), Benchmark Center (krótki test CPU, nie pomiar FPS w grach) oraz Recovery Center (skrót do rollbacku).
-- Nawigacja ma przewijany panel i przełącznik języka Polski/English; wybór języka jest zapisywany lokalnie. Angielski obejmuje nowe ekrany i nawigację w tym wydaniu; część starszych widoków, katalogu oraz komunikatów diagnostycznych nadal może wyświetlać tekst po polsku.
-- Biblioteka 170 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
-- Biblioteka udostępnia 80 skryptów diagnostycznych tylko do odczytu, w tym SFC, DISM ScanHealth, testy dysków i sieci, logi błędów, Windows Update, procesy CPU/RAM/GPU, usługi, autostart, Game DVR, Wi-Fi, sterowniki, SmartScreen, prywatność, audio i monitory. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
-- Pasek postępu oraz informacja o bieżącym i następnym kroku.
-- Rozwijane wyniki diagnostyczne.
-- Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
-- Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
-- Odświeżony ciemny interfejs z panelem nawigacji po prawej stronie, kartą nagłówkową biblioteki i licznikami pozycji: osobne zakładki skanu systemu, skanu sprzętu, zaleceń, Rollback, Driver Center, Live Monitor, Gaming Mode, profili i aktualizacji.
-- Pasek postępu skanowania umieszczony na dole okna; procesy PowerShell uruchamiane do odczytów działają bez widocznego okna konsoli.
-- Live Monitor zachowuje ostatnie odczyty podczas odświeżania i aktualizuje CPU z licznika wydajności Windows.
-- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie i instalowanie aktualizacji sterowników przez Windows Update po osobnej zgodzie; przed instalacją tworzony jest punkt przywracania Windows i eksport pakietów Driver Store.
-- Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanu łączy sieciowych. Ostatnie dane pozostają widoczne w trakcie odświeżania.
-- Eksport raportu diagnostycznego do lokalnego pliku TXT.
-- Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
-- Gaming Mode: po osobnym potwierdzeniu tworzy kopię kluczy rejestru bieżącego użytkownika, włącza wybrane ustawienia Game Mode i wyłącza Game DVR.
-- Rollback: przywraca kopię rejestru Gaming Mode i może ponownie dodać pakiety INF z ostatniego eksportu sterowników przez pnputil.
-- Profile Balanced i Gaming są zapisywane lokalnie; przełączanie używa kopii/rollbacku Gaming Mode. Profile Performance i Custom pozostają wyłączone do czasu wdrożenia bezpiecznych ustawień.
+### Sterowniki i odzyskiwanie
+- Driver Center odczytuje urządzenia i pakiety Driver Store.
+- Aktualizacje sterowników są wyszukiwane i instalowane przez Windows Update wyłącznie po osobnej zgodzie.
+- Przed instalacją NEXUS próbuje utworzyć punkt przywracania Windows i eksportuje obecne pakiety sterowników. Gdy wymagane kopie nie powstaną, instalacja zostaje przerwana.
+- Rollback obsługuje kopie rejestru, planu zasilania, ustawień myszy i autostartu oraz eksport pakietów sterowników. Zakres przywracania zależy od wykonanej operacji; kopia rejestru ani eksport sterowników nie są pełnym obrazem systemu.
 
-## Ważne ograniczenie obecnej wersji
+### Performance Overlay
+- Przezroczyste okno always-on-top.
+- CPU: obciążenie i częstotliwość; RAM: wykorzystanie.
+- NVIDIA: użycie GPU, temperatura, zegar i VRAM przez nvidia-smi, jeśli narzędzie jest dostępne.
+- Wykres CPU/GPU z historią ostatnich 60 sekund.
+- FPS i frametime nie są jeszcze mierzone — wymagają osobnej integracji z API graficznym gier. NEXUS nie wstrzykuje kodu do procesów gier.
+- Narzędzia konsolowe uruchamiane przez aplikację nie powinny otwierać dodatkowych okien konsoli.
 
-Biblioteka zawiera 150 pozycji, ale 80 pozycji ma teraz uruchamialny skrypt diagnostyczny. To automatyczne kontrole odczytowe, a nie automatyczne zmiany ustawień. Część pozycji nadal wymaga ręcznej decyzji, bo zależy od gry, urządzenia, BIOS-u, routera lub preferencji użytkownika. Nie wykonujemy automatycznie zmian w zabezpieczeniach, usługach systemowych ani ustawieniach sprzętowych. Liczba pozycji w katalogu nie oznacza gwarantowanego wzrostu FPS.
+### Pozostałe moduły i interfejs
+- Hardware Intelligence, Smart Gaming, Privacy Center, App Manager, Network Optimizer, Storage Cleaner, Benchmark Center i Recovery Center.
+- Ciemny interfejs z nawigacją po prawej stronie oraz przełącznikiem Polski/English. Tłumaczenie angielskie jest częściowe; część starszych widoków i komunikatów nadal może być po polsku.
+- Live Monitor odświeża dostępne odczyty systemu.
+- Automatyczne sprawdzanie wydań GitHub, pobieranie EXE, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
+- Zmiany wymagające zgody użytkownika nie są wykonywane po cichu.
 
+## Ograniczenia
 
-
-**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje kopię Gaming Mode oraz ponowne dodanie wyeksportowanych pakietów sterowników. Eksport sterowników nie jest pełnym obrazem systemu; do cofnięcia aktualizacji sterowników służy również punkt przywracania Windows. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center sprawdza aktualizacje przez Windows Update i może je instalować wyłącznie po osobnym potwierdzeniu. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników; jeśli kopie nie powstaną, instalacja zostaje przerwana. Aktualizacje wymagające niezaakceptowanej licencji są pomijane. Porównanie wersji z katalogami producentów nie jest jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Ogólny podgląd backupu dla przyszłych optymalizacji rejestru/Wi-Fi nie tworzy kopii. Rzeczywiste kopie są obecnie tworzone tylko w modułach Gaming Mode i aktualizacji sterowników.
-
-To wydanie jest wersją beta. Zmiany systemowe ograniczają się do Gaming Mode i aktualizacji sterowników przez Windows Update, zawsze po osobnym potwierdzeniu. Pozostałe optymalizacje nie są aktywne i nie powinny być traktowane jako gotowe.
-
-## Bezpieczeństwo — plan rozwoju
-
-- Rekomendacje oparte na faktycznych wynikach skanowania, z opisem korzyści, ryzyka i zakresu zmian.
-- Driver Center: wykrywanie wersji i problemów, porównanie z katalogami producentów, weryfikacja podpisu i sumy kontrolnej oraz pobieranie/instalacja wyłącznie po osobnej zgodzie użytkownika.
-- Sterowniki są pobierane przez Windows Update. Instalacja wszystkich dostępnych aktualizacji wymaga osobnego potwierdzenia, punktu przywracania i eksportu Driver Store. Automatyczna instalacja bez zgody użytkownika jest wykluczona.
-- Domyślne zaznaczenie wyłącznie bezpiecznych, standardowych propozycji; rejestr i Wi-Fi zawsze domyślnie odznaczone.
-- Podsumowanie zmian przed wykonaniem oraz osobna zgoda użytkownika.
-- Weryfikacja kopii przed zmianą (Gaming Mode); eksport sterowników jest sprawdzany pod kątem obecności pakietów INF.
-- Rollback pojedynczej operacji i przywracanie zestawu zmian.
-- Dziennik operacji: czas, nazwa zmiany, wynik, lokalizacja kopii.
-- Brak telemetrii bez osobnej, dobrowolnej zgody.
-- Odmowa wykonywania zmian, gdy stan systemu jest nieznany albo kopia nie powiodła się.
-
-## User Agreement
-
-Pełny dokument: [USER_AGREEMENT.md](USER_AGREEMENT.md). Warunki są również prezentowane w aplikacji przy pierwszym uruchomieniu.
+- 80 kontroli diagnostycznych to odczyty, a nie automatyczne optymalizacje.
+- Ustawienia BIOS/UEFI, routera i poszczególnych gier pozostają poza automatycznym zakresem.
+- Telemetria GPU w overlayu korzysta obecnie z nvidia-smi; dostępność danych zależy od sterownika i sprzętu.
+- Nie ma gwarancji wzrostu FPS. Efekt ustawień zależy od komputera, gry i konfiguracji.
+- Aplikacja nie wyłącza Defendera, zapory ani innych zabezpieczeń w celu uzyskania wydajności.
+- Przed każdą zmianą sprawdzaj opis i zakres potwierdzenia. Nie każda operacja jest odwracalna.
 
 ## Budowanie lokalne
 
@@ -61,18 +54,17 @@ Zainstaluj stabilny Rust z https://rustup.rs/ oraz wymagane narzędzia kompilacy
 
 ```powershell
 cargo check
-cargo run --release
+cargo test
+cargo clippy
 cargo build --release
 ```
 
-Plik wykonywalny: `target\release\nexus-optimizer.exe`.
+Plik wykonywalny: `target\\release\\nexus-optimizer.exe`.
 
 ## Wydania
 
-Tag w formacie `vX.Y.Z` uruchamia GitHub Actions, które sprawdza projekt, buduje aplikację dla Windows i dołącza plik EXE oraz sumę SHA-256 do wydania.
+GitHub Actions sprawdza projekt, uruchamia testy i Clippy, buduje aplikację dla Windows oraz dołącza plik EXE i sumę SHA-256 do wydania.
 
 ## Zgłaszanie błędów
 
 https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues
-
-- Performance Overlay: osobne przezroczyste okno always-on-top z odczytem obciążenia i częstotliwości CPU oraz RAM przez sysinfo oraz GPU NVIDIA (użycie, temperatura, zegar, VRAM) przez nvidia-smi, odświeżane co sekundę. Uruchomienie narzędzia nie otwiera dodatkowego okna konsoli; NEXUS sprawdza też typowe lokalizacje instalacji NVIDIA. FPS i frametime są oznaczone jako niedostępne do czasu integracji z API gier; overlay nie wstrzykuje kodu do procesów gier. Wykres CPU/GPU pokazuje historię z ostatnich 60 sekund. Weryfikacja SHA-256 pobranych aktualizacji również uruchamia narzędzie bez okna konsoli. Wszystkie narzędzia konsolowe uruchamiane przez NEXUS (rejestr, plan zasilania, czyszczenie DNS i weryfikacja aktualizacji) działają bez wyskakujących okien konsoli.
