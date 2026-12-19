@@ -387,7 +387,7 @@ try {
 fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<std::path::PathBuf,String>{
  if !asset_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/")||!checksum_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/"){return Err("Nieprawidłowe źródło aktualizacji.".into());}
  let client=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(180)).build().map_err(|e|e.to_string())?;
- let checksum=client.get(checksum_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.text().map_err(|e|e.to_string())?;
+ let checksum_response=client.get(checksum_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;if checksum_response.content_length().map(|n|n>1024*1024).unwrap_or(false){return Err("Plik sum kontrolnych jest zbyt duży.".into());}let checksum=checksum_response.text().map_err(|e|e.to_string())?;
  let expected=checksum.lines().find_map(|line|{
   let mut parts=line.split_whitespace();
   let hash=parts.next()?;let file=parts.next()?.trim_start_matches('*');
@@ -399,7 +399,7 @@ fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<s
  if bytes.is_empty()||bytes.len()>200*1024*1024{return Err("Nieprawidłowy rozmiar pobranego pliku.".into());}
  let safe_tag:String=tag.chars().filter(|c|c.is_ascii_alphanumeric()||*c=='.'||*c=='-'||*c=='_').collect();
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
- let dir=base.join("NEXUS-OPTIMIZER").join("Updates").join(if safe_tag.is_empty(){"latest"}else{&safe_tag});
+ let folder=if safe_tag.is_empty(){"latest".to_string()}else{safe_tag};let dir=base.join("NEXUS-OPTIMIZER").join("Updates").join(folder);
  std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
  let exe=dir.join("nexus-optimizer.exe");
  std::fs::write(&exe,&bytes).map_err(|e|e.to_string())?;
