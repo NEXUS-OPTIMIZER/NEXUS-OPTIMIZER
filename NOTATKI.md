@@ -1,0 +1,359 @@
+# NEXUS OPTIMIZER — NOTATKI PROJEKTU (status funkcji)
+
+> **Wspólne notatki dla wszystkich modeli i osób pracujących nad projektem.**
+> Po każdej sesji pracy zaktualizuj statusy poniżej i dopisz wpis w „Dzienniku zmian” na końcu pliku
+> (data, kto/jaki model, co zmieniono, co zostało do zrobienia). Nie usuwaj starych wpisów.
+
+**Ostatnia aktualizacja:** 19.12.2026  
+**Repozytorium:** https://github.com/jakiszjeb/NEXUS-OPTIMIZER  
+**Najnowsze sprawdzone wydanie:** v0.3.38 (nowy interfejs opisany w sekcji 7 nie jest jeszcze w wydaniu)
+
+## LEGENDA
+
+- ✅ ZROBIONE — funkcja istnieje w kodzie.
+- 🟡 CZĘŚCIOWO — działa część funkcji, ale brakuje pełnej implementacji.
+- 🔵 PLAN — funkcja zaplanowana, ale nieukończona.
+- 🔴 BLOKADA — próba implementacji nie przeszła kompilacji lub nie została scalona.
+- ⚠️ OGRANICZENIE — funkcja wymaga decyzji użytkownika lub nie powinna być automatyzowana.
+
+---
+
+# 1. PODSUMOWANIE PROJEKTU
+
+- Najnowsza sprawdzona wersja: v0.3.38.
+- Biblioteka zawiera 170 pozycji w 15 kategoriach.
+- 50 pozycji ma status diagnostyki automatycznej.
+- 120 pozycji ma status instrukcji ręcznej.
+- README deklaruje 35 obsługiwanych zmian automatycznych.
+- Osobny zestaw diagnostyczny obejmuje 80 kontroli tylko do odczytu.
+- Dostępny jest plik EXE w najnowszym wydaniu.
+
+**Ważne:** diagnostyki nie są tweakami zwiększającymi FPS. Sprawdzają stan systemu, ale same nie zmieniają ustawień.
+
+**Uwaga o „AI”:** Smart Scan / rekomendacje działają obecnie na regułach (`recommendations_from_scan` w `main.rs`), a nie na modelu AI. 🔵 Integracja modelu AI oceniającego wyniki skanu jest planowana — UI (Smart Scan → Zalecenia → potwierdzenie) jest na to gotowe.
+
+# 2. GŁÓWNE FUNKCJE
+
+### ✅ Skan systemu
+- Informacje o wersji Windows, czas pracy systemu.
+- Informacje o procesorze i pamięci RAM, dyskach.
+- Odczyt planu zasilania.
+- Kontrola usług, Defendera i Windows Update.
+
+### ✅ Skan sprzętu
+- CPU, GPU, płyta główna i BIOS, moduły RAM, dyski, karty sieciowe.
+- Wykrywanie błędów urządzeń PnP.
+- Odczyt informacji o sterownikach.
+
+### ✅ Smart Scan (nowe UI)
+- Jeden przycisk uruchamia po kolei: skan systemu → skan sprzętu → skan sterowników (tylko odczyt).
+- Po zakończeniu przechodzi do „Zaleceń”, łącząc wyniki wszystkich trzech skanów i zachowując zaznaczenia użytkownika.
+
+### ✅ System rekomendacji
+- Analizuje wyniki skanowania, wykrywa określone problemy, przygotowuje zalecenia.
+- Pozwala wybrać zmiany do zastosowania (przełączniki), obsługuje potwierdzanie operacji.
+- Podział na „Automatyczne — z kopią i cofaniem” oraz „Ręczne — tylko wskazówki”.
+
+### ✅ Biblioteka optymalizacji
+170 pozycji w 15 kategoriach:
+
+1. Windows i system. 2. Gaming i opóźnienia. 3. Grafika i GPU. 4. CPU i procesor. 5. RAM i pamięć.
+6. Dyski i pliki. 7. Sieć i ping. 8. Sterowniki. 9. Bezpieczeństwo. 10. Prywatność.
+11. Zasilanie i temperatury. 12. Monitor i obraz. 13. Audio. 14. Aplikacje i autostart. 15. Diagnostyka i stabilność.
+
+### 🟡 Zaznaczanie i zbiorcze zastosowanie
+- Wybór wielu pozycji, potwierdzanie operacji.
+- Wykonywanie obsługiwanych zmian i diagnostyk.
+- Próby cofania wcześniejszych zmian po błędzie.
+- ✅ Zastosowanie zaznaczonych zmian i konserwacja działają w wątku w tle — interfejs nie zamarza (nowe UI).
+
+Do dopracowania: kolejka wielu zadań, postęp per operacja, anulowanie (patrz sekcja 8).
+
+### 🟡 Profile
+- Moduł profili jest dostępny (Balanced / Gaming), zapisywanie i odczytywanie profili.
+- Brakuje potwierdzenia pełnej automatyzacji wszystkich ustawień gier i systemu.
+
+---
+
+# 3. AUTOMATYCZNE ZMIANY SYSTEMOWE
+
+### ✅ Gaming Mode
+- Włącza AutoGameModeEnabled i AllowAutoGameMode, wyłącza GameDVR_Enabled.
+- Tworzy kopię rejestru, weryfikuje zapisane wartości, próbuje przywrócić poprzednie ustawienia w razie błędu.
+
+### ✅ Plan wysokiej wydajności
+- Zapisuje GUID poprzedniego planu, przełącza plan, weryfikuje, obsługuje przywracanie.
+- Uwaga: może zwiększyć temperatury i pobór energii. Nie gwarantuje wzrostu FPS.
+
+### ✅ Wyłączenie akceleracji myszy
+- Kopia rejestru; MouseSpeed, MouseThreshold1, MouseThreshold2 = 0; weryfikacja; próba rollbacku.
+
+### ✅ Skrócenie opóźnienia menu Windows
+- Kopia rejestru; MenuShowDelay = 100 ms; weryfikacja. Poprawia responsywność interfejsu, nie FPS.
+
+### ✅ Bezpieczne czyszczenie TEMP
+- Usuwa pliki z głównego folderu TEMP użytkownika starsze niż 7 dni, pomija pliki używane, czyści DNS.
+- Pokazuje podgląd i ostrzeżenie o nieodwracalnym usunięciu.
+
+### ✅ Aktualizacja definicji Defendera
+- Aktualizuje definicje, sprawdza wersję sygnatur, wymaga zgody użytkownika.
+
+### ✅ Punkt przywracania Windows
+- Wymaga aktywnej Ochrony systemu. Nie zastępuje kopii ważnych plików.
+
+### ✅ Startup Manager
+- Wpisy Run i RunOnce bieżącego użytkownika, wybór do wyłączenia, kopia, odtwarzanie.
+
+---
+
+# 4. STEROWNIKI I AKTUALIZACJE
+
+### ✅ Driver Center
+- Odczyt urządzeń i pakietów Driver Store, aktualizacje przez Windows Update.
+- Instalacja dopiero po zgodzie; punkt przywracania i eksport sterowników przed instalacją; raport wyników.
+
+### ✅ Automatyczny updater NEXUS
+- Sprawdza wydanie GitHub, pobiera EXE i SHA-256, weryfikuje, instaluje po potwierdzeniu, kopia poprzedniej wersji i rollback.
+
+---
+
+# 5. DIAGNOSTYKA I MONITOROWANIE
+
+### ✅ 80 diagnostyk tylko do odczytu
+Integralność plików systemowych, magazyn składników, dyski i wolne miejsce, TRIM, system plików, ping i utrata pakietów,
+DNS i routing, karty sieciowe, Defender i zapora, SmartScreen i BitLocker, zdarzenia Windows, błędy aplikacji, autostart,
+usługi i procesy, CPU i RAM, plik stronicowania, sterowniki, urządzenia PnP, sterowniki bez podpisu, odświeżanie monitora,
+urządzenia audio, kopie zapasowe, punkty przywracania. Niektóre testy wymagają administratora lub dłuższego czasu.
+
+### ✅ Live Monitor
+- CPU (obciążenie, taktowanie), RAM, GPU NVIDIA (jeśli dostępne), historia wykresów, cykliczne odświeżanie.
+- ✅ Wykres 60 s przewija się płynnie co klatkę (interpolacja między próbkami, wygładzone krzywe) — nowe UI.
+- ✅ Metryki CPU/RAM są zbierane przez całą sesję (nie tylko na stronie Monitora) — zasila widżety pulpitu.
+
+### 🟡 Performance Overlay
+- Okno zawsze na wierzchu: CPU (z taktowaniem), RAM, GPU (temperatura, zegar), VRAM, płynny wykres CPU/GPU.
+- ✅ NAPRAWIONE (19.12.2026): włączenie overlaya zamrażało całą aplikację, a ✕ nie działał. Przyczyną było okno typu
+  `show_viewport_deferred` (glow/Windows). Teraz jest to `show_viewport_immediate`, rysowany w tej samej klatce co główne okno.
+  Gdy overlay jest otwarty, aplikacja odświeża się w ~60 FPS także w tle (np. podczas gry).
+- ✅ Wygląd przezroczystego Liquid Glass (jak widżety iOS / zegar): okno jest naprawdę przezroczyste (per-pixel alpha),
+  tło za nim widać ostro, bez rozmycia. Szkło pokazuje się samą optyką (`paint_clear_glass` w `ui.rs`): jasne pasmo „grubości”
+  przy krawędziach, ostry refleks u góry z lewej i odbicie na dole z prawej, połysk górnej powierzchni, miękkie przyciemnienie
+  tylko pod tekstem. Moduł `win_glass` usuwa systemowy pasek tytułu (przebijałby przez szkło) i ramkę Windows 11.
+  Przeciąganie za nagłówek, okrągły ✕ (na czerwono przy najechaniu).
+- ✅ PRAWDZIWE SZKŁO NA GPU (`src/glass.rs`, przełącznik „Prawdziwe szkło (załamanie na GPU)” w Monitorze, domyślnie włączony):
+  wątek w tle przechwytuje (GDI BitBlt, ~60/s) obszar ekranu pod overlayem + 48 px marginesu; overlay jest wykluczony
+  z przechwytywania (`SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`), więc nie załamuje sam siebie. Obraz idzie jako
+  tekstura na GPU i jest rysowany na gęstej siatce (44×50) z przesuniętymi UV: soczewka przy krawędzi (pole odległości
+  od zaokrąglonego prostokąta, profil (1−t)^2.4, pobiera światło spoza krawędzi), lekkie powiększenie środka i dyspersja
+  kolorów (3 przebiegi R/G/B z różną siłą, łączone addytywnie). Na wierzchu tylko delikatne wykończenie (`paint_glass_finish`):
+  cienka krawędź z refleksem, lekki połysk, opcjonalny odcień z suwaka; czytelność tekstu przez miękkie cienie pod wierszami
+  (`text_halo`), bez „dymu”.
+  ✅ AKTUALIZACJA: szkło jest teraz WIDOCZNE w OBS / Discordzie / na zrzutach. Obraz pod oknem pobierany jest przez
+  Magnification API z filtrem wykluczającym (`MagSetWindowFilterList` + `MagSetImageScalingCallback`, ładowane dynamicznie
+  z Magnification.dll), więc nasze przechwytywanie pomija overlay, a inne programy go widzą. Sprawdzone na żywo (overlay
+  widoczny na zrzucie z prawdziwym załamaniem). Gdy Magnification API nie działa na danym systemie, automatyczny powrót do
+  starego trybu (wykluczenie z przechwytywania + GDI) — wtedy overlay jest ukryty w OBS; UI pokazuje, który tryb działa.
+  Test: zmienna środowiskowa `NEXUS_GLASS_DEBUG_DX=<px>` zostawia overlay widoczny dla zrzutów i próbkuje obszar przesunięty w bok;
+  `NEXUS_OVERLAY_POS=x,y` ustawia pozycję startową overlaya i otwiera go od razu po starcie.
+  ✅ Kanciaste rogi wokół overlaya (prostokątna ramka/cień Windows) usunięte: zdjęty styl WS_THICKFRAME
+  i wyłączone rysowanie ramki przez DWM (`DWMWA_NCRENDERING_POLICY = DISABLED`).
+  🔵 Pomysł: „tryb zrzutu” — przycisk, który na kilka sekund zamraża obraz szkła i pokazuje overlay dla zrzutów/OBS.
+  Sprawdzone biblioteki z listy użytkownika: `rust-glass` i `liquid-rust` (wgpu 30 — inna wersja niż w egui 0.31, i załamują tylko
+  własną scenę, nie obraz innych okien), `macos-liquid-glass`/`liquid-glass-rs` (tylko macOS), `liquid-glass-renderer` (brak w crates.io).
+- ✅ Suwak „Przezroczystość overlaya” w Monitorze na żywo (pole `overlay_tint` w `App`, domyślnie 88%) — zapamiętywany
+  w `settings.txt` razem z przełącznikiem szkła. 🔵 Do zrobienia: zapamiętywanie pozycji overlaya.
+- (Wcześniej testowany akryl Windows z rozmyciem — zastąpiony na prośbę użytkownika, który chce szkła przezroczystego, nie mlecznego.)
+- ⚠️ Gry w trybie pełnoekranowym wyłącznym (exclusive fullscreen) mogą przykrywać każde okno; overlay działa w trybie okienkowym/bez ramki.
+- Brakuje pełnego pomiaru rzeczywistego FPS i frametime w głównej gałęzi.
+
+### 🔴 PresentMon — FPS i frametime
+- Osobna gałąź i Pull Request; planowana integracja PresentMon 2.6.1 (FPS, frametime, 1% low, proces gry na pierwszym planie).
+- Status: PR nie jest scalony, powiązany workflow zakończył się błędem.
+
+---
+
+# 6. MODUŁY APLIKACJI
+
+### ✅ Hardware Intelligence — skanowanie sprzętu, podzespoły, urządzenia.
+### 🟡 Smart Gaming — wykrywanie gier, Gaming Mode; brak automatycznej optymalizacji ustawień każdej gry.
+### 🟡 Privacy Center — odczyt części ustawień prywatności, kontrola uprawnień; wiele zmian to instrukcje ręczne.
+### 🟡 App Manager — lista programów, narzędzia autostartu; brak bezpiecznego odinstalowywania z rollbackiem.
+### 🟡 Network Optimizer — ping, utrata pakietów, DNS, routing, karty sieciowe; brak automatycznego strojenia routera.
+### 🟡 Storage Cleaner — ograniczone czyszczenie TEMP i DNS; reszta wymaga ręcznej decyzji.
+### 🟡 Benchmark Center — prosty test CPU; brak pełnego zestawu benchmarków CPU/GPU i testów gier.
+### 🟡 Recovery Center — przywracanie: kopie rejestru, plan zasilania, mysz, autostart, pakiety sterowników, poprzednia wersja NEXUS. Nie jest to pełny obraz systemu.
+
+---
+
+# 7. INTERFEJS
+
+Kod interfejsu: `src/ui.rs` (cały wygląd, strony, okna potwierdzeń). Logika zmian systemowych pozostaje w `src/main.rs`.
+
+### ✅ Interfejs Rust/egui 0.31
+### ✅ Wygląd „Liquid Glass” w stylu Apple (zastąpił „ciemny gamingowy wygląd”)
+- Animowana tapeta liczona analitycznie; szklane panele próbkują tapetę pod sobą z lekkim „załamaniem” przy krawędziach.
+- Refleks światła na krawędziach (z lewego górnego rogu), brak połysków; płaskie przyciski-kapsuły; płaskie ikony jak w Ustawieniach Apple.
+- Duże, grube nagłówki (Segoe UI Bold, ciasne odstępy liter); listy grupowane jak w Ustawieniach (wiersz: ikona · tytuł/opis · przełącznik/strzałka).
+- Poświata podążająca za kursorem na szkle i subtelny bloom przycisków przy najechaniu.
+  Zasięg skaluje się z wielkością okna (`light_scale` w `ui.rs`) i nie przekracza ~60% panelu, nad którym jest kursor.
+- Ograniczenie ⚠️: szkło załamuje tylko tapetę — prawdziwe rozmycie treści pod spodem wymagałoby własnych shaderów GPU.
+### ✅ Animacje
+- Sprężyny (lekkie „dobicie”): przesuwane zaznaczenie w menu, przełączniki iOS, wciśnięcia przycisków, wysuwany pasek akcji, kontrolka segmentowa.
+- Płynne przejścia stron, liczb, pierścieni i pasków postępu; płynne przewijanie kółkiem myszy.
+- ~60 FPS gdy okno aktywne, 4 FPS gdy w tle.
+### ✅ Nawigacja po lewej stronie (zmienione z prawej)
+- 16 stron w 5 grupach (wcześniej 19 przycisków z duplikatami), liczniki (zalecenia, nowe zdarzenia, aktualizacje sterowników), wyszukiwarka menu.
+### ✅ Pulpit (ekran startowy)
+- Karta Smart Scan z pierścieniem wyniku/postępu i krokami Skan → Przegląd → Zatwierdzenie.
+- Widżety CPU / RAM / GPU (duża liczba + własny płynny wykres), szybkie akcje, ostatnie zdarzenia.
+### ✅ „Wyspa” statusu (jak Dynamic Island) u góry treści
+- Bezczynnie: „Gotowy” + CPU/RAM; podczas pracy rozszerza się: etap, aktualnie sprawdzana rzecz, procent. Kliknięcie → Dziennik zdarzeń.
+### ✅ Dziennik zdarzeń + powiadomienia
+- Każde sprawdzenie, zmiana, kopia i błąd z godziną; powiadomienia (toasty) w prawym dolnym rogu.
+### ✅ Wyszukiwarka biblioteki, filtr typu (Wszystkie/Automatyczne/Diagnostyka/Ręczne), kategorie, zaznaczanie, szczegóły pozycji
+### ✅ Potwierdzanie zmian — wszystkie okna dialogowe przeniesione do jednolitego szklanego okna modalnego
+### 🟡 Polski i angielski — nowe UI jest w pełni dwujęzyczne; część komunikatów z `main.rs` (statusy, wyniki skanów) nadal tylko po polsku.
+### ✅ Ikona okna / logo — sześciokąt z literą „N” (rysowany kodem). 🔵 Lepsza grafika logo do zrobienia.
+
+### 🟡 Biblioteka — dalsze poprawki
+- ✅ Pełna szerokość list (pogrupowane wg kategorii), wyszukiwarka i filtry w osobnym panelu.
+- 🔵 Stały (przyklejony) nagłówek z wyszukiwarką i przyciskami zaznaczania podczas przewijania.
+- 🔵 Testy na aktualnym EXE z wydania.
+
+### ✅ Integracja z Windows (19.12.2026)
+- **Ikona w EXE:** `assets/nexus.ico` (16–256 px, generowana z logo: `cargo test write_app_icon -- --ignored`) + opis pliku
+  („NEXUS Optimizer”, wersja z Cargo.toml) wbudowane przez `build.rs` (`embed-resource`, plik `assets/nexus.rc`).
+  Pasek zadań, skróty i Eksplorator pokazują logo NEXUS.
+- **Instalacja i skróty** (Aktualizacje → „Instalacja i skróty”, `src/install.rs`): kopia do `%LOCALAPPDATA%\Programs\NEXUS Optimizer`
+  (bez admina), skrót na pulpicie i w menu Start (WScript.Shell, ścieżki przez zmienne środowiskowe), „Uruchamiaj z Windows”
+  (HKCU Run, start z `--tray`), „Zamykanie chowa do zasobnika”. Stan sprawdzany w tle.
+  ⚠️ Pasek zadań: Windows nie pozwala aplikacjom przypinać się samodzielnie — UI pokazuje instrukcję (prawy klik → Przypnij).
+- **Zasobnik systemowy** (`src/tray.rs`, czysty Win32): ikona obok zegara (Windows 11 wrzuca nowe ikony do „ukrytych ikon”),
+  lewy klik → szklany mini monitor (CPU/RAM/GPU, wykres, „Otwórz NEXUS”, przełącznik overlaya; zamyka się po utracie fokusu/Esc),
+  podwójny klik → otwórz, prawy klik → menu (Otwórz, Monitor, Overlay, Zakończ). Odtwarzanie ikony po restarcie Eksploratora.
+  Okno główne „w zasobniku” jest wysunięte poza ekran + usunięte z paska zadań przez `ITaskbarList` (egui potrzebuje żywego
+  okna głównego do rysowania popupu/overlaya; style WS_EX_LAYERED były nadpisywane przez winit). W zasobniku: odświeżanie co 3 s,
+  zbieranie metryk (w tym nvidia-smi) wstrzymane — zmierzone ~0% CPU.
+- **Jedna instancja:** ponowne uruchomienie (skrót, menu Start) tylko wywołuje działającą kopię (mutex + wiadomość do okna zasobnika).
+- **Automatyczne aktualizacje** (opcja, domyślnie WYŁĄCZONA zgodnie z umową użytkownika — tekst umowy zaktualizowany):
+  zweryfikowana aktualizacja instaluje się po zamknięciu NEXUS (`on_exit`, bez restartu) albo od razu, gdy NEXUS jest w zasobniku
+  (restart z `--tray`); ponowne sprawdzanie co 6 h. `schedule_self_update_with(path, restart)` w `main.rs`.
+- Test hooki: `NEXUS_TRAY_TEST=1` (start w zasobniku + otwarty mini monitor), `NEXUS_OVERLAY_POS=x,y`, `NEXUS_GLASS_DEBUG_DX=px`.
+- 🔵 Nie przetestowane na żywo: sam klik w ikonę zasobnika (zmodyfikowany pasek zadań na komputerze testowym), tworzenie skrótów
+  i autostart (nie zmieniano pulpitu/rejestru użytkownika podczas testów), pełny cykl automatycznej aktualizacji (wymaga nowszego wydania).
+
+---
+
+# 8. FUNKCJE DO DOKOŃCZENIA
+
+### 🔵 Pełniejsza automatyzacja biblioteki
+- Więcej bezpiecznych zmian automatycznych, kopie przed zmianami, weryfikacja, rollback.
+- Jasne statusy: AUTOMATYCZNY, DIAGNOSTYKA AUTO, INSTRUKCJA (w UI już widoczne jako ikony/podpisy).
+
+### 🔵 Instrukcje krok po kroku
+Każda ręczna pozycja: dokładna ścieżka w Windows, kroki, oczekiwany rezultat, sposób sprawdzenia.
+
+### 🟡 Dopracowanie masowego wykonywania
+- ✅ Wykonanie w tle bez blokowania interfejsu; ✅ nazwa zadania w „wyspie” i pasku; ✅ raport końcowy (powiadomienie + dziennik).
+- 🔵 Kolejka wielu zadań, postęp per operacja, możliwość anulowania kolejnych zadań.
+
+### 🔵 Dokończenie PresentMon — naprawa kompilacji, integracja z Overlay, FPS, frametime, 1% low, testy w grach.
+### 🔵 Rozbudowa Network Optimizer — więcej testów, opóźnienia, stabilność, bezpieczne zmiany adaptera po zgodzie.
+### 🔵 Rozbudowa App Manager — analiza autostartu, bezpieczne zarządzanie aplikacjami, kopie i potwierdzenia.
+### 🔵 Rozbudowa Benchmark Center — testy CPU, GPU, pamięci, porównanie przed/po.
+### 🔵 Model AI w Smart Scan — ocena wyników skanu i dobór zaleceń (z zachowaniem zasady: nic bez potwierdzenia).
+
+---
+
+# 9. FUNKCJE, KTÓRYCH NIE NALEŻY AUTOMATYZOWAĆ W CIEMNO ⚠️
+
+- BIOS/UEFI i podkręcanie CPU/RAM.
+- Ustawienia routera bez znajomości modelu i konfiguracji.
+- Zmiany ustawień każdej gry bez sprawdzenia konkretnej gry.
+- Wyłączanie Defendera i zapory dla FPS.
+- Usuwanie plików osobistych.
+- Odinstalowywanie aplikacji bez zgody.
+- Wyłączanie nieznanych usług systemowych.
+
+Każda zmiana powinna mieć kopię, zgodę użytkownika i weryfikację.
+
+---
+
+# 10. PRIORYTETY DALSZEJ PRACY
+
+1. Przyklejony nagłówek biblioteki (wyszukiwarka + przyciski zaznaczania stałe podczas przewijania).
+2. Ujednolicić statusy wszystkich pozycji.
+3. Dodać indywidualne instrukcje krok po kroku.
+4. Dokończyć rzeczywisty pomiar FPS i frametime (PresentMon).
+5. Kolejka zadań w tle z postępem i anulowaniem.
+6. Rozbudować Benchmark Center.
+7. Rozbudować Network Optimizer.
+8. Rozbudować App Manager.
+9. Rozbudować Recovery Center.
+10. Rozszerzać automatyzację wyłącznie tam, gdzie jest bezpieczna i możliwa do zweryfikowania.
+11. Przetłumaczyć komunikaty z `main.rs` na angielski.
+12. Model AI w Smart Scan.
+
+---
+
+# PLAN DOCELOWY (z dokumentu użytkownika „NEXUS OPTIMIZER — Docelowy plan rozwoju”, 19.12.2026)
+
+Priorytety projektu: 1. stabilność, 2. bezpieczeństwo, 3. funkcjonalność, 4. wydajność, 5. czytelny interfejs,
+6. łatwość obsługi, 7. automatyzacja, 8. możliwość przywracania zmian. Bezpieczeństwo jest nadrzędne wobec wydajności.
+
+Każda pozycja biblioteki: status AUTOMATYCZNY / DIAGNOSTYKA AUTO / INSTRUKCJA, wpływ na system, skutki uboczne,
+wymagane uprawnienia, weryfikacja, kopia ustawień i cofnięcie (jeśli możliwe). Każda operacja: sprawdzenie wymagań →
+opis zmiany → zgoda → kopia → wykonanie → weryfikacja → zapis w historii → możliwość przywrócenia.
+
+| Etap planu | Zakres | Stan (19.12.2026) |
+|---|---|---|
+| 1. Stabilność podstaw | brak zawieszania UI, kolejka zadań w tle, komunikaty błędów, statusy biblioteki, szerokość/przewijanie biblioteki | 🟡 UI nie zamarza (zadania w tle, overlay naprawiony), pełna szerokość biblioteki; brak kolejki z anulowaniem i przyklejonego nagłówka |
+| 2. Monitoring | PresentMon (FPS, frametime, 1% low), Live Monitor, Overlay | 🟡 Live Monitor i overlay (szkło, OBS) gotowe; PresentMon 🔴 nie scalony |
+| 3. Optymalizacje | więcej automatyzacji, instrukcje, kopie i weryfikacja, Smart Gaming | 🔵 |
+| 4. Zarządzanie systemem | Driver Center, App Manager, Storage Cleaner, Privacy Center, Network Optimizer | 🟡 częściowo (patrz sekcja 6) |
+| 5. Zaawansowane narzędzia | Benchmark, Recovery, historia, raporty, profile gier | 🔵 (Dziennik zdarzeń w UI to zalążek historii — jeszcze nie zapisywany na dysk) |
+| 6. Finalne dopracowanie | pełne tłumaczenia, testy Win10/11 i sprzętu, zużycie zasobów, testy aktualizatora | 🔵 (tryb zasobnika: ~0% CPU) |
+
+Wymagania z planu, których jeszcze brak: overlay — zmiana rozmiaru i wybór parametrów/wyglądu; historia zapisywana
+na dysk z wyszukiwaniem, filtrowaniem i eksportem; profile gier z przywracaniem ustawień po zakończeniu gry;
+analiza zajętości dysku i dużych plików; App Manager z wydawcą, wersją, datą i przejściem do deinstalatora.
+
+---
+
+# BUDOWANIE (Windows, toolchain GNU)
+
+- Rust stable `x86_64-pc-windows-gnu`; potrzebny `dlltool` (katalog `self-contained` toolchaina) i `as.exe` (np. WinLibs MinGW) w PATH.
+- Przy długiej ścieżce projektu ustaw krótki `CARGO_TARGET_DIR` (np. `C:\Temp\nxt`), inaczej linker przekracza limit długości ścieżki.
+- `cargo test` — 11 testów; `cargo clippy --all-targets` — `src/ui.rs` bez uwag, stare ostrzeżenia w `main.rs`.
+- Do testów UI uruchamiaj z osobnym `APPDATA`, żeby nie ruszać prawdziwych ustawień i akceptacji umowy.
+
+---
+
+# DZIENNIK ZMIAN
+
+### 19.12.2026 — Claude (Opus 5.5), sesja UI
+- Nowy moduł `src/ui.rs`; `main.rs` ograniczony do logiki (usunięty stary `impl eframe::App`).
+- Nawigacja po lewej (16 stron / 5 grup), Pulpit, Smart Scan (System → Sprzęt → Sterowniki), strona Zalecenia z przełącznikami i wysuwanym paskiem „Przejrzyj i zastosuj”.
+- Dziennik zdarzeń, powiadomienia, zadania w tle (stosowanie zmian i konserwacja bez zamrażania okna).
+- Wygląd Liquid Glass w stylu Apple (3 iteracje — pierwsza wyglądała „jak z 2014”, przebudowana: szkło próbkujące tapetę, refleks krawędzi, płaskie przyciski, duża typografia).
+- Płynny wykres 60 s (bez skoków co sekundę), widżety CPU/RAM/GPU, „wyspa” statusu u góry.
+- Poświata za kursorem i bloom przycisków (zmniejszone ~2,5× na prośbę użytkownika), płynniejsze przewijanie.
+- Zasięg poświaty skaluje się z rozmiarem okna i panelu (wcześniej w małym oknie zalewała prawie całą aplikację).
+- Naprawiony Performance Overlay (zamrażał aplikację, ✕ nie działał) — szczegóły w sekcji 5.
+- Overlay przerobiony na przezroczyste szkło z refleksami (bez rozmycia) + suwak przezroczystości w Monitorze na żywo.
+- Prawdziwy Liquid Glass na GPU w overlayu: przechwytywanie obrazu pod spodem + załamanie i dyspersja na siatce UV (`src/glass.rs`).
+  Mniej „dymu” i jaśniejszych ramek; cienie pod tekstem zamiast przyciemniania całego szkła.
+- Szkło widoczne w OBS/Discordzie (Magnification API), ikona w EXE, instalacja/skróty/autostart, zasobnik ze szklanym mini
+  monitorem, jedna instancja, opcjonalne automatyczne aktualizacje, zapamiętywanie ustawień overlaya — szczegóły w sekcji 7.
+- Okno startuje w rozmiarze 1280×820, minimum 1000×660. Logika zmian, kopie i potwierdzenia bez zmian.
+- Zostaje: patrz sekcja 10.
+
+## LINKI
+
+- Repozytorium: https://github.com/jakiszjeb/NEXUS-OPTIMIZER
+- Wydanie v0.3.38: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/tag/v0.3.38
+- Pull Request PresentMon: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/pull/1
+- Workflow PresentMon: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/actions/runs/50511560881
+
+**Cel projektu:** stworzyć kompletny, bezpieczny i maksymalnie zautomatyzowany optimizer Windows, który diagnozuje komputer,
+dobiera optymalizacje do sprzętu, wykonuje zatwierdzone zmiany, weryfikuje ich skuteczność i potrafi przywrócić poprzednie ustawienia.

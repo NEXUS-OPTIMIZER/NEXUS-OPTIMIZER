@@ -34,7 +34,7 @@ Użytkownik odpowiada za legalne korzystanie z programu oraz posiadanie uprawnie
 
 ## 7. Prywatność i dane
 
-Diagnostyka jest wykonywana lokalnie. Moduł aktualizacji łączy się z GitHub w celu sprawdzenia wydania. Gdy dostępna jest nowsza wersja, program automatycznie pobiera plik EXE i sumę SHA-256 do lokalnego katalogu aktualizacji, a następnie weryfikuje integralność pliku. Sama instalacja i ponowne uruchomienie wymagają osobnego potwierdzenia użytkownika. Przed podmianą tworzona jest kopia poprzedniego pliku EXE, która może posłużyć do rollbacku. Wyniki skanowania nie powinny być przesyłane do twórcy ani podmiotów trzecich. Każda przyszła telemetria, przesyłanie raportów lub integracja z usługą zewnętrzną wymaga jasnej informacji i osobnej, dobrowolnej zgody.
+Diagnostyka jest wykonywana lokalnie. Moduł aktualizacji łączy się z GitHub w celu sprawdzenia wydania. Gdy dostępna jest nowsza wersja, program automatycznie pobiera plik EXE i sumę SHA-256 do lokalnego katalogu aktualizacji, a następnie weryfikuje integralność pliku. Sama instalacja i ponowne uruchomienie wymagają osobnego potwierdzenia użytkownika albo wcześniejszego, świadomego włączenia przez użytkownika opcji „Automatyczne aktualizacje” (domyślnie wyłączonej) — wtedy zweryfikowana aktualizacja instaluje się po zamknięciu programu lub gdy program działa w zasobniku. Przed podmianą tworzona jest kopia poprzedniego pliku EXE, która może posłużyć do rollbacku. Wyniki skanowania nie powinny być przesyłane do twórcy ani podmiotów trzecich. Każda przyszła telemetria, przesyłanie raportów lub integracja z usługą zewnętrzną wymaga jasnej informacji i osobnej, dobrowolnej zgody.
 
 ## 8. Brak gwarancji
 
