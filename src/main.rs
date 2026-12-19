@@ -695,36 +695,62 @@ fn is_newer_version(latest:&str,current:&str)->bool{
 
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
+ let mut add=|name:&str,description:&str|{
+  if !out.iter().any(|c|c.name==name){
+   out.push(Change{name:name.into(),description:description.into(),kind:ChangeKind::Standard,selected:false});
+  }
+ };
  for (name,detail) in rows {
-  let mut push=|n:&str,d:&str|{
-   if !out.iter().any(|c|c.name==n){out.push(Change{name:n.into(),description:d.into(),kind:ChangeKind::Standard,selected:false});}
-  };
+  let lower=detail.to_lowercase();
   if name=="Defender i Windows Update" && (detail.contains("Defender: False")||detail.contains("realtime: False")) {
-   push("Sprawdź ochronę Microsoft Defender","Ochrona antywirusowa lub ochrona w czasie rzeczywistym może być wyłączona. Zweryfikuj stan w Zabezpieczeniach Windows.");
+   add("Sprawdź ochronę Microsoft Defender","Wykryto możliwie wyłączoną ochronę antywirusową lub ochronę w czasie rzeczywistym. Zweryfikuj ustawienia Zabezpieczeń Windows. Nie zalecamy wyłączania ochrony dla wydajności.");
   }
   if name.contains("błędami sterowników") && !detail.contains("Nie wykryto") && !detail.contains("Brak danych") && !detail.trim().is_empty() {
-   push("Zdiagnozuj urządzenia z błędami","Windows zgłosił urządzenie z kodem problemu. Sprawdź jego nazwę i kod w Driver Center przed aktualizacją sterownika.");
+   add("Zdiagnozuj urządzenia z błędami","Windows zgłosił urządzenie z kodem problemu. Sprawdź jego nazwę i kod w Driver Center, a następnie pobierz sterownik od producenta urządzenia.");
   }
   if name=="Wolne miejsce na dyskach" {
    for line in detail.lines(){
-    let l=line.to_lowercase();
-    let vals:Vec<f64>=l.split_whitespace().filter_map(|x|x.parse::<f64>().ok()).collect();
+    let vals:Vec<f64>=line.split_whitespace().filter_map(|x|x.parse::<f64>().ok()).collect();
     if vals.len()>=2 && (vals[0]<15.0 || (vals[1]>0.0 && vals[0]/vals[1]<0.10)){
-     push("Zwolnij miejsce na dysku","Co najmniej jeden dysk ma mniej niż 15 GB lub 10% wolnego miejsca. Przejrzyj pliki tymczasowe, kosz i duże pliki; nie usuwaj ręcznie plików systemowych.");
+     add("Zwolnij miejsce na dysku","Co najmniej jeden dysk ma mniej niż 15 GB lub 10% wolnego miejsca. Przejrzyj pliki tymczasowe, kosz i duże pliki; nie usuwaj ręcznie plików systemowych.");
      break;
     }
    }
   }
   if name=="Dyski fizyczne i stan" && (detail.contains("health=Unhealthy")||detail.contains("health=Warning")){
-   push("Sprawdź kondycję dysku","Windows zgłasza ostrzeżenie o stanie dysku. Zrób kopię ważnych danych i sprawdź dysk narzędziem producenta.");
+   add("Sprawdź kondycję dysku","Windows zgłasza ostrzeżenie o stanie dysku. Zrób kopię ważnych danych i sprawdź dysk narzędziem producenta.");
   }
   if name=="Temperatury ACPI (jeśli dostępne)" && detail.lines().any(|line|{
    line.split_whitespace().last().and_then(|v|v.trim_end_matches('C').parse::<f64>().ok()).map(|v|v>=85.0).unwrap_or(false)
   }){
-   push("Zweryfikuj temperatury sprzętu","Odczyt ACPI wskazuje podwyższoną temperaturę. Potwierdź wynik niezależnym monitorem, ponieważ ACPI może podawać niedokładne wartości.");
+   add("Zweryfikuj temperatury sprzętu","Odczyt ACPI wskazuje podwyższoną temperaturę. Potwierdź wynik niezależnym monitorem, ponieważ ACPI może podawać niedokładne wartości.");
   }
-  if name=="Karty sieciowe" && detail.contains("Disconnected"){
-   push("Sprawdź nieaktywne karty sieciowe","Jedna z kart sieciowych jest rozłączona. Jeśli z niej korzystasz, sprawdź kabel, zasilanie i sterownik; NEXUS nie zmienia ustawień sieci automatycznie.");
+  if name=="Karty sieciowe" && lower.contains("disconnected"){
+   add("Sprawdź nieaktywne karty sieciowe","Jedna z kart sieciowych jest rozłączona. Jeśli z niej korzystasz, sprawdź kabel, zasilanie i sterownik; NEXUS nie zmienia ustawień sieci automatycznie.");
+  }
+  if name=="Autostart" {
+   let count=detail.split("Wpisy autostartu:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<usize>().ok());
+   if count.map(|v|v>=8).unwrap_or(false){
+    add("Przejrzyj programy uruchamiane z systemem","Wykryto co najmniej 8 wpisów autostartu. Sprawdź, które aplikacje naprawdę muszą uruchamiać się razem z Windowsem. Nie wyłączaj składników sterowników, zabezpieczeń ani kopii zapasowych.");
+   }
+  }
+  if name=="Plan zasilania" && (lower.contains("balanced")||lower.contains("zrównoważony")){
+   add("Sprawdź profil zasilania","Aktywny jest plan zrównoważony. Możesz porównać go z profilem wysokiej wydajności podczas grania, ale uwzględnij wyższy pobór energii i temperatury. Nie wymuszaj go stale bez potrzeby.");
+  }
+  if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
+   add("Skonfiguruj tryb gry Windows","Wykryto ustawienia Game DVR lub automatycznego Game Mode, które warto przejrzeć. Porównaj zachowanie nagrywania i trybu gry; nie wyłączaj funkcji, z których korzystasz.");
+  }
+  if name=="RAM i dostępna pamięć" {
+   let free=detail.split("wolne:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
+   let total=detail.split("RAM:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
+   if let (Some(f),Some(t))=(free,total){
+    if t>0.0 && f/t<0.15{
+     add("Sprawdź aplikacje zużywające pamięć RAM","Podczas skanu dostępne było mniej niż 15% pamięci RAM. Sprawdź Menedżer zadań i zamknij tylko aplikacje, których nie używasz. Nie stosuj automatycznych „RAM cleanerów”.");
+    }
+   }
+  }
+  if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
+   add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");
   }
  }
  out
