@@ -31,7 +31,8 @@ Kind::System=>vec![
 ("Plan zasilania",r#"(powercfg /getactivescheme) -join '; '"#),
 ("Usługi systemowe",r#"$s=Get-Service; "Wszystkie: $($s.Count); uruchomione: $(($s|? Status -eq Running).Count); zatrzymane: $(($s|? Status -eq Stopped).Count)""#),
 ("Defender i Windows Update",r#"$p=Get-MpComputerStatus -ErrorAction SilentlyContinue; if($p){"Defender: $($p.AntivirusEnabled); realtime: $($p.RealTimeProtectionEnabled)"}else{'Status Defendera niedostępny'}; (Get-Service wuauserv -ErrorAction SilentlyContinue).Status"#),
-("Game Mode i Game DVR",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; "AutoGameModeEnabled=$($a.AutoGameModeEnabled); AllowAutoGameMode=$($a.AllowAutoGameMode); GameDVR_Enabled=$($b.GameDVR_Enabled)""#)
+("Game Mode i Game DVR",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; "AutoGameModeEnabled=$($a.AutoGameModeEnabled); AllowAutoGameMode=$($a.AllowAutoGameMode); GameDVR_Enabled=$($b.GameDVR_Enabled)""#),
+(GAMING_HW_CHECK,r#"$v=Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue|?{$_.CurrentRefreshRate -gt 0}|select -First 1; $m=@(Get-CimInstance Win32_PhysicalMemory -ErrorAction SilentlyContinue); $b=@(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue); "Hz=$($v.CurrentRefreshRate); MaxHz=$($v.MaxRefreshRate); Modules=$($m.Count); MemType=$(($m|select -First 1).SMBIOSMemoryType); MemMHz=$(($m|Measure-Object ConfiguredClockSpeed -Minimum).Minimum); Battery=$($b.Count); OnAC=$(if($b.Count){[int]($b[0].BatteryStatus -ne 1)}else{1})""#),
 ],
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
@@ -343,6 +344,23 @@ mod tests{
   assert!(recommendations_from_scan(&clean).is_empty());
   let issue=vec![(String::from("Defender i Windows Update"),String::from("Defender: False; realtime: False"))];
   assert_eq!(recommendations_from_scan(&issue).len(),1);
+ }
+ #[test]
+ fn gaming_hw_advice_detects_real_issues_only(){
+  let bad="Hz=60; MaxHz=165; Modules=1; MemType=26; MemMHz=2133; Battery=0; OnAC=1";
+  let names:Vec<&str>=super::gaming_hw_advice(bad).into_iter().map(|(n,_)|n).collect();
+  assert!(names.contains(&"Ustaw pełne odświeżanie monitora"));
+  assert!(names.contains(&"Sprawdź profil XMP/EXPO pamięci RAM"));
+  assert!(names.contains(&"Rozważ drugi moduł RAM (dual-channel)"));
+  let good="Hz=165; MaxHz=165; Modules=2; MemType=34; MemMHz=6000; Battery=0; OnAC=1";
+  assert!(super::gaming_hw_advice(good).is_empty());
+  // laptop on battery: battery advice, but no XMP / dual-channel advice (often soldered RAM, no XMP)
+  let lap="Hz=60; MaxHz=60; Modules=1; MemType=34; MemMHz=4800; Battery=1; OnAC=0";
+  let names:Vec<&str>=super::gaming_hw_advice(lap).into_iter().map(|(n,_)|n).collect();
+  assert_eq!(names,vec!["Podłącz laptopa do zasilania przed grą"]);
+  // the advice reaches the Recommendations list as manual guidance
+  let rows=vec![(super::GAMING_HW_CHECK.to_string(),bad.to_string())];
+  assert!(super::recommendations_from_scan(&rows).iter().any(|c|c.name=="Ustaw pełne odświeżanie monitora"));
  }
  #[test]
  fn app_icon_ico_is_well_formed(){
@@ -1215,6 +1233,35 @@ fn is_newer_version(latest:&str,current:&str)->bool{
  match (parts(latest),parts(current)){(Some(a),Some(b))=>a>b,_=>false}
 }
 
+const GAMING_HW_CHECK:&str="Monitor, pamięć i zasilanie (gaming)";
+
+/// Read-only hardware findings with a big real-world impact on games (from the competitor review in NOTATKI.md):
+/// monitor below its max refresh rate, RAM likely without XMP/EXPO, single-channel RAM, laptop on battery.
+/// Returns (name, guidance) — never changes anything; XMP/EXPO is only explained, never touched.
+fn gaming_hw_advice(detail:&str)->Vec<(&'static str,String)>{
+ let get=|k:&str|->Option<u32>{detail.split(';').find_map(|p|{let (a,b)=p.split_once('=')?;(a.trim()==k).then(||b.trim().parse::<u32>().ok()).flatten()})};
+ let mut out=Vec::new();
+ let laptop=get("Battery").unwrap_or(0)>0;
+ if let (Some(hz),Some(max))=(get("Hz"),get("MaxHz")){
+  if hz>0&&hz<=75&&max>=100&&max<=500&&max>hz+20{
+   out.push(("Ustaw pełne odświeżanie monitora",format!("Ekran działa z częstotliwością {hz} Hz, a karta graficzna zgłasza obsługę do {max} Hz. Ustawienia → System → Ekran → Zaawansowane ustawienia wyświetlania → wybierz najwyższą częstotliwość. To jedna z największych różnic w płynności gry; sprawdź też, czy kabel (DisplayPort/HDMI 2.0+) obsługuje tę wartość.")));
+  }
+ }
+ if let (Some(t),Some(mhz))=(get("MemType"),get("MemMHz")){
+  let (ddr,jedec)=match t{26=>("DDR4",2666),34=>("DDR5",4800),_=>("",0)};
+  if !laptop&&jedec>0&&mhz>0&&mhz<=jedec{
+   out.push(("Sprawdź profil XMP/EXPO pamięci RAM",format!("Pamięć {ddr} pracuje z {mhz} MT/s — to typowa prędkość domyślna, więc profil XMP (Intel) lub EXPO (AMD) jest prawdopodobnie wyłączony. Jeśli moduły mają wyższą prędkość na naklejce, włącz profil w BIOS/UEFI (zwykle jedno ustawienie). NEXUS nigdy nie zmienia BIOS-u; po zmianie sprawdź stabilność.")));
+  }
+ }
+ if get("Modules")==Some(1)&&!laptop{
+  out.push(("Rozważ drugi moduł RAM (dual-channel)","Wykryto jeden moduł pamięci, więc RAM działa w trybie jednokanałowym. Dwa takie same moduły (dual-channel) zwykle wyraźnie poprawiają FPS i 1% low w grach zależnych od CPU. Sprawdź w instrukcji płyty, które sloty użyć.".to_string()));
+ }
+ if laptop&&get("OnAC")==Some(0){
+  out.push(("Podłącz laptopa do zasilania przed grą","Laptop działa na baterii — Windows i sterowniki GPU ograniczają wtedy wydajność. Do gry podłącz zasilacz i wybierz tryb zasilania „Najlepsza wydajność”.".to_string()));
+ }
+ out
+}
+
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
  let mut should_add_gaming_mode=false;
@@ -1276,6 +1323,9 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
      add("Sprawdź aplikacje zużywające pamięć RAM","Podczas skanu dostępne było mniej niż 15% pamięci RAM. Sprawdź Menedżer zadań i zamknij tylko aplikacje, których nie używasz. Nie stosuj automatycznych „RAM cleanerów”.");
     }
    }
+  }
+  if name==GAMING_HW_CHECK{
+   for (n,d) in gaming_hw_advice(detail){add(n,&d);}
   }
   if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
    add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");

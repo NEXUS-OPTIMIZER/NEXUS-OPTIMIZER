@@ -349,6 +349,12 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
    wyszukiwarce Start wył., Optymalizacja dostarczania P2P → tylko sieć lokalna. Wszystko HKCU/odwracalne.
 
 ### 🩺 Do dodania — diagnostyka z wysokim realnym zyskiem (DIAGNOSTYKA AUTO + INSTRUKCJA)
+> ✅ ZROBIONE (19.12.2026) punkty 8, 9, 10 i 14: kontrola „Monitor, pamięć i zasilanie (gaming)” w skanie systemu
+> (`GAMING_HW_CHECK` + `gaming_hw_advice` w `main.rs`, test `gaming_hw_advice_detects_real_issues_only`). Tylko odczyt;
+> wyniki trafiają do Zaleceń jako „Ręczne — tylko wskazówki”. Progi: ≤75 Hz przy obsłudze ≥100 Hz; DDR4 ≤2666 /
+> DDR5 ≤4800 MT/s (bez laptopów); 1 moduł (bez laptopów); laptop na baterii. Uwaga: `MaxRefreshRate` z WMI bywa
+> niedokładny, dlatego opis mówi „karta zgłasza obsługę do…”.
+
 8. **Monitor nie działa z maks. odświeżaniem** (np. 60 Hz na monitorze 144/165 Hz) — częsty i ogromny zysk płynności.
    Odczyt bieżącej vs maks. częstotliwości; instrukcja: Ustawienia → Ekran → Zaawansowane.
 9. **RAM bez XMP/EXPO** (`Win32_PhysicalMemory`: `ConfiguredClockSpeed` < `Speed`) — instrukcja włączenia w BIOS
