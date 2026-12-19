@@ -259,7 +259,7 @@ if self.tab==0 {
 }else if self.tab==2 {
  if !self.changes.is_empty(){
   ui.heading("Wnioski i zalecenia ze skanu");
-  ui.label("Zalecenia wynikają z wykrytych problemów. W tej wersji są informacyjne — aplikacja nie wykonuje jeszcze zmian systemowych.");
+  ui.label("Wybierz zalecenia. NEXUS stosuje wyłącznie obsługiwane, odwracalne zmiany po osobnym potwierdzeniu. Pozostałe pozycje są instrukcjami diagnostycznymi.");
   ui.horizontal(|ui|{
    if ui.button("Select all").clicked(){for c in &mut self.changes{c.selected=true}}
    if ui.button("Unselect all").clicked(){for c in &mut self.changes{c.selected=false}}
@@ -280,9 +280,13 @@ if self.tab==0 {
   });
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
-  let needs_backup=self.changes.iter().any(|c|c.selected&&c.kind!=ChangeKind::Standard);
-  if ui.add_enabled(selected>0,egui::Button::new("Podgląd planu zmian")).clicked(){
-   self.rollback_note=if needs_backup{"Wybrano pozycje rejestru/Wi-Fi. To wydanie nie ma jeszcze aktywnego silnika zmian ani backupu — nic nie zostanie wykonane.".into()}else{"To wydanie pokazuje jedynie plan. Nie wykonuje zmian systemowych.".into()};
+  let supported=self.changes.iter().filter(|c|c.selected&&c.name=="Włącz Gaming Mode").count();
+  let unsupported=selected>supported;
+  if ui.add_enabled(supported==1&&!unsupported&&!self.busy&&!self.installing,egui::Button::new("Zastosuj wybrane zmiany")).clicked(){
+   self.gaming_dialog=true;
+  }
+  if selected>0&&unsupported{
+   ui.colored_label(egui::Color32::from_rgb(235,185,90),"Część zaznaczonych zaleceń wymaga ręcznego działania. Na razie można automatycznie zastosować tylko Gaming Mode.");
   }
  }
 }else if self.tab==3 {
@@ -752,6 +756,9 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
    add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");
   }
+ }
+ if !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
+  out.push(Change{name:"Włącz Gaming Mode".into(),description:"Zastosuje odwracalne ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});
  }
  out
 }
