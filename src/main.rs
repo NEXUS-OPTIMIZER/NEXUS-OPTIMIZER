@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod optimization_catalog;
 use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
@@ -8,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -172,7 +173,7 @@ if self.agreement_accepted{
   ui.label(egui::RichText::new("NEXUS").size(27.0).strong().color(egui::Color32::from_rgb(65,205,245)));
   ui.label(egui::RichText::new("CONTROL CENTER").size(12.0).strong().color(egui::Color32::from_rgb(130,155,185)));
   ui.add_space(14.0);ui.separator();
-  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje")];
+  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka 150+")];
   for (tab,label) in items{
    let selected=self.tab==tab;
    let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
@@ -235,8 +236,8 @@ if !self.agreement_accepted {
 egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,30,47)).stroke(egui::Stroke::new(1.0,egui::Color32::from_rgb(0,115,155))).rounding(egui::Rounding::same(12)).inner_margin(egui::Margin::symmetric(20,16)).show(ui,|ui|{
  ui.horizontal(|ui|{
   ui.vertical(|ui|{
-   ui.label(egui::RichText::new("NEXUS OPTIMIZER").size(31.0).strong().color(egui::Color32::from_rgb(75,210,245)));
-   ui.label(egui::RichText::new("GAMING CONTROL CENTER").size(13.0).strong().color(egui::Color32::from_rgb(145,175,205)));
+   ui.label(egui::RichText::new("NEXUS").size(36.0).strong().color(egui::Color32::from_rgb(75,220,255)));
+   ui.label(egui::RichText::new("OPTIMIZER  /  GAMING CONTROL").size(12.0).strong().color(egui::Color32::from_rgb(145,175,205)));
   });
   ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
    ui.label(egui::RichText::new(format!("v{VERSION}  •  WINDOWS x64")).size(14.0).strong());
@@ -325,6 +326,14 @@ if self.tab==0 {
  ui.label("Balanced przywraca ostatnią kopię ustawień Gaming Mode. Gaming używa tych samych ustawień co zakładka Gaming Mode. Oba działania wymagają osobnego potwierdzenia.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
+}else if self.tab==9 {
+ ui.heading("Optimization Library");
+ ui.label("150 porad i kontroli. Pozycje są instrukcjami — nie są automatycznie wykonywane ani obiecują wzrostu FPS.");
+ ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
+ egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
+ let items=optimization_catalog::catalog();let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().filter(|item|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
+ ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label("•  INSTRUKCJE / bez automatycznych zmian");});
+ egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for item in filtered{egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(egui::RichText::new(item.status).small().color(egui::Color32::from_rgb(220,180,90)));});});ui.label(item.detail);});ui.add_space(6.0);}});
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
  ui.label("Sprawdzanie wydań w GitHub. Plik aktualizacji jest pobierany i weryfikowany sumą SHA-256; instalacja wymaga Twojego potwierdzenia.");
