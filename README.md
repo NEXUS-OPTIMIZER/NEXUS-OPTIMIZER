@@ -10,7 +10,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Sprawdzanie informacji o najnowszym wydaniu GitHub.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
 - Ciemny, minimalistyczny interfejs z osobnymi modułami diagnostycznymi.
-- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store.
+- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie dostępnych aktualizacji sterowników przez Windows Update (bez instalacji).
 - Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanie łączy sieciowych.
 - Eksport raportu diagnostycznego do lokalnego pliku TXT.
 - Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
