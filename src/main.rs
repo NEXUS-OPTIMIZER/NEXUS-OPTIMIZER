@@ -6,7 +6,7 @@ use sysinfo::System;
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
 #[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network,Benchmark}
-#[derive(Clone,Default)] struct OverlayMetrics{cpu:f32,cpu_clock_mhz:Option<u64>,ram_used_gb:f32,ram_total_gb:f32,gpu:Option<f32>,gpu_temp:Option<f32>,gpu_clock:Option<u32>,vram_used_gb:Option<f32>,vram_total_gb:Option<f32>}
+#[derive(Clone,Default)] struct OverlayMetrics{cpu:f32,cpu_clock_mhz:Option<u64>,ram_used_gb:f32,ram_total_gb:f32,gpu:Option<f32>,gpu_temp:Option<f32>,gpu_clock:Option<u32>,vram_used_gb:Option<f32>,vram_total_gb:Option<f32>,fps:Option<f32>,frametime_ms:Option<f32>,one_percent_low:Option<f32>,game:String,frame_status:String}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
@@ -165,7 +165,95 @@ fn nvidia_smi_command()->Command{
  }
  command
 }
-fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){let mut system=System::new();system.refresh_cpu_all();thread::sleep(std::time::Duration::from_millis(250));while stop.load(Ordering::Relaxed){system.refresh_cpu_all();system.refresh_memory();let frequencies=system.cpus().iter().map(|c|c.frequency()).filter(|f|*f>0).collect::<Vec<_>>();let cpu_clock_mhz=if frequencies.is_empty(){None}else{Some(frequencies.iter().sum::<u64>()/frequencies.len()as u64)};let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),cpu_clock_mhz,ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};let output=nvidia_smi_command().args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_secs(1));}}
+struct PresentCapture{child:std::process::Child,path:std::path::PathBuf,pid:u32,processed_rows:usize,samples:std::collections::VecDeque<f32>,started:std::time::Instant}
+const PRESENTMON_URL:&str="https://github.com/GameTechDev/PresentMon/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe";
+const PRESENTMON_SHA256:&str="809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a";
+fn presentmon_executable()->Result<std::path::PathBuf,String>{
+ let base=std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).ok_or("LOCALAPPDATA is unavailable")?.join("NEXUS-Optimizer").join("tools");
+ std::fs::create_dir_all(&base).map_err(|e|format!("Cannot create PresentMon folder: {e}"))?;
+ let exe=base.join("PresentMon-2.6.1-x64.exe");
+ if exe.is_file(){let bytes=std::fs::read(&exe).map_err(|e|e.to_string())?;let hash=format!("{:x}",sha2::Sha256::digest(&bytes));if hash==PRESENTMON_SHA256{return Ok(exe);}let _=std::fs::remove_file(&exe);}
+ let client=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(90)).build().map_err(|e|e.to_string())?;
+ let response=client.get(PRESENTMON_URL).send().map_err(|e|format!("PresentMon download failed: {e}"))?.error_for_status().map_err(|e|e.to_string())?;
+ let bytes=response.bytes().map_err(|e|e.to_string())?;
+ let hash=format!("{:x}",sha2::Sha256::digest(&bytes));
+ if hash!=PRESENTMON_SHA256{return Err("PresentMon SHA-256 verification failed; executable was rejected.".into());}
+ let temp=base.join("PresentMon-2.6.1-x64.exe.download");
+ std::fs::write(&temp,&bytes).map_err(|e|e.to_string())?;
+ std::fs::rename(&temp,&exe).map_err(|e|{let _=std::fs::remove_file(&temp);e.to_string()})?;
+ Ok(exe)
+}
+#[cfg(windows)]
+fn foreground_process_id()->Option<u32>{
+ use windows_sys::Win32::UI::WindowsAndMessaging::{GetForegroundWindow,GetWindowThreadProcessId};
+ unsafe{let hwnd=GetForegroundWindow();if hwnd.is_null(){return None;}let mut pid=0u32;GetWindowThreadProcessId(hwnd,&mut pid);if pid==0{None}else{Some(pid)}}
+}
+#[cfg(not(windows))]
+fn foreground_process_id()->Option<u32>{None}
+fn start_present_capture(pid:u32,exe:&std::path::Path)->Result<PresentCapture,String>{
+ let dir=std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).ok_or("LOCALAPPDATA is unavailable")?.join("NEXUS-Optimizer").join("telemetry");
+ std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
+ let path=dir.join(format!("presentmon-{pid}.csv"));let _=std::fs::remove_file(&path);
+ let mut command=Command::new(exe);command.args(["--output_file"]).arg(&path).args(["--process_id",&pid.to_string(),"--no_console_stats"]);
+ #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
+ let child=command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|e|format!("PresentMon could not start: {e}"))?;
+ Ok(PresentCapture{child,path,pid,processed_rows:0,samples:std::collections::VecDeque::with_capacity(180),started:std::time::Instant::now()})
+}
+fn update_present_capture(capture:&mut PresentCapture,m:&mut OverlayMetrics){
+ if let Ok(text)=std::fs::read_to_string(&capture.path){
+  let complete=if text.ends_with('\n'){text.as_str()}else{text.rsplit_once('\n').map(|x|x.0).unwrap_or("")};
+  let mut lines=complete.lines();
+  if let Some(header)=lines.next(){
+   let columns:Vec<String>=header.split(',').map(|v|v.trim().trim_matches('"').to_string()).collect();
+   let display=columns.iter().position(|v|v=="MsBetweenDisplayChange");
+   let present=columns.iter().position(|v|v=="MsBetweenPresents");
+   if let Some(index)=display.or(present){
+    for (row_index,line) in lines.enumerate(){
+     if row_index<capture.processed_rows{continue;}
+     let fields:Vec<&str>=line.split(',').collect();
+     if let Some(value)=fields.get(index).and_then(|v|v.trim().trim_matches('"').parse::<f32>().ok()).filter(|v|v.is_finite()&&*v>0.1&&*v<1000.0){
+      capture.samples.push_back(value);while capture.samples.len()>180{capture.samples.pop_front();}
+     }
+    }
+    capture.processed_rows=complete.lines().count().saturating_sub(1);
+   }
+  }
+ }
+ if !capture.samples.is_empty(){
+  let mut sorted:Vec<f32>=capture.samples.iter().copied().collect();sorted.sort_by(|a,b|a.total_cmp(b));
+  let avg=sorted.iter().sum::<f32>()/sorted.len()as f32;
+  let p99=sorted[((sorted.len()-1)*99)/100];
+  m.frametime_ms=Some(avg);m.fps=Some(1000.0/avg);m.one_percent_low=Some(1000.0/p99);
+ }
+ m.game=format!("PID {}",capture.pid);
+}
+fn stop_present_capture(capture:&mut Option<PresentCapture>){
+ if let Some(mut c)=capture.take(){let _=c.child.kill();let _=c.child.wait();let _=std::fs::remove_file(c.path);}
+}
+fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){
+ let mut system=System::new();system.refresh_cpu_all();thread::sleep(std::time::Duration::from_millis(250));
+ let mut capture:Option<PresentCapture>=None;let mut presentmon:Option<std::path::PathBuf>=None;let mut init_error:Option<String>=None;let mut last_target:Option<u32>=None;
+ while stop.load(Ordering::Relaxed){
+  system.refresh_cpu_all();system.refresh_memory();
+  let frequencies=system.cpus().iter().map(|c|c.frequency()).filter(|f|*f>0).collect::<Vec<_>>();
+  let cpu_clock_mhz=if frequencies.is_empty(){None}else{Some(frequencies.iter().sum::<u64>()/frequencies.len()as u64)};
+  let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),cpu_clock_mhz,ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};
+  let output=nvidia_smi_command().args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();
+  if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}
+  if presentmon.is_none()&&init_error.is_none(){match presentmon_executable(){Ok(path)=>presentmon=Some(path),Err(e)=>init_error=Some(e)}}
+  let foreground=foreground_process_id().filter(|pid|*pid!=std::process::id());
+  if let Some(pid)=foreground{last_target=Some(pid);}
+  let target=last_target.filter(|pid|system.process(sysinfo::Pid::from_u32(*pid)).is_some());
+  if capture.as_ref().map(|c|Some(c.pid)!=target||c.child.try_wait().ok().flatten().is_some()).unwrap_or(false){stop_present_capture(&mut capture);}
+  if capture.is_none(){
+   if let (Some(pid),Some(exe))=(target,presentmon.as_ref()){match start_present_capture(pid,exe){Ok(c)=>capture=Some(c),Err(e)=>init_error=Some(e)}}
+  }
+  if let Some(c)=capture.as_mut(){update_present_capture(c,&mut m);m.frame_status=if m.fps.is_some(){"Live frame telemetry".into()}else{"Waiting for frame samples…".into()};}
+  else{m.frame_status=init_error.clone().unwrap_or_else(||if target.is_some(){"Starting PresentMon…".into()}else{"Focus a game or 3D application".into()});}
+  if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_millis(500));
+ }
+ stop_present_capture(&mut capture);
+}
 fn hidden_command(program:impl AsRef<std::ffi::OsStr>)->Command{
  let mut command=Command::new(program);
  #[cfg(windows)]{
@@ -236,7 +324,7 @@ style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(17.0))
 style.text_styles.insert(egui::TextStyle::Button,egui::FontId::proportional(16.0));
 style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(13.0));
 ctx.set_style(style);
-self.poll();self.poll_overlay();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));if self.overlay_enabled{let m=self.overlay_metrics.clone();let history=self.overlay_history.clone();let stop=self.overlay_stop.as_ref().cloned().unwrap_or_else(||Arc::new(AtomicBool::new(false)));ctx.show_viewport_deferred(egui::ViewportId::from_hash_of("nexus_performance_overlay"),egui::ViewportBuilder::default().with_title("NEXUS Performance Overlay").with_inner_size([330.0,280.0]).with_position([24.0,24.0]).with_decorations(false).with_transparent(true).with_always_on_top(),move|ctx,_class|{egui::CentralPanel::default().frame(egui::Frame::group(&egui::Style::default()).fill(egui::Color32::from_rgba_unmultiplied(8,15,28,225)).rounding(egui::Rounding::same(14)).inner_margin(egui::Margin::same(12))).show(ctx,|ui|{ui.horizontal(|ui|{ui.label(egui::RichText::new("NEXUS  /  LIVE PERFORMANCE").strong().color(egui::Color32::from_rgb(72,211,247)));if ui.small_button("×").clicked(){stop.store(false,Ordering::Relaxed);}});ui.separator();ui.horizontal(|ui|{ui.label(egui::RichText::new("FPS  —").size(23.0).strong());ui.label(egui::RichText::new("Frametime  —").size(14.0));});ui.small("FPS/frametime require game graphics API integration.");ui.add_space(4.0);ui.label(format!("CPU   {:>5.1}%  •  {} MHz",m.cpu,m.cpu_clock_mhz.map(|v|v.to_string()).unwrap_or_else(||"—".into())));ui.add(egui::ProgressBar::new((m.cpu/100.0).clamp(0.0,1.0)).show_percentage());ui.label(format!("RAM   {:.1} / {:.1} GB",m.ram_used_gb,m.ram_total_gb));ui.add(egui::ProgressBar::new(if m.ram_total_gb>0.0{(m.ram_used_gb/m.ram_total_gb).clamp(0.0,1.0)}else{0.0}).show_percentage());if let Some(g)=m.gpu{ui.label(format!("GPU   {g:.0}%  •  {}°C  •  {} MHz",m.gpu_temp.map(|v|v.to_string()).unwrap_or_else(||"—".into()),m.gpu_clock.map(|v|v.to_string()).unwrap_or_else(||"—".into())));ui.add(egui::ProgressBar::new((g/100.0).clamp(0.0,1.0)).show_percentage());}else{ui.label("GPU   NVIDIA telemetry unavailable (nvidia-smi)");}if let(Some(u),Some(t))=(m.vram_used_gb,m.vram_total_gb){ui.label(format!("VRAM  {u:.1} / {t:.1} GB"));ui.add(egui::ProgressBar::new(if t>0.0{(u/t).clamp(0.0,1.0)}else{0.0}).show_percentage());}ui.add_space(6.0);ui.label(egui::RichText::new("HISTORY  /  LAST 60 SECONDS").small().strong());draw_overlay_history(ui,&history);});ctx.request_repaint_after(std::time::Duration::from_millis(250));});}
+self.poll();self.poll_overlay();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));if self.overlay_enabled{let m=self.overlay_metrics.clone();let history=self.overlay_history.clone();let stop=self.overlay_stop.as_ref().cloned().unwrap_or_else(||Arc::new(AtomicBool::new(false)));ctx.show_viewport_deferred(egui::ViewportId::from_hash_of("nexus_performance_overlay"),egui::ViewportBuilder::default().with_title("NEXUS Performance Overlay").with_inner_size([330.0,280.0]).with_position([24.0,24.0]).with_decorations(false).with_transparent(true).with_always_on_top(),move|ctx,_class|{egui::CentralPanel::default().frame(egui::Frame::group(&egui::Style::default()).fill(egui::Color32::from_rgba_unmultiplied(8,15,28,225)).rounding(egui::Rounding::same(14)).inner_margin(egui::Margin::same(12))).show(ctx,|ui|{ui.horizontal(|ui|{ui.label(egui::RichText::new("NEXUS  /  LIVE PERFORMANCE").strong().color(egui::Color32::from_rgb(72,211,247)));if ui.small_button("×").clicked(){stop.store(false,Ordering::Relaxed);}});ui.separator();ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("FPS  {}",m.fps.map(|v|format!("{v:.0}")).unwrap_or_else(||"—".into()))).size(23.0).strong());ui.label(egui::RichText::new(format!("Frametime  {}",m.frametime_ms.map(|v|format!("{v:.2} ms")).unwrap_or_else(||"—".into()))).size(14.0));});ui.horizontal(|ui|{ui.small(format!("1% low  {}",m.one_percent_low.map(|v|format!("{v:.0} FPS")).unwrap_or_else(||"—".into())));ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.small(&m.game);});});ui.small(&m.frame_status);ui.add_space(4.0);ui.label(format!("CPU   {:>5.1}%  •  {} MHz",m.cpu,m.cpu_clock_mhz.map(|v|v.to_string()).unwrap_or_else(||"—".into())));ui.add(egui::ProgressBar::new((m.cpu/100.0).clamp(0.0,1.0)).show_percentage());ui.label(format!("RAM   {:.1} / {:.1} GB",m.ram_used_gb,m.ram_total_gb));ui.add(egui::ProgressBar::new(if m.ram_total_gb>0.0{(m.ram_used_gb/m.ram_total_gb).clamp(0.0,1.0)}else{0.0}).show_percentage());if let Some(g)=m.gpu{ui.label(format!("GPU   {g:.0}%  •  {}°C  •  {} MHz",m.gpu_temp.map(|v|v.to_string()).unwrap_or_else(||"—".into()),m.gpu_clock.map(|v|v.to_string()).unwrap_or_else(||"—".into())));ui.add(egui::ProgressBar::new((g/100.0).clamp(0.0,1.0)).show_percentage());}else{ui.label("GPU   NVIDIA telemetry unavailable (nvidia-smi)");}if let(Some(u),Some(t))=(m.vram_used_gb,m.vram_total_gb){ui.label(format!("VRAM  {u:.1} / {t:.1} GB"));ui.add(egui::ProgressBar::new(if t>0.0{(u/t).clamp(0.0,1.0)}else{0.0}).show_percentage());}ui.add_space(6.0);ui.label(egui::RichText::new("HISTORY  /  LAST 60 SECONDS").small().strong());draw_overlay_history(ui,&history);});ctx.request_repaint_after(std::time::Duration::from_millis(250));});}
 if self.agreement_accepted{
  egui::SidePanel::right("nexus_navigation").resizable(false).default_width(294.0).show(ctx,|ui|{
   ui.add_space(10.0);
