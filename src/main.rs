@@ -2,13 +2,13 @@ use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-#[derive(Clone,Copy)] enum Kind{System,Hardware,Drivers}
+#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,Monitor}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -28,6 +28,13 @@ Kind::Drivers=>vec![
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
+Kind::Monitor=>vec![
+("CPU load",r#"$c=Get-CimInstance Win32_Processor|select -First 1; if($null -ne $c.LoadPercentage){"Obciążenie CPU: $($c.LoadPercentage)%"}else{'Brak odczytu obciążenia CPU'}"#),
+("RAM",r#"$o=Get-CimInstance Win32_OperatingSystem; $total=$o.TotalVisibleMemorySize; $free=$o.FreePhysicalMemory; $used=$total-$free; "RAM użyta: $([math]::Round($used/1MB,2)) GB / $([math]::Round($total/1MB,2)) GB ($([math]::Round(100*$used/$total,1))%); wolna: $([math]::Round($free/1MB,2)) GB""#),
+("Dyski",r#"Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3'|%{$used=$_.Size-$_.FreeSpace; "$($_.DeviceID): zajęte $([math]::Round($used/1GB,1)) GB / $([math]::Round($_.Size/1GB,1)) GB; wolne $([math]::Round($_.FreeSpace/1GB,1)) GB"}"#),
+("GPU i sterownik",r#"Get-CimInstance Win32_VideoController|%{"$($_.Name); sterownik: $($_.DriverVersion)"}"#),
+("Sieć",r#"Get-NetAdapter -Physical -ErrorAction SilentlyContinue|%{"$($_.Name): $($_.Status); $($_.LinkSpeed)"}"#)
+],
 Kind::Hardware=>vec![
 ("CPU — parametry",r#"Get-CimInstance Win32_Processor|%{"$($_.Name); cores=$($_.NumberOfCores); threads=$($_.NumberOfLogicalProcessors); maxMHz=$($_.MaxClockSpeed)"}"#),
 ("GPU — karty i sterowniki",r#"Get-CimInstance Win32_VideoController|%{"$($_.Name); driver=$($_.DriverVersion); VRAM raportowany=$([math]::Round($_.AdapterRAM/1GB,2)) GB"}"#),
@@ -41,12 +48,12 @@ Kind::Hardware=>vec![
 ]};
 raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
 impl App{
-fn start(&mut self,k:Kind){let list=checks(k);let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
-fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases"))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
-fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;self.changes=default_changes();self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else{format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")};self.url=url.map(str::to_string);ud=true}}if ud{self.urx=None}}
+fn start(&mut self,k:Kind){let list=checks(k);self.active_kind=Some(k);if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
+fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
+fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=default_changes()}else{self.changes.clear()}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
-impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
+impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();if self.tab==3&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
 if !self.agreement_accepted {
  ui.heading("NEXUS OPTIMIZER — User Agreement");
  ui.label("Przeczytaj warunki przed pierwszym użyciem aplikacji.");
@@ -93,7 +100,7 @@ if ui.selectable_label(self.tab==5,"Profile").clicked(){self.tab=5}
 if self.tab==0 {
  if !self.changes.is_empty(){
   ui.heading("Wybierz zmiany do zastosowania");
-  ui.label("Zmiany standardowe są zaznaczone domyślnie. Rejestr i Wi-Fi wymagają ręcznego zaznaczenia.");
+  ui.label("Żadna pozycja nie jest zaznaczona domyślnie. To podgląd planu — aplikacja nie wykonuje jeszcze zmian.");
   ui.horizontal(|ui|{
    if ui.button("Select all").clicked(){for c in &mut self.changes{c.selected=true}}
    if ui.button("Unselect all").clicked(){for c in &mut self.changes{c.selected=false}}
@@ -115,8 +122,8 @@ if self.tab==0 {
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
   let needs_backup=self.changes.iter().any(|c|c.selected&&c.kind!=ChangeKind::Standard);
-  if ui.add_enabled(selected>0,egui::Button::new("Dalej — sprawdź wymagania kopii")).clicked(){
-   if needs_backup{self.backup_dialog=true}else{self.rollback_note="Wybrane zmiany nie wymagają kopii rejestru ani Wi-Fi. Silnik zastosowania zmian zostanie uruchomiony po wdrożeniu i przetestowaniu bezpiecznych procedur.".into();}
+  if ui.add_enabled(selected>0,egui::Button::new("Podgląd planu zmian")).clicked(){
+   self.rollback_note=if needs_backup{"Wybrano pozycje rejestru/Wi-Fi. To wydanie nie ma jeszcze aktywnego silnika zmian ani backupu — nic nie zostanie wykonane.".into()}else{"To wydanie pokazuje jedynie plan. Nie wykonuje zmian systemowych.".into()};
   }
  }
 }else if self.tab==1 {
@@ -132,7 +139,9 @@ if self.tab==0 {
  if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki ponownie")).clicked(){self.start(Kind::Drivers)}
 }else if self.tab==3 {
  ui.heading("Live Monitor");
- ui.label("Monitor CPU, GPU, RAM, temperatur, taktowania i dysków — w przygotowaniu.");
+ ui.label("Podgląd odświeża się automatycznie co 5 sekund. Odczyty zależą od danych udostępnianych przez Windows; temperatury i użycie GPU nie są raportowane, jeśli sterownik nie udostępnia wiarygodnego źródła.");
+ ui.label(if self.busy&&matches!(self.active_kind,Some(Kind::Monitor)){"Aktualizuję pomiary…"}else{"Monitor gotowy"});
+ if ui.button("Odśwież teraz").clicked()&&!self.busy{self.start(Kind::Monitor)}
 }else if self.tab==4 {
  ui.heading("Gaming Mode");
  ui.label("Profile gier i przełączanie wybranych ustawień z podsumowaniem oraz możliwością cofnięcia — w przygotowaniu.");
@@ -162,8 +171,13 @@ ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),e
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();a.updates();Ok(Box::new(a))}))}
 
+fn is_newer_version(latest:&str,current:&str)->bool{
+ fn parts(v:&str)->Option<(u64,u64,u64)>{let mut p=v.trim_start_matches('v').split('.');Some((p.next()?.parse().ok()?,p.next()?.parse().ok()?,p.next()?.split('-').next()?.parse().ok()?))}
+ match (parts(latest),parts(current)){(Some(a),Some(b))=>a>b,_=>false}
+}
+
 fn default_changes()->Vec<Change>{vec![
- Change{name:"Ograniczenie zbędnych efektów wizualnych".into(),description:"Propozycja ustawień interfejsu Windows; wymaga osobnego bezpiecznego handlera.".into(),kind:ChangeKind::Standard,selected:true},
+ Change{name:"Ograniczenie zbędnych efektów wizualnych".into(),description:"Propozycja ustawień interfejsu Windows; wymaga osobnego bezpiecznego handlera.".into(),kind:ChangeKind::Standard,selected:false},
  Change{name:"Optymalizacja autostartu".into(),description:"Przegląd aplikacji uruchamianych z systemem; użytkownik wybiera konkretne wpisy.".into(),kind:ChangeKind::Standard,selected:true},
  Change{name:"Ustawienia planu zasilania".into(),description:"Zmiana aktywnego planu zasilania po pokazaniu skutków i potwierdzeniu.".into(),kind:ChangeKind::Standard,selected:true},
  Change{name:"Optymalizacje rejestru Windows".into(),description:"Zmiany rejestru — domyślnie wyłączone, wymagają kopii zapasowej i możliwości przywrócenia.".into(),kind:ChangeKind::Registry,selected:false},
@@ -178,6 +192,6 @@ fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(
 fn save_agreement_acceptance()->std::io::Result<()>{
  let path=agreement_file();
  if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
- std::fs::write(path,"1.0\n")?;
+ std::fs::write(path,"1.1\n")?;
  Ok(())
 }
