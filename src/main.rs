@@ -384,6 +384,52 @@ try {
  }
 }
 
+fn previous_update_file()->std::path::PathBuf{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ base.join("NEXUS-OPTIMIZER").join("previous-update.txt")
+}
+fn load_previous_update()->Option<std::path::PathBuf>{
+ let path=std::fs::read_to_string(previous_update_file()).ok()?;let backup=std::path::PathBuf::from(path.trim());if backup.is_file(){Some(backup)}else{None}
+}
+fn schedule_self_update(source:&std::path::Path)->Result<(),String>{
+ if !source.is_file(){return Err("Nie znaleziono zweryfikowanego pliku aktualizacji.".into());}
+ let target=std::env::current_exe().map_err(|e|e.to_string())?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let backup=target.with_file_name(format!("nexus-optimizer.previous-{stamp}.exe"));
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let app_dir=base.join("NEXUS-OPTIMIZER");std::fs::create_dir_all(&app_dir).map_err(|e|e.to_string())?;
+ let previous=previous_update_file();
+ let script_path=source.parent().unwrap_or(&app_dir).join("apply-update.ps1");
+ let log=app_dir.join("update-install.log");
+ let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
+ let script=format!(r#"
+$ErrorActionPreference = 'Stop'
+$target = '{}'
+$newFile = '{}'
+$backup = '{}'
+$previousFile = '{}'
+$log = '{}'
+$pidToWait = {}
+while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 500 }}
+try {{
+  Copy-Item -LiteralPath $target -Destination $backup -Force
+  Copy-Item -LiteralPath $newFile -Destination $target -Force
+  if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nowy plik EXE nie pojawił się w lokalizacji programu.' }}
+  Set-Content -LiteralPath $previousFile -Value $backup -Encoding UTF8
+  Add-Content -LiteralPath $log -Value ('Aktualizacja zakończona: ' + (Get-Date))
+  Start-Process -FilePath $target
+}} catch {{
+  if (Test-Path -LiteralPath $backup) {{ Copy-Item -LiteralPath $backup -Destination $target -Force }}
+  Add-Content -LiteralPath $log -Value ('Błąd aktualizacji: ' + $_.Exception.Message)
+  try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się. Przywrócono poprzedni plik, jeśli kopia była dostępna. Szczegóły: ' + $_.Exception.Message),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
+  if (Test-Path -LiteralPath $target) {{ Start-Process -FilePath $target }}
+}}
+"#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
+ std::fs::write(&script_path,script).map_err(|e|e.to_string())?;
+ Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_path.to_string_lossy()]).spawn().map_err(|e|format!("Nie udało się uruchomić instalatora aktualizacji: {e}"))?;
+ Ok(())
+}
+
 fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<std::path::PathBuf,String>{
  if !asset_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/")||!checksum_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/"){return Err("Nieprawidłowe źródło aktualizacji.".into());}
  let client=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(180)).build().map_err(|e|e.to_string())?;
