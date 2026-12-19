@@ -260,6 +260,9 @@ try {
   New-Item -ItemType Directory -Force -Path $backup | Out-Null
   & pnputil.exe /export-driver * $backup | Out-String | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Eksport pakietów sterowników nie powiódł się (pnputil exit $LASTEXITCODE)." }
+  $exportedInf = Get-ChildItem -Path $backup -Filter '*.inf' -Recurse
+  if (-not $exportedInf -or $exportedInf.Count -eq 0) { throw 'Eksport nie zawiera plików INF; instalacja została przerwana.' }
+  'ok' | Set-Content -Encoding ASCII (Join-Path $backup 'driver-export.ok')
   $session = New-Object -ComObject Microsoft.Update.Session
   $searcher = $session.CreateUpdateSearcher()
   $search = $searcher.Search("IsInstalled=0 and Type='Driver'")
@@ -310,19 +313,10 @@ try {
  }
 }
 
-fn directory_contains_inf(path:&std::path::Path)->bool{
- let Ok(entries)=std::fs::read_dir(path) else{return false};
- for entry in entries.flatten(){
-  let p=entry.path();
-  if p.is_file()&&p.extension().map(|x|x.eq_ignore_ascii_case("inf")).unwrap_or(false){return true;}
-  if p.is_dir()&&directory_contains_inf(&p){return true;}
- }
- false
-}
 fn latest_driver_backup()->Option<std::path::PathBuf>{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  let root=base.join("NEXUS-OPTIMIZER").join("DriverBackups");
- let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("install-result.json").is_file()&&directory_contains_inf(&e.path())).collect::<Vec<_>>();
+ let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("install-result.json").is_file()&&e.path().join("driver-export.ok").is_file()).collect::<Vec<_>>();
  dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
 }
 fn restore_driver_packages()->String{
