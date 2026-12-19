@@ -79,8 +79,8 @@ fn poll(&mut self){
     Event::Done(r)=>{
      match self.active_kind{
       Some(Kind::Monitor)=>self.monitor_rows=r,
-      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);},
-      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);},
+      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
+      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;self.changes.clear();},
       Some(Kind::DriverUpdates)=>{self.driver_update_rows=r.clone();self.rows=r.clone();self.driver_updates_checked=true;self.driver_update_count=r.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();},
       None=>{}
@@ -694,13 +694,37 @@ fn is_newer_version(latest:&str,current:&str)->bool{
 }
 
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
- let mut out=Vec::new();
+ let mut out:Vec<Change>=Vec::new();
  for (name,detail) in rows {
+  let mut push=|n:&str,d:&str|{
+   if !out.iter().any(|c|c.name==n){out.push(Change{name:n.into(),description:d.into(),kind:ChangeKind::Standard,selected:false});}
+  };
   if name=="Defender i Windows Update" && (detail.contains("Defender: False")||detail.contains("realtime: False")) {
-   out.push(Change{name:"Sprawdź stan ochrony Microsoft Defender".into(),description:"Odczyt systemu wskazuje, że ochrona antywirusowa lub ochrona w czasie rzeczywistym może być wyłączona. Sprawdź ustawienia Zabezpieczeń Windows; NEXUS niczego nie włącza automatycznie.".into(),kind:ChangeKind::Standard,selected:false});
+   push("Sprawdź ochronę Microsoft Defender","Ochrona antywirusowa lub ochrona w czasie rzeczywistym może być wyłączona. Zweryfikuj stan w Zabezpieczeniach Windows.");
   }
   if name.contains("błędami sterowników") && !detail.contains("Nie wykryto") && !detail.contains("Brak danych") && !detail.trim().is_empty() {
-   out.push(Change{name:"Sprawdź urządzenia zgłaszające błędy".into(),description:"Windows zgłosił co najmniej jedno urządzenie z kodem problemu. Otwórz szczegóły w Driver Center i zweryfikuj urządzenie przed aktualizacją sterownika.".into(),kind:ChangeKind::Standard,selected:false});
+   push("Zdiagnozuj urządzenia z błędami","Windows zgłosił urządzenie z kodem problemu. Sprawdź jego nazwę i kod w Driver Center przed aktualizacją sterownika.");
+  }
+  if name=="Wolne miejsce na dyskach" {
+   for line in detail.lines(){
+    let l=line.to_lowercase();
+    let vals:Vec<f64>=l.split_whitespace().filter_map(|x|x.parse::<f64>().ok()).collect();
+    if vals.len()>=2 && (vals[0]<15.0 || (vals[1]>0.0 && vals[0]/vals[1]<0.10)){
+     push("Zwolnij miejsce na dysku","Co najmniej jeden dysk ma mniej niż 15 GB lub 10% wolnego miejsca. Przejrzyj pliki tymczasowe, kosz i duże pliki; nie usuwaj ręcznie plików systemowych.");
+     break;
+    }
+   }
+  }
+  if name=="Dyski fizyczne i stan" && (detail.contains("health=Unhealthy")||detail.contains("health=Warning")){
+   push("Sprawdź kondycję dysku","Windows zgłasza ostrzeżenie o stanie dysku. Zrób kopię ważnych danych i sprawdź dysk narzędziem producenta.");
+  }
+  if name=="Temperatury ACPI (jeśli dostępne)" && detail.lines().any(|line|{
+   line.split_whitespace().last().and_then(|v|v.trim_end_matches('C').parse::<f64>().ok()).map(|v|v>=85.0).unwrap_or(false)
+  }){
+   push("Zweryfikuj temperatury sprzętu","Odczyt ACPI wskazuje podwyższoną temperaturę. Potwierdź wynik niezależnym monitorem, ponieważ ACPI może podawać niedokładne wartości.");
+  }
+  if name=="Karty sieciowe" && detail.contains("Disconnected"){
+   push("Sprawdź nieaktywne karty sieciowe","Jedna z kart sieciowych jest rozłączona. Jeśli z niej korzystasz, sprawdź kabel, zasilanie i sterownik; NEXUS nie zmienia ustawień sieci automatycznie.");
   }
  }
  out
