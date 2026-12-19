@@ -28,6 +28,7 @@ Kind::System=>vec![
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
 ("Akceleracja myszy",r#"$m=Get-ItemProperty 'HKCU:\Control Panel\Mouse' -ErrorAction SilentlyContinue; "MouseSpeed=$($m.MouseSpeed); MouseThreshold1=$($m.MouseThreshold1); MouseThreshold2=$($m.MouseThreshold2)""#),
+("Opóźnienie menu Windows",r#"$m=Get-ItemProperty 'HKCU:\\Control Panel\\Desktop' -ErrorAction SilentlyContinue; "MenuShowDelay=$($m.MenuShowDelay)""#),
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
@@ -304,7 +305,7 @@ if self.tab==0 {
   if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
   if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
-  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Zwolnij miejsce na dysku")).count();
+  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Skróć opóźnienie menu Windows"|"Zwolnij miejsce na dysku")).count();
   let unsupported=selected>supported;
   if ui.add_enabled(supported>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane tweaki ({supported})"))).clicked(){self.apply_selected_dialog=true;}
   if selected>supported{ui.colored_label(egui::Color32::from_rgb(235,185,90),format!("{} zaznaczonych pozycji jest diagnostycznych lub wymaga ręcznego działania — zostaną pominięte.",selected-supported));}
@@ -402,7 +403,7 @@ if self.install_dialog{
 if self.apply_selected_dialog{
  egui::Window::new("Potwierdź zastosowanie wybranych tweaków").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS utworzy osobne kopie zapasowe, zastosuje zaznaczone automatycznie obsługiwane zmiany i sprawdzi każdą z nich. Jeśli kolejna zmiana się nie powiedzie, spróbuje cofnąć wcześniejsze. Pozostałe zaznaczone pozycje są tylko diagnostyczne i zostaną pominięte.");
-  for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Zwolnij miejsce na dysku")){ui.label(format!("• {}",c.name));}
+  for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Skróć opóźnienie menu Windows"|"Zwolnij miejsce na dysku")){ui.label(format!("• {}",c.name));}
   if self.changes.iter().any(|c|c.selected&&c.name=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Konserwacja usuwa tylko pliki z TEMP starsze niż 7 dni oraz czyści pamięć DNS. Usunięcia plików TEMP nie można cofnąć.");}
   ui.horizontal(|ui|{if ui.button("Utwórz kopie i zastosuj").clicked(){let names=self.changes.iter().filter(|c|c.selected).map(|c|c.name.clone()).collect::<Vec<_>>();self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.apply_selected_dialog=false;}if ui.button("Anuluj").clicked(){self.apply_selected_dialog=false;}});
  });
@@ -774,6 +775,7 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
    "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("registry".to_string(),p)),
    "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
    "Wyłącz akcelerację myszy"=>apply_mouse_precision().map(|p|("registry".to_string(),p)),
+   "Skróć opóźnienie menu Windows"=>apply_menu_delay().map(|p|("registry".to_string(),p)),
    "Zwolnij miejsce na dysku"=>continue,
    _=>continue
   };
@@ -825,6 +827,18 @@ fn verify_reg_string(key:&str,name:&str,value:&str)->Result<(),String>{
  let text=String::from_utf8_lossy(&out.stdout);
  let line=text.lines().find(|line|line.contains(name)).ok_or_else(||format!("Brak wartości {name}"))?;
  if line.split_whitespace().last()==Some(value){Ok(())}else{Err(format!("Wartość {name} nie ma oczekiwanej wartości {value}: {}",line.trim()))}
+}
+fn create_menu_delay_backup()->Result<std::path::PathBuf,String>{
+ let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();let dir=root.join(format!("menu-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
+ let key="HKCU\\Control Panel\\Desktop";let file="Desktop.reg";let path=dir.join(file);let p=path.to_string_lossy().to_string();reg_command(&["export",key,&p,"/y"])?;
+ if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err("Nie udało się zweryfikować kopii ustawień pulpitu".into());}
+ std::fs::write(dir.join("manifest.txt"),format!("NEXUS_REGISTRY_BACKUP_V1\\nEXISTS|{key}|{file}\\n")).map_err(|e|e.to_string())?;Ok(dir)
+}
+fn apply_menu_delay()->Result<std::path::PathBuf,String>{
+ let backup=create_menu_delay_backup()?;let key="HKCU\\Control Panel\\Desktop";
+ let result=(||->Result<(),String>{reg_command(&["add",key,"/v","MenuShowDelay","/t","REG_SZ","/d","100","/f"])?;verify_reg_string(key,"MenuShowDelay","100")})();
+ if let Err(e)=result{let rollback=restore_backup(&backup);return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"potwierdzone".to_string()}else{format!("NIEPOTWIERDZONE: {}",rollback.err().unwrap_or_default())}));}Ok(backup)
 }
 fn apply_mouse_precision()->Result<std::path::PathBuf,String>{
  let backup=create_mouse_backup()?;let key="HKCU\\Control Panel\\Mouse";
@@ -917,6 +931,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut should_add_gaming_mode=false;
  let mut should_add_power_plan=false;
  let mut should_add_mouse=false;
+ let mut should_add_menu_delay=false;
  let mut add=|name:&str,description:&str|{
   if !out.iter().any(|c|c.name==name){
    out.push(Change{name:name.into(),description:description.into(),kind:ChangeKind::Standard,selected:false});
@@ -963,6 +978,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    should_add_gaming_mode=true;
   }
   if name=="Akceleracja myszy" && (detail.contains("MouseSpeed=1")||detail.contains("MouseThreshold1=6")||detail.contains("MouseThreshold2=10")){should_add_mouse=true;}
+  if name=="Opóźnienie menu Windows" && detail.split("MenuShowDelay=").nth(1).and_then(|v|v.trim().parse::<u32>().ok()).map(|v|v>100).unwrap_or(false){should_add_menu_delay=true;}
   if name=="RAM i dostępna pamięć" {
    let free=detail.split("wolne:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
    let total=detail.split("RAM:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
@@ -977,6 +993,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   }
  }
  drop(add);
+ if should_add_menu_delay && !out.iter().any(|c|c.name=="Skróć opóźnienie menu Windows"){out.push(Change{name:"Skróć opóźnienie menu Windows".into(),description:"Ustawia MenuShowDelay na 100 ms dla bieżącego konta. To kosmetyczna zmiana responsywności interfejsu, nie zwiększa FPS. NEXUS zapisze kopię rejestru i zweryfikuje wartość; można ją cofnąć.".into(),kind:ChangeKind::Registry,selected:false});}
  if should_add_mouse && !out.iter().any(|c|c.name=="Wyłącz akcelerację myszy"){
   out.push(Change{name:"Wyłącz akcelerację myszy".into(),description:"Wyłącza systemową akcelerację wskaźnika dla bieżącego konta. Może zmienić odczucie sterowania myszą; nie zwiększa FPS. Zapisuje kopię rejestru i weryfikuje wartości.".into(),kind:ChangeKind::Standard,selected:false});
  }
