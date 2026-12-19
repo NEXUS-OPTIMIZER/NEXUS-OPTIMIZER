@@ -404,7 +404,6 @@ ui.horizontal_wrapped(|ui|{
 });
 ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
 ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}});
-ui.columns(2,|columns|{
  ui.columns(2,|columns|{
   for (visible_idx,(idx,item)) in filtered.iter().enumerate(){
    let col=visible_idx%2;
@@ -422,7 +421,6 @@ ui.columns(2,|columns|{
    });
   }
  });
-});
 });
 if let Some(index)=self.catalog_detail {
  if let Some(item)=items.get(index) {
