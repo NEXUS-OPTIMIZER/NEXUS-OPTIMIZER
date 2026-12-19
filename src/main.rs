@@ -327,7 +327,6 @@ fn latest_driver_backup()->Option<std::path::PathBuf>{
 }
 fn restore_driver_packages()->String{
  let Some(backup)=latest_driver_backup() else{return "Nie znaleziono eksportu pakietów sterowników.".into()};
- let _=backup.as_path();
  let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
  let script_path=backup.join("restore-drivers.ps1");let result_path=backup.join("restore-result.txt");
  let script=format!("$ErrorActionPreference='Stop'; $backup='{}'; $result='{}'; try {{$infs=Get-ChildItem -Path $backup -Filter '*.inf' -Recurse; if(-not $infs -or $infs.Count -eq 0){{throw 'Nie znaleziono plików INF w kopii.'}}; & pnputil.exe /add-driver (Join-Path $backup '*.inf') /subdirs /install | Out-String | Out-Null; if($LASTEXITCODE -ne 0){{throw \"pnputil zakończył się kodem $LASTEXITCODE\"}}; 'OK: Przywrócono pakiety sterowników. Restart może być wymagany.' | Set-Content -Encoding UTF8 $result}} catch {{($_.Exception.Message) | Set-Content -Encoding UTF8 $result; exit 1}}",q(&backup),q(&result_path));
