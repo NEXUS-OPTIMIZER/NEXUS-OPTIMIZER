@@ -4,13 +4,13 @@ use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor}
+#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network,Benchmark}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -35,6 +35,11 @@ Kind::Drivers=>vec![
 Kind::DriverUpdates=>vec![
 ("Dostępne aktualizacje sterowników — Windows Update",r#"$session=New-Object -ComObject Microsoft.Update.Session; $searcher=$session.CreateUpdateSearcher(); $result=$searcher.Search("IsInstalled=0 and Type='Driver'"); if($result.Updates.Count -gt 0){for($i=0;$i -lt $result.Updates.Count;$i++){$u=$result.Updates.Item($i); "Sterownik: $($u.Title); UpdateID: $($u.Identity.UpdateID); rewizja: $($u.Identity.RevisionNumber); pobrano: $($u.IsDownloaded)"}}else{'Windows Update nie zgłasza dostępnych aktualizacji sterowników'}"#)
 ],
+Kind::Gaming=>vec![("Uruchomione gry",r#"$names=@('cs2','csgo','valorant','FortniteClient-Win64-Shipping','GTA5','League of Legends','r5apex','Overwatch','RocketLeague','RobloxPlayerBeta','Minecraft.Windows','javaw'); $p=Get-Process -ErrorAction SilentlyContinue | Where-Object {$names -contains $_.ProcessName}; if($p){$p|Sort-Object ProcessName -Unique|ForEach-Object {"Gra/proces: $($_.ProcessName); PID: $($_.Id)"}}else{'Nie wykryto gry z listy rozpoznawanych procesów. Możesz nadal ręcznie włączyć profil Gaming.'}"#)],
+Kind::Privacy=>vec![("Ustawienia prywatności",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' -ErrorAction SilentlyContinue; $d=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack' -ErrorAction SilentlyContinue; "AdvertisingIdEnabled=$($a.Enabled); AllowTelemetry=$($d.AllowTelemetry)"; Get-Service DiagTrack -ErrorAction SilentlyContinue|%{"DiagTrack service: $($_.Status); start type: $($_.StartType)"}"#),("Uprawnienia aplikacji",r#"$base='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore'; foreach($name in 'location','microphone','webcam'){ $p=Join-Path $base $name; if(Test-Path $p){$v=Get-ItemProperty $p -ErrorAction SilentlyContinue; "$name default: $($v.Value)"}}"#)],
+Kind::Apps=>vec![("Zainstalowane aplikacje",r#"$paths=@('HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'); Get-ItemProperty $paths -ErrorAction SilentlyContinue|Where-Object DisplayName|Sort-Object DisplayName|Select-Object -First 100 DisplayName,DisplayVersion,Publisher|Format-Table -AutoSize|Out-String -Width 220"#),("Autostart użytkownika",r#"$p=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'); foreach($k in $p){if(Test-Path $k){Get-ItemProperty $k|Format-List|Out-String}}"#)],
+Kind::Network=>vec![("Stan kart sieciowych",r#"Get-NetAdapter -Physical -ErrorAction SilentlyContinue|Select-Object Name,Status,LinkSpeed,InterfaceDescription|Format-Table -AutoSize|Out-String"#),("Opóźnienie i utrata pakietów",r#"$g=(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue|Sort-Object RouteMetric|Select-Object -First 1).NextHop; if($g){"Brama: $g"; Test-Connection -ComputerName $g -Count 5 -ErrorAction SilentlyContinue|Measure-Object -Property ResponseTime -Average|%{"Średni ping do routera: $([math]::Round($_.Average,1)) ms"}}else{'Brama domyślna niedostępna'}; Test-Connection -ComputerName '1.1.1.1' -Count 5 -ErrorAction SilentlyContinue|Measure-Object -Property ResponseTime -Average|%{"Średni ping do internetu: $([math]::Round($_.Average,1)) ms"}"#)],
+Kind::Benchmark=>vec![("Test CPU jednowątkowy",r#"$sw=[Diagnostics.Stopwatch]::StartNew(); $x=0.0; for($i=1;$i -le 350000;$i++){$x += [math]::Sqrt($i)}; $sw.Stop(); "PowerShell CPU micro-test: $([math]::Round($sw.Elapsed.TotalMilliseconds,1)) ms; checksum=$([math]::Round($x,2)); porównuj tylko na tej samej wersji systemu i zasilania.""#)],
 Kind::Monitor=>vec![
 ("CPU load",r#"$c=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction SilentlyContinue; if($c){"Obciążenie CPU: $([math]::Round($c.PercentProcessorTime,1))%"}else{'Brak odczytu obciążenia CPU'}"#),
 ("RAM",r#"$o=Get-CimInstance Win32_OperatingSystem; $total=$o.TotalVisibleMemorySize; $free=$o.FreePhysicalMemory; $used=$total-$free; "RAM użyta: $([math]::Round($used/1MB,2)) GB / $([math]::Round($total/1MB,2)) GB ($([math]::Round(100*$used/$total,1))%); wolna: $([math]::Round($free/1MB,2)) GB""#),
@@ -82,6 +87,11 @@ fn poll(&mut self){
     Event::Done(r)=>{
      match self.active_kind{
       Some(Kind::Monitor)=>self.monitor_rows=r,
+      Some(Kind::Gaming)=>self.gaming_rows=r,
+      Some(Kind::Privacy)=>self.privacy_rows=r,
+      Some(Kind::Apps)=>self.app_rows=r,
+      Some(Kind::Network)=>self.network_rows=r,
+      Some(Kind::Benchmark)=>self.benchmark_rows=r,
       Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
       Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;self.changes.clear();},
@@ -181,14 +191,15 @@ if self.agreement_accepted{
    ui.label(egui::RichText::new(format!("GAMING EDITION  •  v{VERSION}")).small().color(egui::Color32::from_rgb(105,220,190)));
   });
   ui.add_space(14.0);ui.separator();
-  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka")];
-  for (tab,label) in items{
+  let items=if self.lang_en{[(0,"▣  System Scan"),(1,"▦  Hardware Scan"),(2,"✦  Recommendations"),(3,"↶  Recovery"),(4,"⚙  Driver Center"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profiles"),(8,"↻  Updates"),(9,"▦  Library"),(10,"◈  Hardware Intelligence"),(11,"🎮  Smart Gaming"),(12,"◉  Privacy Center"),(13,"▣  App Manager"),(14,"⌁  Network Optimizer"),(15,"▤  Storage Cleaner"),(16,"◴  Benchmark"),(17,"↶  Recovery Center")]}else{[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka"),(10,"◈  Hardware Intelligence"),(11,"🎮  Smart Gaming"),(12,"◉  Centrum prywatności"),(13,"▣  Menedżer aplikacji"),(14,"⌁  Optymalizacja sieci"),(15,"▤  Czyszczenie dysku"),(16,"◴  Benchmark"),(17,"↶  Centrum odzyskiwania")]};
+  egui::ScrollArea::vertical().max_height((ui.available_height()-95.0).max(160.0)).show(ui,|ui|{for (tab,label) in items{
    let selected=self.tab==tab;
    let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
    let text=egui::RichText::new(label).size(16.0).strong().color(if selected{egui::Color32::WHITE}else{egui::Color32::from_rgb(185,202,222)});
    if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill).rounding(egui::Rounding::same(13))).clicked(){self.tab=tab;}
    ui.add_space(4.0);
-  }
+  }});
+  ui.horizontal(|ui|{ui.label("Language / Język");if ui.button(if self.lang_en{"English ✓"}else{"Polski ✓"}).clicked(){self.lang_en=!self.lang_en;let _=save_language(self.lang_en);}});
   ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{
    ui.separator();ui.label(egui::RichText::new("NEXUS OPTIMIZER").strong().color(egui::Color32::from_rgb(65,205,245)));
    ui.small(format!("GAMING EDITION  •  v{VERSION}"));
@@ -454,6 +465,47 @@ if let Some(index)=self.catalog_detail {
    });
  }else{self.catalog_detail=None;}
 }
+}else if self.tab==10 {
+ ui.heading(if self.lang_en{"Hardware Intelligence"}else{"Hardware Intelligence"});
+ ui.label(if self.lang_en{"A clear overview of your CPU, GPU, memory, motherboard, storage and connected devices. The scan is read-only."}else{"Czytelny przegląd CPU, GPU, pamięci, płyty głównej, dysków i podłączonych urządzeń. Skan jest tylko do odczytu."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Scan hardware"}else{"Skanuj sprzęt"})).clicked(){self.start(Kind::Hardware);}
+ if !self.hardware_rows.is_empty(){ui.add_space(8.0);ui.columns(2,|cols|{for(i,(name,value))in self.hardware_rows.iter().enumerate(){cols[i%2].group(|ui|{ui.label(egui::RichText::new(name).strong().color(egui::Color32::from_rgb(72,211,247)));ui.label(egui::RichText::new(value).monospace());});}});}
+}else if self.tab==11 {
+ ui.heading(if self.lang_en{"Smart Gaming Mode"}else{"Smart Gaming Mode"});
+ ui.label(if self.lang_en{"Detects selected running games and gives you control over the Gaming profile. It never kills processes or changes settings without confirmation."}else{"Wykrywa wybrane uruchomione gry i daje kontrolę nad profilem Gaming. Nie zamyka procesów ani nie zmienia ustawień bez potwierdzenia."});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Detect running games"}else{"Wykryj uruchomione gry"})).clicked(){self.start(Kind::Gaming);}if ui.button(if self.lang_en{"Enable Gaming profile…"}else{"Włącz profil Gaming…"}).clicked(){self.gaming_dialog=true;}});
+ egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,30,48)).rounding(egui::Rounding::same(14)).inner_margin(egui::Margin::same(16)).show(ui,|ui|{ui.label(egui::RichText::new(if self.lang_en{"CURRENT PROFILE"}else{"AKTYWNY PROFIL"}).small().strong().color(egui::Color32::from_rgb(72,211,247)));ui.heading(&self.profile);ui.label(if self.lang_en{"Gaming profile only applies the existing reversible Game Mode settings. No guaranteed FPS increase."}else{"Profil Gaming stosuje istniejące, odwracalne ustawienia Game Mode. Nie gwarantuje wzrostu FPS."});});
+ if !self.gaming_rows.is_empty(){ui.heading(if self.lang_en{"Detection results"}else{"Wyniki wykrywania"});for(n,d)in &self.gaming_rows{ui.group(|ui|{ui.label(egui::RichText::new(n).strong());ui.label(egui::RichText::new(d).monospace());});}}
+}else if self.tab==12 {
+ ui.heading(if self.lang_en{"Privacy Center"}else{"Centrum prywatności"});
+ ui.label(if self.lang_en{"Read-only audit of selected per-user privacy settings. Review each setting before changing it in Windows. Core security services are never disabled."}else{"Odczytowy przegląd wybranych ustawień prywatności bieżącego użytkownika. Przed zmianą sprawdź każde ustawienie w Windows. Usługi zabezpieczeń nie są wyłączane."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Audit privacy settings"}else{"Sprawdź ustawienia prywatności"})).clicked(){self.start(Kind::Privacy);}
+ if !self.privacy_rows.is_empty(){for(n,d)in &self.privacy_rows{ui.group(|ui|{ui.label(egui::RichText::new(n).strong());ui.label(egui::RichText::new(d).monospace());});}}
+ if ui.button(if self.lang_en{"Open Windows privacy settings"}else{"Otwórz ustawienia prywatności Windows"}).clicked(){let _=open_url("ms-settings:privacy");}
+}else if self.tab==13 {
+ ui.heading(if self.lang_en{"App Manager"}else{"Menedżer aplikacji"});
+ ui.label(if self.lang_en{"Inventory installed desktop apps and review your current-user startup entries. Uninstall actions are intentionally not automated."}else{"Przeglądaj zainstalowane aplikacje i wpisy autostartu bieżącego użytkownika. Odinstalowanie nie jest wykonywane automatycznie."});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Scan installed apps"}else{"Skanuj zainstalowane aplikacje"})).clicked(){self.start(Kind::Apps);}if ui.button(if self.lang_en{"Manage startup…"}else{"Zarządzaj autostartem…"}).clicked(){match list_user_startup(){Ok(e)=>{self.startup_selected=vec![false;e.len()];self.startup_entries=e;self.startup_dialog=true;self.startup_status.clear();},Err(e)=>self.startup_status=format!("Startup scan failed: {e}")}}});
+ if !self.app_rows.is_empty(){for(n,d)in &self.app_rows{ui.group(|ui|{ui.label(egui::RichText::new(n).strong());ui.label(egui::RichText::new(d).monospace());});}}
+}else if self.tab==14 {
+ ui.heading(if self.lang_en{"Network Optimizer"}else{"Optymalizacja sieci"});
+ ui.label(if self.lang_en{"Read-only checks for network adapters and basic latency. Results vary with router load, Wi-Fi quality and internet routing."}else{"Odczytowe testy kart sieciowych i podstawowych opóźnień. Wyniki zależą od obciążenia routera, jakości Wi-Fi i trasy internetowej."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Run network checks"}else{"Uruchom testy sieci"})).clicked(){self.start(Kind::Network);}
+ if !self.network_rows.is_empty(){for(n,d)in &self.network_rows{ui.group(|ui|{ui.label(egui::RichText::new(n).strong());ui.label(egui::RichText::new(d).monospace());});}}
+}else if self.tab==15 {
+ ui.heading(if self.lang_en{"Storage Cleaner"}else{"Czyszczenie dysku"});
+ ui.label(if self.lang_en{"Safe maintenance removes only user TEMP files older than seven days and flushes DNS. Deleted files cannot be restored."}else{"Bezpieczna konserwacja usuwa tylko pliki TEMP użytkownika starsze niż siedem dni i czyści DNS. Usuniętych plików nie można przywrócić."});
+ if ui.button(if self.lang_en{"Review and run maintenance…"}else{"Sprawdź i uruchom konserwację…"}).clicked(){self.maintenance_dialog=true;}
+ if !self.maintenance_status.is_empty(){ui.label(&self.maintenance_status);}
+}else if self.tab==16 {
+ ui.heading(if self.lang_en{"Benchmark Center"}else{"Centrum benchmarków"});
+ ui.label(if self.lang_en{"Runs a small CPU micro-test, not an in-game FPS benchmark. Compare only on the same PC under similar power and background-load conditions."}else{"Uruchamia krótki test CPU, a nie benchmark FPS w grze. Porównuj wyniki tylko na tym samym komputerze, przy podobnym zasilaniu i obciążeniu w tle."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Run CPU micro-test"}else{"Uruchom test CPU"})).clicked(){self.start(Kind::Benchmark);}
+ if !self.benchmark_rows.is_empty(){for(n,d)in &self.benchmark_rows{ui.group(|ui|{ui.label(egui::RichText::new(n).strong());ui.label(egui::RichText::new(d).monospace());});}}
+}else if self.tab==17 {
+ ui.heading(if self.lang_en{"Recovery Center"}else{"Centrum odzyskiwania"});
+ ui.label(if self.lang_en{"Restore backed-up settings and driver packages. A registry backup is not a full system image."}else{"Przywracaj zapisane ustawienia i pakiety sterowników. Kopia rejestru nie jest pełnym obrazem systemu."});
+ if ui.button(if self.lang_en{"Open Recovery / Rollback"}else{"Otwórz Rollback"}).clicked(){self.tab=3;}
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
  ui.label("Sprawdzanie wydań w GitHub. Plik aktualizacji jest pobierany i weryfikowany sumą SHA-256; instalacja wymaga Twojego potwierdzenia.");
@@ -901,6 +953,10 @@ fn format_driver_install_result(raw:&str)->String{
   _=>raw.to_string()
  }
 }
+
+fn language_file()->std::path::PathBuf{let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);base.join("NEXUS-OPTIMIZER").join("language.txt")}
+fn load_language()->bool{std::fs::read_to_string(language_file()).ok().map(|s|s.trim()=="en").unwrap_or(false)}
+fn save_language(english:bool)->std::io::Result<()>{let path=language_file();if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}std::fs::write(path,if english{"en"}else{"pl"})}
 
 fn profile_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);

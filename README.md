@@ -2,12 +2,15 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.16
+## Aktualny stan projektu — v0.3.19
 
 - Biblioteka ma czytelny układ kafelków w dwóch kolumnach, osobne przyciski zaznaczania wszystkich obsługiwanych pozycji i zaznaczania rzeczywistych automatycznych zmian. Kafelek „Zobacz więcej” wyświetla opis działania automatu, informację o diagnostyce tylko do odczytu albo instrukcję ręczną krok po kroku.
 - Widok biblioteki ukrywa duży nagłówek pulpitu, aby przeznaczyć więcej miejsca na listę narzędzi.
 
 - Osobny skan systemu i sprzętu.
+
+- Nowe ekrany Intelligence: Hardware Intelligence (karty podzespołów), Smart Gaming Mode (wykrywanie wybranych procesów gier bez ich zamykania i bez automatycznych zmian), Privacy Center (odczyt wybranych ustawień), App Manager (inwentaryzacja aplikacji i autostart), Network Optimizer (podstawowe testy łączności), Storage Cleaner (bezpieczna konserwacja), Benchmark Center (krótki test CPU, nie pomiar FPS w grach) oraz Recovery Center (skrót do rollbacku).
+- Nawigacja ma przewijany panel i przełącznik języka Polski/English; wybór języka jest zapisywany lokalnie. Angielski obejmuje nowe ekrany i nawigację w tym wydaniu; część starszych widoków, katalogu oraz komunikatów diagnostycznych nadal może wyświetlać tekst po polsku.
 - Biblioteka 170 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
 - Biblioteka udostępnia 80 skryptów diagnostycznych tylko do odczytu, w tym SFC, DISM ScanHealth, testy dysków i sieci, logi błędów, Windows Update, procesy CPU/RAM/GPU, usługi, autostart, Game DVR, Wi-Fi, sterowniki, SmartScreen, prywatność, audio i monitory. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
