@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -27,6 +27,7 @@ Kind::System=>vec![
 ],
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
+("Akceleracja myszy",r#"$m=Get-ItemProperty HKCU:\Control Panel\Mouse -ErrorAction SilentlyContinue; "MouseSpeed=$($m.MouseSpeed); MouseThreshold1=$($m.MouseThreshold1); MouseThreshold2=$($m.MouseThreshold2)""#),
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
@@ -301,11 +302,13 @@ if self.tab==0 {
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
   if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
-  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności")).count();
+  if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
+  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")).count();
   let unsupported=selected>supported;
   if ui.add_enabled(supported==1&&!unsupported&&!self.busy&&!self.installing,egui::Button::new("Zastosuj wybrane zmiany")).clicked(){
    if self.changes.iter().any(|c|c.selected&&c.name=="Włącz Gaming Mode"){self.gaming_dialog=true;}
    else if self.changes.iter().any(|c|c.selected&&c.name=="Włącz plan wysokiej wydajności"){self.power_dialog=true;}
+   else if self.changes.iter().any(|c|c.selected&&c.name=="Wyłącz akcelerację myszy"){self.mouse_dialog=true;}
   }
   if selected>0&&unsupported{
    ui.colored_label(egui::Color32::from_rgb(235,185,90),"Część zaznaczonych zaleceń jest diagnostyczna lub wymaga ręcznego działania. Można zastosować tylko obsługiwane akcje automatyczne.");
@@ -402,6 +405,12 @@ if self.maintenance_dialog{
  egui::Window::new("Potwierdź bezpieczną konserwację").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS wyczyści stare pliki z głównego folderu TEMP użytkownika (starsze niż 7 dni; pliki używane zostaną pominięte) i odświeży pamięć DNS. Nie usuwa dokumentów, pobranych plików ani zawartości Kosza.");
   ui.horizontal(|ui|{if ui.button("Uruchom konserwację").clicked(){self.maintenance_status=run_safe_maintenance();self.maintenance_dialog=false;}if ui.button("Anuluj").clicked(){self.maintenance_dialog=false;}});
+ });
+}
+if self.mouse_dialog{
+ egui::Window::new("Potwierdź ustawienia myszy").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS zapisze kopię klucza myszy, ustawi MouseSpeed, MouseThreshold1 i MouseThreshold2 na 0, a następnie zweryfikuje wartości. Zmieni to sposób odczuwania ruchu myszy. Możesz cofnąć zmianę w zakładce Rollback.");
+  ui.horizontal(|ui|{if ui.button("Zapisz kopię i wyłącz akcelerację").clicked(){self.mouse_status=match apply_mouse_precision(){Ok(p)=>format!("Akceleracja myszy wyłączona i zweryfikowana. Kopia: {}",p.display()),Err(e)=>format!("Nie udało się zmienić ustawień myszy: {e}")};self.mouse_dialog=false;}if ui.button("Anuluj").clicked(){self.mouse_dialog=false;}});
  });
 }
 if self.power_dialog{
@@ -738,6 +747,30 @@ fn verify_reg_dword(key:&str,name:&str,value:u32)->Result<(),String>{
  let expected=format!("0x{value:x}");
  if text.contains("reg_dword")&&text.split_whitespace().last()==Some(expected.as_str()){Ok(())}else{Err(format!("Wartość {name} ma nieoczekiwany stan: {}",text.trim()))}
 }
+fn create_mouse_backup()->Result<std::path::PathBuf,String>{
+ let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let dir=root.join(format!("mouse-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
+ let key="HKCU\\Control Panel\\Mouse";let file="Mouse.reg";let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
+ if registry_key_exists(key)?{let path=dir.join(file);let p=path.to_string_lossy().to_string();reg_command(&["export",key,&p,"/y"])?;if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err("Nie udało się zweryfikować kopii ustawień myszy".into());}manifest.push_str(&format!("EXISTS|{key}|{file}\n"));}else{return Err("Klucz ustawień myszy nie istnieje — przerwano bez zmian".into());}
+ std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;Ok(dir)
+}
+fn verify_reg_string(key:&str,name:&str,value:&str)->Result<(),String>{
+ let out=Command::new("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|e.to_string())?;
+ if !out.status.success(){return Err(format!("Nie można odczytać wartości {name}"));}
+ let text=String::from_utf8_lossy(&out.stdout);
+ let line=text.lines().find(|line|line.contains(name)).ok_or_else(||format!("Brak wartości {name}"))?;
+ if line.split_whitespace().last()==Some(value){Ok(())}else{Err(format!("Wartość {name} nie ma oczekiwanej wartości {value}: {}",line.trim()))}
+}
+fn apply_mouse_precision()->Result<std::path::PathBuf,String>{
+ let backup=create_mouse_backup()?;let key="HKCU\\Control Panel\\Mouse";
+ let result=(||->Result<(),String>{
+  for name in ["MouseSpeed","MouseThreshold1","MouseThreshold2"]{reg_command(&["add",key,"/v",name,"/t","REG_SZ","/d","0","/f"])?;verify_reg_string(key,name,"0")?;}
+  Ok(())
+ })();
+ if let Err(e)=result{let rollback=restore_backup(&backup);return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"potwierdzone".to_string()}else{format!("NIEPOTWIERDZONE ({})",rollback.err().unwrap_or_else(||"błąd".into()))}));}
+ Ok(backup)
+}
 fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
  let backup=create_gaming_backup()?;
  let changes=[
@@ -819,6 +852,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
  let mut should_add_gaming_mode=false;
  let mut should_add_power_plan=false;
+ let mut should_add_mouse=false;
  let mut add=|name:&str,description:&str|{
   if !out.iter().any(|c|c.name==name){
    out.push(Change{name:name.into(),description:description.into(),kind:ChangeKind::Standard,selected:false});
@@ -864,6 +898,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
    should_add_gaming_mode=true;
   }
+  if name=="Akceleracja myszy" && (detail.contains("MouseSpeed=1")||detail.contains("MouseThreshold1=6")||detail.contains("MouseThreshold2=10")){should_add_mouse=true;}
   if name=="RAM i dostępna pamięć" {
    let free=detail.split("wolne:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
    let total=detail.split("RAM:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
@@ -878,6 +913,9 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   }
  }
  drop(add);
+ if should_add_mouse && !out.iter().any(|c|c.name=="Wyłącz akcelerację myszy"){
+  out.push(Change{name:"Wyłącz akcelerację myszy".into(),description:"Wyłącza systemową akcelerację wskaźnika dla bieżącego konta. Może zmienić odczucie sterowania myszą; nie zwiększa FPS. Zapisuje kopię rejestru i weryfikuje wartości.".into(),kind:ChangeKind::Standard,selected:false});
+ }
  if should_add_power_plan && !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){
   out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Automatyczna, odwracalna akcja: zapisze GUID aktualnego planu, przełączy Windows na Wysoka wydajność i sprawdzi aktywny GUID. Może zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.".into(),kind:ChangeKind::Standard,selected:false});
  }
