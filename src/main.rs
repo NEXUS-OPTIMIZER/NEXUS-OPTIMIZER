@@ -80,8 +80,8 @@ fn poll(&mut self){
     Event::Done(r)=>{
      match self.active_kind{
       Some(Kind::Monitor)=>self.monitor_rows=r,
-      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.changes.push(Change{name:"Włącz Gaming Mode".into(),description:"Opcjonalna akcja: zastosuje ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});self.tab=2;},
-      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.changes.push(Change{name:"Włącz Gaming Mode".into(),description:"Opcjonalna akcja: zastosuje ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});self.tab=2;},
+      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
+      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;self.changes.clear();},
       Some(Kind::DriverUpdates)=>{self.driver_update_rows=r.clone();self.rows=r.clone();self.driver_updates_checked=true;self.driver_update_count=r.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();},
       None=>{}
@@ -696,10 +696,10 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
  let manifest=std::fs::read_to_string(dir.join("manifest.txt")).map_err(|e|format!("Brak manifestu kopii: {e}"))?;
  if !manifest.starts_with("NEXUS_REGISTRY_BACKUP_V1"){return Err("Nieznany format kopii zapasowej".into());}
  for line in manifest.lines().skip(1){
-  let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{continue;}
+  let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{return Err("Nieprawidłowy wpis w manifeście kopii".into());}
   match p[0]{
-   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
-   "ABSENT"=>{if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}},
+   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;if !registry_key_exists(p[1])?{return Err(format!("Weryfikacja przywrócenia nie powiodła się dla {}",p[1]));}},
+   "ABSENT"=>{if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}if registry_key_exists(p[1])?{return Err(format!("Klucz {} nadal istnieje po przywracaniu",p[1]));}},
    _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
   }
  }
@@ -715,6 +715,13 @@ fn run_safe_maintenance()->String{
  format!("Konserwacja zakończona. Usunięte stare pliki TEMP: {removed}; pominięte/zablokowane: {skipped}; błędy odczytu TEMP: {errors}. {dns_note}.")
 }
 
+fn verify_reg_dword(key:&str,name:&str,value:u32)->Result<(),String>{
+ let out=Command::new("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|format!("Nie można zweryfikować {name}: {e}"))?;
+ if !out.status.success(){return Err(format!("Brak wartości {name} po zmianie"));}
+ let text=String::from_utf8_lossy(&out.stdout).to_lowercase();
+ let expected=format!("0x{value:x}");
+ if text.contains("reg_dword")&&text.contains(&expected){Ok(())}else{Err(format!("Wartość {name} ma nieoczekiwany stan: {}",text.trim()))}
+}
 fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
  let backup=create_gaming_backup()?;
  let changes=[
@@ -722,7 +729,17 @@ fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
   ["add","HKCU\\Software\\Microsoft\\GameBar","/v","AllowAutoGameMode","/t","REG_DWORD","/d","1","/f"],
   ["add","HKCU\\System\\GameConfigStore","/v","GameDVR_Enabled","/t","REG_DWORD","/d","0","/f"]
  ];
- for args in changes{if let Err(e)=reg_command(&args){let rollback=restore_backup(&backup);return Err(format!("{e}. Próba cofnięcia: {}",if rollback.is_ok(){"powiodła się"}else{"nie powiodła się — sprawdź zakładkę Rollback"}));}}
+ let result=(||->Result<(),String>{
+  for args in changes{reg_command(&args)?;}
+  verify_reg_dword("HKCU\\Software\\Microsoft\\GameBar","AutoGameModeEnabled",1)?;
+  verify_reg_dword("HKCU\\Software\\Microsoft\\GameBar","AllowAutoGameMode",1)?;
+  verify_reg_dword("HKCU\\System\\GameConfigStore","GameDVR_Enabled",0)?;
+  Ok(())
+ })();
+ if let Err(e)=result{
+  let rollback=restore_backup(&backup);
+  return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"przywrócenie wykonane i sprawdzone"}else{format!("NIEPOTWIERDZONE ({}) — użyj zakładki Rollback",rollback.err().unwrap_or_else(||"błąd".into()))}));
+ }
  Ok(backup)
 }
 fn restore_latest_backup()->Result<std::path::PathBuf,String>{
@@ -789,7 +806,9 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    add("Sprawdź profil zasilania","Aktywny jest plan zrównoważony. Możesz porównać go z profilem wysokiej wydajności podczas grania, ale uwzględnij wyższy pobór energii i temperatury. Nie wymuszaj go stale bez potrzeby.");
   }
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
-   add("Skonfiguruj tryb gry Windows","Wykryto ustawienia Game DVR lub automatycznego Game Mode, które warto przejrzeć. Porównaj zachowanie nagrywania i trybu gry; nie wyłączaj funkcji, z których korzystasz.");
+   if !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
+    out.push(Change{name:"Włącz Gaming Mode".into(),description:"Automatyczna akcja: włączy Windows Game Mode i wyłączy Game DVR dla bieżącego konta. NEXUS zapisze kopię rejestru, zastosuje zmiany i odczyta każdą wartość kontrolnie. Game DVR może odpowiadać za nagrywanie w tle.".into(),kind:ChangeKind::Registry,selected:false});
+   }
   }
   if name=="RAM i dostępna pamięć" {
    let free=detail.split("wolne:").nth(1).and_then(|v|v.trim().split_whitespace().next()).and_then(|v|v.parse::<f64>().ok());
