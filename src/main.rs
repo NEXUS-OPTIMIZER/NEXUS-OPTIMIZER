@@ -689,7 +689,7 @@ if self.restore_dialog{
  let gaming_only=self.restore_gaming_only;
  egui::Window::new(if gaming_only{"Przywróć Gaming Mode"}else{"Przywróć ostatnią kopię rejestru"}).collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label(if gaming_only{"Przywrócone zostaną klucze GameBar i GameConfigStore z najnowszej kopii Gaming Mode."}else{"Przywrócone zostaną klucze rejestru zapisane w najnowszej kopii NEXUS. Bieżące wartości tych kluczy zostaną zastąpione."});
-  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){let result=if gaming_only{restore_latest_gaming_backup()}else{restore_latest_backup()};self.rollback_note=match result{Ok(p)=>{if gaming_only{self.profile="Balanced".into();let _=save_profile(&self.profile);}format!("Przywrócono kopię: {}",p.display())},Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
+  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){let result=if gaming_only{restore_latest_gaming_backup()}else{restore_latest_backup()};self.rollback_note=match result{Ok(p)=>{let restored_gaming=gaming_only||p.file_name().map(|n|n.to_string_lossy().starts_with("gaming-")).unwrap_or(false);if restored_gaming{self.profile="Balanced".into();let _=save_profile(&self.profile);}format!("Przywrócono kopię: {}",p.display())},Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
  });
 }
 if self.backup_dialog{
@@ -713,7 +713,7 @@ if self.backup_dialog{
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{hidden_command("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
- use super::{catalog_action,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan};
+ use super::{backup_manifest_entry_allowed,catalog_action,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan,startup_path_allowed};
  #[test] fn catalog_exposes_only_real_implemented_actions(){
   assert_eq!(catalog_action("Włącz Windows Game Mode"),Some("Włącz Gaming Mode"));
   assert_eq!(catalog_action("Punkt przywracania przed większymi zmianami"),Some("Utwórz punkt przywracania"));
@@ -810,6 +810,19 @@ mod tests{
    let expected=format!("DIAG: {title}");
    assert!(catalog_action(title).map(|a|a==expected).unwrap_or(false),"{title}");
   }
+ }
+ #[test] fn startup_restore_accepts_only_current_user_run_keys(){
+  assert!(startup_path_allowed("HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"));
+  assert!(startup_path_allowed("HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce"));
+  assert!(!startup_path_allowed("HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer"));
+ }
+ #[test] fn registry_backup_manifest_is_allowlisted(){
+  assert!(backup_manifest_entry_allowed("EXISTS","HKCU\\Software\\Microsoft\\GameBar","GameBar.reg"));
+  assert!(backup_manifest_entry_allowed("EXISTS","HKCU\\Control Panel\\Mouse","Mouse.reg"));
+  assert!(backup_manifest_entry_allowed("ABSENT","HKCU\\System\\GameConfigStore","-"));
+  assert!(!backup_manifest_entry_allowed("EXISTS","HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run","Run.reg"));
+  assert!(!backup_manifest_entry_allowed("EXISTS","HKCU\\Software\\Microsoft\\GameBar","..\\evil.reg"));
+  assert!(!backup_manifest_entry_allowed("ABSENT","HKCU\\Control Panel\\Mouse","-"));
  }
  #[test] fn version_comparison_handles_release_tags(){assert!(is_newer_version("v0.2.0","0.1.9"));assert!(!is_newer_version("v0.1.0","0.1.0"));assert!(!is_newer_version("v0.1.0","0.2.0"));}
  #[test] fn driver_install_result_reports_reboot_requirement(){
@@ -1135,17 +1148,45 @@ fn create_gaming_backup()->Result<std::path::PathBuf,String>{
  std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;
  Ok(dir)
 }
+fn backup_manifest_entry_allowed(kind:&str,key:&str,file:&str)->bool{
+ matches!((kind,key,file),
+  ("EXISTS","HKCU\\Software\\Microsoft\\GameBar","GameBar.reg")|
+  ("EXISTS","HKCU\\System\\GameConfigStore","GameConfigStore.reg")|
+  ("EXISTS","HKCU\\Control Panel\\Mouse","Mouse.reg")|
+  ("EXISTS","HKCU\\Control Panel\\Desktop","Desktop.reg")|
+  ("ABSENT","HKCU\\Software\\Microsoft\\GameBar","-")|
+  ("ABSENT","HKCU\\System\\GameConfigStore","-"))
+}
 fn restore_backup(dir:&std::path::Path)->Result<(),String>{
  let manifest=std::fs::read_to_string(dir.join("manifest.txt")).map_err(|e|format!("Brak manifestu kopii: {e}"))?;
- if !manifest.starts_with("NEXUS_REGISTRY_BACKUP_V1"){return Err("Nieznany format kopii zapasowej".into());}
- for line in manifest.lines().skip(1){
-  let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{return Err("Nieprawidłowy wpis w manifeście kopii".into());}
+ let mut lines=manifest.lines();
+ if lines.next()!=Some("NEXUS_REGISTRY_BACKUP_V1"){return Err("Nieznany format kopii zapasowej".into());}
+ let root=dir.canonicalize().map_err(|e|format!("Nie można zweryfikować katalogu kopii: {e}"))?;
+ let mut restored=0usize;
+ for line in lines{
+  if line.trim().is_empty(){continue;}
+  let p=line.split('|').collect::<Vec<_>>();
+  if p.len()!=3||!backup_manifest_entry_allowed(p[0],p[1],p[2]){return Err("Odrzucono nieprawidłowy lub nieobsługiwany wpis manifestu kopii.".into());}
   match p[0]{
-   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;if !registry_key_exists(p[1])?{return Err(format!("Weryfikacja przywrócenia nie powiodła się dla {}",p[1]));}},
-   "ABSENT"=>{if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}if registry_key_exists(p[1])?{return Err(format!("Klucz {} nadal istnieje po przywracaniu",p[1]));}},
+   "EXISTS"=>{
+    let path=dir.join(p[2]).canonicalize().map_err(|e|format!("Brak lub nieprawidłowy plik kopii {}: {e}",p[2]))?;
+    if !path.starts_with(&root){return Err("Plik kopii wskazuje poza katalog NEXUS.".into());}
+    let metadata=std::fs::metadata(&path).map_err(|e|e.to_string())?;
+    if !metadata.is_file()||metadata.len()<20{return Err(format!("Plik kopii {} jest pusty lub nieprawidłowy.",p[2]));}
+    if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}
+    let path_string=path.to_string_lossy().to_string();
+    reg_command(&["import",&path_string])?;
+    if !registry_key_exists(p[1])?{return Err(format!("Weryfikacja przywrócenia nie powiodła się dla {}",p[1]));}
+   },
+   "ABSENT"=>{
+    if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}
+    if registry_key_exists(p[1])?{return Err(format!("Klucz {} nadal istnieje po przywracaniu",p[1]));}
+   },
    _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
   }
+  restored+=1;
  }
+ if restored==0{return Err("Manifest kopii nie zawiera żadnych wpisów do przywrócenia.".into());}
  Ok(())
 }
 fn list_user_startup()->Result<Vec<(String,String,String,String)>,String>{
@@ -1163,9 +1204,12 @@ fn disable_startup(entries:&[(String,String,String,String)],selected:&[bool])->R
  for (name,path,_,_) in chosen{let key=path.replace("HKCU:\\","HKCU\\");let o=hidden_command("reg.exe").args(["delete",&key,"/v",&name,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){let _=restore_startup(&dir);return Err(format!("Nie udało się wyłączyć {name}: {}",String::from_utf8_lossy(&o.stderr)));}let v=hidden_command("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if v.status.success(){let _=restore_startup(&dir);return Err(format!("Nie potwierdzono wyłączenia {name}"));}}
  Ok(dir)
 }
+fn startup_path_allowed(path:&str)->bool{
+ matches!(path,"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"|"HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce")
+}
 fn restore_startup(dir:&std::path::Path)->Result<(),String>{
  let b=std::fs::read(dir.join("startup.json")).map_err(|e|e.to_string())?;let entries:Vec<(String,String,String,String)>=serde_json::from_slice(&b).map_err(|e|e.to_string())?;
- for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}verify_startup_entry(&name,&path,&kind,&value)?;}
+ for (name,path,kind,value) in entries{if !startup_path_allowed(&path){return Err(format!("Odrzucono niezatwierdzoną ścieżkę autostartu: {path}"));}if name.trim().is_empty(){return Err("Nazwa wpisu autostartu jest pusta".into());}let key=path.replace("HKCU:\","HKCU\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}verify_startup_entry(&name,&path,&kind,&value)?;}
  Ok(())
 }
 fn verify_startup_entry(name:&str,path:&str,kind:&str,value:&str)->Result<(),String>{
@@ -1494,7 +1538,7 @@ fn update_defender_signatures()->Result<String,String>{
 
 fn preview_safe_maintenance(english:bool)->String{
  let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from)else{
-  return if english{"Preview unavailable: TEMP environment variable is missing."}else{"Podgląd niedostępny: brak zmiennej TEMP.".into()};
+  return if english{"Preview unavailable: TEMP environment variable is missing.".into()}else{"Podgląd niedostępny: brak zmiennej TEMP.".into()};
  };
  let entries=match std::fs::read_dir(&temp){
   Ok(entries)=>entries,

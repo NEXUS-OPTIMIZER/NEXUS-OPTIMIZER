@@ -2,7 +2,7 @@
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.36
+## Stan projektu — v0.3.37
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
@@ -22,7 +22,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 - Driver Center odczytuje urządzenia i pakiety Driver Store. Wynik instalacji rozróżnia sukces, sukces z błędami, częściowe niepowodzenie i przerwanie dla każdej pozycji osobno.
 - Aktualizacje sterowników są wyszukiwane i instalowane przez Windows Update wyłącznie po osobnej zgodzie.
 - Przed instalacją NEXUS próbuje utworzyć punkt przywracania Windows i eksportuje obecne pakiety sterowników. Gdy wymagane kopie nie powstaną, instalacja zostaje przerwana.
-- Rollback obsługuje kopie rejestru, planu zasilania, ustawień myszy i autostartu oraz eksport pakietów sterowników. Przywracanie Gaming Mode wybiera wyłącznie kopię Gaming Mode, a ogólny Rollback pozostaje osobną operacją. Aktualizator EXE porównuje SHA-256 po podmianie i weryfikuje sumę przywróconej wersji przed jej uruchomieniem. Zakres przywracania zależy od wykonanej operacji; kopia rejestru ani eksport sterowników nie są pełnym obrazem systemu.
+- Rollback obsługuje kopie rejestru, planu zasilania, ustawień myszy i autostartu oraz eksport pakietów sterowników. Odtwarzanie rejestru akceptuje tylko znane klucze i pliki kopii NEXUS; ścieżki z zewnątrz katalogu kopii są odrzucane. Przywracanie autostartu ograniczono do Run/RunOnce bieżącego użytkownika. Przywracanie Gaming Mode wybiera wyłącznie kopię Gaming Mode, a ogólny Rollback pozostaje osobną operacją. Aktualizator EXE porównuje SHA-256 po podmianie i weryfikuje sumę przywróconej wersji przed jej uruchomieniem. Zakres przywracania zależy od wykonanej operacji; kopia rejestru ani eksport sterowników nie są pełnym obrazem systemu.
 
 ### Performance Overlay
 - Przezroczyste okno always-on-top.
