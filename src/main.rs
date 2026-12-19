@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -169,7 +169,10 @@ if self.tab==0 {
  ui.small("Zmiana dotyczy wyłącznie bieżącego użytkownika Windows. Może wymagać ponownego uruchomienia gry lub komputera.");
 }else if self.tab==5 {
  ui.heading("Profile użytkownika");
- ui.label("Balanced, Gaming, Performance i Custom — profile będą przechowywać wyłącznie jawnie wybrane ustawienia.");
+ ui.label(format!("Aktywny profil: {}",self.profile));
+ ui.label("Balanced przywraca ostatnią kopię ustawień Gaming Mode. Gaming używa tych samych ustawień co zakładka Gaming Mode. Oba działania wymagają osobnego potwierdzenia.");
+ ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
+ ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }
 if self.driver_restore_dialog{
  egui::Window::new("Przywróć sterowniki").collapsible(false).resizable(false).show(ctx,|ui|{
@@ -188,13 +191,13 @@ if self.install_dialog{
 if self.gaming_dialog{
  egui::Window::new("Potwierdź Gaming Mode").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS utworzy kopię rejestru, a następnie zmieni trzy wartości w HKCU. Czy chcesz kontynuować?");
-  ui.horizontal(|ui|{if ui.button("Utwórz kopię i włącz").clicked(){self.rollback_note=match apply_gaming_mode(){Ok(p)=>format!("Gaming Mode włączony. Kopia rejestru: {}",p.display()),Err(e)=>format!("Nie udało się bezpiecznie włączyć Gaming Mode: {e}")};self.gaming_dialog=false;}if ui.button("Anuluj").clicked(){self.gaming_dialog=false;}});
+  ui.horizontal(|ui|{if ui.button("Utwórz kopię i włącz").clicked(){self.rollback_note=match apply_gaming_mode(){Ok(p)=>{self.profile="Gaming".into();let _=save_profile(&self.profile);format!("Gaming Mode włączony. Kopia rejestru: {}",p.display())},Err(e)=>format!("Nie udało się bezpiecznie włączyć Gaming Mode: {e}")};self.gaming_dialog=false;}if ui.button("Anuluj").clicked(){self.gaming_dialog=false;}});
  });
 }
 if self.restore_dialog{
  egui::Window::new("Przywróć kopię rejestru").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("Przywrócone zostaną zapisane klucze GameBar i GameConfigStore z ostatniej kopii NEXUS. Aktualne wartości tych kluczy zostaną zastąpione.");
-  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){self.rollback_note=match restore_latest_backup(){Ok(p)=>format!("Przywrócono kopię: {}",p.display()),Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
+  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){self.rollback_note=match restore_latest_backup(){Ok(p)=>{self.profile="Balanced".into();let _=save_profile(&self.profile);format!("Przywrócono kopię: {}",p.display())},Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
  });
 }
 if self.backup_dialog{
@@ -354,6 +357,15 @@ fn format_driver_install_result(raw:&str)->String{
   "error"=>format!("Instalacja przerwana: {}. Kopia: {backup}",v["message"].as_str().unwrap_or("nieznany błąd")),
   _=>raw.to_string()
  }
+}
+
+fn profile_file()->std::path::PathBuf{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ base.join("NEXUS-OPTIMIZER").join("profile.txt")
+}
+fn load_profile()->String{std::fs::read_to_string(profile_file()).map(|s|s.trim().to_string()).filter(|s|matches!(s.as_str(),"Balanced"|"Gaming")).unwrap_or_else(||"Balanced".into())}
+fn save_profile(profile:&str)->std::io::Result<()>{
+ let path=profile_file();if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}std::fs::write(path,profile)
 }
 
 fn backup_root()->std::path::PathBuf{
