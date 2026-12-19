@@ -106,7 +106,7 @@ pub fn catalog() -> Vec<Optimization> {
   Optimization { category: "Sterowniki", title: "Sprawdź podpis cyfrowy sterownika", detail: category_detail("Sterowniki"), status: "INSTRUKCJA" },
   Optimization { category: "Bezpieczeństwo", title: "Sprawdź ochronę w czasie rzeczywistym Defendera", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
   Optimization { category: "Bezpieczeństwo", title: "Zaktualizuj definicje Defendera", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
-  Optimization { category: "Bezpieczeństwo", title: "Włącz zaporę Windows", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
+  Optimization { category: "Bezpieczeństwo", title: "Sprawdź stan zapory Windows", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
   Optimization { category: "Bezpieczeństwo", title: "Sprawdź stan SmartScreen", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
   Optimization { category: "Bezpieczeństwo", title: "Przejrzyj aplikacje uruchamiane przy starcie", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
   Optimization { category: "Bezpieczeństwo", title: "Usuń nieużywane aplikacje z autostartu", detail: category_detail("Bezpieczeństwo"), status: "INSTRUKCJA" },
