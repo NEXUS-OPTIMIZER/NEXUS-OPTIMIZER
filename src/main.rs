@@ -11,8 +11,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -450,7 +450,7 @@ if self.tab==0 {
  });
  ui.add_space(8.0);
  ui.label("Wybierz pozycje i uruchom je po potwierdzeniu. Diagnostyka niczego nie zmienia; akcje systemowe mają osobne zabezpieczenia.");
- ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🚀 Autostart")).clicked(){match list_user_startup(){Ok(e)=>{self.startup_selected=vec![false;e.len()];self.startup_entries=e;self.startup_dialog=true;self.startup_status.clear();},Err(e)=>self.startup_status=format!("Błąd odczytu autostartu: {e}")}}});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_preview=preview_safe_maintenance(self.lang_en);self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🚀 Autostart")).clicked(){match list_user_startup(){Ok(e)=>{self.startup_selected=vec![false;e.len()];self.startup_entries=e;self.startup_dialog=true;self.startup_status.clear();},Err(e)=>self.startup_status=format!("Błąd odczytu autostartu: {e}")}}});
  if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
@@ -551,7 +551,7 @@ if let Some(index)=self.catalog_detail {
 }else if self.tab==15 {
  ui.heading(if self.lang_en{"Storage Cleaner"}else{"Czyszczenie dysku"});
  ui.label(if self.lang_en{"Safe maintenance removes only user TEMP files older than seven days and flushes DNS. Deleted files cannot be restored."}else{"Bezpieczna konserwacja usuwa tylko pliki TEMP użytkownika starsze niż siedem dni i czyści DNS. Usuniętych plików nie można przywrócić."});
- if ui.button(if self.lang_en{"Review and run maintenance…"}else{"Sprawdź i uruchom konserwację…"}).clicked(){self.maintenance_dialog=true;}
+ if ui.button(if self.lang_en{"Review and run maintenance…"}else{"Sprawdź i uruchom konserwację…"}).clicked(){self.maintenance_preview=preview_safe_maintenance(self.lang_en);self.maintenance_dialog=true;}
  if !self.maintenance_status.is_empty(){ui.label(&self.maintenance_status);}
 }else if self.tab==16 {
  ui.heading(if self.lang_en{"Benchmark Center"}else{"Centrum benchmarków"});
@@ -657,6 +657,7 @@ if self.startup_dialog{
 if self.maintenance_dialog{
  egui::Window::new("Potwierdź bezpieczną konserwację").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS wyczyści stare pliki z głównego folderu TEMP użytkownika (starsze niż 7 dni; pliki używane zostaną pominięte) i odświeży pamięć DNS. Nie usuwa dokumentów, pobranych plików ani zawartości Kosza.");
+  ui.separator();ui.label(&self.maintenance_preview);
   ui.horizontal(|ui|{if ui.button("Uruchom konserwację").clicked(){self.maintenance_status=run_safe_maintenance();self.maintenance_dialog=false;}if ui.button("Anuluj").clicked(){self.maintenance_dialog=false;}});
  });
 }
@@ -953,11 +954,13 @@ $pidToWait = {}
 while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 500 }}
 $originalHash = $null
 try {{
+  if (Test-Path -LiteralPath $previousFile) {{ Remove-Item -LiteralPath $previousFile -Force }}
   if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nie znaleziono obecnego pliku programu.' }}
   $originalHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
   Copy-Item -LiteralPath $target -Destination $backup -Force
   if (-not (Test-Path -LiteralPath $backup)) {{ throw 'Nie udało się utworzyć kopii poprzedniej wersji.' }}
   if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $originalHash) {{ throw 'Weryfikacja kopii poprzedniej wersji nie powiodła się.' }}
+  [System.IO.File]::WriteAllText($previousFile,$backup,[System.Text.UTF8Encoding]::new($false))
   Copy-Item -LiteralPath $newFile -Destination $target -Force
   if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nowy plik EXE nie pojawił się w lokalizacji programu.' }}
   $newHash = (Get-FileHash -LiteralPath $newFile -Algorithm SHA256).Hash
@@ -985,13 +988,13 @@ try {{
     try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się. Poprzednia wersja została przywrócona i zweryfikowana. Szczegóły: ' + $failureMessage),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
     Start-Process -FilePath $target
   }} else {{
+    if (Test-Path -LiteralPath $previousFile) {{ Remove-Item -LiteralPath $previousFile -Force }}
     Add-Content -LiteralPath $log -Value ('BŁĄD aktualizacji i brak potwierdzonego rollbacku: ' + $failureMessage + ' ' + $rollbackError)
     try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się, a przywrócenia poprzedniej wersji nie można potwierdzić. Nie uruchomiono pliku EXE. Szczegóły: ' + $failureMessage + ' ' + $rollbackError),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
   }}
 }}
 "#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
  write_powershell_script(&script_path,&script).map_err(|e|e.to_string())?;
- std::fs::write(&previous,backup.to_string_lossy().as_bytes()).map_err(|e|e.to_string())?;
  let script_arg=script_path.to_string_lossy().to_string();if let Err(e)=powershell_command().args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn(){let _=std::fs::remove_file(&previous);return Err(format!("Nie udało się uruchomić instalatora aktualizacji: {e}"));}
  Ok(())
 }
@@ -1489,6 +1492,29 @@ fn update_defender_signatures()->Result<String,String>{
  Ok(report)
 }
 
+fn preview_safe_maintenance(english:bool)->String{
+ let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from)else{
+  return if english{"Preview unavailable: TEMP environment variable is missing."}else{"Podgląd niedostępny: brak zmiennej TEMP.".into()};
+ };
+ let entries=match std::fs::read_dir(&temp){
+  Ok(entries)=>entries,
+  Err(e)=>return if english{format!("Cannot read TEMP folder: {e}")}else{format!("Nie można odczytać folderu TEMP: {e}")},
+ };
+ let mut count=0usize;let mut bytes=0u64;let mut unavailable=0usize;
+ for entry in entries{
+  let Ok(entry)=entry else{unavailable+=1;continue};
+  let Ok(meta)=entry.metadata()else{unavailable+=1;continue};
+  if !meta.is_file(){continue;}
+  let old=meta.modified().ok().and_then(|t|t.elapsed().ok()).map(|d|d.as_secs()>7*24*60*60).unwrap_or(false);
+  if old{count+=1;bytes=bytes.saturating_add(meta.len());}
+ }
+ let mb=bytes as f64/1_048_576.0;
+ if english{
+  format!("Preview: {count} files older than 7 days, approximately {mb:.1} MB. Unavailable entries: {unavailable}. Only files directly inside TEMP are considered; folders and subfolders are not touched.")
+ }else{
+  format!("Podgląd: {count} plików starszych niż 7 dni, około {mb:.1} MB. Niedostępne wpisy: {unavailable}. Uwzględniane są tylko pliki bezpośrednio w TEMP; foldery i podfoldery nie są ruszane.")
+ }
+}
 fn run_safe_maintenance()->String{
  let mut removed=0usize;let mut skipped=0usize;let mut errors=0usize;
  if let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from){

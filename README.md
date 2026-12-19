@@ -2,7 +2,7 @@
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.35
+## Stan projektu — v0.3.36
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
@@ -12,7 +12,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 ### Istniejące automatyczne działania
 - Windows Game Mode — kopia rejestru, zmiana ustawień bieżącego użytkownika i weryfikacja.
-- Bezpieczna konserwacja — usuwa tylko pliki z głównego folderu TEMP użytkownika starsze niż 7 dni; pliki używane są pomijane. Czyści również pamięć DNS. Usuniętych plików nie można odzyskać z kopii NEXUS.
+- Bezpieczna konserwacja — przed uruchomieniem pokazuje liczbę i szacowany rozmiar plików, a następnie usuwa tylko pliki z głównego folderu TEMP użytkownika starsze niż 7 dni; pliki używane są pomijane. Czyści również pamięć DNS. Usuniętych plików nie można odzyskać z kopii NEXUS.
 - Aktualizacja sygnatur Microsoft Defender — po zgodzie użytkownika, z weryfikacją raportowanej wersji.
 - Punkt przywracania Windows — dla istniejących pozycji katalogu, po potwierdzeniu UAC. Wymaga aktywnej Ochrony systemu i może podlegać ograniczeniom Windows (np. limitowi częstotliwości). Nie zastępuje kopii plików.
 - Zalecenia systemowe obejmują również plan wysokiej wydajności, wyłączenie akceleracji myszy i skrócenie opóźnienia menu. Każda zmiana ma kopię i kontrolę wyniku.
