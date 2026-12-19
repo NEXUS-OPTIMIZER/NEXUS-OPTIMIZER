@@ -150,7 +150,7 @@ if !self.agreement_accepted {
   ui.heading("6. Uprawnienia i kompatybilność");
   ui.label("Użytkownik odpowiada za legalne korzystanie z aplikacji i posiadanie uprawnień do zarządzania komputerem. Obsługa zależy od wersji Windows, sterowników i sprzętu. Nie wymagaj uprawnień administratora, jeśli funkcja ich nie potrzebuje.");
   ui.heading("7. Prywatność");
-  ui.label("Diagnostyka jest wykonywana lokalnie. Obecny moduł aktualizacji łączy się z GitHub, aby sprawdzić informacje o wydaniu. Wyniki skanowania nie są wysyłane do twórcy. Każda przyszła telemetria wymaga osobnej, dobrowolnej zgody.");
+  ui.label("Diagnostyka jest wykonywana lokalnie. Moduł aktualizacji łączy się z GitHub, aby sprawdzić wydanie. Jeśli jest nowsza wersja, program automatycznie pobiera EXE i sumę SHA-256 do lokalnego katalogu oraz weryfikuje plik; instalacja wymaga osobnego potwierdzenia. Kopia poprzedniego EXE jest zachowywana do rollbacku. Wyniki skanowania nie są wysyłane do twórcy. Każda przyszła telemetria wymaga osobnej, dobrowolnej zgody.");
   ui.heading("8. Brak gwarancji");
   ui.label("Oprogramowanie jest udostępniane w stanie takim, w jakim jest, bez gwarancji nieprzerwanego działania, przydatności do określonego celu ani bezbłędności. Ograniczenia odpowiedzialności obowiązują wyłącznie w zakresie dozwolonym przez prawo.");
   ui.heading("9. Aktualizacje warunków");
@@ -618,10 +618,10 @@ fn agreement_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("agreement.accepted")
 }
-fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.2").unwrap_or(false)}
+fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.3").unwrap_or(false)}
 fn save_agreement_acceptance()->std::io::Result<()>{
  let path=agreement_file();
  if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
- std::fs::write(path,"1.2\n")?;
+ std::fs::write(path,"1.3\n")?;
  Ok(())
 }
