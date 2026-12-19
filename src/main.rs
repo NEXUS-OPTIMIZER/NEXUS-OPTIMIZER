@@ -707,7 +707,7 @@ if self.backup_dialog{
  });
 }
 });}}
-fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
+fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{hidden_command("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
  use super::{catalog_action,format_driver_install_result,is_newer_version,recommendations_from_scan};
@@ -1040,11 +1040,11 @@ fn latest_backup()->Option<std::path::PathBuf>{
  dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
 }
 fn reg_command(args:&[&str])->Result<(),String>{
- let out=Command::new("reg.exe").args(args).output().map_err(|e|format!("Nie można uruchomić reg.exe: {e}"))?;
+ let out=hidden_command("reg.exe").args(args).output().map_err(|e|format!("Nie można uruchomić reg.exe: {e}"))?;
  if out.status.success(){Ok(())}else{Err(format!("reg.exe zakończył się błędem: {}",String::from_utf8_lossy(&out.stderr).trim()))}
 }
 fn registry_key_exists(key:&str)->Result<bool,String>{
- let out=Command::new("reg.exe").args(["query",key]).output().map_err(|e|format!("Nie można sprawdzić klucza {key}: {e}"))?;
+ let out=hidden_command("reg.exe").args(["query",key]).output().map_err(|e|format!("Nie można sprawdzić klucza {key}: {e}"))?;
  if out.status.success(){return Ok(true);}
  let message=format!("{} {}",String::from_utf8_lossy(&out.stdout),String::from_utf8_lossy(&out.stderr)).to_lowercase();
  if out.status.code()==Some(1)&&(message.contains("unable to find")||message.contains("cannot find")||message.contains("nie można odnaleźć")||message.contains("nie znaleziono")){Ok(false)}
@@ -1083,7 +1083,7 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
 }
 fn list_user_startup()->Result<Vec<(String,String,String,String)>,String>{
  let script=r#"$ErrorActionPreference='Stop'; $paths=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'); $out=@(); foreach($p in $paths){if(Test-Path -LiteralPath $p){$k=Get-Item -LiteralPath $p; foreach($n in $k.GetValueNames()){if($n){$kind=$k.GetValueKind($n).ToString();$value=[string]$k.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$out+= [pscustomobject]@{name=$n;path=$p;kind=$kind;command=$value}}}}}; ConvertTo-Json -InputObject @($out) -Compress"#;
- let o=Command::new("powershell.exe").args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|e.to_string())?;
+ let o=hidden_command("powershell.exe").args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|e.to_string())?;
  if !o.status.success(){return Err(String::from_utf8_lossy(&o.stderr).to_string());}
  let raw=String::from_utf8_lossy(&o.stdout);if raw.trim().is_empty(){return Ok(vec![]);}
  let v:serde_json::Value=serde_json::from_str(raw.trim()).map_err(|e|e.to_string())?;let a=v.as_array().ok_or("Nieprawidłowa lista autostartu")?;
@@ -1093,12 +1093,12 @@ fn disable_startup(entries:&[(String,String,String,String)],selected:&[bool])->R
  let chosen=entries.iter().zip(selected).filter(|(_,b)|**b).map(|(e,_)|e.clone()).collect::<Vec<_>>();if chosen.is_empty(){return Err("Nie zaznaczono wpisów".into());}
  let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;let dir=root.join(format!("startup-{}",std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos()));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
  let data=serde_json::to_vec_pretty(&chosen).map_err(|e|e.to_string())?;std::fs::write(dir.join("startup.json"),data).map_err(|e|e.to_string())?;
- for (name,path,_,_) in chosen{let key=path.replace("HKCU:\\","HKCU\\");let o=Command::new("reg.exe").args(["delete",&key,"/v",&name,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){let _=restore_startup(&dir);return Err(format!("Nie udało się wyłączyć {name}: {}",String::from_utf8_lossy(&o.stderr)));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if v.status.success(){let _=restore_startup(&dir);return Err(format!("Nie potwierdzono wyłączenia {name}"));}}
+ for (name,path,_,_) in chosen{let key=path.replace("HKCU:\\","HKCU\\");let o=hidden_command("reg.exe").args(["delete",&key,"/v",&name,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){let _=restore_startup(&dir);return Err(format!("Nie udało się wyłączyć {name}: {}",String::from_utf8_lossy(&o.stderr)));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if v.status.success(){let _=restore_startup(&dir);return Err(format!("Nie potwierdzono wyłączenia {name}"));}}
  Ok(dir)
 }
 fn restore_startup(dir:&std::path::Path)->Result<(),String>{
  let b=std::fs::read(dir.join("startup.json")).map_err(|e|e.to_string())?;let entries:Vec<(String,String,String,String)>=serde_json::from_slice(&b).map_err(|e|e.to_string())?;
- for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=Command::new("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if !v.status.success(){return Err(format!("Brak potwierdzenia przywrócenia {name}"));}}
+ for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}let v=Command::new("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if !v.status.success(){return Err(format!("Brak potwierdzenia przywrócenia {name}"));}}
  Ok(())
 }
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
@@ -1373,13 +1373,13 @@ fn run_safe_maintenance()->String{
  if let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from){
   if let Ok(entries)=std::fs::read_dir(temp){for entry in entries.flatten(){if let Ok(meta)=entry.metadata(){if meta.is_file(){let old=meta.modified().ok().and_then(|t|t.elapsed().ok()).map(|d|d.as_secs()>7*24*60*60).unwrap_or(false);if old{match std::fs::remove_file(entry.path()){Ok(())=>removed+=1,Err(_)=>{skipped+=1;}}}}}}}else{errors+=1;}
  }else{errors+=1;}
- let dns=Command::new("ipconfig").arg("/flushdns").output();
+ let dns=hidden_command("ipconfig").arg("/flushdns").output();
  let dns_note=match dns{Ok(o)if o.status.success()=>"DNS odświeżony".to_string(),Ok(o)=>format!("DNS: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("DNS: {e}")};
  format!("Konserwacja zakończona. Usunięte stare pliki TEMP: {removed}; pominięte/zablokowane: {skipped}; błędy odczytu TEMP: {errors}. {dns_note}.")
 }
 
 fn verify_reg_dword(key:&str,name:&str,value:u32)->Result<(),String>{
- let out=Command::new("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|format!("Nie można zweryfikować {name}: {e}"))?;
+ let out=hidden_command("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|format!("Nie można zweryfikować {name}: {e}"))?;
  if !out.status.success(){return Err(format!("Brak wartości {name} po zmianie"));}
  let text=String::from_utf8_lossy(&out.stdout).to_lowercase();
  let expected=format!("0x{value:x}");
@@ -1394,7 +1394,7 @@ fn create_mouse_backup()->Result<std::path::PathBuf,String>{
  std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;Ok(dir)
 }
 fn verify_reg_string(key:&str,name:&str,value:&str)->Result<(),String>{
- let out=Command::new("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|e.to_string())?;
+ let out=hidden_command("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|e.to_string())?;
  if !out.status.success(){return Err(format!("Nie można odczytać wartości {name}"));}
  let text=String::from_utf8_lossy(&out.stdout);
  let line=text.lines().find(|line|line.contains(name)).ok_or_else(||format!("Brak wartości {name}"))?;
@@ -1454,14 +1454,14 @@ fn create_power_backup()->Result<std::path::PathBuf,String>{
  Ok(dir)
 }
 fn active_power_guid()->Result<String,String>{
- let out=Command::new("powercfg").arg("/getactivescheme").output().map_err(|e|e.to_string())?;
+ let out=hidden_command("powercfg").arg("/getactivescheme").output().map_err(|e|e.to_string())?;
  if !out.status.success(){return Err(format!("Nie można odczytać aktywnego planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
  String::from_utf8_lossy(&out.stdout).split_whitespace().find(|v|v.len()==36&&v.chars().filter(|c|*c=='-').count()==4).map(str::to_string).ok_or("Nie rozpoznano GUID aktywnego planu".into())
 }
 fn apply_high_performance()->Result<std::path::PathBuf,String>{
  let backup=create_power_backup()?;
  let result=(||->Result<(),String>{
-  let out=Command::new("powercfg").args(["/setactive","SCHEME_MIN"]).output().map_err(|e|e.to_string())?;
+  let out=hidden_command("powercfg").args(["/setactive","SCHEME_MIN"]).output().map_err(|e|e.to_string())?;
   if !out.status.success(){return Err(format!("Nie udało się przełączyć planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
   let guid=active_power_guid()?;
   if !guid.eq_ignore_ascii_case("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"){return Err(format!("Windows zgłasza nieoczekiwany aktywny plan: {guid}"));}
@@ -1477,7 +1477,7 @@ fn latest_power_backup()->Option<std::path::PathBuf>{
 fn restore_power_backup(dir:&std::path::Path)->Result<(),String>{
  let guid=std::fs::read_to_string(dir.join("powerplan.txt")).map_err(|e|format!("Brak kopii planu zasilania: {e}"))?;let guid=guid.trim();
  if guid.len()!=36||guid.chars().filter(|c|*c=='-').count()!=4||!guid.chars().all(|c|c.is_ascii_hexdigit()||c=='-'){return Err("Kopia zawiera nieprawidłowy GUID planu".into());}
- let out=Command::new("powercfg").args(["/setactive",guid]).output().map_err(|e|e.to_string())?;
+ let out=hidden_command("powercfg").args(["/setactive",guid]).output().map_err(|e|e.to_string())?;
  if !out.status.success(){return Err(format!("Nie udało się przywrócić planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
  let actual=active_power_guid()?;if !actual.eq_ignore_ascii_case(guid){return Err(format!("Weryfikacja rollbacku nie powiodła się: oczekiwano {guid}, jest {actual}"));}Ok(())
 }
