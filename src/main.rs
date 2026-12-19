@@ -165,7 +165,7 @@ fn nvidia_smi_command()->Command{
  }
  command
 }
-fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){let mut system=System::new();while stop.load(Ordering::Relaxed){system.refresh_cpu_all();system.refresh_memory();let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),cpu_clock_mhz:system.cpus().first().map(|c|c.frequency()),ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};let output=nvidia_smi_command().args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_secs(1));}}
+fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){let mut system=System::new();system.refresh_cpu_all();thread::sleep(std::time::Duration::from_millis(250));while stop.load(Ordering::Relaxed){system.refresh_cpu_all();system.refresh_memory();let frequencies=system.cpus().iter().map(|c|c.frequency()).filter(|f|*f>0).collect::<Vec<_>>();let cpu_clock_mhz=if frequencies.is_empty(){None}else{Some(frequencies.iter().sum::<u64>()/frequencies.len()as u64)};let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),cpu_clock_mhz,ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};let output=nvidia_smi_command().args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_secs(1));}}
 fn hidden_command(program:impl AsRef<std::ffi::OsStr>)->Command{
  let mut command=Command::new(program);
  #[cfg(windows)]{
@@ -711,7 +711,7 @@ if self.backup_dialog{
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{hidden_command("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
- use super::{catalog_action,format_driver_install_result,is_newer_version,recommendations_from_scan};
+ use super::{catalog_action,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan};
  #[test] fn catalog_exposes_only_real_implemented_actions(){
   assert_eq!(catalog_action("Włącz Windows Game Mode"),Some("Włącz Gaming Mode"));
   assert_eq!(catalog_action("Punkt przywracania przed większymi zmianami"),Some("Utwórz punkt przywracania"));
@@ -816,6 +816,19 @@ mod tests{
   assert!(result.contains("Wymagany restart: TAK"));
   assert!(result.contains("Test driver"));
  }
+ #[test] fn driver_install_result_reports_partial_failures(){
+  let raw=r#"{"status":"partial_failure","resultCode":3,"rebootRequired":false,"updates":[{"title":"Working driver","result":2},{"title":"Failed driver","result":4}],"skipped":[],"backup":"C:\\backup"}"#;
+  let result=format_driver_install_result(raw);
+  assert!(result.contains("zakończyła się częściowo"));
+  assert!(result.contains("Working driver (sukces)"));
+  assert!(result.contains("Failed driver (niepowodzenie)"));
+ }
+ #[test] fn driver_result_codes_are_human_readable(){
+  assert_eq!(driver_result_label(2),"sukces");
+  assert_eq!(driver_result_label(3),"sukces z błędami");
+  assert_eq!(driver_result_label(4),"niepowodzenie");
+  assert_eq!(driver_result_label(5),"przerwano");
+ }
  #[test] fn driver_install_result_handles_no_updates(){
   let raw=r#"{"status":"no_eligible_updates","backup":"C:\\backup"}"#;
   assert!(format_driver_install_result(raw).contains("Brak aktualizacji"));
@@ -886,7 +899,10 @@ try {
   for ($i=0; $i -lt $ready.Count; $i++) {
     $perUpdate += @{ title=$ready.Item($i).Title; result=$installResult.GetUpdateResult($i).ResultCode; hresult=$installResult.GetUpdateResult($i).HResult }
   }
-  @{ status=$(if($installResult.ResultCode -in @(2,3)){'completed'}else{'install_failed'}); resultCode=$installResult.ResultCode; rebootRequired=$installResult.RebootRequired; updates=$perUpdate; skipped=$skipped; backup=$backup } | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $resultFile
+  $successCount = @($perUpdate | Where-Object { $_.result -in @(2,3) }).Count
+  $failedCount = $perUpdate.Count - $successCount
+  $finalStatus = if($installResult.ResultCode -in @(2,3) -and $failedCount -eq 0){'completed'} elseif($successCount -gt 0){'partial_failure'} else {'install_failed'}
+  @{ status=$finalStatus; resultCode=$installResult.ResultCode; rebootRequired=$installResult.RebootRequired; updates=$perUpdate; skipped=$skipped; backup=$backup } | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $resultFile
 } catch {
   @{ status='error'; message=$_.Exception.Message; backup=$backup } | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $resultFile
   exit 1
@@ -998,6 +1014,18 @@ fn restore_driver_packages()->String{
  }
 }
 
+fn driver_result_label(code:i64)->&'static str{
+ match code{2=>"sukces",3=>"sukces z błędami",4=>"niepowodzenie",5=>"przerwano",1=>"w toku",0=>"nie rozpoczęto",_=>"nieznany wynik"}
+}
+fn driver_update_summary(v:&serde_json::Value)->String{
+ let mut names=Vec::new();
+ if let Some(items)=v["updates"].as_array(){for item in items{
+  let title=item["title"].as_str().unwrap_or("Sterownik");
+  let result=item["result"].as_i64().unwrap_or(-1);
+  names.push(format!("{title} ({})",driver_result_label(result)));
+ }}
+ if names.is_empty(){"brak szczegółów".into()}else{names.join("; ")}
+}
 fn format_driver_install_result(raw:&str)->String{
  let raw=raw.strip_prefix("Raport instalacji: ").unwrap_or(raw);
  if raw.starts_with("UAC_CANCELLED_OR_NO_RESULT"){return "Instalacja została anulowana lub system nie zwrócił raportu. Żaden wynik nie został potwierdzony.".into();}
@@ -1005,17 +1033,17 @@ fn format_driver_install_result(raw:&str)->String{
  let Ok(v)=parsed else{return raw.to_string()};
  let status=v["status"].as_str().unwrap_or("unknown");
  let backup=v["backup"].as_str().unwrap_or("brak danych");
+ let summary=driver_update_summary(&v);
  match status{
   "completed"=>{
    let code=v["resultCode"].as_i64().unwrap_or(-1);
    let reboot=v["rebootRequired"].as_bool().unwrap_or(false);
-   let mut names=Vec::new();
-   if let Some(items)=v["updates"].as_array(){for item in items{let title=item["title"].as_str().unwrap_or("Sterownik");let result=item["result"].as_i64().unwrap_or(-1);names.push(format!("{title} (wynik: {result})"));}}
-   format!("Instalacja zakończona. Kod Windows Update: {code}. Wymagany restart: {}.\nZainstalowane/obsłużone pozycje: {}.\nKopia pakietów sterowników: {backup}\n{}",if reboot{"TAK"}else{"nie"},if names.is_empty(){"brak szczegółów".into()}else{names.join("; ")},if v["skipped"].as_array().map(|a|!a.is_empty()).unwrap_or(false){"Część aktualizacji pominięto z powodu niezaakceptowanej licencji."}else{""})
+   format!("Instalacja zakończona. Kod Windows Update: {code}. Wymagany restart: {}.\nWyniki poszczególnych sterowników: {summary}.\nKopia pakietów sterowników: {backup}\n{}",if reboot{"TAK"}else{"nie"},if v["skipped"].as_array().map(|a|!a.is_empty()).unwrap_or(false){"Część aktualizacji pominięto z powodu niezaakceptowanej licencji."}else{""})
   },
+  "partial_failure"=>format!("Instalacja zakończyła się częściowo: co najmniej jedna pozycja nie została poprawnie zainstalowana. Wyniki: {summary}. Zachowano eksport sterowników: {backup}. Sprawdź szczegóły i Windows Update przed ponowną próbą."),
   "no_eligible_updates"=>format!("Brak aktualizacji z zaakceptowaną licencją Windows Update. Kopia sterowników: {backup}"),
   "download_failed"=>format!("Pobieranie aktualizacji nie powiodło się: {}. Kopia: {backup}",v["message"].as_str().unwrap_or("nieznany błąd")),
-  "install_failed"=>format!("Windows Update zgłosił niepowodzenie instalacji (kod {}). Zachowano eksport sterowników: {backup}",v["resultCode"].as_i64().unwrap_or(-1)),
+  "install_failed"=>format!("Windows Update zgłosił niepowodzenie instalacji (kod {}). Wyniki pozycji: {summary}. Zachowano eksport sterowników: {backup}",v["resultCode"].as_i64().unwrap_or(-1)),
   "error"=>format!("Instalacja przerwana: {}. Kopia: {backup}",v["message"].as_str().unwrap_or("nieznany błąd")),
   _=>raw.to_string()
  }
@@ -1101,8 +1129,17 @@ fn disable_startup(entries:&[(String,String,String,String)],selected:&[bool])->R
 }
 fn restore_startup(dir:&std::path::Path)->Result<(),String>{
  let b=std::fs::read(dir.join("startup.json")).map_err(|e|e.to_string())?;let entries:Vec<(String,String,String,String)>=serde_json::from_slice(&b).map_err(|e|e.to_string())?;
- for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}let v=hidden_command("reg.exe").args(["query",&key,"/v",&name]).output().map_err(|e|e.to_string())?;if !v.status.success(){return Err(format!("Brak potwierdzenia przywrócenia {name}"));}}
+ for (name,path,kind,value) in entries{let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}verify_startup_entry(&name,&path,&kind,&value)?;}
  Ok(())
+}
+fn verify_startup_entry(name:&str,path:&str,kind:&str,value:&str)->Result<(),String>{
+ let subkey=path.strip_prefix("HKCU:\\").ok_or("Nieobsługiwana ścieżka wpisu autostartu")?;
+ let quote=|v:&str|format!("'{}'",v.replace("'","''"));
+ let script=format!(r#"$ErrorActionPreference='Stop'; $k=[Microsoft.Win32.Registry]::CurrentUser.OpenSubKey({}); if($null -eq $k){{throw 'Nie znaleziono klucza autostartu'}}; try {{ $n={}; if(-not ($k.GetValueNames() -contains $n)){{throw 'Nie znaleziono przywróconej wartości'}}; $actualKind=$k.GetValueKind($n).ToString(); $actual=[string]$k.GetValue($n,$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); if($actualKind -cne {} -or $actual -cne {}){{throw 'Typ lub dane przywróconej wartości różnią się od kopii'}}; 'NEXUS_VERIFY_OK' }} finally {{$k.Dispose()}}"#,
+  quote(subkey),quote(name),quote(kind),quote(value));
+ let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",&script]).output().map_err(|e|format!("Nie można zweryfikować wpisu {name}: {e}"))?;
+ let stdout=String::from_utf8_lossy(&out.stdout);
+ if out.status.success()&&stdout.trim()=="NEXUS_VERIFY_OK"{Ok(())}else{Err(format!("Nie potwierdzono dokładnego przywrócenia wpisu {name}: {}",String::from_utf8_lossy(&out.stderr).trim()))}
 }
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
  let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)

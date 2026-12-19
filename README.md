@@ -2,7 +2,7 @@
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.32
+## Stan projektu — v0.3.33
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
@@ -19,7 +19,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 - Startup Manager pozwala wybrać wpisy Run/RunOnce bieżącego użytkownika, zapisać ich kopię, wyłączyć je i przywrócić.
 
 ### Sterowniki i odzyskiwanie
-- Driver Center odczytuje urządzenia i pakiety Driver Store.
+- Driver Center odczytuje urządzenia i pakiety Driver Store. Wynik instalacji rozróżnia sukces, sukces z błędami, częściowe niepowodzenie i przerwanie dla każdej pozycji osobno.
 - Aktualizacje sterowników są wyszukiwane i instalowane przez Windows Update wyłącznie po osobnej zgodzie.
 - Przed instalacją NEXUS próbuje utworzyć punkt przywracania Windows i eksportuje obecne pakiety sterowników. Gdy wymagane kopie nie powstaną, instalacja zostaje przerwana.
 - Rollback obsługuje kopie rejestru, planu zasilania, ustawień myszy i autostartu oraz eksport pakietów sterowników. Zakres przywracania zależy od wykonanej operacji; kopia rejestru ani eksport sterowników nie są pełnym obrazem systemu.
