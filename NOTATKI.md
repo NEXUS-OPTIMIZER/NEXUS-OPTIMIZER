@@ -343,6 +343,12 @@ analiza zajętości dysku i dużych plików; App Manager z wydawcą, wersją, da
 - Overlay przerobiony na przezroczyste szkło z refleksami (bez rozmycia) + suwak przezroczystości w Monitorze na żywo.
 - Prawdziwy Liquid Glass na GPU w overlayu: przechwytywanie obrazu pod spodem + załamanie i dyspersja na siatce UV (`src/glass.rs`).
   Mniej „dymu” i jaśniejszych ramek; cienie pod tekstem zamiast przyciemniania całego szkła.
+- ✅ Instalator `NEXUS-Optimizer-Setup.exe` (Inno Setup, `installer/nexus-setup.iss`): bez admina, do
+  `%LOCALAPPDATA%\Programs\NEXUS Optimizer` (to samo miejsce co instalacja z aplikacji i aktualizator), skrót na pulpicie
+  i w menu Start, opcjonalny autostart, wpis w „Aplikacje” z deinstalatorem (usuwa też autostart). Budowany w GitHub
+  Actions i dołączany do każdego wydania; w README wielki przycisk „POBIERZ” z linkiem `releases/latest/download/...`
+  (zawsze najnowsza wersja). SHA256SUMS zawiera teraz oba pliki (aktualizator czyta tylko linię `nexus-optimizer.exe`).
+  ⚠️ Brak podpisu cyfrowego → SmartScreen pokazuje ostrzeżenie (instrukcja w README). Wydanie v0.4.0.
 - Szkło widoczne w OBS/Discordzie (Magnification API), ikona w EXE, instalacja/skróty/autostart, zasobnik ze szklanym mini
   monitorem, jedna instancja, opcjonalne automatyczne aktualizacje, zapamiętywanie ustawień overlaya — szczegóły w sekcji 7.
 - Okno startuje w rozmiarze 1280×820, minimum 1000×660. Logika zmian, kopie i potwierdzenia bez zmian.
