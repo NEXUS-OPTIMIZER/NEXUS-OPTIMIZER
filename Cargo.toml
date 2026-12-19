@@ -1,6 +1,6 @@
 [package]
 name = "nexus-optimizer"
-version = "0.3.20"
+version = "0.3.21"
 edition = "2021"
 description = "NEXUS Optimizer for Windows"
 
@@ -8,3 +8,4 @@ description = "NEXUS Optimizer for Windows"
 eframe = "0.31"
 reqwest = { version = "0.12", features = ["blocking", "json", "rustls-tls"], default-features = false }
 serde_json = "1"
+sysinfo = "0.33"
