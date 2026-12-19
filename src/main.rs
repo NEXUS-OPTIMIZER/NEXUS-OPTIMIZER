@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -300,22 +300,24 @@ if self.tab==0 {
   });
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
-  let supported=self.changes.iter().filter(|c|c.selected&&c.name=="Włącz Gaming Mode").count();
+  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności")).count();
   let unsupported=selected>supported;
   if ui.add_enabled(supported==1&&!unsupported&&!self.busy&&!self.installing,egui::Button::new("Zastosuj wybrane zmiany")).clicked(){
-   self.gaming_dialog=true;
+   if self.changes.iter().any(|c|c.selected&&c.name=="Włącz Gaming Mode"){self.gaming_dialog=true;}
+   else if self.changes.iter().any(|c|c.selected&&c.name=="Włącz plan wysokiej wydajności"){self.power_dialog=true;}
   }
   if selected>0&&unsupported{
-   ui.colored_label(egui::Color32::from_rgb(235,185,90),"Część zaznaczonych zaleceń wymaga ręcznego działania. Na razie można automatycznie zastosować tylko Gaming Mode.");
+   ui.colored_label(egui::Color32::from_rgb(235,185,90),"Część zaznaczonych zaleceń jest diagnostyczna lub wymaga ręcznego działania. Można zastosować tylko obsługiwane akcje automatyczne.");
   }
  }
 }else if self.tab==3 {
  ui.heading("Rollback");
- ui.label("Kopie rejestru tworzone przez NEXUS przed zmianą Gaming Mode. Przywracanie dotyczy wyłącznie tych zapisanych kopii.");
+ ui.label("NEXUS przechowuje kopie ustawień Gaming Mode oraz planu zasilania. Każdy rollback dotyczy wyłącznie wskazanego typu ustawienia.");
  ui.label(&self.rollback_note);
  if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_dialog=true;}}
  if let Some(path)=latest_driver_backup(){ui.label(format!("Ostatni eksport sterowników: {}",path.display()));if ui.button("Przywróć pakiety z ostatniego eksportu…").clicked(){self.driver_restore_dialog=true;}}
  ui.label("Przywracanie pakietów może wymagać UAC i restartu. Nie zastępuje punktu przywracania Windows.");
+ if latest_power_backup().is_some(){if ui.button("Przywróć poprzedni plan zasilania").clicked(){self.power_rollback_dialog=true;}}
  ui.label("Ustawienia Wi-Fi nie są modyfikowane przez aplikację.");
 }else if self.tab==4 {
  ui.heading("Driver Center");
@@ -350,6 +352,7 @@ if self.tab==0 {
  ui.label("Biblioteka optymalizacji NEXUS. Dostępne akcje wykonuje aplikacja po zatwierdzeniu; kolejne moduły są dodawane po testach.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}});
  if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
+ if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  ui.separator();
  ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
  egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
@@ -398,6 +401,18 @@ if self.maintenance_dialog{
  egui::Window::new("Potwierdź bezpieczną konserwację").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS wyczyści stare pliki z głównego folderu TEMP użytkownika (starsze niż 7 dni; pliki używane zostaną pominięte) i odświeży pamięć DNS. Nie usuwa dokumentów, pobranych plików ani zawartości Kosza.");
   ui.horizontal(|ui|{if ui.button("Uruchom konserwację").clicked(){self.maintenance_status=run_safe_maintenance();self.maintenance_dialog=false;}if ui.button("Anuluj").clicked(){self.maintenance_dialog=false;}});
+ });
+}
+if self.power_dialog{
+ egui::Window::new("Potwierdź plan wysokiej wydajności").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS zapisze GUID obecnego planu, przełączy Windows na Wysoka wydajność i sprawdzi wynik. Może to zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.");
+  ui.horizontal(|ui|{if ui.button("Zapisz kopię i zastosuj").clicked(){self.power_status=match apply_high_performance(){Ok(p)=>format!("Plan Wysoka wydajność aktywny i zweryfikowany. Kopia poprzedniego planu: {}",p.display()),Err(e)=>format!("Nie udało się zastosować planu: {e}")};self.power_dialog=false;}if ui.button("Anuluj").clicked(){self.power_dialog=false;}});
+ });
+}
+if self.power_rollback_dialog{
+ egui::Window::new("Przywróć plan zasilania").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS przywróci GUID zapisany przed zmianą i zweryfikuje aktywny plan.");
+  ui.horizontal(|ui|{if ui.button("Przywróć poprzedni plan").clicked(){self.power_status=match restore_latest_power_backup(){Ok(p)=>format!("Przywrócono poprzedni plan: {}",p.display()),Err(e)=>format!("Rollback planu nie powiódł się: {e}")};self.power_rollback_dialog=false;}if ui.button("Anuluj").clicked(){self.power_rollback_dialog=false;}});
  });
 }
 if self.gaming_dialog{
@@ -745,6 +760,44 @@ fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
 fn restore_latest_backup()->Result<std::path::PathBuf,String>{
  let dir=latest_backup().ok_or("Nie znaleziono kopii NEXUS")?;restore_backup(&dir)?;Ok(dir)
 }
+fn create_power_backup()->Result<std::path::PathBuf,String>{
+ let guid=active_power_guid()?;
+ let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let dir=root.join(format!("power-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
+ std::fs::write(dir.join("powerplan.txt"),format!("{guid}\n")).map_err(|e|e.to_string())?;
+ if std::fs::read_to_string(dir.join("powerplan.txt")).map_err(|e|e.to_string())?.trim()!=guid{return Err("Weryfikacja kopii planu zasilania nie powiodła się".into());}
+ Ok(dir)
+}
+fn active_power_guid()->Result<String,String>{
+ let out=Command::new("powercfg").arg("/getactivescheme").output().map_err(|e|e.to_string())?;
+ if !out.status.success(){return Err(format!("Nie można odczytać aktywnego planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
+ String::from_utf8_lossy(&out.stdout).split_whitespace().find(|v|v.len()==36&&v.chars().filter(|c|*c=='-').count()==4).map(str::to_string).ok_or("Nie rozpoznano GUID aktywnego planu".into())
+}
+fn apply_high_performance()->Result<std::path::PathBuf,String>{
+ let backup=create_power_backup()?;
+ let result=(||->Result<(),String>{
+  let out=Command::new("powercfg").args(["/setactive","SCHEME_MIN"]).output().map_err(|e|e.to_string())?;
+  if !out.status.success(){return Err(format!("Nie udało się przełączyć planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
+  let guid=active_power_guid()?;
+  if !guid.eq_ignore_ascii_case("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"){return Err(format!("Windows zgłasza nieoczekiwany aktywny plan: {guid}"));}
+  Ok(())
+ })();
+ if let Err(e)=result{let rollback=restore_power_backup(&backup);return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"potwierdzone".to_string()}else{format!("NIEPOTWIERDZONE ({})",rollback.err().unwrap_or_else(||"błąd".into()))}));}
+ Ok(backup)
+}
+fn latest_power_backup()->Option<std::path::PathBuf>{
+ let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.file_name().to_string_lossy().starts_with("power-")&&e.path().join("powerplan.txt").is_file()).collect::<Vec<_>>();
+ dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
+}
+fn restore_power_backup(dir:&std::path::Path)->Result<(),String>{
+ let guid=std::fs::read_to_string(dir.join("powerplan.txt")).map_err(|e|format!("Brak kopii planu zasilania: {e}"))?;let guid=guid.trim();
+ if guid.len()!=36||guid.chars().filter(|c|*c=='-').count()!=4||!guid.chars().all(|c|c.is_ascii_hexdigit()||c=='-'){return Err("Kopia zawiera nieprawidłowy GUID planu".into());}
+ let out=Command::new("powercfg").args(["/setactive",guid]).output().map_err(|e|e.to_string())?;
+ if !out.status.success(){return Err(format!("Nie udało się przywrócić planu: {}",String::from_utf8_lossy(&out.stderr).trim()));}
+ let actual=active_power_guid()?;if !actual.eq_ignore_ascii_case(guid){return Err(format!("Weryfikacja rollbacku nie powiodła się: oczekiwano {guid}, jest {actual}"));}Ok(())
+}
+fn restore_latest_power_backup()->Result<std::path::PathBuf,String>{let dir=latest_power_backup().ok_or("Nie znaleziono kopii planu zasilania")?;restore_power_backup(&dir)?;Ok(dir)}
 
 fn export_report(rows:&[(String,String)])->std::io::Result<std::path::PathBuf>{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
@@ -804,7 +857,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    }
   }
   if name=="Plan zasilania" && (lower.contains("balanced")||lower.contains("zrównoważony")){
-   add("Sprawdź profil zasilania","Aktywny jest plan zrównoważony. Możesz porównać go z profilem wysokiej wydajności podczas grania, ale uwzględnij wyższy pobór energii i temperatury. Nie wymuszaj go stale bez potrzeby.");
+   if !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Automatyczna, odwracalna akcja: zapisze GUID aktualnego planu, przełączy Windows na Wysoka wydajność i sprawdzi aktywny GUID. Może zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.".into(),kind:ChangeKind::Standard,selected:false});}
   }
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
    should_add_gaming_mode=true;
