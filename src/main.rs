@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -51,9 +51,13 @@ Kind::Hardware=>vec![
 ]};
 raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
 impl App{
-fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
+fn begin_driver_install(&mut self){
+ if self.installing{return;}let(tx,rx)=mpsc::channel();self.install_rx=Some(rx);self.installing=true;self.install_status="Przygotowywanie kopii sterowników i punktu przywracania…".into();
+ thread::spawn(move||{let result=install_windows_update_drivers();let _=tx.send(result);});
+}
+fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);if matches!(k,Kind::DriverUpdates){self.driver_updates_checked=false;self.driver_update_count=0;}if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(15)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
-fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{if matches!(self.active_kind,Some(Kind::Monitor)){self.monitor_rows=r;}else{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
+fn poll(&mut self){let mut install_done=None;if let Some(rx)=&self.install_rx{if let Ok(result)=rx.try_recv(){install_done=Some(result);}}if let Some(result)=install_done{self.install_status=result;self.installing=false;self.install_rx=None;}let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{if matches!(self.active_kind,Some(Kind::Monitor)){self.monitor_rows=r;}else{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}if matches!(self.active_kind,Some(Kind::DriverUpdates)){self.driver_updates_checked=true;self.driver_update_count=self.rows.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();}}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){ctx.set_visuals(egui::Visuals::dark());self.poll();if self.tab==3&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
@@ -142,6 +146,9 @@ if self.tab==0 {
  ui.label("Na tym etapie moduł zbiera inwentaryzację i problemy urządzeń. Nie pobiera ani nie instaluje sterowników.");
  ui.label("Skanowanie aktualizacji korzysta z mechanizmu Windows Update. W tej wersji aplikacja tylko wyświetla dostępne pozycje — niczego nie pobiera ani nie instaluje.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki")).clicked(){self.start(Kind::Drivers)}if ui.add_enabled(!self.busy,egui::Button::new("Sprawdź aktualizacje sterowników")).clicked(){self.start(Kind::DriverUpdates)}});
+ if self.driver_updates_checked{ui.label(format!("Znalezione aktualizacje sterowników: {}",self.driver_update_count));if self.driver_update_count>0&&ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("Zainstaluj aktualizacje sterowników…")).clicked(){self.install_dialog=true;}}
+ if self.installing{ui.label("Trwa przygotowanie i instalacja sterowników…");}
+ if !self.install_status.is_empty(){ui.label(&self.install_status);}
 }else if self.tab==3 {
  ui.heading("Live Monitor");
  ui.label("Podgląd odświeża się automatycznie co 5 sekund. Odczyty zależą od danych udostępnianych przez Windows; temperatury i użycie GPU nie są raportowane, jeśli sterownik nie udostępnia wiarygodnego źródła.");
@@ -157,6 +164,14 @@ if self.tab==0 {
 }else if self.tab==5 {
  ui.heading("Profile użytkownika");
  ui.label("Balanced, Gaming, Performance i Custom — profile będą przechowywać wyłącznie jawnie wybrane ustawienia.");
+}
+if self.install_dialog{
+ egui::Window::new("Potwierdź aktualizację sterowników").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label(format!("Windows Update zgłosił {} aktualizacji sterowników.",self.driver_update_count));
+  ui.label("NEXUS utworzy punkt przywracania Windows i wyeksportuje obecne pakiety sterowników. Następnie poprosi o uprawnienia administratora (UAC), pobierze i zainstaluje aktualizacje oferowane przez Windows Update. Aktualizacje wymagające niezaakceptowanej licencji zostaną pominięte.");
+  ui.label("Komputer może wymagać ponownego uruchomienia. Nie wyłączaj go w trakcie instalacji.");
+  ui.horizontal(|ui|{if ui.button("Zgadzam się — utwórz kopie i instaluj").clicked(){self.install_dialog=false;self.begin_driver_install();}if ui.button("Anuluj").clicked(){self.install_dialog=false;}});
+ });
 }
 if self.gaming_dialog{
  egui::Window::new("Potwierdź Gaming Mode").collapsible(false).resizable(false).show(ctx,|ui|{
@@ -197,6 +212,75 @@ mod tests{
 }
 
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))}
+
+fn install_windows_update_drivers()->String{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let root=base.join("NEXUS-OPTIMIZER").join("DriverBackups");
+ if let Err(e)=std::fs::create_dir_all(&root){return format!("Nie można utworzyć katalogu kopii: {e}");}
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let backup=root.join(format!("driver-{stamp}"));
+ if let Err(e)=std::fs::create_dir_all(&backup){return format!("Nie można utworzyć kopii sterowników: {e}");}
+ let result=backup.join("install-result.json");
+ let script_path=backup.join("install-drivers.ps1");
+ let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
+ let script=r#"
+$ErrorActionPreference = 'Stop'
+$backup = '__BACKUP__'
+$resultFile = '__RESULT__'
+try {
+  Checkpoint-Computer -Description 'NEXUS Optimizer Driver Update' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop
+  New-Item -ItemType Directory -Force -Path $backup | Out-Null
+  & pnputil.exe /export-driver * $backup | Out-String | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "Eksport pakietów sterowników nie powiódł się (pnputil exit $LASTEXITCODE)." }
+  $session = New-Object -ComObject Microsoft.Update.Session
+  $searcher = $session.CreateUpdateSearcher()
+  $search = $searcher.Search("IsInstalled=0 and Type='Driver'")
+  $collection = New-Object -ComObject Microsoft.Update.UpdateColl
+  $titles = @()
+  $skipped = @()
+  for ($i=0; $i -lt $search.Updates.Count; $i++) {
+    $u = $search.Updates.Item($i)
+    if ($u.EulaAccepted) { [void]$collection.Add($u); $titles += $u.Title }
+    else { $skipped += $u.Title }
+  }
+  if ($collection.Count -eq 0) {
+    @{ status='no_eligible_updates'; message='Brak aktualizacji z zaakceptowaną licencją Windows Update.'; skipped=$skipped; backup=$backup } | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $resultFile
+    exit 0
+  }
+  $downloader = $session.CreateUpdateDownloader()
+  $downloader.Updates = $collection
+  $downloadResult = $downloader.Download()
+  $ready = New-Object -ComObject Microsoft.Update.UpdateColl
+  for ($i=0; $i -lt $collection.Count; $i++) {
+    $u = $collection.Item($i)
+    if ($u.IsDownloaded) { [void]$ready.Add($u) }
+  }
+  if ($ready.Count -eq 0) {
+    @{ status='download_failed'; message="Nie udało się pobrać żadnej aktualizacji (kod $($downloadResult.ResultCode))."; updates=$titles; skipped=$skipped; backup=$backup } | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $resultFile
+    exit 1
+  }
+  $installer = $session.CreateUpdateInstaller()
+  $installer.Updates = $ready
+  $installResult = $installer.Install()
+  $perUpdate = @()
+  for ($i=0; $i -lt $ready.Count; $i++) {
+    $perUpdate += @{ title=$ready.Item($i).Title; result=$installResult.GetUpdateResult($i).ResultCode; hresult=$installResult.GetUpdateResult($i).HResult }
+  }
+  @{ status='completed'; resultCode=$installResult.ResultCode; rebootRequired=$installResult.RebootRequired; updates=$perUpdate; skipped=$skipped; backup=$backup } | ConvertTo-Json -Depth 6 | Set-Content -Encoding UTF8 $resultFile
+} catch {
+  @{ status='error'; message=$_.Exception.Message; backup=$backup } | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 $resultFile
+  exit 1
+}
+"#.replace("__BACKUP__",&q(&backup)).replace("__RESULT__",&q(&result));
+ if let Err(e)=std::fs::write(&script_path,script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
+ let script_q=q(&script_path);let result_q=q(&result);
+ let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
+ let output=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output();
+ match output{
+  Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Instalator nie zwrócił raportu. Kod: {:?}. Kopie: {}",o.status.code(),backup.display())}else{format!("Raport instalacji: {text}")}},
+  Err(e)=>format!("Nie udało się uruchomić instalatora: {e}")
+ }
+}
 
 fn backup_root()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
