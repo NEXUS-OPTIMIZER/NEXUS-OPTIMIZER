@@ -22,7 +22,7 @@ Moduł Driver Center może wykrywać urządzenia, wersje i problemy sterowników
 
 ## 4. Kopie zapasowe i przywracanie
 
-Funkcja Rollback może przywracać wyłącznie te wartości, które aplikacja rzeczywiście zapisała i których przywrócenie obsługuje. W bieżącej wersji obejmuje kopię kluczy rejestru używanych przez Gaming Mode; eksport pakietów sterowników służy jako dodatkowa kopia plików, a nie automatyczny rollback. Nie zastępuje ona pełnej kopii zapasowej systemu ani prywatnych plików. Użytkownik powinien samodzielnie tworzyć kopie ważnych danych.
+Funkcja Rollback może przywracać wyłącznie te wartości, które aplikacja rzeczywiście zapisała i których przywrócenie obsługuje. W bieżącej wersji obejmuje kopię kluczy rejestru używanych przez Gaming Mode oraz ponowne dodanie wyeksportowanych pakietów INF przez pnputil. Eksport pakietów nie jest pełnym obrazem systemu i nie gwarantuje cofnięcia każdej aktualizacji; przed aktualizacją sterowników tworzony jest również punkt przywracania Windows. Nie zastępuje ona pełnej kopii zapasowej systemu ani prywatnych plików. Użytkownik powinien samodzielnie tworzyć kopie ważnych danych.
 
 ## 5. Ryzyko
 
