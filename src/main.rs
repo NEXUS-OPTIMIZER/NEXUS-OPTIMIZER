@@ -50,7 +50,7 @@ raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
 impl App{
 fn start(&mut self,k:Kind){let list=checks(k);self.active_kind=Some(k);if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
-fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=default_changes()}else{self.changes.clear()}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
+fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();if self.tab==3&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
@@ -87,7 +87,7 @@ if !self.agreement_accepted {
 ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui.separator();ui.heading("Diagnostyka");
 ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}if ui.add_enabled(!self.busy,egui::Button::new("Driver Center — skanuj sterowniki")).clicked(){self.tab=2;self.start(Kind::Drivers)}});
 if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
-if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Propozycje optymalizacji — podgląd");ui.label("Poniższe pozycje są obecnie przykładowym podglądem interfejsu, a nie rekomendacjami wyliczonymi ze skanu. Nie wykonują zmian systemowych.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
+if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small("Skan diagnostyczny jest tylko do odczytu. Żadne ustawienia systemu nie zostały zmienione.");}}
 ui.separator();
 ui.horizontal(|ui|{
 if ui.selectable_label(self.tab==0,"Optymalizacje").clicked(){self.tab=0}
@@ -99,8 +99,8 @@ if ui.selectable_label(self.tab==5,"Profile").clicked(){self.tab=5}
 });
 if self.tab==0 {
  if !self.changes.is_empty(){
-  ui.heading("Wybierz zmiany do zastosowania");
-  ui.label("Żadna pozycja nie jest zaznaczona domyślnie. To podgląd planu — aplikacja nie wykonuje jeszcze zmian.");
+  ui.heading("Wnioski i zalecenia ze skanu");
+  ui.label("Zalecenia wynikają z wykrytych problemów. W tej wersji są informacyjne — aplikacja nie wykonuje jeszcze zmian systemowych.");
   ui.horizontal(|ui|{
    if ui.button("Select all").clicked(){for c in &mut self.changes{c.selected=true}}
    if ui.button("Unselect all").clicked(){for c in &mut self.changes{c.selected=false}}
@@ -169,6 +169,12 @@ if self.backup_dialog{
 ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update)}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
 });}}
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
+#[cfg(test)]
+mod tests{
+ use super::is_newer_version;
+ #[test] fn version_comparison_handles_release_tags(){assert!(is_newer_version("v0.2.0","0.1.9"));assert!(!is_newer_version("v0.1.0","0.1.0"));assert!(!is_newer_version("v0.1.0","0.2.0"));}
+}
+
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();a.updates();Ok(Box::new(a))}))}
 
 fn is_newer_version(latest:&str,current:&str)->bool{
@@ -176,13 +182,18 @@ fn is_newer_version(latest:&str,current:&str)->bool{
  match (parts(latest),parts(current)){(Some(a),Some(b))=>a>b,_=>false}
 }
 
-fn default_changes()->Vec<Change>{vec![
- Change{name:"Ograniczenie zbędnych efektów wizualnych".into(),description:"Propozycja ustawień interfejsu Windows; wymaga osobnego bezpiecznego handlera.".into(),kind:ChangeKind::Standard,selected:false},
- Change{name:"Optymalizacja autostartu".into(),description:"Przegląd aplikacji uruchamianych z systemem; użytkownik wybiera konkretne wpisy.".into(),kind:ChangeKind::Standard,selected:true},
- Change{name:"Ustawienia planu zasilania".into(),description:"Zmiana aktywnego planu zasilania po pokazaniu skutków i potwierdzeniu.".into(),kind:ChangeKind::Standard,selected:true},
- Change{name:"Optymalizacje rejestru Windows".into(),description:"Zmiany rejestru — domyślnie wyłączone, wymagają kopii zapasowej i możliwości przywrócenia.".into(),kind:ChangeKind::Registry,selected:false},
- Change{name:"Optymalizacja ustawień Wi-Fi".into(),description:"Zmiany parametrów adaptera/połączenia — wyłącznie ręcznie, domyślnie wyłączone.".into(),kind:ChangeKind::Wifi,selected:false}
-]}
+fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
+ let mut out=Vec::new();
+ for (name,detail) in rows {
+  if name=="Defender i Windows Update" && (detail.contains("Defender: False")||detail.contains("realtime: False")) {
+   out.push(Change{name:"Sprawdź stan ochrony Microsoft Defender".into(),description:"Odczyt systemu wskazuje, że ochrona antywirusowa lub ochrona w czasie rzeczywistym może być wyłączona. Sprawdź ustawienia Zabezpieczeń Windows; NEXUS niczego nie włącza automatycznie.".into(),kind:ChangeKind::Standard,selected:false});
+  }
+  if name.contains("błędami sterowników") && !detail.contains("Nie wykryto") && !detail.contains("Brak danych") && !detail.trim().is_empty() {
+   out.push(Change{name:"Sprawdź urządzenia zgłaszające błędy".into(),description:"Windows zgłosił co najmniej jedno urządzenie z kodem problemu. Otwórz szczegóły w Driver Center i zweryfikuj urządzenie przed aktualizacją sterownika.".into(),kind:ChangeKind::Standard,selected:false});
+  }
+ }
+ out
+}
 
 fn agreement_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
