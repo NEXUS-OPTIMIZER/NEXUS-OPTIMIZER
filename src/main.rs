@@ -295,7 +295,7 @@ fn format_driver_install_result(raw:&str)->String{
    let reboot=v["rebootRequired"].as_bool().unwrap_or(false);
    let mut names=Vec::new();
    if let Some(items)=v["updates"].as_array(){for item in items{let title=item["title"].as_str().unwrap_or("Sterownik");let result=item["result"].as_i64().unwrap_or(-1);names.push(format!("{title} (wynik: {result})"));}}
-   format!("Instalacja zakończona. Kod Windows Update: {code}. Wymagany restart: {}.\nZainstalowane/obsłużone pozycje: {}.\nKopia pakietów sterowników: {backup}\\n{}",if reboot{"TAK"}else{"nie"},if names.is_empty(){"brak szczegółów".into()}else{names.join("; ")},if v["skipped"].as_array().map(|a|!a.is_empty()).unwrap_or(false){"Część aktualizacji pominięto z powodu niezaakceptowanej licencji."}else{""})
+   format!("Instalacja zakończona. Kod Windows Update: {code}. Wymagany restart: {}.\nZainstalowane/obsłużone pozycje: {}.\nKopia pakietów sterowników: {backup}\n{}",if reboot{"TAK"}else{"nie"},if names.is_empty(){"brak szczegółów".into()}else{names.join("; ")},if v["skipped"].as_array().map(|a|!a.is_empty()).unwrap_or(false){"Część aktualizacji pominięto z powodu niezaakceptowanej licencji."}else{""})
   },
   "no_eligible_updates"=>format!("Brak aktualizacji z zaakceptowaną licencją Windows Update. Kopia sterowników: {backup}"),
   "download_failed"=>format!("Pobieranie aktualizacji nie powiodło się: {}. Kopia: {backup}",v["message"].as_str().unwrap_or("nieznany błąd")),
@@ -395,10 +395,10 @@ fn agreement_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("agreement.accepted")
 }
-fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.1").unwrap_or(false)}
+fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.2").unwrap_or(false)}
 fn save_agreement_acceptance()->std::io::Result<()>{
  let path=agreement_file();
  if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
- std::fs::write(path,"1.1\n")?;
+ std::fs::write(path,"1.2\n")?;
  Ok(())
 }
