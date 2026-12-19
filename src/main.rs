@@ -27,7 +27,7 @@ Kind::System=>vec![
 ],
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
-("Akceleracja myszy",r#"$m=Get-ItemProperty HKCU:\Control Panel\Mouse -ErrorAction SilentlyContinue; "MouseSpeed=$($m.MouseSpeed); MouseThreshold1=$($m.MouseThreshold1); MouseThreshold2=$($m.MouseThreshold2)""#),
+("Akceleracja myszy",r#"$m=Get-ItemProperty 'HKCU:\Control Panel\Mouse' -ErrorAction SilentlyContinue; "MouseSpeed=$($m.MouseSpeed); MouseThreshold1=$($m.MouseThreshold1); MouseThreshold2=$($m.MouseThreshold2)""#),
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
