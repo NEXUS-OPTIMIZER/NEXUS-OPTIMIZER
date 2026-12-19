@@ -226,7 +226,7 @@ fn update_present_capture(capture:&mut PresentCapture,m:&mut OverlayMetrics){
   let p99=sorted[((sorted.len()-1)*99)/100];
   m.frametime_ms=Some(avg);m.fps=Some(1000.0/avg);m.one_percent_low=Some(1000.0/p99);
  }
- m.game=format!("PID {}",capture.pid);
+ m.game=system.process(sysinfo::Pid::from_u32(capture.pid)).map(|p|p.name().to_string_lossy().into_owned()).unwrap_or_else(||format!("PID {}",capture.pid));
 }
 fn stop_present_capture(capture:&mut Option<PresentCapture>){
  if let Some(mut c)=capture.take(){let _=c.child.kill();let _=c.child.wait();let _=std::fs::remove_file(c.path);}
@@ -245,7 +245,7 @@ fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){
   let foreground=foreground_process_id().filter(|pid|*pid!=std::process::id());
   if let Some(pid)=foreground{last_target=Some(pid);}
   let target=last_target.filter(|pid|system.process(sysinfo::Pid::from_u32(*pid)).is_some());
-  if capture.as_ref().map(|c|Some(c.pid)!=target||c.child.try_wait().ok().flatten().is_some()).unwrap_or(false){stop_present_capture(&mut capture);}
+  if capture.as_ref().map(|c|Some(c.pid)!=target||c.started.elapsed()>std::time::Duration::from_secs(60)).unwrap_or(false){stop_present_capture(&mut capture);}\n  if capture.as_mut().map(|c|c.child.try_wait().ok().flatten().is_some()).unwrap_or(false){init_error=Some("PresentMon stopped unexpectedly. Restart the overlay to retry.".into());stop_present_capture(&mut capture);}
   if capture.is_none(){
    if let (Some(pid),Some(exe))=(target,presentmon.as_ref()){match start_present_capture(pid,exe){Ok(c)=>capture=Some(c),Err(e)=>init_error=Some(e)}}
   }
