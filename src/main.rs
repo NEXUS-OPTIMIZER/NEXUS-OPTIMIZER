@@ -638,6 +638,7 @@ if self.catalog_apply_dialog{
      for name in &names{ui.label(format!("• {}",name.trim_start_matches("DIAG: ")));}
     });
     if names.iter().any(|n|n=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Uwaga: usuwa pliki TEMP starsze niż 7 dni i czyści DNS. Usuniętych plików nie da się przywrócić.");}
+    if names.iter().any(|n|n=="Utwórz punkt przywracania"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Wymaga potwierdzenia UAC. Działa tylko przy włączonej Ochronie systemu; punkt przywracania nie zastępuje kopii zapasowej plików.");}
     ui.separator();
     ui.horizontal(|ui|{
      if ui.add_enabled(!names.is_empty(),egui::Button::new("Utwórz kopie i zastosuj")).clicked(){self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.catalog_apply_dialog=false;self.catalog_selected.fill(false);}
@@ -713,6 +714,8 @@ mod tests{
  use super::{catalog_action,format_driver_install_result,is_newer_version,recommendations_from_scan};
  #[test] fn catalog_exposes_only_real_implemented_actions(){
   assert_eq!(catalog_action("Włącz Windows Game Mode"),Some("Włącz Gaming Mode"));
+  assert_eq!(catalog_action("Punkt przywracania przed większymi zmianami"),Some("Utwórz punkt przywracania"));
+  assert_eq!(catalog_action("Utwórz punkt przywracania przed aktualizacją"),Some("Utwórz punkt przywracania"));
   assert_eq!(catalog_action("Oczyść pliki tymczasowe narzędziem Windows"),Some("Zwolnij miejsce na dysku"));
   assert_eq!(catalog_action("Zaktualizuj definicje Defendera"),Some("Zaktualizuj definicje Defendera"));
   assert_eq!(catalog_action("Włącz zaporę Windows"),None);
@@ -1104,7 +1107,40 @@ fn restore_startup(dir:&std::path::Path)->Result<(),String>{
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
  let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)
 }
+fn create_system_restore_point()->Result<String,String>{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let dir=base.join("NEXUS-OPTIMIZER").join("RestorePoints").join(format!("restore-{stamp}"));
+ std::fs::create_dir_all(&dir).map_err(|e|format!("Nie można utworzyć katalogu wyniku: {e}"))?;
+ let script_path=dir.join("create-restore-point.ps1");let result_path=dir.join("result.json");
+ let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
+ let script=format!(r#"$ErrorActionPreference='Stop'
+$result='{}'
+try {{
+ $before=@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue | ForEach-Object {{$_.SequenceNumber}})
+ Checkpoint-Computer -Description 'NEXUS Optimizer' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop | Out-Null
+ $point=Get-ComputerRestorePoint -ErrorAction Stop | Sort-Object SequenceNumber -Descending | Select-Object -First 1
+ if(-not $point -or $before -contains $point.SequenceNumber){{throw 'Windows nie potwierdził utworzenia nowego punktu przywracania.'}}
+ [pscustomobject]@{{status='ok';sequence=[string]$point.SequenceNumber;description=[string]$point.Description;created=[string]$point.CreationTime}} | ConvertTo-Json -Compress | Set-Content -Encoding UTF8 $result
+}} catch {{
+ [pscustomobject]@{{status='error';message=$_.Exception.Message}} | ConvertTo-Json -Compress | Set-Content -Encoding UTF8 $result
+ exit 1
+}}"#,q(&result_path));
+ write_powershell_script(&script_path,&script).map_err(|e|format!("Nie można zapisać skryptu: {e}"))?;
+ let command=format!("$script='{}'; $result='{}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \""'+$script+'\""'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}",q(&script_path),q(&result_path));
+ let out=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output().map_err(|e|format!("Nie można uruchomić żądania UAC: {e}"))?;
+ if !out.status.success(){return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());}
+ let raw=String::from_utf8_lossy(&out.stdout);
+ let value:serde_json::Value=serde_json::from_str(raw.trim()).map_err(|e|format!("Nieprawidłowy wynik tworzenia punktu: {e}; {raw}"))?;
+ if value["status"].as_str()!=Some("ok"){return Err(value["message"].as_str().unwrap_or("Windows nie potwierdził punktu przywracania.").to_string());}
+ let sequence=value["sequence"].as_str().unwrap_or("?");
+ let description=value["description"].as_str().unwrap_or("NEXUS Optimizer");
+ let created=value["created"].as_str().unwrap_or("czas niedostępny");
+ Ok(format!("{description}; numer {sequence}; {created}"))
+}
+
 fn catalog_auto_description(title:&str)->&'static str{match title{
+ "Punkt przywracania przed większymi zmianami"|"Utwórz punkt przywracania przed aktualizacją"=>"Tworzy punkt przywracania Windows po potwierdzeniu UAC. Wymaga aktywnej Ochrony systemu; Windows może ograniczać częstotliwość tworzenia punktów. To nie jest pełna kopia obrazu dysku.",
  "Włącz Windows Game Mode"=>"Włącza Game Mode dla bieżącego konta Windows i wyłącza Game DVR. NEXUS zapisuje kopię kluczy rejestru, stosuje zmiany i sprawdza każdą wartość. Nie gwarantuje wzrostu FPS.",
  "Oczyść pliki tymczasowe narzędziem Windows"=>"Usuwa z głównego folderu TEMP użytkownika pliki starsze niż 7 dni (pliki używane są pomijane) i czyści pamięć DNS. Usuniętych plików TEMP nie można odzyskać z kopii NEXUS.",
  "Zaktualizuj definicje Defendera"=>"Uruchamia aktualizację sygnatur Microsoft Defender i sprawdza, czy Windows raportuje wersję definicji. Nie wyłącza ochrony ani nie zmienia ustawień zabezpieczeń.",
@@ -1136,6 +1172,8 @@ fn catalog_manual_steps(title:&str,category:&str)->Vec<&'static str>{match title
 }}}
 
 fn catalog_action(title:&str)->Option<&'static str>{match title{
+ "Punkt przywracania przed większymi zmianami"=>Some("Utwórz punkt przywracania"),
+ "Utwórz punkt przywracania przed aktualizacją"=>Some("Utwórz punkt przywracania"),
  "Włącz Windows Game Mode"=>Some("Włącz Gaming Mode"),
  "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
  "Zaktualizuj definicje Defendera"=>Some("Zaktualizuj definicje Defendera"),
@@ -1322,6 +1360,16 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
     Err(e)=>non_reversible.push(format!("{} — diagnostyka nieudana: {e}",name.trim_start_matches("DIAG: ")))
    }
    continue;
+  }
+  if name=="Utwórz punkt przywracania"{
+   match create_system_restore_point(){
+    Ok(report)=>{non_reversible.push(format!("Punkt przywracania: {report}"));continue;}
+    Err(e)=>{
+     let mut rollback_errors=Vec::new();
+     for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+     return Err(if rollback_errors.is_empty(){format!("Nie udało się utworzyć punktu przywracania: {e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("Nie udało się utworzyć punktu przywracania: {e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
+    }
+   }
   }
   if name=="Zaktualizuj definicje Defendera"{
    match update_defender_signatures(){
