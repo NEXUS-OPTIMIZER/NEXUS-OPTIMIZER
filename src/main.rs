@@ -28,7 +28,7 @@ Kind::System=>vec![
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
 ("Akceleracja myszy",r#"$m=Get-ItemProperty 'HKCU:\Control Panel\Mouse' -ErrorAction SilentlyContinue; "MouseSpeed=$($m.MouseSpeed); MouseThreshold1=$($m.MouseThreshold1); MouseThreshold2=$($m.MouseThreshold2)""#),
-("Opóźnienie menu Windows",r#"$m=Get-ItemProperty 'HKCU:\\Control Panel\\Desktop' -ErrorAction SilentlyContinue; "MenuShowDelay=$($m.MenuShowDelay)""#),
+("Opóźnienie menu Windows",r#"$m=Get-ItemProperty 'HKCU:\Control Panel\Desktop' -ErrorAction SilentlyContinue; "MenuShowDelay=$($m.MenuShowDelay)""#),
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
@@ -833,7 +833,7 @@ fn create_menu_delay_backup()->Result<std::path::PathBuf,String>{
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();let dir=root.join(format!("menu-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
  let key="HKCU\\Control Panel\\Desktop";let file="Desktop.reg";let path=dir.join(file);let p=path.to_string_lossy().to_string();reg_command(&["export",key,&p,"/y"])?;
  if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err("Nie udało się zweryfikować kopii ustawień pulpitu".into());}
- std::fs::write(dir.join("manifest.txt"),format!("NEXUS_REGISTRY_BACKUP_V1\\nEXISTS|{key}|{file}\\n")).map_err(|e|e.to_string())?;Ok(dir)
+ std::fs::write(dir.join("manifest.txt"),format!("NEXUS_REGISTRY_BACKUP_V1\nEXISTS|{key}|{file}\n")).map_err(|e|e.to_string())?;Ok(dir)
 }
 fn apply_menu_delay()->Result<std::path::PathBuf,String>{
  let backup=create_menu_delay_backup()?;let key="HKCU\\Control Panel\\Desktop";
