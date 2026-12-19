@@ -45,10 +45,22 @@ jobs:
           path: |
             target/release/nexus-optimizer.exe
             SHA256SUMS.txt
+      - name: Detect version change
+        id: version
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $changed = git diff HEAD^ HEAD -- Cargo.toml
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+          "changed=$([bool]$changed)" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
       - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && steps.version.outputs.changed == 'True')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: main
+          generate_release_notes: true
           files: |
             target/release/nexus-optimizer.exe
             SHA256SUMS.txt
