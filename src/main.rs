@@ -188,7 +188,7 @@ fn draw_overlay_history(ui:&mut egui::Ui,history:&[OverlayMetrics]){
   for i in 1..history.len(){
    let x0=rect.left()+4.0+(rect.width()-8.0)*(i-1) as f32/last;
    let x1=rect.left()+4.0+(rect.width()-8.0)*i as f32/last;
-   let y0=rect.bottom()-4.0-(rect.height()-8.0)*history[i-1].cpu.clamp(0.0,100.0)/100.0*(rect.height()-8.0);
+   let y0=rect.bottom()-4.0-(rect.height()-8.0)*history[i-1].cpu.clamp(0.0,100.0)/100.0;
    let y1=rect.bottom()-4.0-(rect.height()-8.0)*history[i].cpu.clamp(0.0,100.0)/100.0*(rect.height()-8.0);
    painter.line_segment([egui::pos2(x0,y0),egui::pos2(x1,y1)],egui::Stroke::new(1.8,egui::Color32::from_rgb(72,211,247)));
    if let (Some(a),Some(b))=(history[i-1].gpu,history[i].gpu){
