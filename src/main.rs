@@ -521,7 +521,7 @@ fn profile_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("profile.txt")
 }
-fn load_profile()->String{std::fs::read_to_string(profile_file()).map(|s|s.trim().to_string()).filter(|s|matches!(s.as_str(),"Balanced"|"Gaming")).unwrap_or_else(||"Balanced".into())}
+fn load_profile()->String{std::fs::read_to_string(profile_file()).ok().map(|s|s.trim().to_string()).filter(|s|matches!(s.as_str(),"Balanced"|"Gaming")).unwrap_or_else(||"Balanced".into())}
 fn save_profile(profile:&str)->std::io::Result<()>{
  let path=profile_file();if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}std::fs::write(path,profile)
 }
