@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -131,9 +131,10 @@ if self.tab==0 {
  }
 }else if self.tab==1 {
  ui.heading("Rollback");
- ui.label("Tutaj będą widoczne zapisane kopie poprzednich ustawień oraz opcje ich przywracania. W tej wersji nie zapisujemy jeszcze kopii i nie wykonujemy przywracania.");
+ ui.label("Kopie rejestru tworzone przez NEXUS przed zmianą Gaming Mode. Przywracanie dotyczy wyłącznie tych zapisanych kopii.");
  ui.label(&self.rollback_note);
- ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Do czasu wdrożenia i przetestowania backupu oraz restore żadna zmiana systemowa nie jest wykonywana.");
+ if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_dialog=true;}}
+ ui.label("Ustawienia Wi-Fi nie są modyfikowane przez aplikację.");
 }else if self.tab==2 {
  ui.heading("Driver Center");
  if let Some((_,detail))=self.rows.iter().find(|(n,_)|n=="Wszystkie wykryte sterowniki PnP"){ui.label(format!("Wpisy sterowników PnP w raporcie: {}",detail.matches("Urządzenie:").count()));}
@@ -148,10 +149,25 @@ if self.tab==0 {
  if ui.button("Odśwież teraz").clicked()&&!self.busy{self.start(Kind::Monitor)}
 }else if self.tab==4 {
  ui.heading("Gaming Mode");
- ui.label("Profile gier i przełączanie wybranych ustawień z podsumowaniem oraz możliwością cofnięcia — w przygotowaniu.");
+ ui.label("Włącza ustawienia Game Mode bieżącego konta Windows i wyłącza Game DVR. Przed zmianą tworzona jest kopia dwóch kluczy rejestru HKCU. Nie zmienia BIOS-u, sterowników, usług ani ustawień Wi-Fi.");
+ if ui.button("Włącz Gaming Mode").clicked(){self.gaming_dialog=true;}
+ if latest_backup().is_some()&&ui.button("Przywróć poprzednie ustawienia").clicked(){self.restore_dialog=true;}
+ ui.small("Zmiana dotyczy wyłącznie bieżącego użytkownika Windows. Może wymagać ponownego uruchomienia gry lub komputera.");
 }else if self.tab==5 {
  ui.heading("Profile użytkownika");
  ui.label("Balanced, Gaming, Performance i Custom — profile będą przechowywać wyłącznie jawnie wybrane ustawienia.");
+}
+if self.gaming_dialog{
+ egui::Window::new("Potwierdź Gaming Mode").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS utworzy kopię rejestru, a następnie zmieni trzy wartości w HKCU. Czy chcesz kontynuować?");
+  ui.horizontal(|ui|{if ui.button("Utwórz kopię i włącz").clicked(){self.rollback_note=match apply_gaming_mode(){Ok(p)=>format!("Gaming Mode włączony. Kopia rejestru: {}",p.display()),Err(e)=>format!("Nie udało się bezpiecznie włączyć Gaming Mode: {e}")};self.gaming_dialog=false;}if ui.button("Anuluj").clicked(){self.gaming_dialog=false;}});
+ });
+}
+if self.restore_dialog{
+ egui::Window::new("Przywróć kopię rejestru").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("Przywrócone zostaną zapisane klucze GameBar i GameConfigStore z ostatniej kopii NEXUS. Aktualne wartości tych kluczy zostaną zastąpione.");
+  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){self.rollback_note=match restore_latest_backup(){Ok(p)=>format!("Przywrócono kopię: {}",p.display()),Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
+ });
 }
 if self.backup_dialog{
  egui::Window::new("Kopia zapasowa przed zmianą").collapsible(false).resizable(false).show(ctx,|ui|{
@@ -180,6 +196,63 @@ mod tests{
 }
 
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))}
+
+fn backup_root()->std::path::PathBuf{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ base.join("NEXUS-OPTIMIZER").join("Backups")
+}
+fn latest_backup()->Option<std::path::PathBuf>{
+ let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()).collect::<Vec<_>>();
+ dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
+}
+fn reg_command(args:&[&str])->Result<(),String>{
+ let out=Command::new("reg.exe").args(args).output().map_err(|e|format!("Nie można uruchomić reg.exe: {e}"))?;
+ if out.status.success(){Ok(())}else{Err(format!("reg.exe zakończył się błędem: {}",String::from_utf8_lossy(&out.stderr).trim()))}
+}
+fn create_gaming_backup()->Result<std::path::PathBuf,String>{
+ let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
+ let dir=root.join(format!("gaming-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
+ let keys=[("HKCU\\Software\\Microsoft\\GameBar","GameBar.reg"),("HKCU\\System\\GameConfigStore","GameConfigStore.reg")];
+ let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
+ for (key,file) in keys{
+  let present=Command::new("reg.exe").args(["query",key]).output().map(|o|o.status.success()).unwrap_or(false);
+  if present{
+   let path=dir.join(file);let path_string=path.to_string_lossy().to_string();
+   reg_command(&["export",key,&path_string,"/y"])?;
+   if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err(format!("Nie udało się zweryfikować kopii {key}"));}
+   manifest.push_str(&format!("EXISTS|{key}|{file}\n"));
+  }else{manifest.push_str(&format!("ABSENT|{key}|-\n"));}
+ }
+ std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;
+ Ok(dir)
+}
+fn restore_backup(dir:&std::path::Path)->Result<(),String>{
+ let manifest=std::fs::read_to_string(dir.join("manifest.txt")).map_err(|e|format!("Brak manifestu kopii: {e}"))?;
+ if !manifest.starts_with("NEXUS_REGISTRY_BACKUP_V1"){return Err("Nieznany format kopii zapasowej".into());}
+ for line in manifest.lines().skip(1){
+  let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{continue;}
+  match p[0]{
+   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
+   "ABSENT"=>{let _=Command::new("reg.exe").args(["delete",p[1],"/f"]).output();},
+   _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
+  }
+ }
+ Ok(())
+}
+fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
+ let backup=create_gaming_backup()?;
+ let changes=[
+  ["add","HKCU\\Software\\Microsoft\\GameBar","/v","AutoGameModeEnabled","/t","REG_DWORD","/d","1","/f"],
+  ["add","HKCU\\Software\\Microsoft\\GameBar","/v","AllowAutoGameMode","/t","REG_DWORD","/d","1","/f"],
+  ["add","HKCU\\System\\GameConfigStore","/v","GameDVR_Enabled","/t","REG_DWORD","/d","0","/f"]
+ ];
+ for args in changes{if let Err(e)=reg_command(&args){let rollback=restore_backup(&backup);return Err(format!("{e}. Próba cofnięcia: {}",if rollback.is_ok(){"powiodła się"}else{"nie powiodła się — sprawdź zakładkę Rollback"}));}}
+ Ok(backup)
+}
+fn restore_latest_backup()->Result<std::path::PathBuf,String>{
+ let dir=latest_backup().ok_or("Nie znaleziono kopii NEXUS")?;restore_backup(&dir)?;Ok(dir)
+}
 
 fn export_report(rows:&[(String,String)])->std::io::Result<std::path::PathBuf>{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
