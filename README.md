@@ -2,7 +2,7 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.22
+## Aktualny stan projektu — v0.3.23
 
 - Biblioteka ma czytelny układ kafelków w dwóch kolumnach, osobne przyciski zaznaczania wszystkich obsługiwanych pozycji i zaznaczania rzeczywistych automatycznych zmian. Kafelek „Zobacz więcej” wyświetla opis działania automatu, informację o diagnostyce tylko do odczytu albo instrukcję ręczną krok po kroku.
 - Widok biblioteki ukrywa duży nagłówek pulpitu, aby przeznaczyć więcej miejsca na listę narzędzi.
@@ -75,4 +75,4 @@ Tag w formacie `vX.Y.Z` uruchamia GitHub Actions, które sprawdza projekt, buduj
 
 https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues
 
-- Performance Overlay: osobne przezroczyste okno always-on-top z odczytem CPU/RAM przez sysinfo oraz GPU NVIDIA (użycie, temperatura, zegar, VRAM) przez nvidia-smi, odświeżane co sekundę. Uruchomienie narzędzia nie otwiera dodatkowego okna konsoli; NEXUS sprawdza też typowe lokalizacje instalacji NVIDIA. FPS i frametime są oznaczone jako niedostępne do czasu integracji z API gier; overlay nie wstrzykuje kodu do procesów gier.
+- Performance Overlay: osobne przezroczyste okno always-on-top z odczytem obciążenia i częstotliwości CPU oraz RAM przez sysinfo oraz GPU NVIDIA (użycie, temperatura, zegar, VRAM) przez nvidia-smi, odświeżane co sekundę. Uruchomienie narzędzia nie otwiera dodatkowego okna konsoli; NEXUS sprawdza też typowe lokalizacje instalacji NVIDIA. FPS i frametime są oznaczone jako niedostępne do czasu integracji z API gier; overlay nie wstrzykuje kodu do procesów gier.
