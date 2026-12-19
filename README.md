@@ -10,7 +10,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Sprawdzanie informacji o najnowszym wydaniu GitHub.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
 - Ciemny, minimalistyczny interfejs z osobnymi modułami diagnostycznymi.
-- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie dostępnych aktualizacji sterowników przez Windows Update (bez instalacji).
+- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie i instalowanie aktualizacji sterowników przez Windows Update po osobnej zgodzie; przed instalacją tworzony jest punkt przywracania Windows i eksport pakietów Driver Store.
 - Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanie łączy sieciowych.
 - Eksport raportu diagnostycznego do lokalnego pliku TXT.
 - Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
@@ -20,7 +20,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
 ## Ważne ograniczenie obecnej wersji
 
-**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje na razie tylko tę kopię. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center nie pobiera ani nie instaluje sterowników; sprawdza jedynie pozycje oferowane przez Windows Update. Porównanie wersji z katalogami producentów oraz instalowanie aktualizacji nie są jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
+**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje na razie tylko tę kopię. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center sprawdza aktualizacje przez Windows Update i może je instalować wyłącznie po osobnym potwierdzeniu. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników; jeśli kopie nie powstaną, instalacja zostaje przerwana. Aktualizacje wymagające niezaakceptowanej licencji są pomijane. Porównanie wersji z katalogami producentów nie jest jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
 
 Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmieniające ustawienia zostaną udostępnione dopiero po implementacji i testach backupu, walidacji oraz rollbacku.
 
@@ -28,7 +28,7 @@ Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmi
 
 - Rekomendacje oparte na faktycznych wynikach skanowania, z opisem korzyści, ryzyka i zakresu zmian.
 - Driver Center: wykrywanie wersji i problemów, porównanie z katalogami producentów, weryfikacja podpisu i sumy kontrolnej oraz pobieranie/instalacja wyłącznie po osobnej zgodzie użytkownika.
-- Sterowniki mają być pobierane wyłącznie z Windows Update lub oficjalnych źródeł producentów. Automatyczna instalacja bez zgody użytkownika jest wykluczona.
+- Sterowniki są pobierane przez Windows Update. Instalacja wszystkich dostępnych aktualizacji wymaga osobnego potwierdzenia, punktu przywracania i eksportu Driver Store. Automatyczna instalacja bez zgody użytkownika jest wykluczona.
 - Domyślne zaznaczenie wyłącznie bezpiecznych, standardowych propozycji; rejestr i Wi-Fi zawsze domyślnie odznaczone.
 - Podsumowanie zmian przed wykonaniem oraz osobna zgoda użytkownika.
 - Kopie zapasowe z weryfikacją integralności przed zmianą (obecnie wdrożone wyłącznie dla Gaming Mode).
