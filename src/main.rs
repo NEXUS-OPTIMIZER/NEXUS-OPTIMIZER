@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -53,7 +53,7 @@ fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn
 fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
-impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();if self.tab==3&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
+impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){ctx.set_visuals(egui::Visuals::dark());self.poll();if self.tab==3&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
 if !self.agreement_accepted {
  ui.heading("NEXUS OPTIMIZER — User Agreement");
  ui.label("Przeczytaj warunki przed pierwszym użyciem aplikacji.");
@@ -87,7 +87,7 @@ if !self.agreement_accepted {
 ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui.separator();ui.heading("Diagnostyka");
 ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}if ui.add_enabled(!self.busy,egui::Button::new("Driver Center — skanuj sterowniki")).clicked(){self.tab=2;self.start(Kind::Drivers)}});
 if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
-if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small("Skan diagnostyczny jest tylko do odczytu. Żadne ustawienia systemu nie zostały zmienione.");}}
+if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small("Skan diagnostyczny jest tylko do odczytu. Żadne ustawienia systemu nie zostały zmienione.");if ui.button("Eksportuj raport diagnostyczny (.txt)").clicked(){self.export_note=match export_report(&self.rows){Ok(p)=>format!("Raport zapisany: {}",p.display()),Err(e)=>format!("Nie udało się zapisać raportu: {e}")};}if !self.export_note.is_empty(){ui.small(&self.export_note);}}}
 ui.separator();
 ui.horizontal(|ui|{
 if ui.selectable_label(self.tab==0,"Optymalizacje").clicked(){self.tab=0}
@@ -133,6 +133,7 @@ if self.tab==0 {
  ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Do czasu wdrożenia i przetestowania backupu oraz restore żadna zmiana systemowa nie jest wykonywana.");
 }else if self.tab==2 {
  ui.heading("Driver Center");
+ if let Some((_,detail))=self.rows.iter().find(|(n,_)|n=="Wszystkie wykryte sterowniki PnP"){ui.label(format!("Wpisy sterowników PnP w raporcie: {}",detail.matches("Urządzenie:").count()));}
  ui.label("Skan obejmuje sterowniki PnP widoczne dla Windows, urządzenia z kodami błędów oraz pakiety Driver Store.");
  ui.label("Na tym etapie moduł zbiera inwentaryzację i problemy urządzeń. Nie pobiera ani nie instaluje sterowników.");
  ui.label("Porównywanie wersji, katalog zaufanych producentów, pobieranie, weryfikacja podpisu i instalacja po osobnej zgodzie będą kolejnym etapem. Nie oznaczamy sterownika jako nieaktualnego wyłącznie na podstawie daty.");
@@ -176,6 +177,16 @@ mod tests{
 }
 
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();a.updates();Ok(Box::new(a))}))}
+
+fn export_report(rows:&[(String,String)])->std::io::Result<std::path::PathBuf>{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let dir=base.join("NEXUS-OPTIMIZER").join("Reports");std::fs::create_dir_all(&dir)?;
+ let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
+ let path=dir.join(format!("diagnostic-{stamp}.txt"));
+ let mut body=format!("NEXUS OPTIMIZER v{VERSION}\\nRaport diagnostyczny — dane lokalne\\n\\n");
+ for (name,detail) in rows {body.push_str(name);body.push_str("\\n");body.push_str(&"-".repeat(name.len().min(80)));body.push_str("\\n");body.push_str(detail);body.push_str("\\n\\n");}
+ std::fs::write(&path,body)?;Ok(path)
+}
 
 fn is_newer_version(latest:&str,current:&str)->bool{
  fn parts(v:&str)->Option<(u64,u64,u64)>{let mut p=v.trim_start_matches('v').split('.');Some((p.next()?.parse().ok()?,p.next()?.parse().ok()?,p.next()?.split('-').next()?.parse().ok()?))}
