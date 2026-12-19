@@ -55,7 +55,9 @@ if !self.agreement_accepted {
   ui.label("NEXUS OPTIMIZER jest narzędziem diagnostycznym i pomocniczym. Wyniki oraz rekomendacje mogą być niepełne lub niedokładne. Aplikacja nie gwarantuje wzrostu wydajności ani stabilności.");
   ui.heading("2. Zgoda na zmiany");
   ui.label("Samo skanowanie jest odczytowe. Żadna optymalizacja nie powinna być wykonywana bez osobnego, świadomego zatwierdzenia. Zmiany rejestru i Wi-Fi wymagają dodatkowego potwierdzenia i kopii zapasowej.");
-  ui.heading("3. Kopie zapasowe i odpowiedzialność");
+  ui.heading("3. Sterowniki i aktualizacje");
+  ui.label("Driver Center może wykrywać urządzenia, wersje i problemy sterowników. Sprawdzanie dostępności aktualizacji oraz pobieranie i instalowanie wybranych sterowników wymaga osobnej zgody użytkownika. Aktualizacje powinny pochodzić wyłącznie z Windows Update lub oficjalnych źródeł producentów. Przed instalacją aplikacja powinna sprawdzić podpis cyfrowy i integralność pliku oraz pokazać obecny i proponowany sterownik, źródło i możliwe ryzyko.");
+  ui.heading("4. Kopie zapasowe i odpowiedzialność");
   ui.label("Użytkownik powinien mieć aktualną kopię ważnych danych. Rollback może nie obejmować wszystkich ustawień, sterowników, aplikacji ani zmian zewnętrznych. Nie zastępuje pełnej kopii systemu.");
   ui.heading("5. Ryzyko");
   ui.label("Zmiana ustawień systemu, sieci, usług, rejestru lub planu zasilania może powodować utratę funkcji, problemy z łącznością albo niestabilność. Nie zatwierdzaj zmian, których skutków nie rozumiesz.");
