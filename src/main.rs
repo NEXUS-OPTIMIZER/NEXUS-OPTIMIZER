@@ -304,7 +304,7 @@ if self.tab==0 {
   if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
   if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
-  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")).count();
+  let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Zwolnij miejsce na dysku")).count();
   let unsupported=selected>supported;
   if ui.add_enabled(supported>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane tweaki ({supported})"))).clicked(){self.apply_selected_dialog=true;}
   if selected>supported{ui.colored_label(egui::Color32::from_rgb(235,185,90),format!("{} zaznaczonych pozycji jest diagnostycznych lub wymaga ręcznego działania — zostaną pominięte.",selected-supported));}
@@ -402,7 +402,8 @@ if self.install_dialog{
 if self.apply_selected_dialog{
  egui::Window::new("Potwierdź zastosowanie wybranych tweaków").collapsible(false).resizable(false).show(ctx,|ui|{
   ui.label("NEXUS utworzy osobne kopie zapasowe, zastosuje zaznaczone automatycznie obsługiwane zmiany i sprawdzi każdą z nich. Jeśli kolejna zmiana się nie powiedzie, spróbuje cofnąć wcześniejsze. Pozostałe zaznaczone pozycje są tylko diagnostyczne i zostaną pominięte.");
-  for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")){ui.label(format!("• {}",c.name));}
+  for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Zwolnij miejsce na dysku")){ui.label(format!("• {}",c.name));}
+  if self.changes.iter().any(|c|c.selected&&c.name=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Konserwacja usuwa tylko pliki z TEMP starsze niż 7 dni oraz czyści pamięć DNS. Usunięcia plików TEMP nie można cofnąć.");}
   ui.horizontal(|ui|{if ui.button("Utwórz kopie i zastosuj").clicked(){let names=self.changes.iter().filter(|c|c.selected).map(|c|c.name.clone()).collect::<Vec<_>>();self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.apply_selected_dialog=false;}if ui.button("Anuluj").clicked(){self.apply_selected_dialog=false;}});
  });
 }
@@ -773,6 +774,7 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
    "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("registry".to_string(),p)),
    "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
    "Wyłącz akcelerację myszy"=>apply_mouse_precision().map(|p|("registry".to_string(),p)),
+   "Zwolnij miejsce na dysku"=>continue,
    _=>continue
   };
   match result{
@@ -784,9 +786,14 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
    }
   }
  }
- if backups.is_empty(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
- Ok(format!("Zastosowano i zweryfikowano {} tweaków. Kopie zapasowe zapisano w folderze NEXUS.",backups.len()))
+ let maintenance_selected=names.iter().any(|n|n=="Zwolnij miejsce na dysku");
+ let maintenance_result=if maintenance_selected{Some(run_safe_maintenance())}else{None};
+ if backups.is_empty()&&maintenance_result.is_none(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
+ let mut summary=format!("Zastosowano i zweryfikowano {} odwracalnych tweaków.",backups.len());
+ if let Some(result)=maintenance_result{summary.push_str(" ");summary.push_str(&result);summary.push_str(" Uwaga: usuniętych plików TEMP nie można cofnąć.");}
+ summary.push_str(" Kopie odwracalnych zmian zapisano w folderze NEXUS.");Ok(summary)
 }
+
 fn run_safe_maintenance()->String{
  let mut removed=0usize;let mut skipped=0usize;let mut errors=0usize;
  if let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from){
