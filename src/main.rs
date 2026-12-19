@@ -428,7 +428,6 @@ try {{
   Copy-Item -LiteralPath $target -Destination $backup -Force
   Copy-Item -LiteralPath $newFile -Destination $target -Force
   if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nowy plik EXE nie pojawił się w lokalizacji programu.' }}
-  Set-Content -LiteralPath $previousFile -Value $backup -Encoding UTF8
   Add-Content -LiteralPath $log -Value ('Aktualizacja zakończona: ' + (Get-Date))
   Start-Process -FilePath $target
 }} catch {{
@@ -439,7 +438,8 @@ try {{
 }}
 "#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
  std::fs::write(&script_path,script).map_err(|e|e.to_string())?;
- let script_arg=script_path.to_string_lossy().to_string();Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn().map_err(|e|format!("Nie udało się uruchomić instalatora aktualizacji: {e}"))?;
+ std::fs::write(&previous,backup.to_string_lossy().as_bytes()).map_err(|e|e.to_string())?;
+ let script_arg=script_path.to_string_lossy().to_string();if let Err(e)=Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn(){let _=std::fs::remove_file(&previous);return Err(format!("Nie udało się uruchomić instalatora aktualizacji: {e}"));}
  Ok(())
 }
 
