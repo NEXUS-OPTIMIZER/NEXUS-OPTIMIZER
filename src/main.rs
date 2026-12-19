@@ -55,7 +55,7 @@ fn begin_driver_install(&mut self){
  if self.installing{return;}let(tx,rx)=mpsc::channel();self.install_rx=Some(rx);self.installing=true;self.install_status="Przygotowywanie kopii sterowników i punktu przywracania…".into();
  thread::spawn(move||{let result=install_windows_update_drivers();let _=tx.send(result);});
 }
-fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);if matches!(k,Kind::DriverUpdates){self.driver_updates_checked=false;self.driver_update_count=0;}else{self.driver_updates_checked=false;self.driver_update_count=0;}if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
+fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);self.driver_updates_checked=false;self.driver_update_count=0;if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(15)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
 fn poll(&mut self){let mut install_done=None;if let Some(rx)=&self.install_rx{if let Ok(result)=rx.try_recv(){install_done=Some(result);}}if let Some(result)=install_done{self.install_status=format_driver_install_result(&result);self.installing=false;self.driver_updates_checked=false;self.driver_update_count=0;self.install_rx=None;}let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{if matches!(self.active_kind,Some(Kind::Monitor)){self.monitor_rows=r;}else{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}if matches!(self.active_kind,Some(Kind::DriverUpdates)){self.driver_updates_checked=true;self.driver_update_count=self.rows.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();}}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
@@ -333,6 +333,13 @@ fn reg_command(args:&[&str])->Result<(),String>{
  let out=Command::new("reg.exe").args(args).output().map_err(|e|format!("Nie można uruchomić reg.exe: {e}"))?;
  if out.status.success(){Ok(())}else{Err(format!("reg.exe zakończył się błędem: {}",String::from_utf8_lossy(&out.stderr).trim()))}
 }
+fn registry_key_exists(key:&str)->Result<bool,String>{
+ let out=Command::new("reg.exe").args(["query",key]).output().map_err(|e|format!("Nie można sprawdzić klucza {key}: {e}"))?;
+ if out.status.success(){return Ok(true);}
+ let message=format!("{} {}",String::from_utf8_lossy(&out.stdout),String::from_utf8_lossy(&out.stderr)).to_lowercase();
+ if out.status.code()==Some(1)&&(message.contains("unable to find")||message.contains("cannot find")||message.contains("nie można odnaleźć")||message.contains("nie znaleziono")){Ok(false)}
+ else{Err(format!("Nie można bezpiecznie odczytać klucza {key}: {}",message.trim()))}
+}
 fn create_gaming_backup()->Result<std::path::PathBuf,String>{
  let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
@@ -340,8 +347,7 @@ fn create_gaming_backup()->Result<std::path::PathBuf,String>{
  let keys=[("HKCU\\Software\\Microsoft\\GameBar","GameBar.reg"),("HKCU\\System\\GameConfigStore","GameConfigStore.reg")];
  let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
  for (key,file) in keys{
-  let query=Command::new("reg.exe").args(["query",key]).output().map_err(|e|format!("Nie można sprawdzić klucza {key}: {e}"))?;
-  let present=if query.status.success(){true}else if query.status.code()==Some(1){false}else{return Err(format!("Nie można bezpiecznie odczytać klucza {key}: {}",String::from_utf8_lossy(&query.stderr).trim()));};
+  let present=registry_key_exists(key)?;
   if present{
    let path=dir.join(file);let path_string=path.to_string_lossy().to_string();
    reg_command(&["export",key,&path_string,"/y"])?;
@@ -359,7 +365,7 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
   let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{continue;}
   match p[0]{
    "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
-   "ABSENT"=>{let query=Command::new("reg.exe").args(["query",p[1]]).output().map_err(|e|e.to_string())?;if query.status.success(){reg_command(&["delete",p[1],"/f"])?;}else if query.status.code()!=Some(1){return Err(format!("Nie można sprawdzić klucza {} przed przywróceniem",p[1]));}},
+   "ABSENT"=>{if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}},
    _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
   }
  }
