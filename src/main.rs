@@ -207,8 +207,24 @@ ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),e
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
- use super::is_newer_version;
+ use super::{format_driver_install_result,is_newer_version,recommendations_from_scan};
  #[test] fn version_comparison_handles_release_tags(){assert!(is_newer_version("v0.2.0","0.1.9"));assert!(!is_newer_version("v0.1.0","0.1.0"));assert!(!is_newer_version("v0.1.0","0.2.0"));}
+ #[test] fn driver_install_result_reports_reboot_requirement(){
+  let raw=r#"{"status":"completed","resultCode":2,"rebootRequired":true,"updates":[{"title":"Test driver","result":2}],"skipped":[],"backup":"C:\\backup"}"#;
+  let result=format_driver_install_result(raw);
+  assert!(result.contains("Wymagany restart: TAK"));
+  assert!(result.contains("Test driver"));
+ }
+ #[test] fn driver_install_result_handles_no_updates(){
+  let raw=r#"{"status":"no_eligible_updates","backup":"C:\\backup"}"#;
+  assert!(format_driver_install_result(raw).contains("Brak aktualizacji"));
+ }
+ #[test] fn recommendations_only_follow_detected_issues(){
+  let clean=vec![(String::from("Defender i Windows Update"),String::from("Defender: True; realtime: True"))];
+  assert!(recommendations_from_scan(&clean).is_empty());
+  let issue=vec![(String::from("Defender i Windows Update"),String::from("Defender: False; realtime: False"))];
+  assert_eq!(recommendations_from_scan(&issue).len(),1);
+ }
 }
 
 fn main()->eframe::Result<()>{let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_inner_size([850.0,760.0]).with_min_inner_size([650.0,560.0]),..Default::default()};eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|_|{let mut a=App::default();if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))}
