@@ -2,16 +2,18 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.1.0
+## Aktualny stan projektu — v0.2.0
 
 - Osobny skan systemu i sprzętu.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
-- Ciemny, minimalistyczny interfejs z osobnymi modułami diagnostycznymi.
+- Ciemny interfejs z nawigacją po prawej stronie: osobne zakładki skanu systemu, skanu sprzętu, zaleceń, Rollback, Driver Center, Live Monitor, Gaming Mode, profili i aktualizacji.
+- Pasek postępu skanowania umieszczony na dole okna; procesy PowerShell uruchamiane do odczytów działają bez widocznego okna konsoli.
+- Live Monitor zachowuje ostatnie odczyty podczas odświeżania i aktualizuje CPU z licznika wydajności Windows.
 - Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie i instalowanie aktualizacji sterowników przez Windows Update po osobnej zgodzie; przed instalacją tworzony jest punkt przywracania Windows i eksport pakietów Driver Store.
-- Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanie łączy sieciowych.
+- Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanu łączy sieciowych. Ostatnie dane pozostają widoczne w trakcie odświeżania.
 - Eksport raportu diagnostycznego do lokalnego pliku TXT.
 - Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
 - Gaming Mode: po osobnym potwierdzeniu tworzy kopię kluczy rejestru bieżącego użytkownika, włącza wybrane ustawienia Game Mode i wyłącza Game DVR.
