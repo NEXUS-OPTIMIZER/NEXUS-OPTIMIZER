@@ -2,7 +2,10 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.15
+## Aktualny stan projektu — v0.3.16
+
+- Biblioteka ma czytelny układ kafelków w dwóch kolumnach, osobne przyciski zaznaczania wszystkich obsługiwanych pozycji i zaznaczania rzeczywistych automatycznych zmian. Kafelek „Zobacz więcej” wyświetla opis działania automatu, informację o diagnostyce tylko do odczytu albo instrukcję ręczną krok po kroku.
+- Widok biblioteki ukrywa duży nagłówek pulpitu, aby przeznaczyć więcej miejsca na listę narzędzi.
 
 - Osobny skan systemu i sprzętu.
 - Biblioteka 170 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
