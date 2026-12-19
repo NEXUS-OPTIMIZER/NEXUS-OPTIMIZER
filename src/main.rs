@@ -306,7 +306,6 @@ if self.tab==0 {
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
   if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
   let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Skróć opóźnienie menu Windows"|"Zwolnij miejsce na dysku")).count();
-  let unsupported=selected>supported;
   if ui.add_enabled(supported>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane tweaki ({supported})"))).clicked(){self.apply_selected_dialog=true;}
   if selected>supported{ui.colored_label(egui::Color32::from_rgb(235,185,90),format!("{} zaznaczonych pozycji jest diagnostycznych lub wymaga ręcznego działania — zostaną pominięte.",selected-supported));}
   if !self.apply_selected_status.is_empty(){ui.label(egui::RichText::new(&self.apply_selected_status).color(egui::Color32::from_rgb(100,210,160)));}
