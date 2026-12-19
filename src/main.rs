@@ -565,7 +565,7 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
  for line in manifest.lines().skip(1){
   let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{continue;}
   match p[0]{
-   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
+   "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
    "ABSENT"=>{if registry_key_exists(p[1])?{reg_command(&["delete",p[1],"/f"])?;}},
    _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
   }
