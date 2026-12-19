@@ -300,6 +300,7 @@ if self.tab==0 {
   });
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
+  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
   let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności")).count();
   let unsupported=selected>supported;
   if ui.add_enabled(supported==1&&!unsupported&&!self.busy&&!self.installing,egui::Button::new("Zastosuj wybrane zmiany")).clicked(){
