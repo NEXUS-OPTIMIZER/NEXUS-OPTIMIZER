@@ -1,6 +1,6 @@
 # NEXUS OPTIMIZER — USER AGREEMENT
 
-**Wersja dokumentu: 1.2**
+**Wersja dokumentu: 1.3**
 
 Ostatnia aktualizacja: 19 grudnia 2026 r.
 
