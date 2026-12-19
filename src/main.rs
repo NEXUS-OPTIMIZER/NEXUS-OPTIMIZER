@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![]}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -306,14 +306,9 @@ if self.tab==0 {
   if !self.mouse_status.is_empty(){ui.label(egui::RichText::new(&self.mouse_status).color(egui::Color32::from_rgb(100,210,160)));}
   let supported=self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")).count();
   let unsupported=selected>supported;
-  if ui.add_enabled(supported==1&&!unsupported&&!self.busy&&!self.installing,egui::Button::new("Zastosuj wybrane zmiany")).clicked(){
-   if self.changes.iter().any(|c|c.selected&&c.name=="Włącz Gaming Mode"){self.gaming_dialog=true;}
-   else if self.changes.iter().any(|c|c.selected&&c.name=="Włącz plan wysokiej wydajności"){self.power_dialog=true;}
-   else if self.changes.iter().any(|c|c.selected&&c.name=="Wyłącz akcelerację myszy"){self.mouse_dialog=true;}
-  }
-  if selected>0&&unsupported{
-   ui.colored_label(egui::Color32::from_rgb(235,185,90),"Część zaznaczonych zaleceń jest diagnostyczna lub wymaga ręcznego działania. Można zastosować tylko obsługiwane akcje automatyczne.");
-  }
+  if ui.add_enabled(supported>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane tweaki ({supported})"))).clicked(){self.apply_selected_dialog=true;}
+  if selected>supported{ui.colored_label(egui::Color32::from_rgb(235,185,90),format!("{} zaznaczonych pozycji jest diagnostycznych lub wymaga ręcznego działania — zostaną pominięte.",selected-supported));}
+  if !self.apply_selected_status.is_empty(){ui.label(egui::RichText::new(&self.apply_selected_status).color(egui::Color32::from_rgb(100,210,160)));}
  }
 }else if self.tab==3 {
  ui.heading("Rollback");
@@ -402,6 +397,13 @@ if self.install_dialog{
   ui.label("NEXUS utworzy punkt przywracania Windows i wyeksportuje obecne pakiety sterowników. Następnie poprosi o uprawnienia administratora (UAC), pobierze i zainstaluje aktualizacje oferowane przez Windows Update. Aktualizacje wymagające niezaakceptowanej licencji zostaną pominięte.");
   ui.label("Komputer może wymagać ponownego uruchomienia. Nie wyłączaj go w trakcie instalacji.");
   ui.horizontal(|ui|{if ui.button("Zgadzam się — utwórz kopie i instaluj").clicked(){self.install_dialog=false;self.begin_driver_install();}if ui.button("Anuluj").clicked(){self.install_dialog=false;}});
+ });
+}
+if self.apply_selected_dialog{
+ egui::Window::new("Potwierdź zastosowanie wybranych tweaków").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS utworzy osobne kopie zapasowe, zastosuje zaznaczone automatycznie obsługiwane zmiany i sprawdzi każdą z nich. Jeśli kolejna zmiana się nie powiedzie, spróbuje cofnąć wcześniejsze. Pozostałe zaznaczone pozycje są tylko diagnostyczne i zostaną pominięte.");
+  for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy")){ui.label(format!("• {}",c.name));}
+  ui.horizontal(|ui|{if ui.button("Utwórz kopie i zastosuj").clicked(){let names=self.changes.iter().filter(|c|c.selected).map(|c|c.name.clone()).collect::<Vec<_>>();self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.apply_selected_dialog=false;}if ui.button("Anuluj").clicked(){self.apply_selected_dialog=false;}});
  });
 }
 if self.startup_dialog{
@@ -763,6 +765,27 @@ fn restore_startup(dir:&std::path::Path)->Result<(),String>{
 }
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
  let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)
+}
+fn apply_selected_tweaks(names:&[String])->Result<String,String>{
+ let mut backups:Vec<(String,std::path::PathBuf)>=Vec::new();
+ for name in names{
+  let result=match name.as_str(){
+   "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("registry".to_string(),p)),
+   "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
+   "Wyłącz akcelerację myszy"=>apply_mouse_precision().map(|p|("registry".to_string(),p)),
+   _=>continue
+  };
+  match result{
+   Ok((kind,path))=>backups.push((kind,path)),
+   Err(e)=>{
+    let mut rollback_errors=Vec::new();
+    for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+    return Err(if rollback_errors.is_empty(){format!("Nie udało się zastosować {name}: {e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("Nie udało się zastosować {name}: {e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
+   }
+  }
+ }
+ if backups.is_empty(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
+ Ok(format!("Zastosowano i zweryfikowano {} tweaków. Kopie zapasowe zapisano w folderze NEXUS.",backups.len()))
 }
 fn run_safe_maintenance()->String{
  let mut removed=0usize;let mut skipped=0usize;let mut errors=0usize;
