@@ -323,6 +323,7 @@ if self.tab==0 {
  if let Some(path)=latest_driver_backup(){ui.label(format!("Ostatni eksport sterowników: {}",path.display()));if ui.button("Przywróć pakiety z ostatniego eksportu…").clicked(){self.driver_restore_dialog=true;}}
  ui.label("Przywracanie pakietów może wymagać UAC i restartu. Nie zastępuje punktu przywracania Windows.");
  if latest_power_backup().is_some(){if ui.button("Przywróć poprzedni plan zasilania").clicked(){self.power_rollback_dialog=true;}}
+ if ui.button("Przywróć ostatnią kopię autostartu").clicked(){self.startup_status=match restore_latest_startup(){Ok(p)=>format!("Przywrócono wpisy autostartu z kopii: {}",p.display()),Err(e)=>format!("Rollback autostartu nie powiódł się: {e}")};}
  ui.label("Ustawienia Wi-Fi nie są modyfikowane przez aplikację.");
 }else if self.tab==4 {
  ui.heading("Driver Center");
