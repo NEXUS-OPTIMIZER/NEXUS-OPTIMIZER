@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into()}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -328,11 +328,14 @@ if self.tab==0 {
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }else if self.tab==9 {
  ui.heading("Optimization Library");
- ui.label("150 porad i kontroli. Pozycje są instrukcjami — nie są automatycznie wykonywane ani obiecują wzrostu FPS.");
+ ui.label("150 pozycji w katalogu. Automatyzacja jest wdrażana etapami — poniższe akcje są już wykonywane przez NEXUS, pozostałe wymagają osobnego silnika i testów.");
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}});
+ if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
+ ui.separator();
  ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
  egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
  let items=optimization_catalog::catalog();let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().filter(|item|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
- ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label("•  INSTRUKCJE / bez automatycznych zmian");});
+ ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label("•  KATALOG / automatyzacja etapowa");});
  egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for item in filtered{egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(egui::RichText::new(item.status).small().color(egui::Color32::from_rgb(220,180,90)));});});ui.label(item.detail);});ui.add_space(6.0);}});
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
@@ -370,6 +373,12 @@ if self.install_dialog{
   ui.label("NEXUS utworzy punkt przywracania Windows i wyeksportuje obecne pakiety sterowników. Następnie poprosi o uprawnienia administratora (UAC), pobierze i zainstaluje aktualizacje oferowane przez Windows Update. Aktualizacje wymagające niezaakceptowanej licencji zostaną pominięte.");
   ui.label("Komputer może wymagać ponownego uruchomienia. Nie wyłączaj go w trakcie instalacji.");
   ui.horizontal(|ui|{if ui.button("Zgadzam się — utwórz kopie i instaluj").clicked(){self.install_dialog=false;self.begin_driver_install();}if ui.button("Anuluj").clicked(){self.install_dialog=false;}});
+ });
+}
+if self.maintenance_dialog{
+ egui::Window::new("Potwierdź bezpieczną konserwację").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS wyczyści stare pliki z głównego folderu TEMP użytkownika (starsze niż 7 dni; pliki używane zostaną pominięte) i odświeży pamięć DNS. Nie usuwa dokumentów, pobranych plików ani zawartości Kosza.");
+  ui.horizontal(|ui|{if ui.button("Uruchom konserwację").clicked(){self.maintenance_status=run_safe_maintenance();self.maintenance_dialog=false;}if ui.button("Anuluj").clicked(){self.maintenance_dialog=false;}});
  });
 }
 if self.gaming_dialog{
@@ -677,6 +686,16 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
  }
  Ok(())
 }
+fn run_safe_maintenance()->String{
+ let mut removed=0usize;let mut skipped=0usize;let mut errors=0usize;
+ if let Some(temp)=std::env::var_os("TEMP").map(std::path::PathBuf::from){
+  if let Ok(entries)=std::fs::read_dir(temp){for entry in entries.flatten(){if let Ok(meta)=entry.metadata(){if meta.is_file(){let old=meta.modified().ok().and_then(|t|t.elapsed().ok()).map(|d|d.as_secs()>7*24*60*60).unwrap_or(false);if old{match std::fs::remove_file(entry.path()){Ok(())=>removed+=1,Err(_)=>{skipped+=1;}}}}}}}else{errors+=1;}
+ }else{errors+=1;}
+ let dns=Command::new("ipconfig").arg("/flushdns").output();
+ let dns_note=match dns{Ok(o)if o.status.success()=>"DNS odświeżony".to_string(),Ok(o)=>format!("DNS: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("DNS: {e}")};
+ format!("Konserwacja zakończona. Usunięte stare pliki TEMP: {removed}; pominięte/zablokowane: {skipped}; błędy odczytu TEMP: {errors}. {dns_note}.")
+}
+
 fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
  let backup=create_gaming_backup()?;
  let changes=[
