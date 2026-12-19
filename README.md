@@ -2,9 +2,10 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.2.0
+## Aktualny stan projektu — v0.3.5
 
 - Osobny skan systemu i sprzętu.
+- Biblioteka 150 porad i kontroli w 15 kategoriach, z wyszukiwaniem i filtrowaniem. Pozycje katalogu są instrukcjami, a nie automatycznymi tweakami.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
@@ -21,6 +22,10 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Profile Balanced i Gaming są zapisywane lokalnie; przełączanie używa kopii/rollbacku Gaming Mode. Profile Performance i Custom pozostają wyłączone do czasu wdrożenia bezpiecznych ustawień.
 
 ## Ważne ograniczenie obecnej wersji
+
+Biblioteka 150 pozycji jest katalogiem informacyjnym. Nie oznacza 150 automatycznie wykonywanych zmian ani gwarantowanego wzrostu FPS. Automatyczne działania pozostają ograniczone do funkcji wyraźnie opisanych w interfejsie i wymagają osobnego potwierdzenia.
+
+
 
 **To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje kopię Gaming Mode oraz ponowne dodanie wyeksportowanych pakietów sterowników. Eksport sterowników nie jest pełnym obrazem systemu; do cofnięcia aktualizacji sterowników służy również punkt przywracania Windows. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center sprawdza aktualizacje przez Windows Update i może je instalować wyłącznie po osobnym potwierdzeniu. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników; jeśli kopie nie powstaną, instalacja zostaje przerwana. Aktualizacje wymagające niezaakceptowanej licencji są pomijane. Porównanie wersji z katalogami producentów nie jest jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Ogólny podgląd backupu dla przyszłych optymalizacji rejestru/Wi-Fi nie tworzy kopii. Rzeczywiste kopie są obecnie tworzone tylko w modułach Gaming Mode i aktualizacji sterowników.
 
