@@ -2,16 +2,16 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.13
+## Aktualny stan projektu — v0.3.14
 
 - Osobny skan systemu i sprzętu.
-- Biblioteka 150 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
-- Biblioteka udostępnia 10 nowych skryptów diagnostycznych tylko do odczytu: SFC, SMART, TRIM, CHKDSK online scan, ping routera, utratę pakietów, DNS, status Defendera, zaporę i błędy urządzeń PnP. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
+- Biblioteka 170 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
+- Biblioteka udostępnia 30 skryptów diagnostycznych tylko do odczytu, w tym SFC, stan zdrowia dysków Windows, TRIM, CHKDSK online scan, testy sieci, logi błędów, Windows Update, procesy, konfigurację sieci, BitLocker, ekrany, audio i sterowniki. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
-- Ciemny interfejs z nawigacją po prawej stronie: osobne zakładki skanu systemu, skanu sprzętu, zaleceń, Rollback, Driver Center, Live Monitor, Gaming Mode, profili i aktualizacji.
+- Odświeżony ciemny interfejs z panelem nawigacji po prawej stronie, kartą nagłówkową biblioteki i licznikami pozycji: osobne zakładki skanu systemu, skanu sprzętu, zaleceń, Rollback, Driver Center, Live Monitor, Gaming Mode, profili i aktualizacji.
 - Pasek postępu skanowania umieszczony na dole okna; procesy PowerShell uruchamiane do odczytów działają bez widocznego okna konsoli.
 - Live Monitor zachowuje ostatnie odczyty podczas odświeżania i aktualizuje CPU z licznika wydajności Windows.
 - Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie i instalowanie aktualizacji sterowników przez Windows Update po osobnej zgodzie; przed instalacją tworzony jest punkt przywracania Windows i eksport pakietów Driver Store.

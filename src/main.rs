@@ -149,38 +149,44 @@ fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
 ctx.set_visuals(egui::Visuals::dark());
 let mut style=(*ctx.style()).clone();
-style.spacing.item_spacing=egui::vec2(12.0,11.0);
-style.spacing.button_padding=egui::vec2(20.0,14.0);
-style.spacing.interact_size=egui::vec2(48.0,42.0);
-style.visuals.window_fill=egui::Color32::from_rgb(13,18,29);
-style.visuals.panel_fill=egui::Color32::from_rgb(10,16,28);
-style.visuals.extreme_bg_color=egui::Color32::from_rgb(8,12,21);
-style.visuals.faint_bg_color=egui::Color32::from_rgb(22,31,48);
-style.visuals.widgets.inactive.bg_fill=egui::Color32::from_rgb(24,36,55);
-style.visuals.widgets.inactive.fg_stroke.color=egui::Color32::from_rgb(205,218,235);
-style.visuals.widgets.hovered.bg_fill=egui::Color32::from_rgb(24,91,122);
+style.spacing.item_spacing=egui::vec2(14.0,12.0);
+style.spacing.button_padding=egui::vec2(18.0,13.0);
+style.spacing.interact_size=egui::vec2(46.0,42.0);
+style.spacing.window_margin=egui::Margin::same(18);
+style.visuals.window_fill=egui::Color32::from_rgb(13,19,32);
+style.visuals.panel_fill=egui::Color32::from_rgb(9,15,27);
+style.visuals.extreme_bg_color=egui::Color32::from_rgb(6,10,19);
+style.visuals.faint_bg_color=egui::Color32::from_rgb(22,33,51);
+style.visuals.widgets.inactive.bg_fill=egui::Color32::from_rgb(25,39,59);
+style.visuals.widgets.inactive.fg_stroke.color=egui::Color32::from_rgb(215,228,244);
+style.visuals.widgets.hovered.bg_fill=egui::Color32::from_rgb(22,103,139);
 style.visuals.widgets.hovered.fg_stroke.color=egui::Color32::WHITE;
-style.visuals.widgets.active.bg_fill=egui::Color32::from_rgb(0,145,190);
+style.visuals.widgets.active.bg_fill=egui::Color32::from_rgb(0,153,198);
 style.visuals.selection.bg_fill=egui::Color32::from_rgb(0,135,180);
-style.visuals.hyperlink_color=egui::Color32::from_rgb(60,205,245);
-style.text_styles.insert(egui::TextStyle::Heading,egui::FontId::proportional(31.0));
-style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(18.0));
-style.text_styles.insert(egui::TextStyle::Button,egui::FontId::proportional(17.0));
-style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(14.0));
+style.visuals.hyperlink_color=egui::Color32::from_rgb(72,211,247);
+style.visuals.window_shadow=egui::epaint::Shadow::NONE;
+style.text_styles.insert(egui::TextStyle::Heading,egui::FontId::proportional(34.0));
+style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(17.0));
+style.text_styles.insert(egui::TextStyle::Button,egui::FontId::proportional(16.0));
+style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(13.0));
 ctx.set_style(style);
 self.poll();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));
 if self.agreement_accepted{
- egui::SidePanel::right("nexus_navigation").resizable(false).default_width(276.0).show(ctx,|ui|{
+ egui::SidePanel::right("nexus_navigation").resizable(false).default_width(294.0).show(ctx,|ui|{
   ui.add_space(10.0);
-  ui.label(egui::RichText::new("NEXUS").size(36.0).strong().color(egui::Color32::from_rgb(65,205,245)));
-  ui.label(egui::RichText::new("CONTROL CENTER  /  GAMING").size(11.0).strong().color(egui::Color32::from_rgb(130,175,205)));
+  egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(15,29,47)).rounding(egui::Rounding::same(16)).inner_margin(egui::Margin::same(16)).show(ui,|ui|{
+   ui.label(egui::RichText::new("NEXUS").size(38.0).strong().color(egui::Color32::from_rgb(72,211,247)));
+   ui.label(egui::RichText::new("OPTIMIZER  /  CONTROL CENTER").size(10.0).strong().color(egui::Color32::from_rgb(145,183,211)));
+   ui.add_space(4.0);
+   ui.label(egui::RichText::new(format!("GAMING EDITION  •  v{VERSION}")).small().color(egui::Color32::from_rgb(105,220,190)));
+  });
   ui.add_space(14.0);ui.separator();
-  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka 150+")];
+  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka")];
   for (tab,label) in items{
    let selected=self.tab==tab;
    let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
    let text=egui::RichText::new(label).size(16.0).strong().color(if selected{egui::Color32::WHITE}else{egui::Color32::from_rgb(185,202,222)});
-   if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill).rounding(egui::Rounding::same(10))).clicked(){self.tab=tab;}
+   if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill).rounding(egui::Rounding::same(13))).clicked(){self.tab=tab;}
    ui.add_space(4.0);
   }
   ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{
@@ -349,8 +355,32 @@ if self.tab==0 {
  ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }else if self.tab==9 {
- ui.heading("Optimization Library");
- ui.label("Biblioteka optymalizacji NEXUS. Dostępne akcje wykonuje aplikacja po zatwierdzeniu; kolejne moduły są dodawane po testach.");
+ let items=optimization_catalog::catalog();
+ let actionable=items.iter().filter(|item|catalog_action(item.title).is_some()).count();
+ let diagnostic=items.iter().filter(|item|catalog_action(item.title).map(|a|a.starts_with("DIAG: ")).unwrap_or(false)).count();
+ egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(14,27,44)).rounding(egui::Rounding::same(18)).inner_margin(egui::Margin::same(18)).show(ui,|ui|{
+  ui.horizontal(|ui|{
+   ui.vertical(|ui|{
+    ui.label(egui::RichText::new("NEXUS  /  OPTIMIZATION LIBRARY").size(12.0).strong().color(egui::Color32::from_rgb(72,211,247)));
+    ui.heading(egui::RichText::new("Centrum narzędzi").size(30.0).strong());
+    ui.label(egui::RichText::new("Diagnostyka, kontrolowane zmiany i pełna przejrzystość działań.").color(egui::Color32::from_rgb(155,179,204)));
+   });
+   ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
+    ui.label(egui::RichText::new(format!("v{VERSION}")).strong().color(egui::Color32::from_rgb(100,220,190)));
+   });
+  });
+ });
+ ui.add_space(10.0);
+ ui.horizontal(|ui|{
+  for (label,value,color) in [("POZYCJE",items.len().to_string(),egui::Color32::from_rgb(76,207,244)),("AKCJE AUTO",actionable.to_string(),egui::Color32::from_rgb(100,220,170)),("DIAGNOSTYKA",diagnostic.to_string(),egui::Color32::from_rgb(230,190,100))] {
+   egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(17,29,46)).rounding(egui::Rounding::same(13)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{
+    ui.label(egui::RichText::new(value).size(23.0).strong().color(color));
+    ui.label(egui::RichText::new(label).size(10.0).strong().color(egui::Color32::from_rgb(145,169,194)));
+   });
+  }
+ });
+ ui.add_space(8.0);
+ ui.label("Wybierz pozycje i uruchom je po potwierdzeniu. Diagnostyka niczego nie zmienia; akcje systemowe mają osobne zabezpieczenia.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🚀 Autostart")).clicked(){match list_user_startup(){Ok(e)=>{self.startup_selected=vec![false;e.len()];self.startup_entries=e;self.startup_dialog=true;self.startup_status.clear();},Err(e)=>self.startup_status=format!("Błąd odczytu autostartu: {e}")}}});
  if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
@@ -358,9 +388,9 @@ if self.tab==0 {
  ui.separator();
  ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
  egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
- let items=optimization_catalog::catalog();if self.catalog_selected.len()!=items.len(){self.catalog_selected.resize(items.len(),false);}let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().enumerate().filter(|(_,item)|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
+ if self.catalog_selected.len()!=items.len(){self.catalog_selected.resize(items.len(),false);}let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().enumerate().filter(|(_,item)|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
  let actionable=items.iter().filter(|item|catalog_action(item.title).is_some()).count();let selected_actionable=items.iter().enumerate().filter(|(i,item)|self.catalog_selected[*i]&&catalog_action(item.title).is_some()).count();
- ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} automatyczne",actionable));});
+ ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
  ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane z biblioteki ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}if ui.button("Odznacz wszystko").clicked(){self.catalog_selected.fill(false);}});
  egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for (idx,item) in filtered{let action=catalog_action(item.title);egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.add_enabled_ui(action.is_some(),|ui|{ui.checkbox(&mut self.catalog_selected[idx],"");});ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{let status=if action.map(|a|a.starts_with("DIAG: ")).unwrap_or(false){"DIAGNOSTYKA AUTO"}else if action.is_some(){"AUTOMATYCZNY"}else{"DIAGNOSTYKA / RĘCZNIE"};let color=if action.is_some(){egui::Color32::from_rgb(100,210,160)}else{egui::Color32::from_rgb(220,180,90)};ui.label(egui::RichText::new(status).small().color(color));});});ui.label(item.detail);});ui.add_space(6.0);}});
 
@@ -497,7 +527,27 @@ mod tests{
    "Sprawdź integralność plików systemowych","Sprawdź stan zdrowia dysków (Windows)","Sprawdź TRIM dla SSD",
    "Zweryfikuj system plików","Sprawdź opóźnienia do routera","Sprawdź utratę pakietów",
    "Zweryfikuj DNS","Sprawdź ochronę w czasie rzeczywistym Defendera",
-   "Sprawdź stan zapory Windows","Sprawdź błędy urządzeń w Menedżerze urządzeń"
+   "Sprawdź stan zapory Windows","Sprawdź błędy urządzeń w Menedżerze urządzeń",
+   "Sprawdź magazyn składników Windows (DISM)",
+   "Przejrzyj błędy dziennika System (24 h)",
+   "Przejrzyj błędy dziennika Aplikacja (24 h)",
+   "Sprawdź zdarzenia awarii systemu (BugCheck)",
+   "Sprawdź usługi Windows Update i BITS",
+   "Sprawdź oczekujący restart Windows",
+   "Zrób inwentaryzację autostartu",
+   "Sprawdź procesy z największym użyciem CPU",
+   "Sprawdź procesy z największym użyciem RAM",
+   "Sprawdź konfigurację IP i DNS kart sieciowych",
+   "Sprawdź tablicę routingu sieci",
+   "Sprawdź konfigurację proxy Windows",
+   "Sprawdź dostępne punkty przywracania",
+   "Sprawdź konfigurację pliku stronicowania",
+   "Sprawdź status szyfrowania BitLocker",
+   "Sprawdź rozdzielczość i odświeżanie ekranów",
+   "Sprawdź urządzenia audio",
+   "Sprawdź sterowniki bez podpisu cyfrowego",
+   "Sprawdź automatyczne usługi zatrzymane",
+   "Sprawdź wolne miejsce na woluminach"
   ];
   for title in titles{assert!(catalog_action(title).unwrap_or("").starts_with("DIAG: "),"{title}");}
  }
@@ -809,6 +859,26 @@ fn catalog_action(title:&str)->Option<&'static str>{match title{
  "Sprawdź ochronę w czasie rzeczywistym Defendera"=>Some("DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"),
  "Sprawdź stan zapory Windows"=>Some("DIAG: Sprawdź stan zapory Windows"),
  "Sprawdź błędy urządzeń w Menedżerze urządzeń"=>Some("DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"),
+ "Sprawdź magazyn składników Windows (DISM)"=>Some("DIAG: Sprawdź magazyn składników Windows (DISM)"),
+ "Przejrzyj błędy dziennika System (24 h)"=>Some("DIAG: Przejrzyj błędy dziennika System (24 h)"),
+ "Przejrzyj błędy dziennika Aplikacja (24 h)"=>Some("DIAG: Przejrzyj błędy dziennika Aplikacja (24 h)"),
+ "Sprawdź zdarzenia awarii systemu (BugCheck)"=>Some("DIAG: Sprawdź zdarzenia awarii systemu (BugCheck)"),
+ "Sprawdź usługi Windows Update i BITS"=>Some("DIAG: Sprawdź usługi Windows Update i BITS"),
+ "Sprawdź oczekujący restart Windows"=>Some("DIAG: Sprawdź oczekujący restart Windows"),
+ "Zrób inwentaryzację autostartu"=>Some("DIAG: Zrób inwentaryzację autostartu"),
+ "Sprawdź procesy z największym użyciem CPU"=>Some("DIAG: Sprawdź procesy z największym użyciem CPU"),
+ "Sprawdź procesy z największym użyciem RAM"=>Some("DIAG: Sprawdź procesy z największym użyciem RAM"),
+ "Sprawdź konfigurację IP i DNS kart sieciowych"=>Some("DIAG: Sprawdź konfigurację IP i DNS kart sieciowych"),
+ "Sprawdź tablicę routingu sieci"=>Some("DIAG: Sprawdź tablicę routingu sieci"),
+ "Sprawdź konfigurację proxy Windows"=>Some("DIAG: Sprawdź konfigurację proxy Windows"),
+ "Sprawdź dostępne punkty przywracania"=>Some("DIAG: Sprawdź dostępne punkty przywracania"),
+ "Sprawdź konfigurację pliku stronicowania"=>Some("DIAG: Sprawdź konfigurację pliku stronicowania"),
+ "Sprawdź status szyfrowania BitLocker"=>Some("DIAG: Sprawdź status szyfrowania BitLocker"),
+ "Sprawdź rozdzielczość i odświeżanie ekranów"=>Some("DIAG: Sprawdź rozdzielczość i odświeżanie ekranów"),
+ "Sprawdź urządzenia audio"=>Some("DIAG: Sprawdź urządzenia audio"),
+ "Sprawdź sterowniki bez podpisu cyfrowego"=>Some("DIAG: Sprawdź sterowniki bez podpisu cyfrowego"),
+ "Sprawdź automatyczne usługi zatrzymane"=>Some("DIAG: Sprawdź automatyczne usługi zatrzymane"),
+ "Sprawdź wolne miejsce na woluminach"=>Some("DIAG: Sprawdź wolne miejsce na woluminach"),
  _=>None
 }}
 
@@ -824,6 +894,26 @@ fn run_catalog_diagnostic(name:&str)->Result<String,String>{
   "DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"=>"try {$s=Get-MpComputerStatus -ErrorAction Stop; 'Antywirus: '+$s.AntivirusEnabled+'; ochrona w czasie rzeczywistym: '+$s.RealTimeProtectionEnabled+'; sygnatury: '+$s.AntivirusSignatureVersion} catch {'Status Defendera niedostępny: '+$_.Exception.Message; exit 2}",
   "DIAG: Sprawdź stan zapory Windows"=>"try {Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction | Format-Table -AutoSize | Out-String} catch {'Nie można odczytać profili zapory: '+$_.Exception.Message; exit 2}",
   "DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"=>"$d=Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($d){$d | Select-Object Name,ConfigManagerErrorCode,PNPDeviceID | Format-Table -AutoSize | Out-String} else {'Nie wykryto urządzeń zgłaszających błędy'}",
+  "DIAG: Sprawdź magazyn składników Windows (DISM)"=>r#"dism.exe /Online /Cleanup-Image /ScanHealth; 'Kod DISM: '+$LASTEXITCODE"#,
+  "DIAG: Przejrzyj błędy dziennika System (24 h)"=>r#"$since=(Get-Date).AddHours(-24); $e=Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=$since} -MaxEvents 30 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message|Format-List|Out-String}else{'Brak błędów krytycznych lub Error w dzienniku System z ostatnich 24 h'}"#,
+  "DIAG: Przejrzyj błędy dziennika Aplikacja (24 h)"=>r#"$since=(Get-Date).AddHours(-24); $e=Get-WinEvent -FilterHashtable @{LogName='Application';Level=1,2;StartTime=$since} -MaxEvents 30 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message|Format-List|Out-String}else{'Brak błędów krytycznych lub Error w dzienniku Application z ostatnich 24 h'}"#,
+  "DIAG: Sprawdź zdarzenia awarii systemu (BugCheck)"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='System';Id=1001} -MaxEvents 15 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,Message|Format-List|Out-String}else{'Nie znaleziono zdarzeń BugCheck 1001'}"#,
+  "DIAG: Sprawdź usługi Windows Update i BITS"=>r#"$names='wuauserv','BITS','UsoSvc'; foreach($n in $names){$s=Get-Service -Name $n -ErrorAction SilentlyContinue; if($s){'{0}: {1}; start={2}' -f $s.Name,$s.Status,(Get-CimInstance Win32_Service -Filter ('Name='''+$n+'''') -ErrorAction SilentlyContinue).StartMode}else{'{0}: niedostępna' -f $n}}"#,
+  "DIAG: Sprawdź oczekujący restart Windows"=>r#"$paths=@('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'); $found=@($paths|Where-Object {Test-Path $_}); $rename=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations; 'Oczekujący restart: '+[bool]($found.Count -gt 0 -or $rename); if($found){$found}; if($rename){'Oczekujące zmiany nazw plików: TAK'}"#,
+  "DIAG: Zrób inwentaryzację autostartu"=>r#"$s=Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue; if($s){$s|Select-Object Name,Command,Location,User|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wpisów autostartu lub brak dostępu'}"#,
+  "DIAG: Sprawdź procesy z największym użyciem CPU"=>r#"$p=Get-Process -ErrorAction SilentlyContinue|Sort-Object CPU -Descending|Select-Object -First 15 ProcessName,Id,@{n='CPU_s';e={[math]::Round($_.CPU,1)}},@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}}; $p|Format-Table -AutoSize|Out-String"#,
+  "DIAG: Sprawdź procesy z największym użyciem RAM"=>r#"$p=Get-Process -ErrorAction SilentlyContinue|Sort-Object WorkingSet64 -Descending|Select-Object -First 15 ProcessName,Id,@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}},@{n='CPU_s';e={[math]::Round($_.CPU,1)}}; $p|Format-Table -AutoSize|Out-String"#,
+  "DIAG: Sprawdź konfigurację IP i DNS kart sieciowych"=>r#"$c=Get-NetIPConfiguration -ErrorAction SilentlyContinue; if($c){$c|Select-Object InterfaceAlias,IPv4Address,IPv4DefaultGateway,DNSServer|Format-List|Out-String}else{'Brak danych konfiguracji IP'}"#,
+  "DIAG: Sprawdź tablicę routingu sieci"=>r#"Get-NetRoute -AddressFamily IPv4 -ErrorAction SilentlyContinue|Sort-Object RouteMetric|Select-Object -First 30 DestinationPrefix,NextHop,InterfaceAlias,RouteMetric|Format-Table -AutoSize|Out-String"#,
+  "DIAG: Sprawdź konfigurację proxy Windows"=>r#"$u=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue; 'ProxyEnabled: '+$u.ProxyEnable; 'ProxyServer: '+$u.ProxyServer; 'AutoConfigURL: '+$u.AutoConfigURL; 'WinHTTP:'; netsh winhttp show proxy"#,
+  "DIAG: Sprawdź dostępne punkty przywracania"=>r#"try{$r=Get-ComputerRestorePoint -ErrorAction Stop;if($r){$r|Sort-Object SequenceNumber -Descending|Select-Object -First 15 SequenceNumber,Description,CreationTime,RestorePointType|Format-Table -AutoSize|Out-String}else{'Brak dostępnych punktów przywracania'}}catch{'Nie można odczytać punktów przywracania: '+$_.Exception.Message}"#,
+  "DIAG: Sprawdź konfigurację pliku stronicowania"=>r#"$c=Get-CimInstance Win32_ComputerSystem; 'Automatyczne zarządzanie: '+$c.AutomaticManagedPagefile; $p=Get-CimInstance Win32_PageFileSetting -ErrorAction SilentlyContinue; if($p){$p|Select-Object Name,InitialSize,MaximumSize|Format-Table -AutoSize|Out-String}else{'Brak jawnej konfiguracji — Windows może zarządzać plikiem automatycznie'}"#,
+  "DIAG: Sprawdź status szyfrowania BitLocker"=>r#"try{Get-BitLockerVolume -ErrorAction Stop|Select-Object MountPoint,VolumeType,VolumeStatus,ProtectionStatus,EncryptionPercentage|Format-Table -AutoSize|Out-String}catch{'Informacje BitLocker niedostępne: '+$_.Exception.Message}"#,
+  "DIAG: Sprawdź rozdzielczość i odświeżanie ekranów"=>r#"$v=Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue; if($v){$v|Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,DriverVersion|Format-Table -AutoSize|Out-String}else{'Brak danych o ekranach'}"#,
+  "DIAG: Sprawdź urządzenia audio"=>r#"$a=Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue; if($a){$a|Select-Object Name,Manufacturer,Status,PNPDeviceID|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wykrytych urządzeń audio'}"#,
+  "DIAG: Sprawdź sterowniki bez podpisu cyfrowego"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue|Where-Object {$_.IsSigned -eq $false}; if($d){$d|Select-Object DeviceName,DriverProviderName,DriverVersion,InfName|Format-Table -Wrap -AutoSize|Out-String}else{'Nie wykryto sterowników PnP bez podpisu cyfrowego'}"#,
+  "DIAG: Sprawdź automatyczne usługi zatrzymane"=>r#"$s=Get-CimInstance Win32_Service -Filter "StartMode='Auto' AND State='Stopped'" -ErrorAction SilentlyContinue; if($s){$s|Select-Object Name,DisplayName,StartMode,State|Format-Table -AutoSize|Out-String}else{'Brak zatrzymanych usług ustawionych na automatyczny start'}"#,
+  "DIAG: Sprawdź wolne miejsce na woluminach"=>r#"$v=Get-Volume -ErrorAction SilentlyContinue|Where-Object {$_.DriveLetter}; if($v){$v|Select-Object DriveLetter,FileSystemLabel,FileSystem,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}|Format-Table -AutoSize|Out-String}else{'Nie można odczytać woluminów'}"#,
   _=>return Err(format!("Nieznany skrypt diagnostyczny: {name}"))
  };
  let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|format!("Nie można uruchomić diagnostyki: {e}"))?;
