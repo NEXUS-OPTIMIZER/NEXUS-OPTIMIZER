@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień.")}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -76,15 +76,15 @@ if self.tab==0 {
   let selected=self.changes.iter().filter(|c|c.selected).count();
   ui.label(format!("Zaznaczone: {selected}/{}",self.changes.len()));
   let needs_backup=self.changes.iter().any(|c|c.selected&&c.kind!=ChangeKind::Standard);
-  if ui.add_enabled(selected>0,egui::Button::new("Przejdź do zastosowania")).clicked(){
+  if ui.add_enabled(selected>0,egui::Button::new("Dalej — sprawdź wymagania kopii")).clicked(){
    if needs_backup{self.backup_dialog=true}else{self.rollback_note="Wybrane zmiany nie wymagają kopii rejestru ani Wi-Fi. Silnik zastosowania zmian zostanie uruchomiony po wdrożeniu i przetestowaniu bezpiecznych procedur.".into();}
   }
  }
 }else{
  ui.heading("Rollback");
- ui.label("Tutaj będą widoczne zapisane kopie poprzednich ustawień oraz opcje ich przywracania.");
+ ui.label("Tutaj będą widoczne zapisane kopie poprzednich ustawień oraz opcje ich przywracania. W tej wersji nie zapisujemy jeszcze kopii i nie wykonujemy przywracania.");
  ui.label(&self.rollback_note);
- ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Nie wykonuj zmian, jeśli kopia nie została poprawnie zapisana.");
+ ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Do czasu wdrożenia i przetestowania backupu oraz restore żadna zmiana systemowa nie jest wykonywana.");
 }
 if self.backup_dialog{
  egui::Window::new("Kopia zapasowa przed zmianą").collapsible(false).resizable(false).show(ctx,|ui|{
@@ -93,7 +93,7 @@ if self.backup_dialog{
   ui.horizontal(|ui|{
    if ui.button("Kontynuuj").clicked(){
     if self.backup_choice{
-     self.rollback_note="Kopia zapasowa nie została jeszcze utworzona: zapis i przywracanie konkretnych wartości zostaną włączone razem z silnikiem zmian. Żadna zmiana nie została zastosowana.".into();
+     self.rollback_note="Kopia zapasowa NIE została utworzona. Silnik backupu i zmian nie jest jeszcze gotowy — żadna zmiana nie została zastosowana.".into();
     }else{
      self.rollback_note="Anulowano: bez kopii zapasowej zmiany rejestru i Wi-Fi nie mogą być zastosowane.".into();
     }
@@ -115,3 +115,15 @@ fn default_changes()->Vec<Change>{vec![
  Change{name:"Optymalizacje rejestru Windows".into(),description:"Zmiany rejestru — domyślnie wyłączone, wymagają kopii zapasowej i możliwości przywrócenia.".into(),kind:ChangeKind::Registry,selected:false},
  Change{name:"Optymalizacja ustawień Wi-Fi".into(),description:"Zmiany parametrów adaptera/połączenia — wyłącznie ręcznie, domyślnie wyłączone.".into(),kind:ChangeKind::Wifi,selected:false}
 ]}
+
+fn agreement_file()->std::path::PathBuf{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ base.join("NEXUS-OPTIMIZER").join("agreement.accepted")
+}
+fn agreement_was_accepted()->bool{agreement_file().is_file()}
+fn save_agreement_acceptance()->std::io::Result<()>{
+ let path=agreement_file();
+ if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
+ std::fs::write(path,"NEXUS OPTIMIZER USER AGREEMENT ACCEPTED\\n")?;
+ Ok(())
+}
