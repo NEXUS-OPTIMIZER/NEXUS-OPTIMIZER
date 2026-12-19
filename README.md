@@ -1,30 +1,43 @@
 # NEXUS OPTIMIZER
 
-Minimalistyczna aplikacja diagnostyczna dla Windows 10 LTSC x64, tworzona w Rust.
+Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny etap — v0.1.0
+## Aktualny stan projektu — v0.1.0
 
-- Osobny skan systemu i skan hardware.
-- Pasek postępu w procentach.
-- Rozwijane szczegóły: aktualnie sprawdzany element i następny krok.
-- Wyniki prezentowane w rozwijanych sekcjach.
-- Kontrola dostępności wydań GitHub.
+- Osobny skan systemu i sprzętu.
+- Pasek postępu oraz informacja o bieżącym i następnym kroku.
+- Rozwijane wyniki diagnostyczne.
+- Sprawdzanie informacji o najnowszym wydaniu GitHub.
+- Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
+- Wstępny interfejs wyboru optymalizacji, Select all / Unselect all oraz zakładka Rollback.
 
-Skanowanie jest obecnie wyłącznie odczytowe. Nie zmienia rejestru, usług, sterowników, planów zasilania ani konfiguracji sieci.
+## Ważne ograniczenie obecnej wersji
 
-## Plan rozwoju
+**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Lista optymalizacji jest przykładowym podglądem UI, nie jest jeszcze generowana na podstawie wyników skanu. Aplikacja nie wykonuje jeszcze optymalizacji, nie tworzy rzeczywistych kopii rejestru/Wi-Fi i nie przywraca ustawień. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
 
-- Rekomendacje optymalizacji generowane na podstawie wyników skanowania.
-- Zatwierdzanie zmian przez użytkownika, opisy skutków i poziomu ryzyka.
-- Kopie zapasowe zmian rejestru oraz możliwość przywrócenia poprzednich wartości.
-- Wi-Fi Optimizer: diagnostyka adaptera, połączenia i parametrów sieci; zmiany dopiero po zatwierdzeniu.
-- Centrum przywracania i dziennik wykonanych zmian.
+Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmieniające ustawienia zostaną udostępnione dopiero po implementacji i testach backupu, walidacji oraz rollbacku.
+
+## Bezpieczeństwo — plan rozwoju
+
+- Rekomendacje oparte na faktycznych wynikach skanowania, z opisem korzyści, ryzyka i zakresu zmian.
+- Domyślne zaznaczenie wyłącznie bezpiecznych, standardowych propozycji; rejestr i Wi-Fi zawsze domyślnie odznaczone.
+- Podsumowanie zmian przed wykonaniem oraz osobna zgoda użytkownika.
+- Kopie zapasowe z weryfikacją integralności przed zmianą.
+- Rollback pojedynczej operacji i przywracanie zestawu zmian.
+- Dziennik operacji: czas, nazwa zmiany, wynik, lokalizacja kopii.
+- Brak telemetrii bez osobnej, dobrowolnej zgody.
+- Odmowa wykonywania zmian, gdy stan systemu jest nieznany albo kopia nie powiodła się.
+
+## User Agreement
+
+Pełny dokument: [USER_AGREEMENT.md](USER_AGREEMENT.md). Warunki są również prezentowane w aplikacji przy pierwszym uruchomieniu.
 
 ## Budowanie lokalne
 
-Zainstaluj stabilny Rust z https://rustup.rs/ oraz Microsoft C++ Build Tools (Desktop development with C++ workload).
+Zainstaluj stabilny Rust z https://rustup.rs/ oraz wymagane narzędzia kompilacyjne dla Windows.
 
 ```powershell
+cargo check
 cargo run --release
 cargo build --release
 ```
@@ -33,4 +46,8 @@ Plik wykonywalny: `target\release\nexus-optimizer.exe`.
 
 ## Wydania
 
-Tag w formacie `vX.Y.Z` uruchamia workflow GitHub Actions, który buduje aplikację dla Windows i dołącza plik EXE oraz sumę SHA-256 do wydania.
+Tag w formacie `vX.Y.Z` uruchamia GitHub Actions, które sprawdza projekt, buduje aplikację dla Windows i dołącza plik EXE oraz sumę SHA-256 do wydania.
+
+## Zgłaszanie błędów
+
+https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues
