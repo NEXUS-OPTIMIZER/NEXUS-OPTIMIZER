@@ -143,16 +143,50 @@ fn powershell_command()->Command{
  command
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let ps_command=format!("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; {}",c.cmd);let r=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&ps_command]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
-impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){ctx.set_visuals(egui::Visuals::dark());self.poll();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));
+impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
+ctx.set_visuals(egui::Visuals::dark());
+let mut style=(*ctx.style()).clone();
+style.spacing.item_spacing=egui::vec2(14.0,12.0);
+style.spacing.button_padding=egui::vec2(18.0,13.0);
+style.spacing.interact_size=egui::vec2(48.0,42.0);
+style.visuals.window_fill=egui::Color32::from_rgb(13,18,29);
+style.visuals.panel_fill=egui::Color32::from_rgb(15,21,34);
+style.visuals.extreme_bg_color=egui::Color32::from_rgb(8,12,21);
+style.visuals.faint_bg_color=egui::Color32::from_rgb(22,31,48);
+style.visuals.widgets.inactive.bg_fill=egui::Color32::from_rgb(27,38,57);
+style.visuals.widgets.inactive.fg_stroke.color=egui::Color32::from_rgb(205,218,235);
+style.visuals.widgets.hovered.bg_fill=egui::Color32::from_rgb(30,75,105);
+style.visuals.widgets.hovered.fg_stroke.color=egui::Color32::WHITE;
+style.visuals.widgets.active.bg_fill=egui::Color32::from_rgb(0,145,190);
+style.visuals.selection.bg_fill=egui::Color32::from_rgb(0,135,180);
+style.visuals.hyperlink_color=egui::Color32::from_rgb(60,205,245);
+style.text_styles.insert(egui::TextStyle::Heading,egui::FontId::proportional(29.0));
+style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(17.0));
+style.text_styles.insert(egui::TextStyle::Button,egui::FontId::proportional(17.0));
+style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(14.0));
+ctx.set_style(style);
+self.poll();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));
 if self.agreement_accepted{
- egui::SidePanel::right("nexus_navigation").resizable(false).default_width(168.0).show(ctx,|ui|{
-  ui.heading("Nawigacja");ui.separator();
-  let items=[(0,"Skan systemu"),(1,"Skan sprzętu"),(2,"Zalecenia"),(3,"Rollback"),(4,"Sterowniki"),(5,"Live Monitor"),(6,"Gaming Mode"),(7,"Profile"),(8,"Aktualizacje")];
-  for (tab,label) in items{if ui.selectable_label(self.tab==tab,label).clicked(){self.tab=tab;}}
-  ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{ui.separator();ui.small("NEXUS OPTIMIZER");ui.small(format!("v{VERSION}"));});
+ egui::SidePanel::right("nexus_navigation").resizable(false).default_width(238.0).show(ctx,|ui|{
+  ui.add_space(10.0);
+  ui.label(egui::RichText::new("NEXUS").size(27.0).strong().color(egui::Color32::from_rgb(65,205,245)));
+  ui.label(egui::RichText::new("CONTROL CENTER").size(12.0).strong().color(egui::Color32::from_rgb(130,155,185)));
+  ui.add_space(14.0);ui.separator();
+  let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje")];
+  for (tab,label) in items{
+   let selected=self.tab==tab;
+   let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
+   let text=egui::RichText::new(label).size(16.0).strong().color(if selected{egui::Color32::WHITE}else{egui::Color32::from_rgb(185,202,222)});
+   if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill)).clicked(){self.tab=tab;}
+   ui.add_space(4.0);
+  }
+  ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{
+   ui.separator();ui.label(egui::RichText::new("NEXUS OPTIMIZER").strong().color(egui::Color32::from_rgb(65,205,245)));
+   ui.small(format!("GAMING EDITION  •  v{VERSION}"));
+  });
  });
  egui::TopBottomPanel::bottom("nexus_scan_progress").resizable(false).show(ctx,|ui|{
-  ui.add_space(3.0);
+  ui.add_space(7.0);
   ui.horizontal(|ui|{
    ui.label(if self.busy{"Postęp skanowania"}else if self.p>=1.0{"Ostatni skan ukończony"}else{"Gotowy do skanowania"});
    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});
@@ -198,7 +232,18 @@ if !self.agreement_accepted {
  ui.label("Jeśli nie akceptujesz warunków, zamknij aplikację.");
  return;
 }
-ui.horizontal(|ui|{ui.heading("NEXUS OPTIMIZER");ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("v{VERSION} • Windows x64"));});});ui.separator();
+egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,30,47)).stroke(egui::Stroke::new(1.0,egui::Color32::from_rgb(0,115,155))).rounding(egui::Rounding::same(12)).inner_margin(egui::Margin::symmetric(20,16)).show(ui,|ui|{
+ ui.horizontal(|ui|{
+  ui.vertical(|ui|{
+   ui.label(egui::RichText::new("NEXUS OPTIMIZER").size(31.0).strong().color(egui::Color32::from_rgb(75,210,245)));
+   ui.label(egui::RichText::new("GAMING CONTROL CENTER").size(13.0).strong().color(egui::Color32::from_rgb(145,175,205)));
+  });
+  ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
+   ui.label(egui::RichText::new(format!("v{VERSION}  •  WINDOWS x64")).size(14.0).strong());
+  });
+ });
+});
+ui.add_space(12.0);
 if self.tab==0 {
  ui.heading("Skan systemu");
  ui.label("Sprawdza podstawowe informacje o Windows, pamięci, autostarcie, usługach i zabezpieczeniach. Skan jest tylko do odczytu.");
