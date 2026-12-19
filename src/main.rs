@@ -48,7 +48,7 @@ Kind::Hardware=>vec![
 ]};
 raw.into_iter().map(|(name,cmd)|Check{name,cmd}).collect()}
 impl App{
-fn start(&mut self,k:Kind){let list=checks(k);self.active_kind=Some(k);if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
+fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.rows.clear();self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
 fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=rx.try_recv(){match e{Event::Progress(p,a,b)=>{self.p=p;self.now=a;self.next=b},Event::Done(r)=>{self.rows=r;if matches!(self.active_kind,Some(Kind::System)|Some(Kind::Hardware)){self.changes=recommendations_from_scan(&self.rows)}else{self.changes.clear()}self.active_kind=None;self.p=1.0;self.busy=false;done=true}}}}if done{self.rx=None}let mut ud=false;if let Some(rx)=&self.urx{if let Ok(s)=rx.try_recv(){let mut p=s.splitn(2,'|');let tag=p.next().unwrap_or("");let url=p.next();self.update=if tag=="ERROR"{format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"))}else if tag.trim_start_matches('v')==VERSION{format!("Masz najnowszą wersję: {tag}")}else if is_newer_version(tag,VERSION){format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})")}else{format!("Masz wersję nowszą lub równą wydaniu GitHub ({tag}).")};self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);ud=true}}if ud{self.urx=None}}
 }
@@ -183,8 +183,8 @@ fn export_report(rows:&[(String,String)])->std::io::Result<std::path::PathBuf>{
  let dir=base.join("NEXUS-OPTIMIZER").join("Reports");std::fs::create_dir_all(&dir)?;
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
  let path=dir.join(format!("diagnostic-{stamp}.txt"));
- let mut body=format!("NEXUS OPTIMIZER v{VERSION}\\nRaport diagnostyczny — dane lokalne\\n\\n");
- for (name,detail) in rows {body.push_str(name);body.push_str("\\n");body.push_str(&"-".repeat(name.len().min(80)));body.push_str("\\n");body.push_str(detail);body.push_str("\\n\\n");}
+ let mut body=format!("NEXUS OPTIMIZER v{VERSION}\nRaport diagnostyczny — dane lokalne\n\n");
+ for (name,detail) in rows {body.push_str(name);body.push_str("\n");body.push_str(&"-".repeat(name.len().min(80)));body.push_str("\n");body.push_str(detail);body.push_str("\n\n");}
  std::fs::write(&path,body)?;Ok(path)
 }
 
