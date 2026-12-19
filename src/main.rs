@@ -1,3 +1,4 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
