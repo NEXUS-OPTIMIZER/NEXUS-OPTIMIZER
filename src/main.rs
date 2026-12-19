@@ -1209,7 +1209,7 @@ fn startup_path_allowed(path:&str)->bool{
 }
 fn restore_startup(dir:&std::path::Path)->Result<(),String>{
  let b=std::fs::read(dir.join("startup.json")).map_err(|e|e.to_string())?;let entries:Vec<(String,String,String,String)>=serde_json::from_slice(&b).map_err(|e|e.to_string())?;
- for (name,path,kind,value) in entries{if !startup_path_allowed(&path){return Err(format!("Odrzucono niezatwierdzoną ścieżkę autostartu: {path}"));}if name.trim().is_empty(){return Err("Nazwa wpisu autostartu jest pusta".into());}let key=path.replace("HKCU:\","HKCU\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}verify_startup_entry(&name,&path,&kind,&value)?;}
+ for (name,path,kind,value) in entries{if !startup_path_allowed(&path){return Err(format!("Odrzucono niezatwierdzoną ścieżkę autostartu: {path}"));}if name.trim().is_empty(){return Err("Nazwa wpisu autostartu jest pusta".into());}let key=path.replace("HKCU:\\","HKCU\\");let typ=match kind.as_str(){"String"=>"REG_SZ","ExpandString"=>"REG_EXPAND_SZ",_=>return Err("Nieobsługiwany typ wpisu".into())};let o=hidden_command("reg.exe").args(["add",&key,"/v",&name,"/t",typ,"/d",&value,"/f"]).output().map_err(|e|e.to_string())?;if !o.status.success(){return Err(format!("Nie udało się przywrócić {name}"));}verify_startup_entry(&name,&path,&kind,&value)?;}
  Ok(())
 }
 fn verify_startup_entry(name:&str,path:&str,kind:&str,value:&str)->Result<(),String>{
