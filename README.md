@@ -20,9 +20,9 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
 ## Ważne ograniczenie obecnej wersji
 
-**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje kopię Gaming Mode oraz ponowne dodanie wyeksportowanych pakietów sterowników. Eksport sterowników nie jest pełnym obrazem systemu; do cofnięcia aktualizacji sterowników służy również punkt przywracania Windows. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center sprawdza aktualizacje przez Windows Update i może je instalować wyłącznie po osobnym potwierdzeniu. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników; jeśli kopie nie powstaną, instalacja zostaje przerwana. Aktualizacje wymagające niezaakceptowanej licencji są pomijane. Porównanie wersji z katalogami producentów nie jest jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
+**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja wykonuje wyłącznie ograniczoną zmianę Gaming Mode w rejestrze HKCU po osobnym potwierdzeniu i utworzeniu kopii. Rollback obsługuje kopię Gaming Mode oraz ponowne dodanie wyeksportowanych pakietów sterowników. Eksport sterowników nie jest pełnym obrazem systemu; do cofnięcia aktualizacji sterowników służy również punkt przywracania Windows. Pozostałe optymalizacje, kopie Wi-Fi i ogólny system przywracania nie są jeszcze dostępne. Driver Center sprawdza aktualizacje przez Windows Update i może je instalować wyłącznie po osobnym potwierdzeniu. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników; jeśli kopie nie powstaną, instalacja zostaje przerwana. Aktualizacje wymagające niezaakceptowanej licencji są pomijane. Porównanie wersji z katalogami producentów nie jest jeszcze dostępne. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Ogólny podgląd backupu dla przyszłych optymalizacji rejestru/Wi-Fi nie tworzy kopii. Rzeczywiste kopie są obecnie tworzone tylko w modułach Gaming Mode i aktualizacji sterowników.
 
-Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmieniające ustawienia zostaną udostępnione dopiero po implementacji i testach backupu, walidacji oraz rollbacku.
+To wydanie jest wersją beta. Zmiany systemowe ograniczają się do Gaming Mode i aktualizacji sterowników przez Windows Update, zawsze po osobnym potwierdzeniu. Pozostałe optymalizacje nie są aktywne i nie powinny być traktowane jako gotowe.
 
 ## Bezpieczeństwo — plan rozwoju
 
@@ -31,7 +31,7 @@ Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmi
 - Sterowniki są pobierane przez Windows Update. Instalacja wszystkich dostępnych aktualizacji wymaga osobnego potwierdzenia, punktu przywracania i eksportu Driver Store. Automatyczna instalacja bez zgody użytkownika jest wykluczona.
 - Domyślne zaznaczenie wyłącznie bezpiecznych, standardowych propozycji; rejestr i Wi-Fi zawsze domyślnie odznaczone.
 - Podsumowanie zmian przed wykonaniem oraz osobna zgoda użytkownika.
-- Kopie zapasowe z weryfikacją integralności przed zmianą (obecnie wdrożone wyłącznie dla Gaming Mode).
+- Weryfikacja kopii przed zmianą (Gaming Mode); eksport sterowników jest sprawdzany pod kątem obecności pakietów INF.
 - Rollback pojedynczej operacji i przywracanie zestawu zmian.
 - Dziennik operacji: czas, nazwa zmiany, wynik, lokalizacja kopii.
 - Brak telemetrii bez osobnej, dobrowolnej zgody.
