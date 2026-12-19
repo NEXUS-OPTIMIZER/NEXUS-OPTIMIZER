@@ -1,6 +1,6 @@
 [package]
 name = "nexus-optimizer"
-version = "0.3.29"
+version = "0.3.30"
 edition = "2021"
 description = "NEXUS Optimizer for Windows"
 

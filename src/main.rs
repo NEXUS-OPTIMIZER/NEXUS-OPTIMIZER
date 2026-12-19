@@ -894,7 +894,7 @@ try {
 "#.replace("__BACKUP__",&q(&backup)).replace("__RESULT__",&q(&result));
  if let Err(e)=write_powershell_script(&script_path,&script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
  let script_q=q(&script_path);let result_q=q(&result);
- let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"'+$script+'\"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
+ let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{}'; $result='{}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#,q(&script_path),q(&result_path));
  let output=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output();
  match output{
   Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Instalator nie zwrócił raportu. Kod: {:?}. Kopie: {}",o.status.code(),backup.display())}else{format!("Raport instalacji: {text}")}},
@@ -1353,6 +1353,7 @@ fn run_catalog_diagnostic(name:&str)->Result<String,String>{
 fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let mut backups:Vec<(String,std::path::PathBuf)>=Vec::new();
  let mut non_reversible:Vec<String>=Vec::new();
+ let mut restore_point_created=false;
  for name in names{
   if name.starts_with("DIAG: "){
    match run_catalog_diagnostic(name){
@@ -1362,8 +1363,9 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
    continue;
   }
   if name=="Utwórz punkt przywracania"{
+   if restore_point_created{continue;}
    match create_system_restore_point(){
-    Ok(report)=>{non_reversible.push(format!("Punkt przywracania: {report}"));continue;}
+    Ok(report)=>{restore_point_created=true;non_reversible.push(format!("Punkt przywracania: {report}"));continue;}
     Err(e)=>{
      let mut rollback_errors=Vec::new();
      for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
