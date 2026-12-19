@@ -202,7 +202,7 @@ fn backup_root()->std::path::PathBuf{
  base.join("NEXUS-OPTIMIZER").join("Backups")
 }
 fn latest_backup()->Option<std::path::PathBuf>{
- let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()).collect::<Vec<_>>();
+ let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("manifest.txt").is_file()).collect::<Vec<_>>();
  dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
 }
 fn reg_command(args:&[&str])->Result<(),String>{
@@ -216,7 +216,8 @@ fn create_gaming_backup()->Result<std::path::PathBuf,String>{
  let keys=[("HKCU\\Software\\Microsoft\\GameBar","GameBar.reg"),("HKCU\\System\\GameConfigStore","GameConfigStore.reg")];
  let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
  for (key,file) in keys{
-  let present=Command::new("reg.exe").args(["query",key]).output().map(|o|o.status.success()).unwrap_or(false);
+  let query=Command::new("reg.exe").args(["query",key]).output().map_err(|e|format!("Nie można sprawdzić klucza {key}: {e}"))?;
+  let present=if query.status.success(){true}else if query.status.code()==Some(1){false}else{return Err(format!("Nie można bezpiecznie odczytać klucza {key}: {}",String::from_utf8_lossy(&query.stderr).trim()));};
   if present{
    let path=dir.join(file);let path_string=path.to_string_lossy().to_string();
    reg_command(&["export",key,&path_string,"/y"])?;
@@ -234,7 +235,7 @@ fn restore_backup(dir:&std::path::Path)->Result<(),String>{
   let p=line.split('|').collect::<Vec<_>>();if p.len()!=3{continue;}
   match p[0]{
    "EXISTS"=>{let path=dir.join(p[2]);if !path.exists(){return Err(format!("Brak pliku kopii {}",p[2]));}let path_string=path.to_string_lossy().to_string();reg_command(&["import",&path_string])?;},
-   "ABSENT"=>{let _=Command::new("reg.exe").args(["delete",p[1],"/f"]).output();},
+   "ABSENT"=>{let query=Command::new("reg.exe").args(["query",p[1]]).output().map_err(|e|e.to_string())?;if query.status.success(){reg_command(&["delete",p[1],"/f"])?;}else if query.status.code()!=Some(1){return Err(format!("Nie można sprawdzić klucza {} przed przywróceniem",p[1]));}},
    _=>return Err("Nieprawidłowy wpis w manifeście kopii".into())
   }
  }
