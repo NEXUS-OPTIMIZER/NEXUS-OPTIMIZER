@@ -103,7 +103,7 @@ fn poll(&mut self){
   }else{
    self.url=url.filter(|u|u.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")).map(str::to_string);
    if tag.trim_start_matches('v')==VERSION{
-    self.update=format!("Masz najnowszą wersję: {tag}");self.update_status="Program jest aktualny.".into();self.update_asset=None;self.update_checksum=None;
+    self.update=format!("Masz najnowszą wersję: {tag}");self.update_status="Program jest aktualny.".into();self.update_asset=None;self.update_checksum=None;self.downloaded_update=None;
    }else if is_newer_version(tag,VERSION){
     self.update=format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})");
     let asset_ok=asset.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/");
@@ -426,7 +426,7 @@ try {{
 }}
 "#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
  std::fs::write(&script_path,script).map_err(|e|e.to_string())?;
- Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_path.to_string_lossy()]).spawn().map_err(|e|format!("Nie udało się uruchomić instalatora aktualizacji: {e}"))?;
+ let script_arg=script_path.to_string_lossy().to_string();Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn().map_err(|e|format!("Nie udało się uruchomić instalatora aktualizacji: {e}"))?;
  Ok(())
 }
 
