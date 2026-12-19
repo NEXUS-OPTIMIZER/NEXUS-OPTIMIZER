@@ -387,7 +387,7 @@ try {
   exit 1
 }
 "#.replace("__BACKUP__",&q(&backup)).replace("__RESULT__",&q(&result));
- if let Err(e)=std::fs::write(&script_path,script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
+ if let Err(e)=write_powershell_script(&script_path,&script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
  let script_q=q(&script_path);let result_q=q(&result);
  let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"'+$script+'\"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
  let output=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output();
@@ -397,6 +397,9 @@ try {
  }
 }
 
+fn write_powershell_script(path:&std::path::Path,script:&str)->std::io::Result<()>{
+ let mut bytes=vec![0xEF,0xBB,0xBF];bytes.extend_from_slice(script.as_bytes());std::fs::write(path,bytes)
+}
 fn previous_update_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("previous-update.txt")
@@ -437,7 +440,7 @@ try {{
   if (Test-Path -LiteralPath $target) {{ Start-Process -FilePath $target }}
 }}
 "#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
- std::fs::write(&script_path,script).map_err(|e|e.to_string())?;
+ write_powershell_script(&script_path,&script).map_err(|e|e.to_string())?;
  std::fs::write(&previous,backup.to_string_lossy().as_bytes()).map_err(|e|e.to_string())?;
  let script_arg=script_path.to_string_lossy().to_string();if let Err(e)=Command::new("powershell").args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn(){let _=std::fs::remove_file(&previous);return Err(format!("Nie udało się uruchomić instalatora aktualizacji: {e}"));}
  Ok(())
@@ -481,7 +484,7 @@ fn restore_driver_packages()->String{
  let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
  let script_path=backup.join("restore-drivers.ps1");let result_path=backup.join("restore-result.txt");
  let script=format!("$ErrorActionPreference='Stop'; $backup='{}'; $result='{}'; try {{$infs=Get-ChildItem -Path $backup -Filter '*.inf' -Recurse; if(-not $infs -or $infs.Count -eq 0){{throw 'Nie znaleziono plików INF w kopii.'}}; & pnputil.exe /add-driver (Join-Path $backup '*.inf') /subdirs /install | Out-String | Out-Null; if($LASTEXITCODE -ne 0){{throw \"pnputil zakończył się kodem $LASTEXITCODE\"}}; 'OK: Przywrócono pakiety sterowników. Restart może być wymagany.' | Set-Content -Encoding UTF8 $result}} catch {{($_.Exception.Message) | Set-Content -Encoding UTF8 $result; exit 1}}",q(&backup),q(&result_path));
- if let Err(e)=std::fs::write(&script_path,script){return format!("Nie można zapisać skryptu przywracania: {e}");}
+ if let Err(e)=write_powershell_script(&script_path,&script){return format!("Nie można zapisać skryptu przywracania: {e}");}
  let script_q=q(&script_path);let result_q=q(&result_path);
  let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"'+$script+'\"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
  match Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output(){
