@@ -83,6 +83,10 @@ ui.separator();
 ui.horizontal(|ui|{
 if ui.selectable_label(self.tab==0,"Optymalizacje").clicked(){self.tab=0}
 if ui.selectable_label(self.tab==1,"Rollback").clicked(){self.tab=1}
+if ui.selectable_label(self.tab==2,"Driver Center").clicked(){self.tab=2}
+if ui.selectable_label(self.tab==3,"Live Monitor").clicked(){self.tab=3}
+if ui.selectable_label(self.tab==4,"Gaming Mode").clicked(){self.tab=4}
+if ui.selectable_label(self.tab==5,"Profile").clicked(){self.tab=5}
 });
 if self.tab==0 {
  if !self.changes.is_empty(){
@@ -113,11 +117,26 @@ if self.tab==0 {
    if needs_backup{self.backup_dialog=true}else{self.rollback_note="Wybrane zmiany nie wymagają kopii rejestru ani Wi-Fi. Silnik zastosowania zmian zostanie uruchomiony po wdrożeniu i przetestowaniu bezpiecznych procedur.".into();}
   }
  }
-}else{
+}else if self.tab==1 {
  ui.heading("Rollback");
  ui.label("Tutaj będą widoczne zapisane kopie poprzednich ustawień oraz opcje ich przywracania. W tej wersji nie zapisujemy jeszcze kopii i nie wykonujemy przywracania.");
  ui.label(&self.rollback_note);
  ui.label("Kopie muszą być tworzone przed każdą zmianą rejestru lub Wi-Fi. Do czasu wdrożenia i przetestowania backupu oraz restore żadna zmiana systemowa nie jest wykonywana.");
+}else if self.tab==2 {
+ ui.heading("Driver Center");
+ ui.label("Skan obejmuje sterowniki PnP widoczne dla Windows, urządzenia z kodami błędów oraz pakiety Driver Store.");
+ ui.label("Na tym etapie moduł zbiera inwentaryzację i problemy urządzeń. Nie pobiera ani nie instaluje sterowników.");
+ ui.label("Porównywanie wersji, katalog zaufanych producentów, pobieranie, weryfikacja podpisu i instalacja po osobnej zgodzie będą kolejnym etapem. Nie oznaczamy sterownika jako nieaktualnego wyłącznie na podstawie daty.");
+ if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki ponownie")).clicked(){self.start(Kind::Drivers)}
+}else if self.tab==3 {
+ ui.heading("Live Monitor");
+ ui.label("Monitor CPU, GPU, RAM, temperatur, taktowania i dysków — w przygotowaniu.");
+}else if self.tab==4 {
+ ui.heading("Gaming Mode");
+ ui.label("Profile gier i przełączanie wybranych ustawień z podsumowaniem oraz możliwością cofnięcia — w przygotowaniu.");
+}else if self.tab==5 {
+ ui.heading("Profile użytkownika");
+ ui.label("Balanced, Gaming, Performance i Custom — profile będą przechowywać wyłącznie jawnie wybrane ustawienia.");
 }
 if self.backup_dialog{
  egui::Window::new("Kopia zapasowa przed zmianą").collapsible(false).resizable(false).show(ctx,|ui|{
