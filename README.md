@@ -7,7 +7,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Osobny skan systemu i sprzętu.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
-- Sprawdzanie informacji o najnowszym wydaniu GitHub.
+- Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
 - Ciemny, minimalistyczny interfejs z osobnymi modułami diagnostycznymi.
 - Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store; sprawdzanie i instalowanie aktualizacji sterowników przez Windows Update po osobnej zgodzie; przed instalacją tworzony jest punkt przywracania Windows i eksport pakietów Driver Store.
