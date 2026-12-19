@@ -384,6 +384,33 @@ try {
  }
 }
 
+fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<std::path::PathBuf,String>{
+ if !asset_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/")||!checksum_url.starts_with("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/"){return Err("Nieprawidłowe źródło aktualizacji.".into());}
+ let client=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(180)).build().map_err(|e|e.to_string())?;
+ let checksum=client.get(checksum_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.text().map_err(|e|e.to_string())?;
+ let expected=checksum.lines().find_map(|line|{
+  let mut parts=line.split_whitespace();
+  let hash=parts.next()?;let file=parts.next()?.trim_start_matches('*');
+  if file=="nexus-optimizer.exe"&&hash.len()==64&&hash.chars().all(|c|c.is_ascii_hexdigit()){Some(hash.to_ascii_lowercase())}else{None}
+ }).ok_or("Plik SHA256SUMS nie zawiera prawidłowej sumy EXE")?;
+ let response=client.get(asset_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;
+ if response.content_length().map(|n|n>200*1024*1024).unwrap_or(false){return Err("Plik aktualizacji przekracza limit 200 MB.".into());}
+ let bytes=response.bytes().map_err(|e|e.to_string())?;
+ if bytes.is_empty()||bytes.len()>200*1024*1024{return Err("Nieprawidłowy rozmiar pobranego pliku.".into());}
+ let safe_tag:String=tag.chars().filter(|c|c.is_ascii_alphanumeric()||*c=='.'||*c=='-'||*c=='_').collect();
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let dir=base.join("NEXUS-OPTIMIZER").join("Updates").join(if safe_tag.is_empty(){"latest"}else{&safe_tag});
+ std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
+ let exe=dir.join("nexus-optimizer.exe");
+ std::fs::write(&exe,&bytes).map_err(|e|e.to_string())?;
+ let path=exe.to_string_lossy().to_string();
+ let hash=Command::new("certutil.exe").args(["-hashfile",&path,"SHA256"]).output().map_err(|e|format!("Nie można zweryfikować SHA256 przez certutil: {e}"))?;
+ if !hash.status.success(){let _=std::fs::remove_file(&exe);return Err("certutil nie mógł obliczyć SHA256.".into());}
+ let actual=String::from_utf8_lossy(&hash.stdout).lines().map(|line|line.trim()).find(|line|line.len()==64&&line.chars().all(|c|c.is_ascii_hexdigit())).map(|line|line.to_ascii_lowercase()).ok_or("Nie udało się odczytać wyniku SHA256")?;
+ if actual!=expected{let _=std::fs::remove_file(&exe);return Err(format!("Suma SHA256 nie pasuje. Oczekiwano {expected}, otrzymano {actual}."));}
+ Ok(exe)
+}
+
 fn latest_driver_backup()->Option<std::path::PathBuf>{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  let root=base.join("NEXUS-OPTIMIZER").join("DriverBackups");
