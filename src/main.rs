@@ -720,7 +720,7 @@ fn verify_reg_dword(key:&str,name:&str,value:u32)->Result<(),String>{
  if !out.status.success(){return Err(format!("Brak wartości {name} po zmianie"));}
  let text=String::from_utf8_lossy(&out.stdout).to_lowercase();
  let expected=format!("0x{value:x}");
- if text.contains("reg_dword")&&text.contains(&expected){Ok(())}else{Err(format!("Wartość {name} ma nieoczekiwany stan: {}",text.trim()))}
+ if text.contains("reg_dword")&&text.split_whitespace().last()==Some(expected.as_str()){Ok(())}else{Err(format!("Wartość {name} ma nieoczekiwany stan: {}",text.trim()))}
 }
 fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
  let backup=create_gaming_backup()?;
@@ -738,7 +738,7 @@ fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
  })();
  if let Err(e)=result{
   let rollback=restore_backup(&backup);
-  return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"przywrócenie wykonane i sprawdzone"}else{format!("NIEPOTWIERDZONE ({}) — użyj zakładki Rollback",rollback.err().unwrap_or_else(||"błąd".into()))}));
+  return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"przywrócenie wykonane i sprawdzone".to_string()}else{format!("NIEPOTWIERDZONE ({}) — użyj zakładki Rollback",rollback.err().unwrap_or_else(||"błąd".into()))}));
  }
  Ok(backup)
 }
