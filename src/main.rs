@@ -388,7 +388,9 @@ if self.tab==0 {
  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
  ui.separator();
-ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.70,38.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
+egui::ScrollArea::vertical().id_salt("nexus_library_full_content").max_height(ui.available_height()).auto_shrink([false,false]).show(ui,|ui|{
+ ui.set_width(ui.available_width());
+ ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.86,38.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
 egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
 if self.catalog_selected.len()!=items.len(){self.catalog_selected.resize(items.len(),false);}
 let query=self.catalog_search.to_lowercase();
@@ -402,7 +404,7 @@ ui.horizontal_wrapped(|ui|{
 });
 ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
 ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}});
-egui::ScrollArea::vertical().id_salt("nexus_catalog_tiles").auto_shrink([false,false]).show(ui,|ui|{
+ui.columns(2,|columns|{
  ui.columns(2,|columns|{
   for (visible_idx,(idx,item)) in filtered.iter().enumerate(){
    let col=visible_idx%2;
@@ -420,6 +422,7 @@ egui::ScrollArea::vertical().id_salt("nexus_catalog_tiles").auto_shrink([false,f
    });
   }
  });
+});
 });
 if let Some(index)=self.catalog_detail {
  if let Some(item)=items.get(index) {
