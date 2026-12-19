@@ -3,6 +3,7 @@ mod optimization_catalog;
 use eframe::egui;
 use std::{process::Command,sync::{Arc,atomic::{AtomicBool,Ordering},mpsc::{self,Receiver,Sender}},thread};
 use sysinfo::System;
+use sha2::Digest;
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
 #[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network,Benchmark}
@@ -234,7 +235,7 @@ fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){
  let mut system=System::new();system.refresh_cpu_all();thread::sleep(std::time::Duration::from_millis(250));
  let mut capture:Option<PresentCapture>=None;let mut presentmon:Option<std::path::PathBuf>=None;let mut init_error:Option<String>=None;let mut last_target:Option<u32>=None;
  while stop.load(Ordering::Relaxed){
-  system.refresh_cpu_all();system.refresh_memory();
+  system.refresh_cpu_all();system.refresh_memory();system.refresh_processes(sysinfo::ProcessesToUpdate::All,true);
   let frequencies=system.cpus().iter().map(|c|c.frequency()).filter(|f|*f>0).collect::<Vec<_>>();
   let cpu_clock_mhz=if frequencies.is_empty(){None}else{Some(frequencies.iter().sum::<u64>()/frequencies.len()as u64)};
   let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),cpu_clock_mhz,ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};
