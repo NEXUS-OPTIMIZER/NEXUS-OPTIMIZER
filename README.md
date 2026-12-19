@@ -9,12 +9,16 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Rozwijane wyniki diagnostyczne.
 - Sprawdzanie informacji o najnowszym wydaniu GitHub.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
-- Wstępny interfejs modułów: Optymalizacje, Rollback, Driver Center, Live Monitor, Gaming Mode i Profile.
+- Ciemny, minimalistyczny interfejs z osobnymi modułami diagnostycznymi.
 - Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store.
+- Live Monitor: automatyczne odświeżanie co 5 sekund dla obciążenia CPU, pamięci RAM, miejsca na dyskach, informacji o GPU i stanie łączy sieciowych.
+- Eksport raportu diagnostycznego do lokalnego pliku TXT.
+- Wstępne zalecenia generowane na podstawie wykrytych problemów (obecnie tylko stan Defendera i błędy urządzeń).
+- Zakładki Rollback, Gaming Mode i Profile przygotowane jako struktura interfejsu.
 
 ## Ważne ograniczenie obecnej wersji
 
-**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Lista optymalizacji jest przykładowym podglądem UI, nie jest jeszcze generowana na podstawie wyników skanu. Aplikacja nie wykonuje jeszcze optymalizacji, nie tworzy rzeczywistych kopii rejestru/Wi-Fi i nie przywraca ustawień. Driver Center nie pobiera ani nie instaluje sterowników i nie ocenia jeszcze dostępności nowszych wersji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
+**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Zalecenia są informacyjne i ograniczone do kilku wykrywalnych problemów; nie są jeszcze listą automatycznie wykonywanych optymalizacji. Aplikacja nie wykonuje jeszcze optymalizacji, nie tworzy rzeczywistych kopii rejestru/Wi-Fi i nie przywraca ustawień. Driver Center nie pobiera ani nie instaluje sterowników i nie porównuje jeszcze wersji z katalogami producentów. Live Monitor nie udostępnia wiarygodnych temperatur ani obciążenia GPU na każdej konfiguracji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
 
 Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmieniające ustawienia zostaną udostępnione dopiero po implementacji i testach backupu, walidacji oraz rollbacku.
 
