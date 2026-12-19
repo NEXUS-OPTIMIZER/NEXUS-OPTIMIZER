@@ -147,16 +147,16 @@ fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){
 ctx.set_visuals(egui::Visuals::dark());
 let mut style=(*ctx.style()).clone();
-style.spacing.item_spacing=egui::vec2(14.0,12.0);
-style.spacing.button_padding=egui::vec2(18.0,13.0);
+style.spacing.item_spacing=egui::vec2(12.0,11.0);
+style.spacing.button_padding=egui::vec2(20.0,14.0);
 style.spacing.interact_size=egui::vec2(48.0,42.0);
 style.visuals.window_fill=egui::Color32::from_rgb(13,18,29);
-style.visuals.panel_fill=egui::Color32::from_rgb(15,21,34);
+style.visuals.panel_fill=egui::Color32::from_rgb(10,16,28);
 style.visuals.extreme_bg_color=egui::Color32::from_rgb(8,12,21);
 style.visuals.faint_bg_color=egui::Color32::from_rgb(22,31,48);
-style.visuals.widgets.inactive.bg_fill=egui::Color32::from_rgb(27,38,57);
+style.visuals.widgets.inactive.bg_fill=egui::Color32::from_rgb(24,36,55);
 style.visuals.widgets.inactive.fg_stroke.color=egui::Color32::from_rgb(205,218,235);
-style.visuals.widgets.hovered.bg_fill=egui::Color32::from_rgb(30,75,105);
+style.visuals.widgets.hovered.bg_fill=egui::Color32::from_rgb(24,91,122);
 style.visuals.widgets.hovered.fg_stroke.color=egui::Color32::WHITE;
 style.visuals.widgets.active.bg_fill=egui::Color32::from_rgb(0,145,190);
 style.visuals.selection.bg_fill=egui::Color32::from_rgb(0,135,180);
@@ -168,17 +168,17 @@ style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(14.0)
 ctx.set_style(style);
 self.poll();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));
 if self.agreement_accepted{
- egui::SidePanel::right("nexus_navigation").resizable(false).default_width(260.0).show(ctx,|ui|{
+ egui::SidePanel::right("nexus_navigation").resizable(false).default_width(276.0).show(ctx,|ui|{
   ui.add_space(10.0);
-  ui.label(egui::RichText::new("NEXUS").size(32.0).strong().color(egui::Color32::from_rgb(65,205,245)));
-  ui.label(egui::RichText::new("CONTROL CENTER").size(12.0).strong().color(egui::Color32::from_rgb(130,155,185)));
+  ui.label(egui::RichText::new("NEXUS").size(36.0).strong().color(egui::Color32::from_rgb(65,205,245)));
+  ui.label(egui::RichText::new("CONTROL CENTER  /  GAMING").size(11.0).strong().color(egui::Color32::from_rgb(130,175,205)));
   ui.add_space(14.0);ui.separator();
   let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka 150+")];
   for (tab,label) in items{
    let selected=self.tab==tab;
    let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
    let text=egui::RichText::new(label).size(16.0).strong().color(if selected{egui::Color32::WHITE}else{egui::Color32::from_rgb(185,202,222)});
-   if ui.add_sized([ui.available_width(),52.0],egui::Button::new(text).fill(fill)).clicked(){self.tab=tab;}
+   if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill).rounding(egui::Rounding::same(10))).clicked(){self.tab=tab;}
    ui.add_space(4.0);
   }
   ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{
@@ -233,16 +233,35 @@ if !self.agreement_accepted {
  ui.label("Jeśli nie akceptujesz warunków, zamknij aplikację.");
  return;
 }
-egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,30,47)).stroke(egui::Stroke::new(1.0,egui::Color32::from_rgb(0,115,155))).rounding(egui::Rounding::same(12)).inner_margin(egui::Margin::symmetric(20,16)).show(ui,|ui|{
+egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(13,25,42)).stroke(egui::Stroke::new(1.2,egui::Color32::from_rgb(0,145,190))).rounding(egui::Rounding::same(18)).inner_margin(egui::Margin::symmetric(24,20)).show(ui,|ui|{
  ui.horizontal(|ui|{
   ui.vertical(|ui|{
-   ui.label(egui::RichText::new("NEXUS").size(36.0).strong().color(egui::Color32::from_rgb(75,220,255)));
-   ui.label(egui::RichText::new("OPTIMIZER  /  GAMING CONTROL").size(12.0).strong().color(egui::Color32::from_rgb(145,175,205)));
+   ui.label(egui::RichText::new("NEXUS").size(42.0).strong().color(egui::Color32::from_rgb(75,220,255)));
+   ui.label(egui::RichText::new("PERFORMANCE  •  SYSTEM CONTROL").size(12.0).strong().color(egui::Color32::from_rgb(145,190,220)));
+   ui.add_space(8.0);
+   ui.label(egui::RichText::new("Twój komputer. Twoje ustawienia. Pełna kontrola.").size(16.0).color(egui::Color32::from_rgb(205,220,238)));
   });
   ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{
-   ui.label(egui::RichText::new(format!("v{VERSION}  •  WINDOWS x64")).size(14.0).strong());
+   egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(20,43,61)).rounding(egui::Rounding::same(12)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{
+    ui.vertical_centered(|ui|{
+     ui.label(egui::RichText::new("WINDOWS x64").size(11.0).strong().color(egui::Color32::from_rgb(100,205,235)));
+     ui.label(egui::RichText::new(format!("v{VERSION}")).size(20.0).strong().color(egui::Color32::WHITE));
+     ui.label(egui::RichText::new(if self.busy{"SCANNING"}else{"READY"}).size(11.0).strong().color(if self.busy{egui::Color32::from_rgb(245,190,90)}else{egui::Color32::from_rgb(100,220,165)}));
+    });
+   });
   });
  });
+});
+ui.add_space(14.0);
+ui.horizontal(|ui|{
+ let cards=[("SYSTEM",if self.system_rows.is_empty(){"Not scanned".to_string()}else{format!("{} checks",self.system_rows.len())},egui::Color32::from_rgb(65,195,235)),("HARDWARE",if self.hardware_rows.is_empty(){"Not scanned".to_string()}else{format!("{} components",self.hardware_rows.len())},egui::Color32::from_rgb(125,170,245)),("DRIVERS",if self.driver_rows.is_empty(){"Not scanned".to_string()}else{format!("{} entries",self.driver_rows.len())},egui::Color32::from_rgb(100,210,175)),("PROFILE",self.profile.clone(),egui::Color32::from_rgb(210,165,245))];
+ for (name,value,color) in cards{
+  egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,29,45)).stroke(egui::Stroke::new(1.0,egui::Color32::from_rgb(38,57,79))).rounding(egui::Rounding::same(13)).inner_margin(egui::Margin::symmetric(12,11)).show(ui,|ui|{
+   ui.set_min_width((ui.available_width()/4.0).max(105.0));
+   ui.label(egui::RichText::new(name).size(10.0).strong().color(color));
+   ui.label(egui::RichText::new(value).size(16.0).strong().color(egui::Color32::WHITE));
+  });
+ }
 });
 ui.add_space(12.0);
 if self.tab==0 {
@@ -328,14 +347,14 @@ if self.tab==0 {
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }else if self.tab==9 {
  ui.heading("Optimization Library");
- ui.label("150 pozycji w katalogu. Automatyzacja jest wdrażana etapami — poniższe akcje są już wykonywane przez NEXUS, pozostałe wymagają osobnego silnika i testów.");
+ ui.label("Biblioteka optymalizacji NEXUS. Dostępne akcje wykonuje aplikacja po zatwierdzeniu; kolejne moduły są dodawane po testach.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("⚡ Bezpieczna konserwacja")).clicked(){self.maintenance_dialog=true;}if ui.add_enabled(!self.busy&&!self.installing,egui::Button::new("🎮 Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}});
  if !self.maintenance_status.is_empty(){ui.label(egui::RichText::new(&self.maintenance_status).color(egui::Color32::from_rgb(100,210,160)));}
  ui.separator();
  ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
  egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
  let items=optimization_catalog::catalog();let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().filter(|item|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
- ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label("•  KATALOG / automatyzacja etapowa");});
+ ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label("•  NEXUS ACTION CENTER");});
  egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for item in filtered{egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(egui::RichText::new(item.status).small().color(egui::Color32::from_rgb(220,180,90)));});});ui.label(item.detail);});ui.add_space(6.0);}});
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
