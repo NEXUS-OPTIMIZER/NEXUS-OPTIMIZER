@@ -93,7 +93,7 @@ fn poll(&mut self){
       Some(Kind::Network)=>self.network_rows=r,
       Some(Kind::Benchmark)=>self.benchmark_rows=r,
       Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
-      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
+      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);if self.tab!=10{self.tab=2;}},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;self.changes.clear();},
       Some(Kind::DriverUpdates)=>{self.driver_update_rows=r.clone();self.rows=r.clone();self.driver_updates_checked=true;self.driver_update_count=r.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();},
       None=>{}
@@ -286,24 +286,24 @@ ui.horizontal(|ui|{
 }
 ui.add_space(12.0);
 if self.tab==0 {
- ui.heading("Skan systemu");
- ui.label("Sprawdza podstawowe informacje o Windows, pamięci, autostarcie, usługach i zabezpieczeniach. Skan jest tylko do odczytu.");
- if ui.add_enabled(!self.busy,egui::Button::new("Rozpocznij skan systemu")).clicked(){self.start(Kind::System);}
- if matches!(self.active_kind,Some(Kind::System)){ui.label("Trwa skan systemu — szczegóły postępu znajdziesz na dole okna.");}
- if !self.system_rows.is_empty(){ui.heading("Wyniki ostatniego skanu");egui::ScrollArea::vertical().max_height(510.0).show(ui,|ui|{for(n,d)in &self.system_rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small("Skan nie zmienia ustawień komputera.");if ui.button("Eksportuj raport systemu (.txt)").clicked(){self.export_note=match export_report(&self.system_rows){Ok(p)=>format!("Raport zapisany: {}",p.display()),Err(e)=>format!("Nie udało się zapisać raportu: {e}")};}if !self.export_note.is_empty(){ui.small(&self.export_note);}}}
+ ui.heading(if self.lang_en{"System Scan"}else{"Skan systemu"});
+ ui.label(if self.lang_en{"Checks Windows, memory, startup, services and security status. This scan is read-only."}else{"Sprawdza podstawowe informacje o Windows, pamięci, autostarcie, usługach i zabezpieczeniach. Skan jest tylko do odczytu."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Start system scan"}else{"Rozpocznij skan systemu"})).clicked(){self.start(Kind::System);}
+ if matches!(self.active_kind,Some(Kind::System)){ui.label(if self.lang_en{"System scan running — progress details are shown at the bottom."}else{"Trwa skan systemu — szczegóły postępu znajdziesz na dole okna."});}
+ if !self.system_rows.is_empty(){ui.heading(if self.lang_en{"Latest scan results"}else{"Wyniki ostatniego skanu"});egui::ScrollArea::vertical().max_height(510.0).show(ui,|ui|{for(n,d)in &self.system_rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small(if self.lang_en{"This scan does not change system settings."}else{"Skan nie zmienia ustawień komputera."});if ui.button(if self.lang_en{"Export system report (.txt)"}else{"Eksportuj raport systemu (.txt)"}).clicked(){self.export_note=match export_report(&self.system_rows){Ok(p)=>format!("Raport zapisany: {}",p.display()),Err(e)=>format!("Nie udało się zapisać raportu: {e}")};}if !self.export_note.is_empty(){ui.small(&self.export_note);}}}
 }else if self.tab==1 {
- ui.heading("Skan sprzętu");
- ui.label("Wykrywa procesor, karty graficzne, płytę główną, moduły RAM, dyski, sieć i urządzenia z błędami.");
- if ui.add_enabled(!self.busy,egui::Button::new("Rozpocznij skan sprzętu")).clicked(){self.start(Kind::Hardware);}
- if matches!(self.active_kind,Some(Kind::Hardware)){ui.label("Trwa skan sprzętu — szczegóły postępu znajdziesz na dole okna.");}
- if !self.hardware_rows.is_empty(){ui.heading("Wyniki ostatniego skanu");egui::ScrollArea::vertical().max_height(510.0).show(ui,|ui|{for(n,d)in &self.hardware_rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small("Skan jest tylko do odczytu.");if ui.button("Eksportuj raport sprzętu (.txt)").clicked(){self.export_note=match export_report(&self.hardware_rows){Ok(p)=>format!("Raport zapisany: {}",p.display()),Err(e)=>format!("Nie udało się zapisać raportu: {e}")};}if !self.export_note.is_empty(){ui.small(&self.export_note);}}}
+ ui.heading(if self.lang_en{"Hardware Scan"}else{"Skan sprzętu"});
+ ui.label(if self.lang_en{"Detects the CPU, graphics cards, motherboard, RAM modules, drives, network and devices reporting errors."}else{"Wykrywa procesor, karty graficzne, płytę główną, moduły RAM, dyski, sieć i urządzenia z błędami."});
+ if ui.add_enabled(!self.busy,egui::Button::new(if self.lang_en{"Start hardware scan"}else{"Rozpocznij skan sprzętu"})).clicked(){self.start(Kind::Hardware);}
+ if matches!(self.active_kind,Some(Kind::Hardware)){ui.label(if self.lang_en{"Hardware scan running — progress details are shown at the bottom."}else{"Trwa skan sprzętu — szczegóły postępu znajdziesz na dole okna."});}
+ if !self.hardware_rows.is_empty(){ui.heading("Wyniki ostatniego skanu");egui::ScrollArea::vertical().max_height(510.0).show(ui,|ui|{for(n,d)in &self.hardware_rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.small(if self.lang_en{"This scan is read-only."}else{"Skan jest tylko do odczytu."});if ui.button(if self.lang_en{"Export hardware report (.txt)"}else{"Eksportuj raport sprzętu (.txt)"}).clicked(){self.export_note=match export_report(&self.hardware_rows){Ok(p)=>format!("Raport zapisany: {}",p.display()),Err(e)=>format!("Nie udało się zapisać raportu: {e}")};}if !self.export_note.is_empty(){ui.small(&self.export_note);}}}
 }else if self.tab==2 {
  if !self.changes.is_empty(){
-  ui.heading("Wnioski i zalecenia ze skanu");
-  ui.label("Wybierz zalecenia. NEXUS stosuje wyłącznie obsługiwane, odwracalne zmiany po osobnym potwierdzeniu. Pozostałe pozycje są instrukcjami diagnostycznymi.");
+  ui.heading(if self.lang_en{"Scan findings and recommendations"}else{"Wnioski i zalecenia ze skanu"});
+  ui.label(if self.lang_en{"Select recommendations. NEXUS only applies supported, reversible changes after separate confirmation. Other entries are diagnostic guidance."}else{"Wybierz zalecenia. NEXUS stosuje wyłącznie obsługiwane, odwracalne zmiany po osobnym potwierdzeniu. Pozostałe pozycje są instrukcjami diagnostycznymi."});
   ui.horizontal(|ui|{
-   if ui.button("Select all").clicked(){for c in &mut self.changes{c.selected=true}}
-   if ui.button("Unselect all").clicked(){for c in &mut self.changes{c.selected=false}}
+   if ui.button(if self.lang_en{"Select all"}else{"Zaznacz wszystko"}).clicked(){for c in &mut self.changes{c.selected=true}}
+   if ui.button(if self.lang_en{"Unselect all"}else{"Odznacz wszystko"}).clicked(){for c in &mut self.changes{c.selected=false}}
   });
   egui::ScrollArea::vertical().max_height(240.0).show(ui,|ui|{
    for c in &mut self.changes{
@@ -330,7 +330,7 @@ if self.tab==0 {
   if !self.apply_selected_status.is_empty(){ui.label(egui::RichText::new(&self.apply_selected_status).color(egui::Color32::from_rgb(100,210,160)));}
  }
 }else if self.tab==3 {
- ui.heading("Rollback");
+ ui.heading(if self.lang_en{"Recovery / Rollback"}else{"Rollback"});
  ui.label("NEXUS przechowuje kopie ustawień Gaming Mode oraz planu zasilania. Każdy rollback dotyczy wyłącznie wskazanego typu ustawienia.");
  ui.label(&self.rollback_note);
  if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_dialog=true;}}
@@ -362,7 +362,7 @@ if self.tab==0 {
  if latest_backup().is_some()&&ui.button("Przywróć poprzednie ustawienia").clicked(){self.restore_dialog=true;}
  ui.small("Zmiana dotyczy wyłącznie bieżącego użytkownika Windows. Może wymagać ponownego uruchomienia gry lub komputera.");
 }else if self.tab==7 {
- ui.heading("Profile użytkownika");
+ ui.heading(if self.lang_en{"User Profiles"}else{"Profile użytkownika"});
  ui.label(format!("Aktywny profil: {}",self.profile));
  ui.label("Balanced przywraca ostatnią kopię ustawień Gaming Mode. Gaming używa tych samych ustawień co zakładka Gaming Mode. Oba działania wymagają osobnego potwierdzenia.");
  ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
@@ -507,7 +507,7 @@ if let Some(index)=self.catalog_detail {
  ui.label(if self.lang_en{"Restore backed-up settings and driver packages. A registry backup is not a full system image."}else{"Przywracaj zapisane ustawienia i pakiety sterowników. Kopia rejestru nie jest pełnym obrazem systemu."});
  if ui.button(if self.lang_en{"Open Recovery / Rollback"}else{"Otwórz Rollback"}).clicked(){self.tab=3;}
 }else if self.tab==8 {
- ui.heading("Aktualizacje NEXUS");
+ ui.heading(if self.lang_en{"NEXUS Updates"}else{"Aktualizacje NEXUS"});
  ui.label("Sprawdzanie wydań w GitHub. Plik aktualizacji jest pobierany i weryfikowany sumą SHA-256; instalacja wymaga Twojego potwierdzenia.");
  if ui.add_enabled(self.urx.is_none()&&!self.downloading_update&&!self.installing,egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}
  if !self.update.is_empty(){ui.label(&self.update);}
