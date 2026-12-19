@@ -320,6 +320,62 @@ analiza zajętości dysku i dużych plików; App Manager z wydawcą, wersją, da
 
 ---
 
+# PRZEGLĄD KONKURENCJI I OPTYMALIZACJI (19.12.2026)
+
+Źródła: Hone (hone.gg, support.hone.gg), Chris Titus WinUtil, Atlas OS, valleyofdoom/PC-Tuning, poradniki PC Gamer /
+tier1settings. Większość twierdzeń producentów (Hone) to ich własne deklaracje — brak niezależnych testów.
+
+**Co robi Hone (wzorce UX warte skopiowania):** optymalizacje pogrupowane wg efektu (FPS, input lag, sieć, dysk,
+tło, prywatność); etykiety „Beta” i „Power Hungry” (więcej prądu); przycisk „cofnij wszystko”; „Boost/Game Mode”
+aktywny tylko w czasie gry; presety per gra (LoL, CS2, Roblox, Minecraft…); czyszczenie cache (miniatury, czcionki,
+Discord); wprost ostrzega, że część zaawansowanych opcji może dać BSOD. WinUtil: podział Essential (bezpieczne) /
+Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweaków „placebo / marginalnych”.
+
+**Wiarygodność (konsensus źródeł):** ~1/3 popularnych tweaków daje mierzalny efekt, ~1/3 to placebo na nowym Windows,
+~1/3 naprawiało problemy dawno załatane. Zalecenie wszystkich: A/B test (benchmark w grze, średni FPS + 1% low).
+→ NEXUS powinien przy każdej zmianie FPS proponować pomiar „przed/po” (Benchmark Center + PresentMon).
+
+### ✅ Do dodania — sprawdzone i odwracalne (AUTOMATYCZNY z kopią)
+1. **Optymalizacje gier w oknie** (Win11, `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` → `DirectXUserGlobalSettings`
+   `SwapEffectUpgradeEnable=1;`) — niższe opóźnienie DX10/11 w trybie okna/bez ramki.
+2. **HAGS** (`HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers\HwSchMode=2`, restart, admin) — WARUNKOWE: wymagane
+   do generowania klatek DLSS/FSR; u części osób stuttering → etykieta „przetestuj”, z pomiarem przed/po.
+3. **Przechwytywanie w tle Xbox Game Bar wył.** (`HKCU\...\GameDVR\AppCaptureEnabled=0`) — uzupełnienie Gaming Mode.
+4. **Efekty wizualne: animacje wył.** (VisualFXSetting / MinAnimate) — drobny, bezpieczny zysk responsywności.
+5. **Czyszczenie cache shaderów** (DirectX Shader Cache, `%LOCALAPPDATA%\NVIDIA\DXCache`, `D3DSCache`) z podglądem —
+   pomaga przy stutterach po aktualizacji sterownika; cache odbuduje się sam (pierwsze uruchomienie gry wolniejsze).
+6. **Cache miniatur / czcionek / Discorda** (jak Hone) — tylko z podglądem i rozmiarem.
+7. **Prywatność „Essential” (WinUtil):** identyfikator reklamowy wył., porady/sugestie w Start wył., wyniki Bing w
+   wyszukiwarce Start wył., Optymalizacja dostarczania P2P → tylko sieć lokalna. Wszystko HKCU/odwracalne.
+
+### 🩺 Do dodania — diagnostyka z wysokim realnym zyskiem (DIAGNOSTYKA AUTO + INSTRUKCJA)
+8. **Monitor nie działa z maks. odświeżaniem** (np. 60 Hz na monitorze 144/165 Hz) — częsty i ogromny zysk płynności.
+   Odczyt bieżącej vs maks. częstotliwości; instrukcja: Ustawienia → Ekran → Zaawansowane.
+9. **RAM bez XMP/EXPO** (`Win32_PhysicalMemory`: `ConfiguredClockSpeed` < `Speed`) — instrukcja włączenia w BIOS
+   (NIGDY automatycznie). Realny wzrost FPS/1% low w grach CPU-bound.
+10. **RAM w trybie single-channel** (liczba modułów / sloty) — informacja + instrukcja.
+11. **G-Sync/FreeSync/VRR i „Zmienna częstotliwość odświeżania” Windows** — sprawdzenie i instrukcja.
+12. **NVIDIA Reflex / Low Latency Mode** — instrukcja (w grze / w panelu NVIDIA); nie zmieniamy profili sterownika.
+13. **Aplikacje w tle zjadające CPU/RAM w trakcie gry** (overlaye, launchery, przeglądarka) — lista z Live Monitora.
+14. **Laptop na zasilaniu z baterii / tryb oszczędzania energii** — ostrzeżenie przed grą.
+15. **Izolacja rdzenia / Integralność pamięci (VBS/HVCI)** — tylko DIAGNOSTYKA + uczciwa informacja (kilka % FPS w
+    części gier vs bezpieczeństwo). Bez automatycznego wyłączania — zgodnie z zasadami bezpieczeństwa projektu.
+
+### ❌ Nie dodawać (placebo, przestarzałe albo ryzykowne)
+- Wyłączanie Nagle'a (gry używają UDP), „optymalizatory RAM” / czyszczenie standby list, ręczne TCP/IP autotuning.
+- Wyłączanie HPET / dynamic tick przez bcdedit, wymuszanie timer resolution (wyniki sprzeczne, Win11 ogranicza per proces).
+- Core parking / interrupt steering / affinity hacki (Hone sam oznacza jako ryzykowne/BSOD).
+- Wyłączanie Defendera, zapory, Windows Update, łatek Spectre/Meltdown, masowe wyłączanie usług — sprzeczne z zasadami.
+- „Debloat” usuwający komponenty Windows (Store, Edge WebView) — psuje aktualizacje i aplikacje.
+
+### 💡 Pomysły funkcji (z konkurencji)
+- Profile per gra: zastosuj przy starcie gry, cofnij po wyjściu (Hone Boost) — zgodne z planem, etap 3/5.
+- Etykiety w bibliotece: „Przetestuj”, „Więcej prądu”, „Wymaga restartu”, „Admin”, „Beta”.
+- Jeden przycisk „Cofnij wszystkie zmiany NEXUS”.
+- Raport „przed/po” po każdej sesji optymalizacji (FPS, 1% low, temperatury).
+
+---
+
 # BUDOWANIE (Windows, toolchain GNU)
 
 - Rust stable `x86_64-pc-windows-gnu`; potrzebny `dlltool` (katalog `self-contained` toolchaina) i `as.exe` (np. WinLibs MinGW) w PATH.
