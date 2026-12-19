@@ -20,24 +20,32 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
+
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
+
       - name: Check Rust project
         run: cargo check
+
       - name: Run unit tests
         run: cargo test
+
       - name: Run Clippy
         run: cargo clippy --all-targets
+
       - name: Build release
         run: cargo build --release
+
       - name: Generate checksum
         shell: pwsh
         run: |
           $file = "target/release/nexus-optimizer.exe"
           $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
           "$hash  nexus-optimizer.exe" | Out-File -Encoding ascii SHA256SUMS.txt
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
@@ -45,21 +53,38 @@ jobs:
           path: |
             target/release/nexus-optimizer.exe
             SHA256SUMS.txt
+
       - name: Detect version change
         id: version
         if: github.ref == 'refs/heads/main'
         shell: pwsh
         run: |
           $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "Could not read package version from Cargo.toml"
+          }
           $tag = "v$version"
           $existing = git ls-remote --tags origin "refs/tags/$tag"
           "changed=$([string]::IsNullOrWhiteSpace($existing))" >> $env:GITHUB_OUTPUT
           "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Resolve release tag
+        id: release
+        if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && steps.version.outputs.changed == 'True')
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF.StartsWith("refs/tags/")) {
+            $tag = $env:GITHUB_REF_NAME
+          } else {
+            $tag = "v${{ steps.version.outputs.version }}"
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
       - name: Publish GitHub release
         if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && steps.version.outputs.changed == 'True')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ steps.version.outputs.version }}
+          tag_name: ${{ steps.release.outputs.tag }}
           target_commitish: main
           generate_release_notes: true
           files: |
