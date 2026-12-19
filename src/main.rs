@@ -11,8 +11,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -389,7 +389,7 @@ if self.tab==0 {
  ui.heading(if self.lang_en{"Recovery / Rollback"}else{"Rollback"});
  ui.label("NEXUS przechowuje kopie ustawień Gaming Mode oraz planu zasilania. Każdy rollback dotyczy wyłącznie wskazanego typu ustawienia.");
  ui.label(&self.rollback_note);
- if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_dialog=true;}}
+ if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_gaming_only=false;self.restore_dialog=true;}}
  if let Some(path)=latest_driver_backup(){ui.label(format!("Ostatni eksport sterowników: {}",path.display()));if ui.button("Przywróć pakiety z ostatniego eksportu…").clicked(){self.driver_restore_dialog=true;}}
  ui.label("Przywracanie pakietów może wymagać UAC i restartu. Nie zastępuje punktu przywracania Windows.");
  if latest_power_backup().is_some(){if ui.button("Przywróć poprzedni plan zasilania").clicked(){self.power_rollback_dialog=true;}}
@@ -415,13 +415,13 @@ if self.tab==0 {
  ui.heading("Gaming Mode");
  ui.label("Włącza ustawienia Game Mode bieżącego konta Windows i wyłącza Game DVR. Przed zmianą tworzona jest kopia dwóch kluczy rejestru HKCU. Nie zmienia BIOS-u, sterowników, usług ani ustawień Wi-Fi.");
  if ui.add_enabled(self.profile!="Gaming",egui::Button::new("Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}else if self.profile=="Gaming"{ui.label("Gaming Mode jest już aktywny według profilu NEXUS.");}
- if latest_backup().is_some()&&ui.button("Przywróć poprzednie ustawienia").clicked(){self.restore_dialog=true;}
+ if latest_gaming_backup().is_some()&&ui.button("Przywróć poprzednie ustawienia").clicked(){self.restore_gaming_only=true;self.restore_dialog=true;}
  ui.small("Zmiana dotyczy wyłącznie bieżącego użytkownika Windows. Może wymagać ponownego uruchomienia gry lub komputera.");
 }else if self.tab==7 {
  ui.heading(if self.lang_en{"User Profiles"}else{"Profile użytkownika"});
  ui.label(format!("Aktywny profil: {}",self.profile));
  ui.label("Balanced przywraca ostatnią kopię ustawień Gaming Mode. Gaming używa tych samych ustawień co zakładka Gaming Mode. Oba działania wymagają osobnego potwierdzenia.");
- ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_gaming_backup().is_some(){self.restore_gaming_only=true;self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }else if self.tab==9 {
  let items=optimization_catalog::catalog();
@@ -685,9 +685,10 @@ if self.gaming_dialog{
  });
 }
 if self.restore_dialog{
- egui::Window::new("Przywróć kopię rejestru").collapsible(false).resizable(false).show(ctx,|ui|{
-  ui.label("Przywrócone zostaną zapisane klucze GameBar i GameConfigStore z ostatniej kopii NEXUS. Aktualne wartości tych kluczy zostaną zastąpione.");
-  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){self.rollback_note=match restore_latest_backup(){Ok(p)=>{self.profile="Balanced".into();let _=save_profile(&self.profile);format!("Przywrócono kopię: {}",p.display())},Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
+ let gaming_only=self.restore_gaming_only;
+ egui::Window::new(if gaming_only{"Przywróć Gaming Mode"}else{"Przywróć ostatnią kopię rejestru"}).collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label(if gaming_only{"Przywrócone zostaną klucze GameBar i GameConfigStore z najnowszej kopii Gaming Mode."}else{"Przywrócone zostaną klucze rejestru zapisane w najnowszej kopii NEXUS. Bieżące wartości tych kluczy zostaną zastąpione."});
+  ui.horizontal(|ui|{if ui.button("Przywróć teraz").clicked(){let result=if gaming_only{restore_latest_gaming_backup()}else{restore_latest_backup()};self.rollback_note=match result{Ok(p)=>{if gaming_only{self.profile="Balanced".into();let _=save_profile(&self.profile);}format!("Przywrócono kopię: {}",p.display())},Err(e)=>format!("Przywracanie nie powiodło się: {e}")};self.restore_dialog=false;}if ui.button("Anuluj").clicked(){self.restore_dialog=false;}});
  });
 }
 if self.backup_dialog{
@@ -930,6 +931,8 @@ fn load_previous_update()->Option<std::path::PathBuf>{
 }
 fn schedule_self_update(source:&std::path::Path)->Result<(),String>{
  if !source.is_file(){return Err("Nie znaleziono zweryfikowanego pliku aktualizacji.".into());}
+ let source_size=std::fs::metadata(source).map_err(|e|format!("Nie można odczytać pobranego pliku: {e}"))?.len();
+ if source_size==0{return Err("Pobrany plik aktualizacji jest pusty.".into());}
  let target=std::env::current_exe().map_err(|e|e.to_string())?;
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
  let backup=target.with_file_name(format!("nexus-optimizer.previous-{stamp}.exe"));
@@ -948,17 +951,43 @@ $previousFile = '{}'
 $log = '{}'
 $pidToWait = {}
 while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 500 }}
+$originalHash = $null
 try {{
+  if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nie znaleziono obecnego pliku programu.' }}
+  $originalHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
   Copy-Item -LiteralPath $target -Destination $backup -Force
+  if (-not (Test-Path -LiteralPath $backup)) {{ throw 'Nie udało się utworzyć kopii poprzedniej wersji.' }}
+  if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $originalHash) {{ throw 'Weryfikacja kopii poprzedniej wersji nie powiodła się.' }}
   Copy-Item -LiteralPath $newFile -Destination $target -Force
   if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nowy plik EXE nie pojawił się w lokalizacji programu.' }}
-  Add-Content -LiteralPath $log -Value ('Aktualizacja zakończona: ' + (Get-Date))
+  $newHash = (Get-FileHash -LiteralPath $newFile -Algorithm SHA256).Hash
+  $installedHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+  if ($installedHash -ne $newHash) {{ throw 'Suma SHA256 pliku po podmianie nie zgadza się z pobraną aktualizacją.' }}
+  Add-Content -LiteralPath $log -Value ('Aktualizacja i kontrola SHA256 zakończone: ' + (Get-Date))
   Start-Process -FilePath $target
 }} catch {{
-  if (Test-Path -LiteralPath $backup) {{ Copy-Item -LiteralPath $backup -Destination $target -Force }}
-  Add-Content -LiteralPath $log -Value ('Błąd aktualizacji: ' + $_.Exception.Message)
-  try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się. Przywrócono poprzedni plik, jeśli kopia była dostępna. Szczegóły: ' + $_.Exception.Message),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
-  if (Test-Path -LiteralPath $target) {{ Start-Process -FilePath $target }}
+  $failureMessage = $_.Exception.Message
+  $rollbackVerified = $false
+  $rollbackError = ''
+  if ($originalHash -and (Test-Path -LiteralPath $backup)) {{
+    try {{
+      if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $originalHash) {{ throw 'Kopia poprzedniej wersji ma niezgodną sumę SHA256.' }}
+      Copy-Item -LiteralPath $backup -Destination $target -Force
+      $rollbackVerified = ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $originalHash)
+      if (-not $rollbackVerified) {{ throw 'Przywrócony plik nie przeszedł kontroli SHA256.' }}
+    }} catch {{ $rollbackError = $_.Exception.Message; $rollbackVerified = $false }}
+  }}
+  if (-not $rollbackVerified -and $originalHash -and (Test-Path -LiteralPath $target)) {{
+    try {{ $rollbackVerified = ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $originalHash) }} catch {{}}
+  }}
+  if ($rollbackVerified) {{
+    Add-Content -LiteralPath $log -Value ('Aktualizacja nieudana; poprzednia wersja przywrócona i zweryfikowana: ' + $failureMessage)
+    try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się. Poprzednia wersja została przywrócona i zweryfikowana. Szczegóły: ' + $failureMessage),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
+    Start-Process -FilePath $target
+  }} else {{
+    Add-Content -LiteralPath $log -Value ('BŁĄD aktualizacji i brak potwierdzonego rollbacku: ' + $failureMessage + ' ' + $rollbackError)
+    try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się, a przywrócenia poprzedniej wersji nie można potwierdzić. Nie uruchomiono pliku EXE. Szczegóły: ' + $failureMessage + ' ' + $rollbackError),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
+  }}
 }}
 "#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id());
  write_powershell_script(&script_path,&script).map_err(|e|e.to_string())?;
@@ -1065,6 +1094,10 @@ fn save_profile(profile:&str)->std::io::Result<()>{
 fn backup_root()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("Backups")
+}
+fn latest_gaming_backup()->Option<std::path::PathBuf>{
+ let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.file_name().to_string_lossy().starts_with("gaming-")&&e.path().join("manifest.txt").is_file()).collect::<Vec<_>>();
+ dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified().ok()));dirs.last().map(|e|e.path())
 }
 fn latest_backup()->Option<std::path::PathBuf>{
  let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("manifest.txt").is_file()).collect::<Vec<_>>();
@@ -1528,6 +1561,9 @@ fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
   return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"przywrócenie wykonane i sprawdzone".to_string()}else{format!("NIEPOTWIERDZONE ({}) — użyj zakładki Rollback",rollback.err().unwrap_or_else(||"błąd".into()))}));
  }
  Ok(backup)
+}
+fn restore_latest_gaming_backup()->Result<std::path::PathBuf,String>{
+ let dir=latest_gaming_backup().ok_or("Nie znaleziono kopii Gaming Mode")?;restore_backup(&dir)?;Ok(dir)
 }
 fn restore_latest_backup()->Result<std::path::PathBuf,String>{
  let dir=latest_backup().ok_or("Nie znaleziono kopii NEXUS")?;restore_backup(&dir)?;Ok(dir)
