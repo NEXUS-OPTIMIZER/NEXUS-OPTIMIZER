@@ -2,11 +2,11 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.14
+## Aktualny stan projektu — v0.3.15
 
 - Osobny skan systemu i sprzętu.
 - Biblioteka 170 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
-- Biblioteka udostępnia 30 skryptów diagnostycznych tylko do odczytu, w tym SFC, stan zdrowia dysków Windows, TRIM, CHKDSK online scan, testy sieci, logi błędów, Windows Update, procesy, konfigurację sieci, BitLocker, ekrany, audio i sterowniki. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
+- Biblioteka udostępnia 80 skryptów diagnostycznych tylko do odczytu, w tym SFC, DISM ScanHealth, testy dysków i sieci, logi błędów, Windows Update, procesy CPU/RAM/GPU, usługi, autostart, Game DVR, Wi-Fi, sterowniki, SmartScreen, prywatność, audio i monitory. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
@@ -24,7 +24,7 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
 ## Ważne ograniczenie obecnej wersji
 
-Biblioteka zawiera 150 pozycji, ale nie wszystkie mogą być automatycznymi tweakami: część zależy od konkretnej gry, urządzenia, BIOS-u, routera lub decyzji użytkownika. Nie wykonujemy automatycznie zmian w zabezpieczeniach, usługach systemowych ani ustawieniach sprzętowych. Liczba pozycji w katalogu nie oznacza gwarantowanego wzrostu FPS.
+Biblioteka zawiera 150 pozycji, ale 80 pozycji ma teraz uruchamialny skrypt diagnostyczny. To automatyczne kontrole odczytowe, a nie automatyczne zmiany ustawień. Część pozycji nadal wymaga ręcznej decyzji, bo zależy od gry, urządzenia, BIOS-u, routera lub preferencji użytkownika. Nie wykonujemy automatycznie zmian w zabezpieczeniach, usługach systemowych ani ustawieniach sprzętowych. Liczba pozycji w katalogu nie oznacza gwarantowanego wzrostu FPS.
 
 
 
