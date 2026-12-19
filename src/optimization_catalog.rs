@@ -74,7 +74,7 @@ pub fn catalog() -> Vec<Optimization> {
   Optimization { category: "RAM i pamięć", title: "Zamknij nieużywane aplikacje", detail: category_detail("RAM i pamięć"), status: "INSTRUKCJA" },
   Optimization { category: "RAM i pamięć", title: "Sprawdź błędy pamięci w Podglądzie zdarzeń", detail: category_detail("RAM i pamięć"), status: "INSTRUKCJA" },
   Optimization { category: "RAM i pamięć", title: "Zweryfikuj zgodność modułów RAM", detail: category_detail("RAM i pamięć"), status: "INSTRUKCJA" },
-  Optimization { category: "Dyski i pliki", title: "Sprawdź stan SMART dysków", detail: category_detail("Dyski i pliki"), status: "INSTRUKCJA" },
+  Optimization { category: "Dyski i pliki", title: "Sprawdź stan zdrowia dysków (Windows)", detail: category_detail("Dyski i pliki"), status: "INSTRUKCJA" },
   Optimization { category: "Dyski i pliki", title: "Zostaw zapas wolnego miejsca na SSD", detail: category_detail("Dyski i pliki"), status: "INSTRUKCJA" },
   Optimization { category: "Dyski i pliki", title: "Oczyść pliki tymczasowe narzędziem Windows", detail: category_detail("Dyski i pliki"), status: "INSTRUKCJA" },
   Optimization { category: "Dyski i pliki", title: "Opróżnij Kosz po sprawdzeniu zawartości", detail: category_detail("Dyski i pliki"), status: "INSTRUKCJA" },
