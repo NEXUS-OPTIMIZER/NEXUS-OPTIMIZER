@@ -362,7 +362,7 @@ if self.tab==0 {
  let actionable=items.iter().filter(|item|catalog_action(item.title).is_some()).count();let selected_actionable=items.iter().enumerate().filter(|(i,item)|self.catalog_selected[*i]&&catalog_action(item.title).is_some()).count();
  ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / 150 pozycji",filtered.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} automatyczne",actionable));});
  ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane z biblioteki ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}if ui.button("Odznacz wszystko").clicked(){self.catalog_selected.fill(false);}});
- egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for (idx,item) in filtered{let action=catalog_action(item.title);egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.add_enabled_ui(action.is_some(),|ui|{ui.checkbox(&mut self.catalog_selected[idx],"");});ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{let status=if action.is_some(){"AUTOMATYCZNY"}else{"DIAGNOSTYKA / RĘCZNIE"};let color=if action.is_some(){egui::Color32::from_rgb(100,210,160)}else{egui::Color32::from_rgb(220,180,90)};ui.label(egui::RichText::new(status).small().color(color));});});ui.label(item.detail);});ui.add_space(6.0);}});
+ egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for (idx,item) in filtered{let action=catalog_action(item.title);egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.add_enabled_ui(action.is_some(),|ui|{ui.checkbox(&mut self.catalog_selected[idx],"");});ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{let status=if action.map(|a|a.starts_with("DIAG: ")).unwrap_or(false){"DIAGNOSTYKA AUTO"}else if action.is_some(){"AUTOMATYCZNY"}else{"DIAGNOSTYKA / RĘCZNIE"};let color=if action.is_some(){egui::Color32::from_rgb(100,210,160)}else{egui::Color32::from_rgb(220,180,90)};ui.label(egui::RichText::new(status).small().color(color));});});ui.label(item.detail);});ui.add_space(6.0);}});
 
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
@@ -404,7 +404,7 @@ if self.install_dialog{
 }
 if self.apply_selected_dialog{
  egui::Window::new("Potwierdź zastosowanie wybranych tweaków").collapsible(false).resizable(false).show(ctx,|ui|{
-  ui.label("NEXUS utworzy osobne kopie zapasowe, zastosuje zaznaczone automatycznie obsługiwane zmiany i sprawdzi każdą z nich. Jeśli kolejna zmiana się nie powiedzie, spróbuje cofnąć wcześniejsze. Pozostałe zaznaczone pozycje są tylko diagnostyczne i zostaną pominięte.");
+  ui.label("NEXUS uruchomi zaznaczone skrypty diagnostyczne oraz wykona obsługiwane zmiany. Diagnostyka tylko odczytuje stan systemu. Zmiany odwracalne otrzymają kopie i weryfikację; w razie błędu NEXUS spróbuje je cofnąć.");
   for c in self.changes.iter().filter(|c|c.selected&&matches!(c.name.as_str(),"Włącz Gaming Mode"|"Włącz plan wysokiej wydajności"|"Wyłącz akcelerację myszy"|"Skróć opóźnienie menu Windows"|"Zwolnij miejsce na dysku")){ui.label(format!("• {}",c.name));}
   if self.changes.iter().any(|c|c.selected&&c.name=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Konserwacja usuwa tylko pliki z TEMP starsze niż 7 dni oraz czyści pamięć DNS. Usunięcia plików TEMP nie można cofnąć.");}
   ui.horizontal(|ui|{if ui.button("Utwórz kopie i zastosuj").clicked(){let names=self.changes.iter().filter(|c|c.selected).map(|c|c.name.clone()).collect::<Vec<_>>();self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.apply_selected_dialog=false;}if ui.button("Anuluj").clicked(){self.apply_selected_dialog=false;}});
@@ -412,9 +412,9 @@ if self.apply_selected_dialog{
 }
 if self.catalog_apply_dialog{
   egui::Window::new("Potwierdź tweaki z biblioteki").collapsible(false).resizable(false).show(ctx,|ui|{
-   ui.label("NEXUS wykona wyłącznie pozycje oznaczone AUTOMATYCZNY. Każda odwracalna zmiana otrzyma kopię i weryfikację.");
+   ui.label("NEXUS uruchomi zaznaczone skrypty diagnostyczne (bez zmieniania ustawień) oraz obsługiwane optymalizacje. Zmiany systemowe tworzą kopie i są weryfikowane.");
    let items=optimization_catalog::catalog();let names:Vec<String>=items.iter().enumerate().filter(|(i,_)|self.catalog_selected.get(*i).copied().unwrap_or(false)).filter_map(|(_,item)|catalog_action(item.title).map(str::to_string)).collect();
-   for name in &names{ui.label(format!("• {name}"));}
+   for name in &names{ui.label(format!("• {}",name.trim_start_matches("DIAG: ")));}
    if names.iter().any(|n|n=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Uwaga: usuwa pliki TEMP starsze niż 7 dni i czyści DNS. Usuniętych plików nie da się przywrócić.");}
    ui.horizontal(|ui|{if ui.add_enabled(!names.is_empty(),egui::Button::new("Utwórz kopie i zastosuj")).clicked(){self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.catalog_apply_dialog=false;self.catalog_selected.fill(false);}if ui.button("Anuluj").clicked(){self.catalog_apply_dialog=false;}});
   });
@@ -789,13 +789,50 @@ fn catalog_action(title:&str)->Option<&'static str>{match title{
  "Włącz Windows Game Mode"=>Some("Włącz Gaming Mode"),
  "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
  "Zaktualizuj definicje Defendera"=>Some("Zaktualizuj definicje Defendera"),
+ "Sprawdź integralność plików systemowych"=>Some("DIAG: Sprawdź integralność plików systemowych"),
+ "Sprawdź stan SMART dysków"=>Some("DIAG: Sprawdź stan SMART dysków"),
+ "Sprawdź TRIM dla SSD"=>Some("DIAG: Sprawdź TRIM dla SSD"),
+ "Zweryfikuj system plików"=>Some("DIAG: Zweryfikuj system plików"),
+ "Sprawdź opóźnienia do routera"=>Some("DIAG: Sprawdź opóźnienia do routera"),
+ "Sprawdź utratę pakietów"=>Some("DIAG: Sprawdź utratę pakietów"),
+ "Zweryfikuj DNS"=>Some("DIAG: Zweryfikuj DNS"),
+ "Sprawdź ochronę w czasie rzeczywistym Defendera"=>Some("DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"),
+ "Włącz zaporę Windows"=>Some("DIAG: Sprawdź stan zapory Windows"),
+ "Sprawdź błędy urządzeń w Menedżerze urządzeń"=>Some("DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"),
  _=>None
 }}
+
+fn run_catalog_diagnostic(name:&str)->Result<String,String>{
+ let script=match name{
+  "DIAG: Sprawdź integralność plików systemowych"=>"sfc.exe /verifyonly; 'Kod SFC: '+$LASTEXITCODE",
+  "DIAG: Sprawdź stan SMART dysków"=>"try { $d=Get-PhysicalDisk -ErrorAction Stop; if(-not $d){'Windows nie udostępnia danych SMART dla wykrytych nośników'} else {$d | Select-Object FriendlyName,MediaType,HealthStatus,OperationalStatus,Size | Format-Table -AutoSize | Out-String} } catch { 'Odczyt SMART niedostępny: '+$_.Exception.Message }",
+  "DIAG: Sprawdź TRIM dla SSD"=>"fsutil.exe behavior query DisableDeleteNotify; 'Kod fsutil: '+$LASTEXITCODE",
+  "DIAG: Zweryfikuj system plików"=>"$drive=$env:SystemDrive; chkdsk.exe $drive /scan; 'Kod CHKDSK: '+$LASTEXITCODE",
+  "DIAG: Sprawdź opóźnienia do routera"=>"$g=(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' | Where-Object {$_.DefaultIPGateway} | Select-Object -First 1 -ExpandProperty DefaultIPGateway | Select-Object -First 1); if(-not $g){'Nie wykryto bramy domyślnej'} else {$r=Test-Connection -ComputerName $g -Count 4 -ErrorAction SilentlyContinue; 'Brama: '+$g+'; odpowiedzi: '+@($r).Count+'/4'; if($r){'Średni ping: '+[math]::Round((($r|Measure-Object ResponseTime -Average).Average),1)+' ms'}}",
+  "DIAG: Sprawdź utratę pakietów"=>"$r=Test-Connection -ComputerName '1.1.1.1' -Count 5 -ErrorAction SilentlyContinue; 'Cel testu: 1.1.1.1; odpowiedzi: '+@($r).Count+'/5; utrata: '+(100-(20*@($r).Count))+'%; średni ping: '+$(if($r){[math]::Round((($r|Measure-Object ResponseTime -Average).Average),1)}else{'brak'})+' ms",
+  "DIAG: Zweryfikuj DNS"=>"try {$r=Resolve-DnsName -Name 'www.microsoft.com' -Type A -ErrorAction Stop; 'DNS działa; rekordy A: '+(($r|Where-Object Type -eq 'A'|Select-Object -ExpandProperty IPAddress)-join ', ')} catch {'Błąd DNS: '+$_.Exception.Message; exit 2}",
+  "DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"=>"try {$s=Get-MpComputerStatus -ErrorAction Stop; 'Antywirus: '+$s.AntivirusEnabled+'; ochrona w czasie rzeczywistym: '+$s.RealTimeProtectionEnabled+'; sygnatury: '+$s.AntivirusSignatureVersion} catch {'Status Defendera niedostępny: '+$_.Exception.Message; exit 2}",
+  "DIAG: Sprawdź stan zapory Windows"=>"try {Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction | Format-Table -AutoSize | Out-String} catch {'Nie można odczytać profili zapory: '+$_.Exception.Message; exit 2}",
+  "DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"=>"$d=Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($d){$d | Select-Object Name,ConfigManagerErrorCode,PNPDeviceID | Format-Table -AutoSize | Out-String} else {'Nie wykryto urządzeń zgłaszających błędy'}",
+  _=>return Err(format!("Nieznany skrypt diagnostyczny: {name}"))
+ };
+ let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|format!("Nie można uruchomić diagnostyki: {e}"))?;
+ let stdout=String::from_utf8_lossy(&out.stdout).trim().to_string();
+ let stderr=String::from_utf8_lossy(&out.stderr).trim().to_string();
+ if out.status.success(){if stdout.is_empty(){Ok(if stderr.is_empty(){"Brak danych z diagnostyki".into()}else{stderr})}else{Ok(stdout)}}else{Err(if stderr.is_empty(){if stdout.is_empty(){format!("Skrypt zakończył się kodem {:?}",out.status.code())}else{stdout}}else{stderr})}
+}
 
 fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let mut backups:Vec<(String,std::path::PathBuf)>=Vec::new();
  let mut non_reversible:Vec<String>=Vec::new();
  for name in names{
+  if name.starts_with("DIAG: "){
+   match run_catalog_diagnostic(name){
+    Ok(report)=>non_reversible.push(format!("{} — {}",name.trim_start_matches("DIAG: "),report.replace('\n'," | "))),
+    Err(e)=>non_reversible.push(format!("{} — diagnostyka nieudana: {e}",name.trim_start_matches("DIAG: ")))
+   }
+   continue;
+  }
   if name=="Zaktualizuj definicje Defendera"{
    match update_defender_signatures(){
     Ok(report)=>{non_reversible.push(format!("Defender: {report}"));continue;}
@@ -827,6 +864,7 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let maintenance_result=if maintenance_selected{Some(run_safe_maintenance())}else{None};
  if backups.is_empty()&&maintenance_result.is_none(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
  let mut summary=format!("Zastosowano i zweryfikowano {} odwracalnych tweaków.",backups.len());
+ if !non_reversible.is_empty(){summary.push_str(" Wyniki akcji/diagnostyki: ");summary.push_str(&non_reversible.join("; "));}
  if !non_reversible.is_empty(){summary.push_str(" ");summary.push_str(&non_reversible.join("; "));}
  if let Some(result)=maintenance_result{summary.push_str(" ");summary.push_str(&result);summary.push_str(" Uwaga: usuniętych plików TEMP nie można cofnąć.");}
  summary.push_str(" Kopie odwracalnych zmian zapisano w folderze NEXUS.");Ok(summary)
