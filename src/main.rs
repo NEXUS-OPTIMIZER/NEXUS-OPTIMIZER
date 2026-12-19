@@ -42,10 +42,38 @@ fn poll(&mut self){let mut done=false;if let Some(rx)=&self.rx{while let Ok(e)=r
 }
 fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let r=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",c.cmd]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
 impl eframe::App for App{fn update(&mut self,ctx:&egui::Context,_:&mut eframe::Frame){self.poll();ctx.request_repaint_after(std::time::Duration::from_millis(150));egui::CentralPanel::default().show(ctx,|ui|{
+if !self.agreement_accepted {
+ ui.heading("NEXUS OPTIMIZER — User Agreement");
+ ui.label("Przeczytaj warunki przed pierwszym użyciem aplikacji.");
+ egui::ScrollArea::vertical().max_height(430.0).show(ui,|ui|{
+  ui.heading("1. Charakter aplikacji");
+  ui.label("NEXUS OPTIMIZER jest narzędziem diagnostycznym i pomocniczym. Wyniki oraz rekomendacje mogą być niepełne lub niedokładne. Aplikacja nie gwarantuje wzrostu wydajności ani stabilności.");
+  ui.heading("2. Zgoda na zmiany");
+  ui.label("Samo skanowanie jest odczytowe. Żadna optymalizacja nie powinna być wykonywana bez osobnego, świadomego zatwierdzenia. Zmiany rejestru i Wi-Fi wymagają dodatkowego potwierdzenia i kopii zapasowej.");
+  ui.heading("3. Kopie zapasowe i odpowiedzialność");
+  ui.label("Użytkownik powinien mieć aktualną kopię ważnych danych. Rollback może nie obejmować wszystkich ustawień, sterowników, aplikacji ani zmian zewnętrznych. Nie zastępuje pełnej kopii systemu.");
+  ui.heading("4. Ryzyko");
+  ui.label("Zmiana ustawień systemu, sieci, usług, rejestru lub planu zasilania może powodować utratę funkcji, problemy z łącznością albo niestabilność. Nie zatwierdzaj zmian, których skutków nie rozumiesz.");
+  ui.heading("5. Uprawnienia i kompatybilność");
+  ui.label("Użytkownik odpowiada za legalne korzystanie z aplikacji i posiadanie uprawnień do zarządzania komputerem. Obsługa zależy od wersji Windows, sterowników i sprzętu. Nie wymagaj uprawnień administratora, jeśli funkcja ich nie potrzebuje.");
+  ui.heading("6. Prywatność");
+  ui.label("Diagnostyka jest wykonywana lokalnie. Obecny moduł aktualizacji łączy się z GitHub, aby sprawdzić informacje o wydaniu. Wyniki skanowania nie są wysyłane do twórcy. Każda przyszła telemetria wymaga osobnej, dobrowolnej zgody.");
+  ui.heading("7. Brak gwarancji");
+  ui.label("Oprogramowanie jest udostępniane w stanie takim, w jakim jest, bez gwarancji nieprzerwanego działania, przydatności do określonego celu ani bezbłędności. Ograniczenia odpowiedzialności obowiązują wyłącznie w zakresie dozwolonym przez prawo.");
+  ui.heading("8. Aktualizacje warunków");
+  ui.label("Istotne zmiany warunków powinny być przedstawione użytkownikowi przed dalszym korzystaniem z odpowiedniej wersji aplikacji.");
+ });
+ ui.checkbox(&mut self.agreement_checked,"Przeczytałem(-am) i akceptuję User Agreement.");
+ if ui.add_enabled(self.agreement_checked,egui::Button::new("Akceptuję i przechodzę dalej")).clicked(){
+  match save_agreement_acceptance(){Ok(())=>self.agreement_accepted=true,Err(e)=>self.rollback_note=format!("Nie udało się zapisać akceptacji: {e}")};
+ }
+ ui.label("Jeśli nie akceptujesz warunków, zamknij aplikację.");
+ return;
+}
 ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui.separator();ui.heading("Diagnostyka");
 ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}});
 if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
-if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Możliwe optymalizacje");ui.label("Następny etap: rekomendacje oparte na wynikach, z opisem skutków, poziomem ryzyka, zgodą użytkownika i cofnięciem zmian. Zmiany rejestru będą poprzedzone kopią zapasową. Wi-Fi Optimizer dostanie osobną analizę adaptera i połączenia.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
+if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Propozycje optymalizacji — podgląd");ui.label("Poniższe pozycje są obecnie przykładowym podglądem interfejsu, a nie rekomendacjami wyliczonymi ze skanu. Nie wykonują zmian systemowych.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
 ui.separator();
 ui.horizontal(|ui|{
 if ui.selectable_label(self.tab==0,"Optymalizacje").clicked(){self.tab=0}
