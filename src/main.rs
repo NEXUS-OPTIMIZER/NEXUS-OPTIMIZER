@@ -490,10 +490,11 @@ mod tests{
   assert_eq!(catalog_action("Oczyść pliki tymczasowe narzędziem Windows"),Some("Zwolnij miejsce na dysku"));
   assert_eq!(catalog_action("Zaktualizuj definicje Defendera"),Some("Zaktualizuj definicje Defendera"));
   assert_eq!(catalog_action("Włącz zaporę Windows"),None);
+  assert_eq!(catalog_action("Sprawdź stan zapory Windows"),Some("DIAG: Sprawdź stan zapory Windows"));
  }
  #[test] fn ten_catalog_diagnostics_are_executable(){
   let titles=[
-   "Sprawdź integralność plików systemowych","Sprawdź stan SMART dysków","Sprawdź TRIM dla SSD",
+   "Sprawdź integralność plików systemowych","Sprawdź stan zdrowia dysków (Windows)","Sprawdź TRIM dla SSD",
    "Zweryfikuj system plików","Sprawdź opóźnienia do routera","Sprawdź utratę pakietów",
    "Zweryfikuj DNS","Sprawdź ochronę w czasie rzeczywistym Defendera",
    "Sprawdź stan zapory Windows","Sprawdź błędy urządzeń w Menedżerze urządzeń"
@@ -799,14 +800,14 @@ fn catalog_action(title:&str)->Option<&'static str>{match title{
  "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
  "Zaktualizuj definicje Defendera"=>Some("Zaktualizuj definicje Defendera"),
  "Sprawdź integralność plików systemowych"=>Some("DIAG: Sprawdź integralność plików systemowych"),
- "Sprawdź stan SMART dysków"=>Some("DIAG: Sprawdź stan SMART dysków"),
+ "Sprawdź stan zdrowia dysków (Windows)"=>Some("DIAG: Sprawdź stan zdrowia dysków (Windows)"),
  "Sprawdź TRIM dla SSD"=>Some("DIAG: Sprawdź TRIM dla SSD"),
  "Zweryfikuj system plików"=>Some("DIAG: Zweryfikuj system plików"),
  "Sprawdź opóźnienia do routera"=>Some("DIAG: Sprawdź opóźnienia do routera"),
  "Sprawdź utratę pakietów"=>Some("DIAG: Sprawdź utratę pakietów"),
  "Zweryfikuj DNS"=>Some("DIAG: Zweryfikuj DNS"),
  "Sprawdź ochronę w czasie rzeczywistym Defendera"=>Some("DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"),
- "Włącz zaporę Windows"=>Some("DIAG: Sprawdź stan zapory Windows"),
+ "Sprawdź stan zapory Windows"=>Some("DIAG: Sprawdź stan zapory Windows"),
  "Sprawdź błędy urządzeń w Menedżerze urządzeń"=>Some("DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"),
  _=>None
 }}
@@ -814,7 +815,7 @@ fn catalog_action(title:&str)->Option<&'static str>{match title{
 fn run_catalog_diagnostic(name:&str)->Result<String,String>{
  let script=match name{
   "DIAG: Sprawdź integralność plików systemowych"=>"sfc.exe /verifyonly; 'Kod SFC: '+$LASTEXITCODE",
-  "DIAG: Sprawdź stan SMART dysków"=>"try { $d=Get-PhysicalDisk -ErrorAction Stop; if(-not $d){'Windows nie udostępnia danych SMART dla wykrytych nośników'} else {$d | Select-Object FriendlyName,MediaType,HealthStatus,OperationalStatus,Size | Format-Table -AutoSize | Out-String} } catch { 'Odczyt SMART niedostępny: '+$_.Exception.Message }",
+  "DIAG: Sprawdź stan zdrowia dysków (Windows)"=>"try { $d=Get-PhysicalDisk -ErrorAction Stop; if(-not $d){'Windows nie udostępnia statusu nośników'} else {$d | Select-Object FriendlyName,MediaType,HealthStatus,OperationalStatus,Size | Format-Table -AutoSize | Out-String} } catch { 'Status zdrowia nośników niedostępny: '+$_.Exception.Message }",
   "DIAG: Sprawdź TRIM dla SSD"=>"fsutil.exe behavior query DisableDeleteNotify; 'Kod fsutil: '+$LASTEXITCODE",
   "DIAG: Zweryfikuj system plików"=>"$drive=$env:SystemDrive; chkdsk.exe $drive /scan; 'Kod CHKDSK: '+$LASTEXITCODE",
   "DIAG: Sprawdź opóźnienia do routera"=>"$g=(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' | Where-Object {$_.DefaultIPGateway} | Select-Object -First 1 -ExpandProperty DefaultIPGateway | Select-Object -First 1); if(-not $g){'Nie wykryto bramy domyślnej'} else {$r=Test-Connection -ComputerName $g -Count 4 -ErrorAction SilentlyContinue; 'Brama: '+$g+'; odpowiedzi: '+@($r).Count+'/4'; if($r){'Średni ping: '+[math]::Round((($r|Measure-Object ResponseTime -Average).Average),1)+' ms'}}",
