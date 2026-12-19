@@ -1,6 +1,6 @@
 # NEXUS OPTIMIZER — USER AGREEMENT
 
-**Wersja dokumentu: 1.1**
+**Wersja dokumentu: 1.2**
 
 Ostatnia aktualizacja: 19 grudnia 2026 r.
 
@@ -18,11 +18,11 @@ Jeżeli funkcja wymaga kopii zapasowej, aplikacja nie może kontynuować, gdy ko
 
 ## 3. Sterowniki i aktualizacje
 
-Moduł Driver Center może wykrywać urządzenia, wersje i problemy sterowników. Sprawdzanie dostępności aktualizacji oraz pobieranie i instalowanie sterowników wymaga jasnej, osobnej zgody użytkownika dla wybranej aktualizacji. Aktualizacje powinny pochodzić wyłącznie z Windows Update lub oficjalnych źródeł producentów, a przed instalacją aplikacja powinna sprawdzić podpis cyfrowy i integralność pobranego pliku. Użytkownik powinien widzieć nazwę urządzenia, obecny i proponowany sterownik, źródło, wersję, datę oraz możliwe ryzyko. Nie każda nowsza wersja jest odpowiednia dla każdego urządzenia.
+Moduł Driver Center może wykrywać urządzenia, wersje i problemy sterowników. Sprawdzanie dostępności aktualizacji jest odczytowe. Instalacja aktualizacji znalezionych przez Windows Update wymaga osobnego, wyraźnego potwierdzenia użytkownika przed rozpoczęciem procesu. Aplikacja nie instaluje aktualizacji bez tej zgody. Przed instalacją wymaga utworzenia punktu przywracania Windows oraz eksportu obecnych pakietów sterowników poleceniem pnputil; jeśli którykolwiek z tych etapów się nie powiedzie, instalacja zostaje przerwana. Aktualizacje, których licencja nie została wcześniej zaakceptowana, są pomijane. Pobieranie i instalowanie odbywa się przez usługę Windows Update, która odpowiada za weryfikację pakietów. Proces może wymagać uprawnień administratora i ponownego uruchomienia komputera. Eksport pakietów sterowników nie jest pełnym obrazem systemu i nie gwarantuje możliwości cofnięcia każdej aktualizacji.
 
 ## 4. Kopie zapasowe i przywracanie
 
-Funkcja Rollback może przywracać wyłącznie te wartości, które aplikacja rzeczywiście zapisała i których przywrócenie obsługuje. Nie zastępuje ona pełnej kopii zapasowej systemu ani prywatnych plików. Użytkownik powinien samodzielnie tworzyć kopie ważnych danych.
+Funkcja Rollback może przywracać wyłącznie te wartości, które aplikacja rzeczywiście zapisała i których przywrócenie obsługuje. W bieżącej wersji obejmuje kopię kluczy rejestru używanych przez Gaming Mode; eksport pakietów sterowników służy jako dodatkowa kopia plików, a nie automatyczny rollback. Nie zastępuje ona pełnej kopii zapasowej systemu ani prywatnych plików. Użytkownik powinien samodzielnie tworzyć kopie ważnych danych.
 
 ## 5. Ryzyko
 
