@@ -1,10 +1,12 @@
 // Windows resources: app icon (taskbar, desktop shortcut, Explorer) and file description.
+// Template: build.rs fills in the @…@ placeholders and compiles the result from OUT_DIR
+// (works with both MSVC rc.exe and MinGW windres — no string macros on the command line).
 // The icon is generated from the in-app logo: `cargo test write_app_icon -- --ignored`.
-1 ICON "nexus.ico"
+1 ICON "@ICON_PATH@"
 
 1 VERSIONINFO
-FILEVERSION NEXUS_VER_MAJOR, NEXUS_VER_MINOR, NEXUS_VER_PATCH, 0
-PRODUCTVERSION NEXUS_VER_MAJOR, NEXUS_VER_MINOR, NEXUS_VER_PATCH, 0
+FILEVERSION @VER_MAJOR@, @VER_MINOR@, @VER_PATCH@, 0
+PRODUCTVERSION @VER_MAJOR@, @VER_MINOR@, @VER_PATCH@, 0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -17,8 +19,8 @@ BEGIN
       VALUE "ProductName", "NEXUS Optimizer"
       VALUE "OriginalFilename", "nexus-optimizer.exe"
       VALUE "InternalName", "nexus-optimizer"
-      VALUE "FileVersion", NEXUS_VER_STR
-      VALUE "ProductVersion", NEXUS_VER_STR
+      VALUE "FileVersion", "@VER_STR@"
+      VALUE "ProductVersion", "@VER_STR@"
     END
   END
   BLOCK "VarFileInfo"

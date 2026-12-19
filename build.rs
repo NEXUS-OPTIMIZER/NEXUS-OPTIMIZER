@@ -1,17 +1,29 @@
 //! Embeds the Windows resources (app icon + version info) into the EXE.
+//! `assets/nexus.rc` is a template: the version and the absolute icon path are filled in here and the
+//! result is compiled from OUT_DIR, so neither MSVC rc.exe nor MinGW windres needs quoted macro arguments.
+use std::path::PathBuf;
+
 fn main() {
     println!("cargo:rerun-if-changed=assets/nexus.rc");
     println!("cargo:rerun-if-changed=assets/nexus.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
+    let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
     let version = env!("CARGO_PKG_VERSION");
     let mut parts = version.split('.').map(|p| p.parse::<u16>().unwrap_or(0));
-    let macros = [
-        format!("NEXUS_VER_MAJOR={}", parts.next().unwrap_or(0)),
-        format!("NEXUS_VER_MINOR={}", parts.next().unwrap_or(0)),
-        format!("NEXUS_VER_PATCH={}", parts.next().unwrap_or(0)),
-        format!("NEXUS_VER_STR=\\\"{version}\\\""),
-    ];
-    embed_resource::compile("assets/nexus.rc", &macros).manifest_optional().unwrap();
+    let (major, minor, patch) = (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0));
+    // forward slashes are accepted by both resource compilers and need no escaping
+    let icon = manifest.join("assets").join("nexus.ico").to_string_lossy().replace('\\', "/");
+    let template = std::fs::read_to_string(manifest.join("assets").join("nexus.rc")).expect("read assets/nexus.rc");
+    let rc = template
+        .replace("@ICON_PATH@", &icon)
+        .replace("@VER_MAJOR@", &major.to_string())
+        .replace("@VER_MINOR@", &minor.to_string())
+        .replace("@VER_PATCH@", &patch.to_string())
+        .replace("@VER_STR@", version);
+    let generated = out.join("nexus.rc");
+    std::fs::write(&generated, rc).expect("write generated nexus.rc");
+    embed_resource::compile(&generated, embed_resource::NONE).manifest_optional().unwrap();
 }
