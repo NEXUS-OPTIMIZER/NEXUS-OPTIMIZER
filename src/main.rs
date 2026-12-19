@@ -424,18 +424,33 @@ egui::ScrollArea::vertical().id_salt("nexus_catalog_tiles").auto_shrink([false,f
 if let Some(index)=self.catalog_detail {
  if let Some(item)=items.get(index) {
   let action=catalog_action(item.title);
-  egui::Window::new(format!("Szczegóły: {}",item.title)).id(egui::Id::new("nexus_catalog_detail")).collapsible(false).resizable(true).default_width(620.0).show(ctx,|ui|{
-   ui.set_min_width(560.0);ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));ui.heading(item.title);
-   if let Some(action)=action {
-    if action.starts_with("DIAG: "){ui.colored_label(egui::Color32::from_rgb(230,190,100),"DIAGNOSTYKA AUTOMATYCZNA — tylko odczyt");ui.label("NEXUS uruchomi kontrolę systemu i pokaże wynik po zatwierdzeniu. Skrypt nie zmienia ustawień Windows.");}
-    else{ui.colored_label(egui::Color32::from_rgb(100,220,170),"AUTOMATYCZNA ZMIANA");ui.label(catalog_auto_description(item.title));ui.label("Przed wykonaniem NEXUS pokaże podsumowanie i poprosi o potwierdzenie.");}
-   }else{
-    ui.colored_label(egui::Color32::from_rgb(220,180,90),"INSTRUKCJA RĘCZNA");ui.label("Ta pozycja nie jest wykonywana automatycznie. Wykonaj ją samodzielnie:");
-    for (step,text) in catalog_manual_steps(item.title,item.category).iter().enumerate(){ui.horizontal_wrapped(|ui|{ui.label(egui::RichText::new(format!("{}.",step+1)).strong().color(egui::Color32::from_rgb(72,211,247)));ui.label(*text);});}
-   }
-   ui.separator();ui.label(egui::RichText::new("Dodatkowe informacje").strong());ui.label(item.detail);
-   if ui.button("Zamknij").clicked(){self.catalog_detail=None;}
-  });
+  let screen=ctx.screen_rect();
+  let dialog_width=(screen.width()-32.0).min(900.0).max(360.0);
+  let dialog_height=(screen.height()*0.84).max(360.0);
+  egui::Window::new(format!("Szczegóły: {}",item.title))
+   .id(egui::Id::new("nexus_catalog_detail"))
+   .anchor(egui::Align2::CENTER_TOP,egui::vec2(0.0,42.0))
+   .collapsible(false).resizable(true)
+   .default_size(egui::vec2(dialog_width,dialog_height))
+   .max_size(egui::vec2(dialog_width,dialog_height))
+   .show(ctx,|ui|{
+    ui.set_min_width(dialog_width-24.0);
+    ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));
+    ui.heading(item.title);
+    egui::ScrollArea::vertical().id_salt("nexus_catalog_detail_scroll").max_height(dialog_height-112.0).auto_shrink([false,false]).show(ui,|ui|{
+     if let Some(action)=action {
+      if action.starts_with("DIAG: "){ui.colored_label(egui::Color32::from_rgb(230,190,100),"DIAGNOSTYKA AUTOMATYCZNA — tylko odczyt");ui.label("NEXUS uruchomi kontrolę systemu i pokaże wynik po zatwierdzeniu. Skrypt nie zmienia ustawień Windows.");}
+      else{ui.colored_label(egui::Color32::from_rgb(100,220,170),"AUTOMATYCZNA ZMIANA");ui.label(catalog_auto_description(item.title));ui.label("Przed wykonaniem NEXUS pokaże podsumowanie i poprosi o potwierdzenie.");}
+     }else{
+      ui.colored_label(egui::Color32::from_rgb(220,180,90),"INSTRUKCJA RĘCZNA");
+      ui.label("Ta pozycja nie jest wykonywana automatycznie. Wykonaj ją samodzielnie:");
+      for (step,text) in catalog_manual_steps(item.title,item.category).iter().enumerate(){ui.horizontal_wrapped(|ui|{ui.label(egui::RichText::new(format!("{}.",step+1)).strong().color(egui::Color32::from_rgb(72,211,247)));ui.label(*text);});}
+     }
+     ui.separator();ui.label(egui::RichText::new("Dodatkowe informacje").strong());ui.label(item.detail);
+    });
+    ui.separator();
+    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{if ui.button("Zamknij").clicked(){self.catalog_detail=None;}});
+   });
  }else{self.catalog_detail=None;}
 }
 }else if self.tab==8 {
@@ -485,12 +500,32 @@ if self.apply_selected_dialog{
  });
 }
 if self.catalog_apply_dialog{
-  egui::Window::new("Potwierdź tweaki z biblioteki").collapsible(false).resizable(false).show(ctx,|ui|{
-   ui.label("NEXUS uruchomi zaznaczone skrypty diagnostyczne (bez zmieniania ustawień) oraz obsługiwane optymalizacje. Zmiany systemowe tworzą kopie i są weryfikowane.");
-   let items=optimization_catalog::catalog();let names:Vec<String>=items.iter().enumerate().filter(|(i,_)|self.catalog_selected.get(*i).copied().unwrap_or(false)).filter_map(|(_,item)|catalog_action(item.title).map(str::to_string)).collect();
-   for name in &names{ui.label(format!("• {}",name.trim_start_matches("DIAG: ")));}
-   if names.iter().any(|n|n=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Uwaga: usuwa pliki TEMP starsze niż 7 dni i czyści DNS. Usuniętych plików nie da się przywrócić.");}
-   ui.horizontal(|ui|{if ui.add_enabled(!names.is_empty(),egui::Button::new("Utwórz kopie i zastosuj")).clicked(){self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.catalog_apply_dialog=false;self.catalog_selected.fill(false);}if ui.button("Anuluj").clicked(){self.catalog_apply_dialog=false;}});
+  let screen=ctx.screen_rect();
+  let dialog_width=(screen.width()-32.0).min(900.0).max(360.0);
+  let dialog_height=(screen.height()*0.88).max(380.0);
+  egui::Window::new("Potwierdź tweaki z biblioteki")
+   .id(egui::Id::new("nexus_catalog_apply_dialog"))
+   .anchor(egui::Align2::CENTER_TOP,egui::vec2(0.0,18.0))
+   .collapsible(false).resizable(true)
+   .default_size(egui::vec2(dialog_width,dialog_height))
+   .max_size(egui::vec2(dialog_width,dialog_height))
+   .show(ctx,|ui|{
+    ui.set_min_width(dialog_width-24.0);
+    let items=optimization_catalog::catalog();
+    let names:Vec<String>=items.iter().enumerate().filter(|(i,_)|self.catalog_selected.get(*i).copied().unwrap_or(false)).filter_map(|(_,item)|catalog_action(item.title).map(str::to_string)).collect();
+    let auto_count=names.iter().filter(|n|!n.starts_with("DIAG: ")).count();
+    let diagnostic_count=names.len()-auto_count;
+    ui.label(format!("Zaznaczono {} pozycji: {} automatycznych zmian i {} diagnostyk.",names.len(),auto_count,diagnostic_count));
+    ui.label("Diagnostyka tylko odczytuje dane. Zmiany systemowe tworzą kopie i są weryfikowane.");
+    egui::ScrollArea::vertical().id_salt("nexus_catalog_apply_list").max_height((dialog_height-190.0).max(150.0)).auto_shrink([false,false]).show(ui,|ui|{
+     for name in &names{ui.label(format!("• {}",name.trim_start_matches("DIAG: ")));}
+    });
+    if names.iter().any(|n|n=="Zwolnij miejsce na dysku"){ui.colored_label(egui::Color32::from_rgb(235,185,90),"Uwaga: usuwa pliki TEMP starsze niż 7 dni i czyści DNS. Usuniętych plików nie da się przywrócić.");}
+    ui.separator();
+    ui.horizontal(|ui|{
+     if ui.add_enabled(!names.is_empty(),egui::Button::new("Utwórz kopie i zastosuj")).clicked(){self.apply_selected_status=match apply_selected_tweaks(&names){Ok(msg)=>msg,Err(e)=>format!("Niepowodzenie: {e}")};self.catalog_apply_dialog=false;self.catalog_selected.fill(false);}
+     if ui.button("Anuluj").clicked(){self.catalog_apply_dialog=false;}
+    });
   });
 }
 if self.startup_dialog{
