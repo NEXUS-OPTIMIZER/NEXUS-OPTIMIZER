@@ -148,10 +148,10 @@ fn agreement_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("agreement.accepted")
 }
-fn agreement_was_accepted()->bool{agreement_file().is_file()}
+fn agreement_was_accepted()->bool{std::fs::read_to_string(agreement_file()).map(|v|v.trim()=="1.0").unwrap_or(false)}
 fn save_agreement_acceptance()->std::io::Result<()>{
  let path=agreement_file();
  if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}
- std::fs::write(path,"NEXUS OPTIMIZER USER AGREEMENT ACCEPTED\\n")?;
+ std::fs::write(path,"1.0\n")?;
  Ok(())
 }
