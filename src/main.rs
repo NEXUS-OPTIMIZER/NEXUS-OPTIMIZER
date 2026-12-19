@@ -9,8 +9,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -241,6 +241,7 @@ if !self.agreement_accepted {
  ui.label("Jeśli nie akceptujesz warunków, zamknij aplikację.");
  return;
 }
+if self.tab!=9 {
 egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(13,25,42)).stroke(egui::Stroke::new(1.2,egui::Color32::from_rgb(0,145,190))).rounding(egui::Rounding::same(18)).inner_margin(egui::Margin::symmetric(24,20)).show(ui,|ui|{
  ui.horizontal(|ui|{
   ui.vertical(|ui|{
@@ -271,6 +272,7 @@ ui.horizontal(|ui|{
   });
  }
 });
+}
 ui.add_space(12.0);
 if self.tab==0 {
  ui.heading("Skan systemu");
@@ -386,14 +388,56 @@ if self.tab==0 {
  if !self.power_status.is_empty(){ui.label(egui::RichText::new(&self.power_status).color(egui::Color32::from_rgb(100,210,160)));}
  if !self.startup_status.is_empty(){ui.label(egui::RichText::new(&self.startup_status).color(egui::Color32::from_rgb(100,210,160)));}
  ui.separator();
- ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.58,36.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
- egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
- if self.catalog_selected.len()!=items.len(){self.catalog_selected.resize(items.len(),false);}let query=self.catalog_search.to_lowercase();let filtered:Vec<_>=items.iter().enumerate().filter(|(_,item)|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
- let actionable=items.iter().filter(|item|catalog_action(item.title).is_some()).count();let selected_actionable=items.iter().enumerate().filter(|(i,item)|self.catalog_selected[*i]&&catalog_action(item.title).is_some()).count();
- ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
- ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane z biblioteki ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}if ui.button("Odznacz wszystko").clicked(){self.catalog_selected.fill(false);}});
- egui::ScrollArea::vertical().auto_shrink([false,false]).show(ui,|ui|{for (idx,item) in filtered{let action=catalog_action(item.title);egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,28,43)).rounding(egui::Rounding::same(10)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{ui.horizontal(|ui|{ui.add_enabled_ui(action.is_some(),|ui|{ui.checkbox(&mut self.catalog_selected[idx],"");});ui.vertical(|ui|{ui.label(egui::RichText::new(item.title).strong().size(16.0));ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{let status=if action.map(|a|a.starts_with("DIAG: ")).unwrap_or(false){"DIAGNOSTYKA AUTO"}else if action.is_some(){"AUTOMATYCZNY"}else{"DIAGNOSTYKA / RĘCZNIE"};let color=if action.is_some(){egui::Color32::from_rgb(100,210,160)}else{egui::Color32::from_rgb(220,180,90)};ui.label(egui::RichText::new(status).small().color(color));});});ui.label(item.detail);});ui.add_space(6.0);}});
-
+ui.horizontal(|ui|{ui.label("Szukaj");ui.add_sized([ui.available_width()*0.70,38.0],egui::TextEdit::singleline(&mut self.catalog_search).hint_text("np. RAM, ping, GPU, autostart"));});
+egui::ComboBox::from_label("Kategoria").selected_text(&self.catalog_category).show_ui(ui,|ui|{ui.selectable_value(&mut self.catalog_category,"Wszystkie".into(),"Wszystkie");for category in ["Windows i system","Gaming i opóźnienia","Grafika i GPU","CPU i procesor","RAM i pamięć","Dyski i pliki","Sieć i ping","Sterowniki","Bezpieczeństwo","Prywatność","Zasilanie i temperatury","Monitor i obraz","Audio","Aplikacje i autostart","Diagnostyka i stabilność"]{ui.selectable_value(&mut self.catalog_category,category.into(),category);}});
+if self.catalog_selected.len()!=items.len(){self.catalog_selected.resize(items.len(),false);}
+let query=self.catalog_search.to_lowercase();
+let filtered:Vec<_>=items.iter().enumerate().filter(|(_,item)|(self.catalog_category=="Wszystkie"||item.category==self.catalog_category)&&(query.is_empty()||item.title.to_lowercase().contains(&query)||item.category.to_lowercase().contains(&query))).collect();
+let actionable=items.iter().filter(|item|catalog_action(item.title).is_some()).count();
+let selected_actionable=items.iter().enumerate().filter(|(i,item)|self.catalog_selected[*i]&&catalog_action(item.title).is_some()).count();
+ui.horizontal_wrapped(|ui|{
+ if ui.button("☑ Zaznacz wszystko").clicked(){for (i,item) in items.iter().enumerate(){self.catalog_selected[i]=catalog_action(item.title).is_some();}}
+ if ui.button("✦ Zaznacz zalecane").clicked(){for (i,item) in items.iter().enumerate(){self.catalog_selected[i]=catalog_action(item.title).map(|a|!a.starts_with("DIAG: ")).unwrap_or(false);}}
+ if ui.button("Odznacz wszystko").clicked(){self.catalog_selected.fill(false);}
+});
+ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
+ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}});
+egui::ScrollArea::vertical().id_salt("nexus_catalog_tiles").auto_shrink([false,false]).show(ui,|ui|{
+ ui.columns(2,|columns|{
+  for (visible_idx,(idx,item)) in filtered.iter().enumerate(){
+   let col=visible_idx%2;
+   columns[col].vertical(|ui|{
+    let action=catalog_action(item.title);
+    let (status,color)=if action.map(|a|a.starts_with("DIAG: ")).unwrap_or(false){("DIAGNOSTYKA AUTO",egui::Color32::from_rgb(230,190,100))}else if action.is_some(){("AUTOMATYCZNY",egui::Color32::from_rgb(100,220,170))}else{("RĘCZNIE",egui::Color32::from_rgb(220,180,100))};
+    egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(18,30,48)).stroke(egui::Stroke::new(1.0,egui::Color32::from_rgb(39,65,88))).rounding(egui::Rounding::same(14)).inner_margin(egui::Margin::same(15)).show(ui,|ui|{
+     ui.set_min_height(168.0);ui.set_width(ui.available_width());
+     ui.horizontal(|ui|{ui.add_enabled_ui(action.is_some(),|ui|{ui.checkbox(&mut self.catalog_selected[*idx],"");});ui.label(egui::RichText::new(status).small().strong().color(color));});
+     ui.add_space(4.0);ui.label(egui::RichText::new(item.title).strong().size(18.0));
+     ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));
+     ui.add_space(5.0);ui.add_sized([ui.available_width(),42.0],egui::Label::new(item.detail).wrap());
+     if ui.button("Zobacz więcej  →").clicked(){self.catalog_detail=Some(*idx);}
+    });
+   });
+  }
+ });
+});
+if let Some(index)=self.catalog_detail {
+ if let Some(item)=items.get(index) {
+  let action=catalog_action(item.title);
+  egui::Window::new(format!("Szczegóły: {}",item.title)).id(egui::Id::new("nexus_catalog_detail")).collapsible(false).resizable(true).default_width(620.0).show(ctx,|ui|{
+   ui.set_min_width(560.0);ui.label(egui::RichText::new(item.category).small().color(egui::Color32::from_rgb(110,190,220)));ui.heading(item.title);
+   if let Some(action)=action {
+    if action.starts_with("DIAG: "){ui.colored_label(egui::Color32::from_rgb(230,190,100),"DIAGNOSTYKA AUTOMATYCZNA — tylko odczyt");ui.label("NEXUS uruchomi kontrolę systemu i pokaże wynik po zatwierdzeniu. Skrypt nie zmienia ustawień Windows.");}
+    else{ui.colored_label(egui::Color32::from_rgb(100,220,170),"AUTOMATYCZNA ZMIANA");ui.label(catalog_auto_description(item.title));ui.label("Przed wykonaniem NEXUS pokaże podsumowanie i poprosi o potwierdzenie.");}
+   }else{
+    ui.colored_label(egui::Color32::from_rgb(220,180,90),"INSTRUKCJA RĘCZNA");ui.label("Ta pozycja nie jest wykonywana automatycznie. Wykonaj ją samodzielnie:");
+    for (step,text) in catalog_manual_steps(item.title,item.category).iter().enumerate(){ui.horizontal_wrapped(|ui|{ui.label(egui::RichText::new(format!("{}.",step+1)).strong().color(egui::Color32::from_rgb(72,211,247)));ui.label(*text);});}
+   }
+   ui.separator();ui.label(egui::RichText::new("Dodatkowe informacje").strong());ui.label(item.detail);
+   if ui.button("Zamknij").clicked(){self.catalog_detail=None;}
+  });
+ }else{self.catalog_detail=None;}
+}
 }else if self.tab==8 {
  ui.heading("Aktualizacje NEXUS");
  ui.label("Sprawdzanie wydań w GitHub. Plik aktualizacji jest pobierany i weryfikowany sumą SHA-256; instalacja wymaga Twojego potwierdzenia.");
@@ -904,6 +948,37 @@ fn restore_startup(dir:&std::path::Path)->Result<(),String>{
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
  let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)
 }
+fn catalog_auto_description(title:&str)->&'static str{match title{
+ "Włącz Windows Game Mode"=>"Włącza Game Mode dla bieżącego konta Windows i wyłącza Game DVR. NEXUS zapisuje kopię kluczy rejestru, stosuje zmiany i sprawdza każdą wartość. Nie gwarantuje wzrostu FPS.",
+ "Oczyść pliki tymczasowe narzędziem Windows"=>"Usuwa z głównego folderu TEMP użytkownika pliki starsze niż 7 dni (pliki używane są pomijane) i czyści pamięć DNS. Usuniętych plików TEMP nie można odzyskać z kopii NEXUS.",
+ "Zaktualizuj definicje Defendera"=>"Uruchamia aktualizację sygnatur Microsoft Defender i sprawdza, czy Windows raportuje wersję definicji. Nie wyłącza ochrony ani nie zmienia ustawień zabezpieczeń.",
+ _=>"Uruchamia przypisaną do tej pozycji akcję. Przed zastosowaniem przeczytaj komunikat potwierdzenia, zakres zmiany i informację o kopii zapasowej."
+}}
+fn catalog_manual_steps(title:&str,category:&str)->Vec<&'static str>{match title{
+ "Ustaw natywną rozdzielczość monitora"=>vec!["Kliknij prawym przyciskiem pulpit i wybierz Ustawienia ekranu.","W Rozdzielczość ekranu wybierz wartość oznaczoną jako zalecana.","Zatwierdź i sprawdź, czy obraz jest prawidłowy."],
+ "Sprawdź aktualne odświeżanie monitora"=>vec!["Otwórz Ustawienia → System → Ekran.","Wejdź w Ekran zaawansowany.","Wybierz monitor i sprawdź częstotliwość; ustaw najwyższą stabilną wartość obsługiwaną przez ekran."],
+ "Wyłącz autostart niepotrzebnych aplikacji"|"Usuń zbędne aplikacje z autostartu"=>vec!["Naciśnij Ctrl + Shift + Esc, aby otworzyć Menedżer zadań.","Otwórz Aplikacje autostartu.","Wyłączaj tylko rozpoznane programy, których nie potrzebujesz po starcie."],
+ "Ustaw właściwy mikrofon wejściowy"|"Ustaw poziom mikrofonu"=>vec!["Otwórz Ustawienia → System → Dźwięk.","W sekcji Wejście wybierz właściwy mikrofon.","Sprawdź poziom wejścia i wykonaj test mikrofonu."],
+ "Zaktualizuj sterownik audio"=>vec!["Otwórz Menedżer urządzeń.","Rozwiń Kontrolery dźwięku, wideo i gier.","Sterownik pobierz przez Windows Update albo oficjalną stronę producenta."],
+ "Włącz Windows Game Mode"=>vec!["Otwórz Ustawienia → Granie → Tryb gry.","Sprawdź, czy Tryb gry jest włączony.","Uruchom grę i porównaj płynność w tych samych warunkach."],
+ "Sprawdź integralność plików systemowych"=>vec!["Otwórz Terminal lub Wiersz polecenia jako administrator.","Uruchom sfc /verifyonly, aby wykonać kontrolę bez naprawiania plików.","Przeczytaj podsumowanie; naprawę uruchamiaj osobno po wykonaniu kopii ważnych danych."],
+ "Punkt przywracania przed większymi zmianami"=>vec!["Wyszukaj w menu Start: Utwórz punkt przywracania.","Wybierz dysk systemowy i sprawdź, czy Ochrona systemu jest włączona.","Kliknij Utwórz, wpisz opis punktu i poczekaj na potwierdzenie."],
+ _=>match category{
+ "Windows i system"=>vec!["Otwórz Ustawienia Windows (Win + I) i przejdź do sekcji związanej z tą pozycją.","Odszukaj opcję po nazwie i sprawdź jej obecny stan.","Zmień ją tylko wtedy, gdy rozumiesz skutek; zatwierdź i sprawdź działanie systemu."],
+ "Gaming i opóźnienia"=>vec!["Otwórz ustawienia konkretnej gry lub Ustawienia Windows → Granie.","Znajdź opcję odpowiadającą nazwie tej pozycji.","Zmieniaj jedną rzecz naraz i porównaj FPS oraz frametime w tej samej scenie."],
+ "Grafika i GPU"=>vec!["Otwórz Panel sterowania NVIDIA lub oprogramowanie producenta GPU.","Wybierz ustawienia globalne albo profil konkretnej gry.","Zmieniaj tylko opcje obsługiwane przez kartę i monitor, a następnie przetestuj grę."],
+ "CPU i procesor"|"Zasilanie i temperatury"=>vec!["Sprawdź temperatury i taktowanie podczas obciążenia.","Użyj ustawień Windows lub oficjalnego programu producenta sprzętu.","Nie zmieniaj napięć, limitów mocy ani BIOS/OC bez znajomości skutków."],
+ "RAM i pamięć"=>vec!["Otwórz Menedżer zadań → Wydajność → Pamięć.","Sprawdź użycie pamięci i procesy zużywające najwięcej RAM.","Nie wyłączaj pliku stronicowania ani nie używaj programów typu RAM cleaner."],
+ "Dyski i pliki"=>vec!["Otwórz Ustawienia → System → Pamięć lub Ten komputer.","Sprawdź wolne miejsce i stan dysku przed usuwaniem plików.","Usuwaj tylko pliki, które rozpoznajesz; nie kasuj ręcznie folderów Windows."],
+ "Sieć i ping"=>vec!["Otwórz Ustawienia → Sieć i Internet.","Sprawdź stan połączenia, typ połączenia i jakość sygnału.","Jeśli możesz, porównaj Wi-Fi z Ethernetem; nie zmieniaj losowo DNS ani ustawień routera."],
+ "Sterowniki"=>vec!["Otwórz Menedżer urządzeń i znajdź odpowiednie urządzenie.","Właściwości → Sterownik: sprawdź producenta, wersję i datę.","Aktualizację pobierz przez Windows Update albo oficjalną stronę producenta urządzenia."],
+ "Bezpieczeństwo"|"Prywatność"=>vec!["Otwórz Zabezpieczenia Windows lub Ustawienia → Prywatność i zabezpieczenia.","Znajdź wskazaną opcję i sprawdź, które aplikacje z niej korzystają.","Nie wyłączaj Defendera, zapory ani SmartScreen dla wydajności."],
+ "Monitor i obraz"=>vec!["Otwórz Ustawienia → System → Ekran.","Wybierz właściwy monitor i przejdź do ustawień zaawansowanych lub kolorów.","Wybieraj tylko tryby obsługiwane przez monitor i kabel; po zmianie sprawdź obraz."],
+ "Audio"=>vec!["Otwórz Ustawienia → System → Dźwięk.","Wybierz urządzenie wejściowe lub wyjściowe, którego dotyczy pozycja.","Wykonaj test dźwięku/mikrofonu i przywróć poprzednią opcję, jeśli pojawią się problemy."],
+ "Aplikacje i autostart"=>vec!["Otwórz Menedżer zadań lub Ustawienia → Aplikacje.","Znajdź wskazaną aplikację i sprawdź jej wydawcę oraz przeznaczenie.","Wyłączaj lub usuwaj tylko rozpoznane programy, których nie potrzebujesz."],
+ _=>vec!["Otwórz narzędzie Windows lub panel producenta związany z tą pozycją.","Odszukaj ustawienie po nazwie i sprawdź jego obecny stan.","Wprowadź tylko świadomą zmianę, zapisz poprzednią wartość i sprawdź efekt."]
+}}}
+
 fn catalog_action(title:&str)->Option<&'static str>{match title{
  "Włącz Windows Game Mode"=>Some("Włącz Gaming Mode"),
  "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
