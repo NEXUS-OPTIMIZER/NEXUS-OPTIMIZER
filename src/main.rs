@@ -2,7 +2,7 @@ use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-#[derive(Clone,Copy)] enum Kind{System,Hardware}
+#[derive(Clone,Copy)] enum Kind{System,Hardware,Drivers}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
@@ -22,6 +22,11 @@ Kind::System=>vec![
 ("Usługi systemowe",r#"$s=Get-Service; "Wszystkie: $($s.Count); uruchomione: $(($s|? Status -eq Running).Count); zatrzymane: $(($s|? Status -eq Stopped).Count)""#),
 ("Defender i Windows Update",r#"$p=Get-MpComputerStatus -ErrorAction SilentlyContinue; if($p){"Defender: $($p.AntivirusEnabled); realtime: $($p.RealTimeProtectionEnabled)"}else{'Status Defendera niedostępny'}; (Get-Service wuauserv -ErrorAction SilentlyContinue).Status"#),
 ("Game Mode i Game DVR",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; "AutoGameModeEnabled=$($a.AutoGameModeEnabled); AllowAutoGameMode=$($a.AllowAutoGameMode); GameDVR_Enabled=$($b.GameDVR_Enabled)""#)
+],
+Kind::Drivers=>vec![
+("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
+("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
+("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
 ],
 Kind::Hardware=>vec![
 ("CPU — parametry",r#"Get-CimInstance Win32_Processor|%{"$($_.Name); cores=$($_.NumberOfCores); threads=$($_.NumberOfLogicalProcessors); maxMHz=$($_.MaxClockSpeed)"}"#),
@@ -71,7 +76,7 @@ if !self.agreement_accepted {
  return;
 }
 ui.heading("NEXUS OPTIMIZER");ui.label(format!("v{VERSION} • Windows x64"));ui.separator();ui.heading("Diagnostyka");
-ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}});
+ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj system")).clicked(){self.start(Kind::System)}if ui.add_enabled(!self.busy,egui::Button::new("Skanuj hardware")).clicked(){self.start(Kind::Hardware)}if ui.add_enabled(!self.busy,egui::Button::new("Driver Center — skanuj sterowniki")).clicked(){self.tab=2;self.start(Kind::Drivers)}});
 if self.busy||!self.rows.is_empty(){ui.horizontal(|ui|{ui.label(if self.busy{"Skanowanie"}else{"Zakończono"});ui.with_layout(egui::Layout::right_to_left(egui::Align::Center),|ui|{ui.label(format!("{:.0}%",self.p*100.0));});});ui.add(egui::ProgressBar::new(self.p).show_percentage());if ui.selectable_label(self.expanded,if self.expanded{"Ukryj szczegóły ▲"}else{"Pokaż szczegóły ▼"}).clicked(){self.expanded=!self.expanded}if self.expanded{ui.group(|ui|{ui.label(format!("Teraz: {}",if self.now.is_empty(){"Przygotowanie"}else{&self.now}));ui.label(format!("Następne: {}",if self.next.is_empty(){"—"}else{&self.next}));});}}
 if !self.rows.is_empty(){ui.heading("Wyniki");egui::ScrollArea::vertical().max_height(300.0).show(ui,|ui|{for(n,d)in &self.rows{egui::CollapsingHeader::new(n).show(ui,|ui|{ui.label(egui::RichText::new(d).monospace());});}});if !self.busy{ui.separator();ui.heading("Propozycje optymalizacji — podgląd");ui.label("Poniższe pozycje są obecnie przykładowym podglądem interfejsu, a nie rekomendacjami wyliczonymi ze skanu. Nie wykonują zmian systemowych.");ui.label("Na razie skan jest tylko do odczytu — nie zmienia ustawień.");}}
 ui.separator();
