@@ -2,7 +2,7 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.5
+## Aktualny stan projektu — v0.3.8
 
 - Osobny skan systemu i sprzętu.
 - Biblioteka 150 porad i kontroli w 15 kategoriach, z wyszukiwaniem i filtrowaniem. Pozycje katalogu są instrukcjami, a nie automatycznymi tweakami.
