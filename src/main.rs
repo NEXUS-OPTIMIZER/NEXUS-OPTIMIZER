@@ -79,8 +79,8 @@ fn poll(&mut self){
     Event::Done(r)=>{
      match self.active_kind{
       Some(Kind::Monitor)=>self.monitor_rows=r,
-      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
-      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.tab=2;},
+      Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.changes.push(Change{name:"Włącz Gaming Mode".into(),description:"Opcjonalna akcja: zastosuje ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});self.tab=2;},
+      Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r.clone();self.changes=recommendations_from_scan(&r);self.changes.push(Change{name:"Włącz Gaming Mode".into(),description:"Opcjonalna akcja: zastosuje ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});self.tab=2;},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;self.changes.clear();},
       Some(Kind::DriverUpdates)=>{self.driver_update_rows=r.clone();self.rows=r.clone();self.driver_updates_checked=true;self.driver_update_count=r.iter().map(|(_,d)|d.matches("Sterownik:").count()).sum();},
       None=>{}
@@ -756,9 +756,6 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
    add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");
   }
- }
- if !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
-  out.push(Change{name:"Włącz Gaming Mode".into(),description:"Zastosuje odwracalne ustawienia Game Mode dla bieżącego konta Windows. NEXUS najpierw zapisze kopię rejestru; zmianę będzie można cofnąć w zakładce Rollback.".into(),kind:ChangeKind::Registry,selected:false});
  }
  out
 }
