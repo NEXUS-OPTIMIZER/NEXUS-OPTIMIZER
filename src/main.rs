@@ -151,7 +151,21 @@ fn poll(&mut self){
  }
 }
 }
-fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){let mut system=System::new();while stop.load(Ordering::Relaxed){system.refresh_cpu_all();system.refresh_memory();let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};let output=Command::new("nvidia-smi").args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_secs(1));}}
+fn nvidia_smi_command()->Command{
+ let mut command=if let Some(path)=std::env::var_os("ProgramFiles").map(std::path::PathBuf::from).map(|p|p.join("NVIDIA Corporation").join("NVSMI").join("nvidia-smi.exe")).filter(|p|p.is_file()){
+  Command::new(path)
+ }else if std::path::Path::new(r"C:\Windows\System32\nvidia-smi.exe").is_file(){
+  Command::new(r"C:\Windows\System32\nvidia-smi.exe")
+ }else{
+  Command::new("nvidia-smi")
+ };
+ #[cfg(windows)]{
+  use std::os::windows::process::CommandExt;
+  command.creation_flags(0x08000000); // CREATE_NO_WINDOW
+ }
+ command
+}
+fn overlay_worker(tx:Sender<OverlayMetrics>,stop:Arc<AtomicBool>){let mut system=System::new();while stop.load(Ordering::Relaxed){system.refresh_cpu_all();system.refresh_memory();let mut m=OverlayMetrics{cpu:system.global_cpu_usage(),ram_used_gb:system.used_memory()as f32/1_073_741_824.0,ram_total_gb:system.total_memory()as f32/1_073_741_824.0,..Default::default()};let output=nvidia_smi_command().args(["--query-gpu=utilization.gpu,temperature.gpu,clocks.gr,memory.used,memory.total","--format=csv,noheader,nounits"]).output();if let Ok(o)=output{if o.status.success(){let line=String::from_utf8_lossy(&o.stdout).lines().next().unwrap_or("").trim().to_string();let p:Vec<&str>=line.split(',').map(str::trim).collect();if p.len()>=5{m.gpu=p[0].parse().ok();m.gpu_temp=p[1].parse().ok();m.gpu_clock=p[2].parse().ok();m.vram_used_gb=p[3].parse::<f32>().ok().map(|v|v/1024.0);m.vram_total_gb=p[4].parse::<f32>().ok().map(|v|v/1024.0);}}}if tx.send(m).is_err(){break;}thread::sleep(std::time::Duration::from_secs(1));}}
 fn powershell_command()->Command{
  let mut command=Command::new("powershell.exe");
  #[cfg(windows)]{
