@@ -19,7 +19,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -39,19 +39,35 @@ jobs:
       - name: Build release
         run: cargo build --release
 
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup install failed" }
+          }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"').Matches.Groups[1].Value
+          $exe = (Resolve-Path "target/release/nexus-optimizer.exe").Path
+          & $iscc "/DMyAppVersion=$version" "/DMyExe=$exe" "installer\nexus-setup.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+          Get-Item dist/NEXUS-Optimizer-Setup.exe
+
       - name: Generate checksum
         shell: pwsh
         run: |
-          $file = "target/release/nexus-optimizer.exe"
-          $hash = (Get-FileHash $file -Algorithm SHA256).Hash.ToLower()
-          "$hash  nexus-optimizer.exe" | Out-File -Encoding ascii SHA256SUMS.txt
+          $lines = foreach ($file in "target/release/nexus-optimizer.exe", "dist/NEXUS-Optimizer-Setup.exe") {
+            "$((Get-FileHash $file -Algorithm SHA256).Hash.ToLower())  $(Split-Path $file -Leaf)"
+          }
+          $lines | Out-File -Encoding ascii SHA256SUMS.txt
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: nexus-optimizer-windows-x64
           path: |
             target/release/nexus-optimizer.exe
+            dist/NEXUS-Optimizer-Setup.exe
             SHA256SUMS.txt
 
       - name: Detect version change
@@ -86,7 +102,20 @@ jobs:
         with:
           tag_name: ${{ steps.release.outputs.tag }}
           target_commitish: main
+          make_latest: true
           generate_release_notes: true
+          body: |
+            ## ⬇️ Pobierz / Download
+
+            ### [👉 **NEXUS-Optimizer-Setup.exe** — kliknij, żeby pobrać instalator 👈](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
+
+            1. Kliknij link powyżej i otwórz pobrany plik.
+            2. Jeśli Windows pokaże niebieskie okno „System Windows ochronił ten komputer”: kliknij **Więcej informacji** → **Uruchom mimo to** (program nie ma jeszcze płatnego podpisu cyfrowego).
+            3. Kliknij **Dalej** → **Zainstaluj**. Nie trzeba uprawnień administratora.
+
+            NEXUS pojawi się na pulpicie i w menu Start. Odinstalujesz go normalnie w *Ustawienia → Aplikacje*.
+            `nexus-optimizer.exe` to wersja przenośna (bez instalacji); `SHA256SUMS.txt` — sumy kontrolne.
           files: |
+            dist/NEXUS-Optimizer-Setup.exe
             target/release/nexus-optimizer.exe
             SHA256SUMS.txt

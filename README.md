@@ -1,8 +1,37 @@
+<div align="center">
+
 # NEXUS OPTIMIZER
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.38
+<br>
+
+<a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe">
+  <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20POBIERZ%20NEXUS%20OPTIMIZER-Windows%2010%20%2F%2011-0A84FF?style=for-the-badge&logo=windows&logoColor=white" alt="Pobierz NEXUS Optimizer" height="56">
+</a>
+
+<br>
+
+### [👉 Kliknij tutaj, żeby pobrać instalator (NEXUS-Optimizer-Setup.exe) 👈](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
+
+<img src="https://img.shields.io/github/v/release/jakiszjeb/NEXUS-OPTIMIZER?label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
+<img src="https://img.shields.io/github/downloads/jakiszjeb/NEXUS-OPTIMIZER/total?label=pobrania&style=flat-square" alt="Pobrania">
+
+</div>
+
+## Jak zainstalować (3 kroki)
+
+1. **Kliknij niebieski przycisk „POBIERZ”** powyżej. Pobierze się plik `NEXUS-Optimizer-Setup.exe`.
+2. **Otwórz pobrany plik.** Jeśli Windows pokaże niebieskie okno *„System Windows ochronił ten komputer”*, kliknij **Więcej informacji** → **Uruchom mimo to**. To normalne dla programów bez płatnego podpisu cyfrowego.
+3. **Kliknij „Dalej” → „Zainstaluj”.** Nie trzeba uprawnień administratora.
+
+Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomieniu także jako ikonka obok zegara. Kolejne wersje program pobiera sam (SHA-256) — wystarczy potwierdzić albo włączyć *Automatyczne aktualizacje*. Odinstalowanie: *Ustawienia → Aplikacje → NEXUS Optimizer → Odinstaluj*.
+
+> Wolisz bez instalacji? Pobierz [`nexus-optimizer.exe`](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/nexus-optimizer.exe) (wersja przenośna). Wszystkie pliki i sumy kontrolne: [Releases](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest).
+
+---
+
+## Stan projektu
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
@@ -34,7 +63,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 ### Pozostałe moduły i interfejs
 - Hardware Intelligence, Smart Gaming, Privacy Center, App Manager, Network Optimizer, Storage Cleaner, Benchmark Center i Recovery Center.
-- Ciemny interfejs z nawigacją po prawej stronie oraz przełącznikiem Polski/English. Tłumaczenie angielskie jest częściowe; część starszych widoków i komunikatów nadal może być po polsku.
+- Interfejs w stylu Apple Liquid Glass z nawigacją po lewej stronie, „wyspą” statusu, dziennikiem zdarzeń i przełącznikiem Polski/English. Szklany overlay załamuje obraz pod sobą (widoczny w OBS/Discordzie). Ikona w zasobniku obok zegara z mini monitorem. Tłumaczenie angielskie jest częściowe; część starszych widoków i komunikatów nadal może być po polsku.
 - Live Monitor odświeża dostępne odczyty systemu.
 - Automatyczne sprawdzanie wydań GitHub, pobieranie EXE, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
 - Zmiany wymagające zgody użytkownika nie są wykonywane po cichu.
