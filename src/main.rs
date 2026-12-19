@@ -158,7 +158,7 @@ if !self.agreement_accepted {
  });
  ui.checkbox(&mut self.agreement_checked,"Przeczytałem(-am) i akceptuję User Agreement.");
  if ui.add_enabled(self.agreement_checked,egui::Button::new("Akceptuję i przechodzę dalej")).clicked(){
-  match save_agreement_acceptance(){Ok(())=>self.agreement_accepted=true,Err(e)=>self.rollback_note=format!("Nie udało się zapisać akceptacji: {e}")};
+  match save_agreement_acceptance(){Ok(())=>{self.agreement_accepted=true;self.updates();},Err(e)=>self.rollback_note=format!("Nie udało się zapisać akceptacji: {e}")};
  }
  ui.label("Jeśli nie akceptujesz warunków, zamknij aplikację.");
  return;
