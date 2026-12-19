@@ -817,6 +817,7 @@ fn is_newer_version(latest:&str,current:&str)->bool{
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
  let mut should_add_gaming_mode=false;
+ let mut should_add_power_plan=false;
  let mut add=|name:&str,description:&str|{
   if !out.iter().any(|c|c.name==name){
    out.push(Change{name:name.into(),description:description.into(),kind:ChangeKind::Standard,selected:false});
@@ -857,7 +858,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    }
   }
   if name=="Plan zasilania" && (lower.contains("balanced")||lower.contains("zrównoważony")){
-   if !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Automatyczna, odwracalna akcja: zapisze GUID aktualnego planu, przełączy Windows na Wysoka wydajność i sprawdzi aktywny GUID. Może zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.".into(),kind:ChangeKind::Standard,selected:false});}
+   should_add_power_plan=true;
   }
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
    should_add_gaming_mode=true;
@@ -876,6 +877,9 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   }
  }
  drop(add);
+ if should_add_power_plan && !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){
+  out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Automatyczna, odwracalna akcja: zapisze GUID aktualnego planu, przełączy Windows na Wysoka wydajność i sprawdzi aktywny GUID. Może zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.".into(),kind:ChangeKind::Standard,selected:false});
+ }
  if should_add_gaming_mode && !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
   out.push(Change{name:"Włącz Gaming Mode".into(),description:"Automatyczna akcja: włączy Windows Game Mode i wyłączy Game DVR dla bieżącego konta. NEXUS zapisze kopię rejestru, zastosuje zmiany i odczyta każdą wartość kontrolnie. Game DVR może odpowiadać za nagrywanie w tle.".into(),kind:ChangeKind::Registry,selected:false});
  }
