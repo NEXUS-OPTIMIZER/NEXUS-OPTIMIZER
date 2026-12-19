@@ -7,8 +7,8 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0}}}
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,changes:Vec<Change>,tab:usize,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],monitor_rows:vec![],rx:None,update:String::new(),urx:None,url:None,changes:vec![],tab:0,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -54,6 +54,10 @@ impl App{
 fn begin_driver_install(&mut self){
  if self.installing{return;}let(tx,rx)=mpsc::channel();self.install_rx=Some(rx);self.installing=true;self.install_status="Przygotowywanie kopii sterowników i punktu przywracania…".into();
  thread::spawn(move||{let result=install_windows_update_drivers();let _=tx.send(result);});
+}
+fn begin_driver_restore(&mut self){
+ if self.installing{return;}let(tx,rx)=mpsc::channel();self.install_rx=Some(rx);self.installing=true;self.install_status="Przywracanie wyeksportowanych pakietów sterowników…".into();
+ thread::spawn(move||{let result=restore_driver_packages();let _=tx.send(result);});
 }
 fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);self.driver_updates_checked=false;self.driver_update_count=0;if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();self.monitor_rows.clear();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
 fn updates(&mut self){let(tx,rx)=mpsc::channel();self.urx=Some(rx);thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(15)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;Ok(format!("{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases")))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
@@ -138,6 +142,8 @@ if self.tab==0 {
  ui.label("Kopie rejestru tworzone przez NEXUS przed zmianą Gaming Mode. Przywracanie dotyczy wyłącznie tych zapisanych kopii.");
  ui.label(&self.rollback_note);
  if latest_backup().is_some(){if ui.button("Przywróć ostatnią kopię rejestru").clicked(){self.restore_dialog=true;}}
+ if let Some(path)=latest_driver_backup(){ui.label(format!("Ostatni eksport sterowników: {}",path.display()));if ui.button("Przywróć pakiety z ostatniego eksportu…").clicked(){self.driver_restore_dialog=true;}}
+ ui.label("Przywracanie pakietów może wymagać UAC i restartu. Nie zastępuje punktu przywracania Windows.");
  ui.label("Ustawienia Wi-Fi nie są modyfikowane przez aplikację.");
 }else if self.tab==2 {
  ui.heading("Driver Center");
@@ -164,6 +170,12 @@ if self.tab==0 {
 }else if self.tab==5 {
  ui.heading("Profile użytkownika");
  ui.label("Balanced, Gaming, Performance i Custom — profile będą przechowywać wyłącznie jawnie wybrane ustawienia.");
+}
+if self.driver_restore_dialog{
+ egui::Window::new("Przywróć sterowniki").collapsible(false).resizable(false).show(ctx,|ui|{
+  ui.label("NEXUS ponownie doda pakiety sterowników z ostatniego eksportu przez pnputil. Windows może wybrać je dla podłączonych urządzeń. Operacja może wymagać administratora i restartu.");
+  ui.horizontal(|ui|{if ui.button("Tak, przywróć pakiety").clicked(){self.driver_restore_dialog=false;self.begin_driver_restore();}if ui.button("Anuluj").clicked(){self.driver_restore_dialog=false;}});
+ });
 }
 if self.install_dialog{
  egui::Window::new("Potwierdź aktualizację sterowników").collapsible(false).resizable(false).show(ctx,|ui|{
@@ -295,6 +307,28 @@ try {
  match output{
   Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Instalator nie zwrócił raportu. Kod: {:?}. Kopie: {}",o.status.code(),backup.display())}else{format!("Raport instalacji: {text}")}},
   Err(e)=>format!("Nie udało się uruchomić instalatora: {e}")
+ }
+}
+
+fn latest_driver_backup()->Option<std::path::PathBuf>{
+ let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+ let root=base.join("NEXUS-OPTIMIZER").join("DriverBackups");
+ let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("install-result.json").is_file()).collect::<Vec<_>>();
+ dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());dirs.last().map(|e|e.path())
+}
+fn restore_driver_packages()->String{
+ let Some(backup)=latest_driver_backup() else{return "Nie znaleziono eksportu pakietów sterowników.".into()};
+ let infs=match std::fs::read_dir(&backup){Ok(x)=>x,Err(e)=>return format!("Nie można odczytać kopii: {e}")};
+ let _=infs;
+ let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
+ let script_path=backup.join("restore-drivers.ps1");let result_path=backup.join("restore-result.txt");
+ let script=format!("$ErrorActionPreference='Stop'; $backup='{}'; $result='{}'; try {{$infs=Get-ChildItem -Path $backup -Filter '*.inf' -Recurse; if(-not $infs -or $infs.Count -eq 0){{throw 'Nie znaleziono plików INF w kopii.'}}; & pnputil.exe /add-driver (Join-Path $backup '*.inf') /subdirs /install | Out-String | Out-Null; if($LASTEXITCODE -ne 0){{throw \"pnputil zakończył się kodem $LASTEXITCODE\"}}; 'OK: Przywrócono pakiety sterowników. Restart może być wymagany.' | Set-Content -Encoding UTF8 $result}} catch {{($_.Exception.Message) | Set-Content -Encoding UTF8 $result; exit 1}}",q(&backup),q(&result_path));
+ if let Err(e)=std::fs::write(&script_path,script){return format!("Nie można zapisać skryptu przywracania: {e}");}
+ let script_q=q(&script_path);let result_q=q(&result_path);
+ let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"'+$script+'\"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
+ match Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output(){
+  Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Przywracanie nie zwróciło raportu. Kod: {:?}",o.status.code())}else{text}},
+  Err(e)=>format!("Nie udało się uruchomić przywracania: {e}")
  }
 }
 
