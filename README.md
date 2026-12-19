@@ -9,17 +9,20 @@ Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 - Rozwijane wyniki diagnostyczne.
 - Sprawdzanie informacji o najnowszym wydaniu GitHub.
 - Ekran User Agreement przy pierwszym uruchomieniu; akceptacja jest zapisywana lokalnie w profilu użytkownika.
-- Wstępny interfejs wyboru optymalizacji, Select all / Unselect all oraz zakładka Rollback.
+- Wstępny interfejs modułów: Optymalizacje, Rollback, Driver Center, Live Monitor, Gaming Mode i Profile.
+- Driver Center: odczytowa inwentaryzacja sterowników PnP, urządzeń z kodami błędów i pakietów Driver Store.
 
 ## Ważne ograniczenie obecnej wersji
 
-**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Lista optymalizacji jest przykładowym podglądem UI, nie jest jeszcze generowana na podstawie wyników skanu. Aplikacja nie wykonuje jeszcze optymalizacji, nie tworzy rzeczywistych kopii rejestru/Wi-Fi i nie przywraca ustawień. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
+**To nadal wersja diagnostyczno-prototypowa.** Skanowanie jest tylko do odczytu. Lista optymalizacji jest przykładowym podglądem UI, nie jest jeszcze generowana na podstawie wyników skanu. Aplikacja nie wykonuje jeszcze optymalizacji, nie tworzy rzeczywistych kopii rejestru/Wi-Fi i nie przywraca ustawień. Driver Center nie pobiera ani nie instaluje sterowników i nie ocenia jeszcze dostępności nowszych wersji. Okno backupu jest na razie elementem interfejsu — nie oznacza, że kopia została utworzona.
 
 Nie używaj obecnej wersji jako narzędzia do modyfikowania systemu. Funkcje zmieniające ustawienia zostaną udostępnione dopiero po implementacji i testach backupu, walidacji oraz rollbacku.
 
 ## Bezpieczeństwo — plan rozwoju
 
 - Rekomendacje oparte na faktycznych wynikach skanowania, z opisem korzyści, ryzyka i zakresu zmian.
+- Driver Center: wykrywanie wersji i problemów, porównanie z katalogami producentów, weryfikacja podpisu i sumy kontrolnej oraz pobieranie/instalacja wyłącznie po osobnej zgodzie użytkownika.
+- Sterowniki mają być pobierane wyłącznie z Windows Update lub oficjalnych źródeł producentów. Automatyczna instalacja bez zgody użytkownika jest wykluczona.
 - Domyślne zaznaczenie wyłącznie bezpiecznych, standardowych propozycji; rejestr i Wi-Fi zawsze domyślnie odznaczone.
 - Podsumowanie zmian przed wykonaniem oraz osobna zgoda użytkownika.
 - Kopie zapasowe z weryfikacją integralności przed zmianą.
