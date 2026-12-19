@@ -170,7 +170,7 @@ if self.backup_dialog{
   });
  });
 }
-ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update)}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
+ui.separator();ui.heading("Aktualizacje");if ui.add_enabled(self.urx.is_none(),egui::Button::new("Sprawdź aktualizacje")).clicked(){self.updates()}if !self.update.is_empty(){ui.label(&self.update);}if let Some(url)=&self.url{if ui.link("GitHub Releases").clicked(){let _=open_url(url);}}
 });}}
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
