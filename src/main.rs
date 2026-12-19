@@ -441,7 +441,7 @@ if self.tab==0 {
  });
  ui.add_space(10.0);
  ui.horizontal(|ui|{
-  for (label,value,color) in [("POZYCJE",items.len().to_string(),egui::Color32::from_rgb(76,207,244)),("AKCJE AUTO",actionable.to_string(),egui::Color32::from_rgb(100,220,170)),("DIAGNOSTYKA",diagnostic.to_string(),egui::Color32::from_rgb(230,190,100))] {
+  for (label,value,color) in [("POZYCJE",items.len().to_string(),egui::Color32::from_rgb(76,207,244)),("ZMIANY AUTO",actionable.saturating_sub(diagnostic).to_string(),egui::Color32::from_rgb(100,220,170)),("DIAGNOSTYKA",diagnostic.to_string(),egui::Color32::from_rgb(230,190,100))] {
    egui::Frame::group(ui.style()).fill(egui::Color32::from_rgb(17,29,46)).rounding(egui::Rounding::same(13)).inner_margin(egui::Margin::symmetric(14,10)).show(ui,|ui|{
     ui.label(egui::RichText::new(value).size(23.0).strong().color(color));
     ui.label(egui::RichText::new(label).size(10.0).strong().color(egui::Color32::from_rgb(145,169,194)));
@@ -469,7 +469,7 @@ ui.horizontal_wrapped(|ui|{
  if ui.button("✦ Zaznacz zalecane").clicked(){for (i,item) in items.iter().enumerate(){self.catalog_selected[i]=catalog_action(item.title).map(|a|!a.starts_with("DIAG: ")).unwrap_or(false);}}
  if ui.button("Odznacz wszystko").clicked(){self.catalog_selected.fill(false);}
 });
-ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} akcji auto  •  {} diagnostyk",actionable,diagnostic));});
+ui.horizontal(|ui|{ui.label(egui::RichText::new(format!("{} / {} pozycji",filtered.len(),items.len())).strong().color(egui::Color32::from_rgb(70,205,245)));ui.label(format!("•  {} zmian automatycznych  •  {} diagnostyk",actionable.saturating_sub(diagnostic),diagnostic));});
 ui.horizontal(|ui|{if ui.add_enabled(selected_actionable>0&&!self.busy&&!self.installing,egui::Button::new(format!("Zastosuj wybrane ({selected_actionable})"))).clicked(){self.catalog_apply_dialog=true;}});
  ui.columns(2,|columns|{
   for (visible_idx,(idx,item)) in filtered.iter().enumerate(){
@@ -1097,7 +1097,7 @@ fn backup_root()->std::path::PathBuf{
 }
 fn latest_gaming_backup()->Option<std::path::PathBuf>{
  let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.file_name().to_string_lossy().starts_with("gaming-")&&e.path().join("manifest.txt").is_file()).collect::<Vec<_>>();
- dirs.sort_by_key(|e|e.metadata().and_then(|m|m.modified().ok()));dirs.last().map(|e|e.path())
+ dirs.sort_by_key(|e|e.metadata().ok().and_then(|m|m.modified().ok()));dirs.last().map(|e|e.path())
 }
 fn latest_backup()->Option<std::path::PathBuf>{
  let root=backup_root();let mut dirs=std::fs::read_dir(root).ok()?.filter_map(Result::ok).filter(|e|e.path().is_dir()&&e.path().join("manifest.txt").is_file()).collect::<Vec<_>>();

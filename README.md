@@ -2,11 +2,11 @@
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.34
+## Stan projektu — v0.3.35
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
-- Biblioteka 170 pozycji: 80 uruchamialnych kontroli diagnostycznych tylko do odczytu oraz pozycje wymagające automatycznej obsługi lub ręcznej decyzji.
+- Biblioteka 170 pozycji: 35 obsługiwanych zmian automatycznych, 50 pozycji diagnostycznych w bibliotece oraz pozycje wymagające ręcznej decyzji. Osobny zestaw diagnostyczny zawiera 80 kontroli tylko do odczytu.
 - Raporty diagnostyczne, testy systemu plików, dysków, sieci, usług, zdarzeń Windows, pamięci, sterowników, zabezpieczeń, audio i monitorów.
 - Diagnostyka nie zmienia ustawień systemu.
 
