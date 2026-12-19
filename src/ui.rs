@@ -1187,6 +1187,30 @@ fn stat_tile(ui: &mut Ui, label: &str, value: &str, color: Color32, icon: &str) 
 
 struct ModalSpec<'a> { id: &'a str, icon: &'a str, title: &'a str, accent: Color32, width: f32, confirm: &'a str, cancel: &'a str, can_confirm: bool, danger: bool }
 
+/// Where a manual (guidance-only) item can take the user: (button label, what opens, target for `start`).
+/// Matched by keywords in the item's name + description; `None` when there is no safe place to open (e.g. BIOS).
+fn quick_target(text: &str) -> Option<(&'static str, &'static str)> {
+    let t = text.to_lowercase();
+    let has = |ks: &[&str]| ks.iter().any(|k| t.contains(k));
+    Some(if has(&["odświeżani", "refresh", " hz"]) { ("Ustawienia → Ekran → Zaawansowane", "ms-settings:display-advanced") }
+    else if has(&["hags", "grafik", "gpu scheduling"]) { ("Ustawienia → Ekran → Grafika", "ms-settings:display-advancedgraphics") }
+    else if has(&["defender", "antywirus"]) { ("Zabezpieczenia Windows", "windowsdefender:") }
+    else if has(&["windows update"]) { ("Ustawienia → Windows Update", "ms-settings:windowsupdate") }
+    else if has(&["sterownik", "urządzeni", "driver"]) { ("Menedżer urządzeń", "devmgmt.msc") }
+    else if has(&["baterii", "zasilani", "zasilacz", "power"]) { ("Ustawienia → Zasilanie", "ms-settings:powersleep") }
+    else if has(&["miejsce na dysku", "wolne miejsce", "storage"]) { ("Ustawienia → Pamięć (dysk)", "ms-settings:storagesense") }
+    else if has(&["autostart", "uruchamiani", "startup"]) { ("Ustawienia → Aplikacje autostartu", "ms-settings:startupapps") }
+    else if has(&["pamięć ram", "pamięci ram", "menedżer zadań"]) { ("Menedżer zadań", "taskmgr") }
+    else if has(&["game bar", "nagrywani", "dvr"]) { ("Ustawienia → Granie → Xbox Game Bar", "ms-settings:gaming-gamebar") }
+    else if has(&["game mode", "tryb gry"]) { ("Ustawienia → Granie → Tryb gry", "ms-settings:gaming-gamemode") }
+    else if has(&["prywatno", "telemetr", "privacy"]) { ("Ustawienia → Prywatność", "ms-settings:privacy") }
+    else if has(&["mysz", "mouse"]) { ("Ustawienia → Mysz", "ms-settings:mousetouchpad") }
+    else if has(&["punkt przywracania", "restore point"]) { ("Ochrona systemu", "SystemPropertiesProtection") }
+    else if has(&["sieć", "sieci", "dns", "ping", "wi-fi"]) { ("Ustawienia → Sieć", "ms-settings:network-status") }
+    else if has(&["aplikacj", "odinstal"]) { ("Ustawienia → Aplikacje", "ms-settings:appsfeatures") }
+    else { return None; })
+}
+
 /// Glass sheet with dimmed backdrop that springs in. Returns Some(true) on confirm, Some(false) on cancel/Esc.
 fn confirm_modal(ctx: &egui::Context, spec: ModalSpec, body: impl FnOnce(&mut Ui)) -> Option<bool> {
     let id = Id::new(spec.id);
@@ -2400,11 +2424,18 @@ impl App {
                     i += 1;
                     let (icon, color) = scan_icon(&c.name);
                     let mut sel = c.selected;
-                    let r = row(ui, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i < n, clickable: is_auto }, |ui| {
-                        if is_auto { toggle(ui, &mut sel, true); } else { ui.label(RichText::new(if en { "Manual" } else { "Ręcznie" }).color(MUTED).size(13.0)); }
+                    let r = row(ui, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i < n, clickable: true }, |ui| {
+                        if is_auto { toggle(ui, &mut sel, true); }
+                        else if quick_target(&format!("{} {}", c.name, c.description)).is_some() { ui.label(RichText::new(if en { "Open ›" } else { "Otwórz ›" }).color(BLUE).size(13.0)); }
+                        else { ui.label(RichText::new(if en { "Manual" } else { "Ręcznie" }).color(MUTED).size(13.0)); }
                     });
                     let r = r.on_hover_text(&c.description);
                     if is_auto && r.clicked() { sel = !sel; }
+                    if !is_auto && r.clicked() {
+                        if let Some((label, target)) = quick_target(&format!("{} {}", c.name, c.description)) {
+                            ui.ctx().data_mut(|d| d.insert_temp(Id::new("pending_open"), (c.name.clone(), label.to_string(), target.to_string())));
+                        }
+                    }
                     c.selected = sel;
                 }
             });
@@ -2929,6 +2960,26 @@ impl App {
 // ───────────────────────────── confirmation dialogs ─────────────────────────────
 impl App {
     fn dialogs(&mut self, ctx: &egui::Context) {
+        // manual item clicked: ask before opening the right Windows place / app
+        let pk = Id::new("pending_open");
+        let en = self.lang_en;
+        let tr = |pl: &'static str, e: &'static str| if en { e } else { pl };
+        if let Some((name, label, target)) = ctx.data(|d| d.get_temp::<(String, String, String)>(pk)) {
+            let r = confirm_modal(ctx, ModalSpec { id: "dlg_open", icon: "↗", title: tr("Przejść do ustawień?", "Go to settings?"), accent: BLUE, width: 520.0, confirm: tr("Otwórz", "Open"), cancel: tr("Anuluj", "Cancel"), can_confirm: true, danger: false }, |ui| {
+                body_text(ui, &format!("{} {}", tr("NEXUS otworzy:", "NEXUS will open:"), label));
+                ui.add_space(4.0);
+                body_text(ui, &format!("{} „{}”. {}", tr("Dotyczy:", "For:"), name, tr("Niczego nie zmieniamy — zmianę robisz sam, według opisu zalecenia.", "Nothing is changed — you make the change yourself, following the recommendation.")));
+            });
+            if let Some(ok) = r {
+                ctx.data_mut(|d| d.remove::<(String, String, String)>(pk));
+                if ok {
+                    match open_url(&target) {
+                        Ok(()) => self.log(Level::Info, format!("Otwarto: {label} ({name})")),
+                        Err(e) => self.log(Level::Warn, format!("Nie udało się otworzyć {label}: {e}")),
+                    }
+                }
+            }
+        }
         let en = self.lang_en;
         let tr = move |pl: &'static str, e: &'static str| if en { e } else { pl };
 

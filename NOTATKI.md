@@ -425,3 +425,5 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 **Cel projektu:** stworzyć kompletny, bezpieczny i maksymalnie zautomatyzowany optimizer Windows, który diagnozuje komputer,
 dobiera optymalizacje do sprzętu, wykonuje zatwierdzone zmiany, weryfikuje ich skuteczność i potrafi przywrócić poprzednie ustawienia.
+
+- ✅ (19.12.2026) Ręczne zalecenia są klikalne: `quick_target` w `ui.rs` dobiera miejsce w Windows (ms-settings, Menedżer urządzeń, Zabezpieczenia, Menedżer zadań…) po słowach kluczowych, a okno „Przejść do ustawień?” pyta przed otwarciem. Niczego nie zmienia. 🔵 To samo dla ręcznych pozycji Biblioteki.
