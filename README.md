@@ -2,7 +2,7 @@
 
 Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
-## Stan projektu — v0.3.37
+## Stan projektu — v0.3.38
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
