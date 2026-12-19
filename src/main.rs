@@ -491,6 +491,15 @@ mod tests{
   assert_eq!(catalog_action("Zaktualizuj definicje Defendera"),Some("Zaktualizuj definicje Defendera"));
   assert_eq!(catalog_action("Włącz zaporę Windows"),None);
  }
+ #[test] fn ten_catalog_diagnostics_are_executable(){
+  let titles=[
+   "Sprawdź integralność plików systemowych","Sprawdź stan SMART dysków","Sprawdź TRIM dla SSD",
+   "Zweryfikuj system plików","Sprawdź opóźnienia do routera","Sprawdź utratę pakietów",
+   "Zweryfikuj DNS","Sprawdź ochronę w czasie rzeczywistym Defendera",
+   "Sprawdź stan zapory Windows","Sprawdź błędy urządzeń w Menedżerze urządzeń"
+  ];
+  for title in titles{assert!(catalog_action(title).unwrap_or("").starts_with("DIAG: "),"{title}");}
+ }
  #[test] fn version_comparison_handles_release_tags(){assert!(is_newer_version("v0.2.0","0.1.9"));assert!(!is_newer_version("v0.1.0","0.1.0"));assert!(!is_newer_version("v0.1.0","0.2.0"));}
  #[test] fn driver_install_result_reports_reboot_requirement(){
   let raw=r#"{"status":"completed","resultCode":2,"rebootRequired":true,"updates":[{"title":"Test driver","result":2}],"skipped":[],"backup":"C:\\backup"}"#;
@@ -862,10 +871,9 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  }
  let maintenance_selected=names.iter().any(|n|n=="Zwolnij miejsce na dysku");
  let maintenance_result=if maintenance_selected{Some(run_safe_maintenance())}else{None};
- if backups.is_empty()&&maintenance_result.is_none(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
+ if backups.is_empty()&&maintenance_result.is_none()&&non_reversible.is_empty(){return Err("Nie wybrano żadnych obsługiwanych akcji ani diagnostyk.".into());}
  let mut summary=format!("Zastosowano i zweryfikowano {} odwracalnych tweaków.",backups.len());
  if !non_reversible.is_empty(){summary.push_str(" Wyniki akcji/diagnostyki: ");summary.push_str(&non_reversible.join("; "));}
- if !non_reversible.is_empty(){summary.push_str(" ");summary.push_str(&non_reversible.join("; "));}
  if let Some(result)=maintenance_result{summary.push_str(" ");summary.push_str(&result);summary.push_str(" Uwaga: usuniętych plików TEMP nie można cofnąć.");}
  summary.push_str(" Kopie odwracalnych zmian zapisano w folderze NEXUS.");Ok(summary)
 }
