@@ -782,12 +782,24 @@ fn restore_latest_startup()->Result<std::path::PathBuf,String>{
 fn catalog_action(title:&str)->Option<&'static str>{match title{
  "Włącz Windows Game Mode"=>Some("Włącz Gaming Mode"),
  "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
+ "Zaktualizuj definicje Defendera"=>Some("Zaktualizuj definicje Defendera"),
  _=>None
 }}
 
 fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let mut backups:Vec<(String,std::path::PathBuf)>=Vec::new();
+ let mut non_reversible:Vec<String>=Vec::new();
  for name in names{
+  if name=="Zaktualizuj definicje Defendera"{
+   match update_defender_signatures(){
+    Ok(report)=>{non_reversible.push(format!("Defender: {report}"));continue;}
+    Err(e)=>{
+     let mut rollback_errors=Vec::new();
+     for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+     return Err(if rollback_errors.is_empty(){format!("{e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("{e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
+    }
+   }
+  }
   let result=match name.as_str(){
    "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("registry".to_string(),p)),
    "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
@@ -809,8 +821,18 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let maintenance_result=if maintenance_selected{Some(run_safe_maintenance())}else{None};
  if backups.is_empty()&&maintenance_result.is_none(){return Err("Nie wybrano żadnych automatycznie obsługiwanych tweaków.".into());}
  let mut summary=format!("Zastosowano i zweryfikowano {} odwracalnych tweaków.",backups.len());
+ if !non_reversible.is_empty(){summary.push_str(" ");summary.push_str(&non_reversible.join("; "));}
  if let Some(result)=maintenance_result{summary.push_str(" ");summary.push_str(&result);summary.push_str(" Uwaga: usuniętych plików TEMP nie można cofnąć.");}
  summary.push_str(" Kopie odwracalnych zmian zapisano w folderze NEXUS.");Ok(summary)
+}
+
+fn update_defender_signatures()->Result<String,String>{
+ let script="$ErrorActionPreference='Stop'; Update-MpSignature -ErrorAction Stop; $s=Get-MpComputerStatus -ErrorAction Stop; if(-not $s.AntivirusSignatureVersion){throw 'Brak potwierdzonej wersji sygnatur Defendera'}; 'Wersja sygnatur: '+$s.AntivirusSignatureVersion+'; ostatnia aktualizacja: '+$s.AntivirusSignatureLastUpdated";
+ let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|format!("Nie można uruchomić aktualizacji Defendera: {e}"))?;
+ if !out.status.success(){return Err(format!("Windows Defender nie potwierdził aktualizacji: {}",String::from_utf8_lossy(&out.stderr).trim()));}
+ let report=String::from_utf8_lossy(&out.stdout).trim().to_string();
+ if report.is_empty()||!report.contains("Wersja sygnatur:"){return Err("Aktualizacja zakończyła się bez wiarygodnego potwierdzenia wersji sygnatur.".into());}
+ Ok(report)
 }
 
 fn run_safe_maintenance()->String{
