@@ -232,14 +232,14 @@ if self.tab==0 {
 }else if self.tab==4 {
  ui.heading("Gaming Mode");
  ui.label("Włącza ustawienia Game Mode bieżącego konta Windows i wyłącza Game DVR. Przed zmianą tworzona jest kopia dwóch kluczy rejestru HKCU. Nie zmienia BIOS-u, sterowników, usług ani ustawień Wi-Fi.");
- if ui.button("Włącz Gaming Mode").clicked(){self.gaming_dialog=true;}
+ if ui.add_enabled(self.profile!="Gaming",egui::Button::new("Włącz Gaming Mode")).clicked(){self.gaming_dialog=true;}else if self.profile=="Gaming"{ui.label("Gaming Mode jest już aktywny według profilu NEXUS.");}
  if latest_backup().is_some()&&ui.button("Przywróć poprzednie ustawienia").clicked(){self.restore_dialog=true;}
  ui.small("Zmiana dotyczy wyłącznie bieżącego użytkownika Windows. Może wymagać ponownego uruchomienia gry lub komputera.");
 }else if self.tab==5 {
  ui.heading("Profile użytkownika");
  ui.label(format!("Aktywny profil: {}",self.profile));
  ui.label("Balanced przywraca ostatnią kopię ustawień Gaming Mode. Gaming używa tych samych ustawień co zakładka Gaming Mode. Oba działania wymagają osobnego potwierdzenia.");
- ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
+ ui.horizontal(|ui|{if ui.add_enabled(!self.installing&&!self.busy,egui::Button::new("Balanced — przywróć")).clicked(){if latest_backup().is_some(){self.restore_dialog=true;}else{self.profile="Balanced".into();let _=save_profile(&self.profile);self.rollback_note="Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();}}if ui.add_enabled(!self.installing&&!self.busy&&self.profile!="Gaming",egui::Button::new("Gaming — włącz")).clicked(){self.gaming_dialog=true;}});
  ui.small("Performance i Custom zostają wyłączone, dopóki nie będą miały osobnych, przetestowanych i odwracalnych ustawień.");
 }
 if self.update_install_dialog{
