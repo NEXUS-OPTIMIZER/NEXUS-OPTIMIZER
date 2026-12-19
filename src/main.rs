@@ -290,7 +290,7 @@ try {
 "#.replace("__BACKUP__",&q(&backup)).replace("__RESULT__",&q(&result));
  if let Err(e)=std::fs::write(&script_path,script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
  let script_q=q(&script_path);let result_q=q(&result);
- let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
+ let command=format!("$script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -Wait -PassThru -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File \"'+$script+'\"'); if(Test-Path $result){{Get-Content -Raw $result}} else {{'UAC_CANCELLED_OR_NO_RESULT; exit='+$p.ExitCode}}");
  let output=Command::new("powershell").args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output();
  match output{
   Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Instalator nie zwrócił raportu. Kod: {:?}. Kopie: {}",o.status.code(),backup.display())}else{format!("Raport instalacji: {text}")}},
