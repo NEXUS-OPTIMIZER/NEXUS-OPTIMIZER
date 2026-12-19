@@ -195,7 +195,7 @@ fn start_present_capture(pid:u32,exe:&std::path::Path)->Result<PresentCapture,St
  let dir=std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).ok_or("LOCALAPPDATA is unavailable")?.join("NEXUS-Optimizer").join("telemetry");
  std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
  let path=dir.join(format!("presentmon-{pid}.csv"));let _=std::fs::remove_file(&path);
- let mut command=Command::new(exe);command.args(["--output_file"]).arg(&path).args(["--process_id",&pid.to_string(),"--no_console_stats"]);
+ let mut command=Command::new(exe);command.args(["--output_file"]).arg(&path).args(["--process_id",&pid.to_string(),"--no_console_stats","--track_app_timing"]);
  #[cfg(windows)]{use std::os::windows::process::CommandExt;command.creation_flags(0x08000000);}
  let child=command.stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().map_err(|e|format!("PresentMon could not start: {e}"))?;
  Ok(PresentCapture{child,path,pid,processed_rows:0,samples:std::collections::VecDeque::with_capacity(180),started:std::time::Instant::now()})
