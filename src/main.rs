@@ -161,16 +161,16 @@ style.visuals.widgets.hovered.fg_stroke.color=egui::Color32::WHITE;
 style.visuals.widgets.active.bg_fill=egui::Color32::from_rgb(0,145,190);
 style.visuals.selection.bg_fill=egui::Color32::from_rgb(0,135,180);
 style.visuals.hyperlink_color=egui::Color32::from_rgb(60,205,245);
-style.text_styles.insert(egui::TextStyle::Heading,egui::FontId::proportional(29.0));
-style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(17.0));
+style.text_styles.insert(egui::TextStyle::Heading,egui::FontId::proportional(31.0));
+style.text_styles.insert(egui::TextStyle::Body,egui::FontId::proportional(18.0));
 style.text_styles.insert(egui::TextStyle::Button,egui::FontId::proportional(17.0));
 style.text_styles.insert(egui::TextStyle::Small,egui::FontId::proportional(14.0));
 ctx.set_style(style);
 self.poll();if self.tab==5&&!self.busy&&(!self.monitor_started||self.last_monitor_refresh.elapsed()>=std::time::Duration::from_secs(5)){self.monitor_started=true;self.start(Kind::Monitor);}ctx.request_repaint_after(std::time::Duration::from_millis(150));
 if self.agreement_accepted{
- egui::SidePanel::right("nexus_navigation").resizable(false).default_width(238.0).show(ctx,|ui|{
+ egui::SidePanel::right("nexus_navigation").resizable(false).default_width(260.0).show(ctx,|ui|{
   ui.add_space(10.0);
-  ui.label(egui::RichText::new("NEXUS").size(27.0).strong().color(egui::Color32::from_rgb(65,205,245)));
+  ui.label(egui::RichText::new("NEXUS").size(32.0).strong().color(egui::Color32::from_rgb(65,205,245)));
   ui.label(egui::RichText::new("CONTROL CENTER").size(12.0).strong().color(egui::Color32::from_rgb(130,155,185)));
   ui.add_space(14.0);ui.separator();
   let items=[(0,"▣  Skan systemu"),(1,"▦  Skan sprzętu"),(2,"✦  Zalecenia"),(3,"↶  Rollback"),(4,"⚙  Sterowniki"),(5,"◉  Live Monitor"),(6,"♜  Gaming Mode"),(7,"▤  Profile"),(8,"↻  Aktualizacje"),(9,"▦  Biblioteka 150+")];
@@ -178,7 +178,7 @@ if self.agreement_accepted{
    let selected=self.tab==tab;
    let fill=if selected{egui::Color32::from_rgb(0,105,145)}else{egui::Color32::from_rgb(21,30,46)};
    let text=egui::RichText::new(label).size(16.0).strong().color(if selected{egui::Color32::WHITE}else{egui::Color32::from_rgb(185,202,222)});
-   if ui.add_sized([ui.available_width(),48.0],egui::Button::new(text).fill(fill)).clicked(){self.tab=tab;}
+   if ui.add_sized([ui.available_width(),52.0],egui::Button::new(text).fill(fill)).clicked(){self.tab=tab;}
    ui.add_space(4.0);
   }
   ui.with_layout(egui::Layout::bottom_up(egui::Align::Min),|ui|{
