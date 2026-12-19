@@ -2,7 +2,7 @@ use eframe::egui;
 use std::{process::Command,sync::mpsc::{self,Receiver,Sender},thread};
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,Monitor}
+#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
@@ -27,6 +27,9 @@ Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
 ("Urządzenia z błędami i brakującymi sterownikami",r#"$e=Get-CimInstance Win32_PnPEntity -ErrorAction SilentlyContinue | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($e){$e|%{"Urządzenie: $($_.Name); kod problemu: $($_.ConfigManagerErrorCode); PNP: $($_.PNPDeviceID)"}}else{'Nie wykryto urządzeń zgłaszających błędy'}"#),
 ("Pakiety w Driver Store",r#"pnputil /enum-drivers"#)
+],
+Kind::DriverUpdates=>vec![
+("Dostępne aktualizacje sterowników — Windows Update",r#"$session=New-Object -ComObject Microsoft.Update.Session; $searcher=$session.CreateUpdateSearcher(); $result=$searcher.Search("IsInstalled=0 and Type='Driver'"); if($result.Updates.Count -gt 0){for($i=0;$i -lt $result.Updates.Count;$i++){$u=$result.Updates.Item($i); "Sterownik: $($u.Title); UpdateID: $($u.Identity.UpdateID); rewizja: $($u.Identity.RevisionNumber); pobrano: $($u.IsDownloaded)"}}else{'Windows Update nie zgłasza dostępnych aktualizacji sterowników'}"#)
 ],
 Kind::Monitor=>vec![
 ("CPU load",r#"$c=Get-CimInstance Win32_Processor|select -First 1; if($null -ne $c.LoadPercentage){"Obciążenie CPU: $($c.LoadPercentage)%"}else{'Brak odczytu obciążenia CPU'}"#),
@@ -136,8 +139,8 @@ if self.tab==0 {
  if let Some((_,detail))=self.rows.iter().find(|(n,_)|n=="Wszystkie wykryte sterowniki PnP"){ui.label(format!("Wpisy sterowników PnP w raporcie: {}",detail.matches("Urządzenie:").count()));}
  ui.label("Skan obejmuje sterowniki PnP widoczne dla Windows, urządzenia z kodami błędów oraz pakiety Driver Store.");
  ui.label("Na tym etapie moduł zbiera inwentaryzację i problemy urządzeń. Nie pobiera ani nie instaluje sterowników.");
- ui.label("Porównywanie wersji, katalog zaufanych producentów, pobieranie, weryfikacja podpisu i instalacja po osobnej zgodzie będą kolejnym etapem. Nie oznaczamy sterownika jako nieaktualnego wyłącznie na podstawie daty.");
- if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki ponownie")).clicked(){self.start(Kind::Drivers)}
+ ui.label("Skanowanie aktualizacji korzysta z mechanizmu Windows Update. W tej wersji aplikacja tylko wyświetla dostępne pozycje — niczego nie pobiera ani nie instaluje.");
+ ui.horizontal(|ui|{if ui.add_enabled(!self.busy,egui::Button::new("Skanuj wszystkie sterowniki")).clicked(){self.start(Kind::Drivers)}if ui.add_enabled(!self.busy,egui::Button::new("Sprawdź aktualizacje sterowników")).clicked(){self.start(Kind::DriverUpdates)}});
 }else if self.tab==3 {
  ui.heading("Live Monitor");
  ui.label("Podgląd odświeża się automatycznie co 5 sekund. Odczyty zależą od danych udostępnianych przez Windows; temperatury i użycie GPU nie są raportowane, jeśli sterownik nie udostępnia wiarygodnego źródła.");
