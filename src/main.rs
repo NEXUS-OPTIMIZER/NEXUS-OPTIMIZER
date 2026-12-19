@@ -484,7 +484,13 @@ if self.backup_dialog{
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{Command::new("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
- use super::{format_driver_install_result,is_newer_version,recommendations_from_scan};
+ use super::{catalog_action,format_driver_install_result,is_newer_version,recommendations_from_scan};
+ #[test] fn catalog_exposes_only_real_implemented_actions(){
+  assert_eq!(catalog_action("Włącz Windows Game Mode"),Some("Włącz Gaming Mode"));
+  assert_eq!(catalog_action("Oczyść pliki tymczasowe narzędziem Windows"),Some("Zwolnij miejsce na dysku"));
+  assert_eq!(catalog_action("Zaktualizuj definicje Defendera"),Some("Zaktualizuj definicje Defendera"));
+  assert_eq!(catalog_action("Włącz zaporę Windows"),None);
+ }
  #[test] fn version_comparison_handles_release_tags(){assert!(is_newer_version("v0.2.0","0.1.9"));assert!(!is_newer_version("v0.1.0","0.1.0"));assert!(!is_newer_version("v0.1.0","0.2.0"));}
  #[test] fn driver_install_result_reports_reboot_requirement(){
   let raw=r#"{"status":"completed","resultCode":2,"rebootRequired":true,"updates":[{"title":"Test driver","result":2}],"skipped":[],"backup":"C:\\backup"}"#;
