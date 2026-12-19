@@ -2,11 +2,11 @@
 
 Minimalistyczna aplikacja diagnostyczna dla Windows 10/11 x64, tworzona w Rust.
 
-## Aktualny stan projektu — v0.3.12
+## Aktualny stan projektu — v0.3.13
 
 - Osobny skan systemu i sprzętu.
 - Biblioteka 150 pozycji ma teraz wybór i zbiorcze zastosowanie pozycji, które mają rzeczywistą implementację. Pozycje bez bezpiecznego automatu są oznaczone jako diagnostyczne lub wymagające ręcznej konfiguracji.
-- Obecnie bezpośrednio z biblioteki można zastosować Windows Game Mode, konserwację TEMP/DNS (pliki TEMP starsze niż 7 dni) oraz aktualizację sygnatur Microsoft Defender. Akcje wymagają potwierdzenia; zmiany rejestru tworzą kopie, a aktualizacja Defendera jest weryfikowana odczytem wersji sygnatur.
+- Biblioteka udostępnia 10 nowych skryptów diagnostycznych tylko do odczytu: SFC, SMART, TRIM, CHKDSK online scan, ping routera, utratę pakietów, DNS, status Defendera, zaporę i błędy urządzeń PnP. Wyniki są wyświetlane po zatwierdzeniu; diagnostyka nie zmienia ustawień. Dodatkowo dostępne są Windows Game Mode, konserwacja TEMP/DNS i aktualizacja sygnatur Defendera.
 - Pasek postępu oraz informacja o bieżącym i następnym kroku.
 - Rozwijane wyniki diagnostyczne.
 - Automatyczne sprawdzanie wydań GitHub przy starcie i ręcznie; pobieranie EXE w tle, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.
