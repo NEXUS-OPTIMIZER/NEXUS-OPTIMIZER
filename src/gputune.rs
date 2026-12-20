@@ -60,15 +60,21 @@ impl Nvml {
         }
         Some(Range { now, min, max })
     }
-    /// Returns NVML's code of the new function and, if that one refuses, of the older one.
-    fn set_offset(&self, kind: i32, offset: i32) -> (i32, Option<i32>) {
-        let mut o = ClockOffset { version: std::mem::size_of::<ClockOffset>() as u32 | 1 << 24, kind, pstate: 0, offset, min: 0, max: 0 };
-        // SAFETY: as above.
-        let new = unsafe { self.get::<unsafe extern "C" fn(Device, *mut ClockOffset) -> i32>(b"nvmlDeviceSetClockOffsets\0").map_or(MISSING, |f| f(self.device, &mut o)) };
-        if new == 0 { return (0, None); }
-        let name: &[u8] = if kind == CORE { b"nvmlDeviceSetGpcClkVfOffset\0" } else { b"nvmlDeviceSetMemClkVfOffset\0" };
-        // SAFETY: signature from nvml.h.
-        (new, Some(unsafe { self.get::<unsafe extern "C" fn(Device, i32) -> i32>(name).map_or(MISSING, |f| f(self.device, offset)) }))
+    /// Sets an offset in one of the [`WAYS`] and returns the code.
+    fn set_offset(&self, way: usize, kind: i32, offset: i32) -> i32 {
+        match way {
+            0 => {
+                let mut o = ClockOffset { version: std::mem::size_of::<ClockOffset>() as u32 | 1 << 24, kind, pstate: 0, offset, min: 0, max: 0 };
+                // SAFETY: the structure carries its version and size.
+                unsafe { self.get::<unsafe extern "C" fn(Device, *mut ClockOffset) -> i32>(b"nvmlDeviceSetClockOffsets\0").map_or(MISSING, |f| f(self.device, &mut o)) }
+            }
+            1 => {
+                let name: &[u8] = if kind == CORE { b"nvmlDeviceSetGpcClkVfOffset\0" } else { b"nvmlDeviceSetMemClkVfOffset\0" };
+                // SAFETY: signature from nvml.h.
+                unsafe { self.get::<unsafe extern "C" fn(Device, i32) -> i32>(name).map_or(MISSING, |f| f(self.device, offset)) }
+            }
+            _ => States::open().map_or(MISSING, |s| s.set(kind, offset)),
+        }
     }
     fn set_power(&self, watts: i32) -> i32 {
         // SAFETY: signature from nvml.h; milliwatts.
@@ -88,6 +94,73 @@ impl Drop for Nvml {
         unsafe { if let Ok(f) = self.get::<unsafe extern "C" fn() -> i32>(b"nvmlShutdown\0") { f(); } }
     }
 }
+/// NVML's current function, its older one, and NVAPI.
+const WAYS: usize = 3;
+
+/// The clock table of the card's performance states in NVAPI, the driver's other library. Some cards only follow this one.
+struct States { query: unsafe extern "C" fn(u32) -> *const c_void, gpu: *mut c_void }
+/// The table as 32-bit words: five of header, then 16 states of 114 words, then voltages.
+type Table = [u32; 1854];
+const TABLE_VERSION: u32 = std::mem::size_of::<Table>() as u32 | 2 << 16;
+impl States {
+    fn open() -> Option<States> {
+        use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
+        let name: Vec<u16> = "nvapi64.dll\0".encode_utf16().collect();
+        // SAFETY: loaded only from System32; signatures from NVIDIA's nvapi.h, the list has room for its 64 cards.
+        unsafe {
+            let lib = LoadLibraryExW(name.as_ptr(), std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_SYSTEM32);
+            if lib.is_null() { return None; }
+            let q = GetProcAddress(lib, c"nvapi_QueryInterface".as_ptr().cast())?;
+            let mut s = States { query: std::mem::transmute::<unsafe extern "system" fn() -> isize, unsafe extern "C" fn(u32) -> *const c_void>(q), gpu: std::ptr::null_mut() };
+            if s.get::<unsafe extern "C" fn() -> i32>(0x0150_E828)?() != 0 { return None; }
+            let (mut list, mut count) = ([std::ptr::null_mut::<c_void>(); 64], 0u32);
+            if s.get::<unsafe extern "C" fn(*mut *mut c_void, *mut u32) -> i32>(0xE5AC_921F)?(list.as_mut_ptr(), &mut count) != 0 { return None; }
+            // with more cards it isn't known which of them NVML means
+            if count != 1 { return None; }
+            s.gpu = list[0];
+            Some(s)
+        }
+    }
+    /// A function by its number. `T` must be its exact type.
+    unsafe fn get<T: Copy>(&self, id: u32) -> Option<T> {
+        assert_eq!(std::mem::size_of::<T>(), std::mem::size_of::<usize>());
+        // SAFETY: the caller vouches for the number and the type.
+        unsafe { let f = (self.query)(id); (!f.is_null()).then(|| std::mem::transmute_copy(&f)) }
+    }
+    fn offset(&self, kind: i32) -> Option<Range> {
+        let mut t: Table = [0; 1854];
+        t[0] = TABLE_VERSION;
+        // SAFETY: the table carries its version and size.
+        let code = unsafe { self.get::<unsafe extern "C" fn(*mut c_void, *mut Table) -> i32>(0x6FF8_1213)?(self.gpu, &mut t) };
+        if code == 0 { table_offset(&t, kind) } else { None }
+    }
+    fn set(&self, kind: i32, offset: i32) -> i32 {
+        let mut t = table_with(kind, offset);
+        // SAFETY: as above; only the one clock of the one state named in the table is changed.
+        unsafe { self.get::<unsafe extern "C" fn(*mut c_void, *mut Table) -> i32>(0x0F4D_AE6B).map_or(MISSING, |f| f(self.gpu, &mut t)) }
+    }
+}
+/// NVAPI's number of the clock, and its kHz in one of NVML's MHz: NVML counts memory transfers, twice the clock.
+fn domain(kind: i32) -> (u32, i32) { if kind == CORE { (0, 1000) } else { (4, 500) } }
+fn table_offset(t: &Table, kind: i32) -> Option<Range> {
+    let (id, unit) = domain(kind);
+    let state = (0..(t[2] as usize).min(16)).map(|i| 5 + i * 114).find(|s| t[*s] == 0)?;
+    let c = (0..(t[3] as usize).min(8)).map(|i| state + 2 + i * 11).find(|c| t[*c] == id && t[c + 2] & 1 == 1)?;
+    let mhz = |w: usize| t[c + w] as i32 / unit;
+    Some(Range { now: mhz(3), min: mhz(4), max: mhz(5) })
+}
+fn table_with(kind: i32, offset: i32) -> Table {
+    let (id, unit) = domain(kind);
+    let mut t: Table = [0; 1854];
+    // one state (P0, the fastest) with one clock
+    (t[0], t[2], t[3], t[7], t[10]) = (TABLE_VERSION, 1, 1, id, (offset * unit) as u32);
+    t
+}
+/// Two libraries describe the same clock. One of them may not know what the other has set, so a raised offset wins.
+fn both(nvml: Option<Range>, nvapi: Option<Range>) -> Option<Range> {
+    match (nvml, nvapi) { (Some(a), Some(b)) if a.now == 0 && b.now != 0 => Some(Range { now: b.now, ..a }), (a, b) => a.or(b) }
+}
+
 /// NVML's own code for a function the driver doesn't have.
 const MISSING: i32 = 13;
 const NOT_SUPPORTED: i32 = 3;
@@ -115,6 +188,7 @@ pub fn read() -> Result<Card, String> {
         check("nvmlDeviceGetName", n.get::<unsafe extern "C" fn(Device, *mut c_char, u32) -> i32>(b"nvmlDeviceGetName\0")?(n.device, name.as_mut_ptr(), 96))?;
         if n.get::<unsafe extern "C" fn(Device, *mut u32, *mut u32) -> i32>(b"nvmlDeviceGetPowerManagementLimitConstraints\0")?(n.device, &mut min, &mut max) != 0 { (min, max) = (0, 0); }
     }
+    let states = States::open();
     let watts = |v: u32| (v / 1000) as i32;
     // rounded inwards, so that both ends are really accepted
     let power = n.number(b"nvmlDeviceGetPowerManagementLimit\0").map(|now| Range { now: watts(now), min: watts(min + 999), max: watts(max) }).filter(|r| r.min > 0 && r.min < r.max);
@@ -126,7 +200,7 @@ pub fn read() -> Result<Card, String> {
         name: unsafe { CStr::from_ptr(name.as_ptr()) }.to_string_lossy().into_owned(),
         power,
         power_default: watts(n.number(b"nvmlDeviceGetPowerManagementDefaultLimit\0").unwrap_or(0)),
-        core: n.offset(CORE), memory: n.offset(MEMORY), max_clock,
+        core: both(n.offset(CORE), states.as_ref().and_then(|s| s.offset(CORE))), memory: both(n.offset(MEMORY), states.as_ref().and_then(|s| s.offset(MEMORY))), max_clock,
     })
 }
 
@@ -147,11 +221,12 @@ fn allowed(c: &Change, card: &Card) -> Result<(), String> {
 }
 
 /// The card as `set_all` sees it, so that cards nobody here has can be tested too. Setters return NVML's code.
-trait Hardware { fn card(&self) -> Result<Card, String>; fn power(&self, w: i32) -> i32; fn offset(&self, kind: i32, mhz: i32) -> i32; fn ceiling(&self, mhz: u32) -> i32; }
+trait Hardware { fn card(&self) -> Result<Card, String>; fn power(&self, w: i32) -> i32; /** In one of the [`WAYS`]. */ fn offset(&self, way: usize, kind: i32, mhz: i32) -> i32; fn ceiling(&self, mhz: u32) -> i32; fn pause(&self) {} }
 impl Hardware for Nvml {
     fn card(&self) -> Result<Card, String> { read() }
     fn power(&self, w: i32) -> i32 { self.set_power(w) }
-    fn offset(&self, kind: i32, mhz: i32) -> i32 { let (new, old) = self.set_offset(kind, mhz); if old == Some(0) { 0 } else { new } }
+    fn offset(&self, way: usize, kind: i32, mhz: i32) -> i32 { self.set_offset(way, kind, mhz) }
+    fn pause(&self) { std::thread::sleep(Duration::from_millis(100)); }
     fn ceiling(&self, mhz: u32) -> i32 { self.set_ceiling(mhz) }
 }
 
@@ -161,27 +236,53 @@ fn close(want: Option<i32>, got: Option<i32>, by: i32) -> bool { want.is_none_or
 /// Whether the card runs with these settings now. A ceiling cannot be read.
 pub fn active(c: &Change, card: &Card) -> bool { close(c.power, card.power.map(|r| r.now), 1) && close(c.core, card.core.map(|r| r.now), ROUNDING[0]) && close(c.memory, card.memory.map(|r| r.now), ROUNDING[1]) }
 
-/// Sets only what differs from the present state. Cards refuse different things, and asking a card for something it
-/// already has must not stop the rest.
+fn offset_of(c: &Card, kind: i32) -> Option<i32> { if kind == CORE { c.core } else { c.memory }.map(|r| r.now) }
+/// Waits until the card shows the value; some need a moment. Returns what it shows in the end.
+fn settled(h: &dyn Hardware, want: i32, by: i32, value: &dyn Fn(&Card) -> Option<i32>) -> Result<(), Option<i32>> {
+    let mut got = None;
+    for _ in 0..8 {
+        got = h.card().ok().and_then(|c| value(&c));
+        if close(Some(want), got, by) { return Ok(()); }
+        h.pause();
+    }
+    Err(got)
+}
+fn unconfirmed(want: i32, got: Option<i32>) -> String { format!("Karta nie potwierdziła zmiany: miało być {want}, jest {}.", got.map_or("?".into(), |g| g.to_string())) }
+/// Tries one way after another until the card really shows the offset.
+fn set_clock(h: &dyn Hardware, kind: i32, mhz: i32) -> Result<(), String> {
+    let (mut refused, mut ignored) = (None, None);
+    for way in 0..WAYS {
+        match h.offset(way, kind, mhz) {
+            0 => match settled(h, mhz, ROUNDING[(kind != CORE) as usize], &|c| offset_of(c, kind)) { Ok(()) => return Ok(()), Err(got) => ignored = Some(unconfirmed(mhz, got)) },
+            code => { refused.get_or_insert(code); }
+        }
+    }
+    Err(ignored.unwrap_or_else(|| check("NVML", refused.unwrap_or(NOT_SUPPORTED)).unwrap_err()))
+}
+
+/// Sets only what differs from the present state. Cards refuse different things, so one refusal doesn't stop the rest;
+/// the first one is returned at the end.
 fn set_all(h: &dyn Hardware, c: &Change) -> Result<(), String> {
     let card = h.card()?;
     allowed(c, &card)?;
-    let part = |name: &str, code: i32| check(name, code).map_err(|e| if e.starts_with(name) { e } else { format!("{name}: {e}") });
-    let differs = |want: Option<i32>, r: Option<Range>| want.filter(|w| r.is_none_or(|r| r.now != *w));
-    if let Some(p) = differs(c.power, card.power) { part("Limit mocy", h.power(p))?; }
+    let named = |name: &str, r: Result<(), String>| r.map_err(|e| format!("{name}: {e}"));
+    let mut first = Ok(());
+    if let Some(p) = c.power.filter(|p| card.power.is_none_or(|r| r.now != *p)) {
+        first = named("Limit mocy", check("NVML", h.power(p)).and_then(|_| settled(h, p, 1, &|c| c.power.map(|r| r.now)).map_err(|got| unconfirmed(p, got))));
+    }
     match c.ceiling {
         // a card that can't have a ceiling has nothing to remove
-        Some(0) => { let code = h.ceiling(0); if code != NOT_SUPPORTED && code != MISSING { part("Najwyższy zegar", code)?; } }
-        Some(v) => part("Najwyższy zegar", h.ceiling(v))?,
+        Some(0) => { let code = h.ceiling(0); if code != NOT_SUPPORTED && code != MISSING { named("Najwyższy zegar", check("NVML", code))?; } }
+        // a raised offset was only tested below this ceiling, so it isn't set without it
+        Some(v) => named("Najwyższy zegar", check("NVML", h.ceiling(v)))?,
         None => {}
     }
-    if let Some(v) = differs(c.core, card.core) { part("Zegar rdzenia", h.offset(CORE, v))?; }
-    if let Some(v) = differs(c.memory, card.memory) { part("Zegar pamięci", h.offset(MEMORY, v))?; }
-    let now = h.card()?;
-    for (name, ok) in [("Limit mocy", close(c.power, now.power.map(|r| r.now), 1)), ("Zegar rdzenia", close(c.core, now.core.map(|r| r.now), ROUNDING[0])), ("Zegar pamięci", close(c.memory, now.memory.map(|r| r.now), ROUNDING[1]))] {
-        if !ok { return Err(format!("{name}: Karta nie potwierdziła zmiany.")); }
+    // memory first: on some cards (GTX 16) setting it clears the core offset, which is why the state is read again
+    for (kind, name, want) in [(MEMORY, "Zegar pamięci", c.memory), (CORE, "Zegar rdzenia", c.core.or(offset_of(&card, CORE)))] {
+        let Some(v) = want else { continue };
+        if offset_of(&h.card()?, kind) != Some(v) { let r = named(name, set_clock(h, kind, v)); first = first.and(r); }
     }
-    Ok(())
+    first
 }
 /// Sets and verifies. Needs administrator rights, so it runs in the helper (see [`agent`]).
 pub fn apply(c: &Change) -> Result<(), String> { set_all(&Nvml::open()?, c) }
@@ -196,17 +297,42 @@ fn present(c: &Card, found: Option<&Found>) -> Change {
 /// Factory settings.
 pub fn stock(card: &Card) -> Change { Change { power: card.power.map(|_| card.power_default), core: card.core.map(|_| 0), memory: card.memory.map(|_| 0), ceiling: Some(0) } }
 
-/// What this card accepts, for a bug report. It writes the present values back unchanged, so it needs administrator
-/// rights but changes nothing. Holds no personal data.
-pub fn report() -> Result<String, String> {
-    let (n, c) = (Nvml::open()?, read()?);
+/// What this card accepts, for a bug report. Needs administrator rights, holds no personal data. With `probe` it tries
+/// every way for a moment with slightly lower, so always safe, values and brings the present ones back; without it only
+/// the present values are written.
+pub fn report(probe: bool) -> Result<String, String> {
+    let n = Nvml::open()?;
     let mut driver = [0 as c_char; 96];
     // SAFETY: the buffer length is passed; NVML terminates the text.
     let driver = unsafe { n.get::<unsafe extern "C" fn(*mut c_char, u32) -> i32>(b"nvmlSystemGetDriverVersion\0")?(driver.as_mut_ptr(), 96); CStr::from_ptr(driver.as_ptr()) }.to_string_lossy().into_owned();
-    let range = |r: Option<Range>| r.map_or("none".into(), |r| format!("{} ({}..{})", r.now, r.min, r.max));
-    let offset = |kind: i32, r: Option<Range>| { let (new, old) = n.set_offset(kind, r.map_or(0, |r| r.now)); format!("{new}{}", old.map(|o| format!("/{o}")).unwrap_or_default()) };
-    Ok(format!("NEXUS {} | {} | driver {driver} | laptop {}\npower {} default {} set {}\ncore {} set {}\nmemory {} set {}\nmax clock {:?}", env!("CARGO_PKG_VERSION"), c.name, crate::power::here() == crate::power::Why::Laptop,
-        range(c.power), c.power_default, c.power.map_or("-".into(), |r| n.set_power(r.now).to_string()), range(c.core), offset(CORE, c.core), range(c.memory), offset(MEMORY, c.memory), c.max_clock))
+    let s = States::open();
+    let seen = |kind: i32| format!("nvml {:?} nvapi {:?}", n.offset(kind).map(|r| r.now), s.as_ref().and_then(|s| s.offset(kind)).map(|r| r.now));
+    Ok(format!("NEXUS {} | driver {driver} | laptop {}\ncore {}\nmemory {}\n{}", env!("CARGO_PKG_VERSION"), crate::power::here() == crate::power::Why::Laptop, seen(CORE), seen(MEMORY), tries(&n, probe)?))
+}
+fn tries(h: &dyn Hardware, probe: bool) -> Result<String, String> {
+    let c = h.card()?;
+    let mut out = format!("{} | max clock {:?}", c.name, c.max_clock);
+    let shown = |r: Result<(), Option<i32>>| match r { Ok(()) => "ok".into(), Err(got) => format!("shows {}", got.map_or("?".into(), |g| g.to_string())) };
+    match c.power {
+        Some(r) => {
+            let v = if probe { (r.now - 1).max(r.min) } else { r.now };
+            let code = h.power(v);
+            out += &format!("\npower {} ({}..{}) default {} | {v}: {code} {}", r.now, r.min, r.max, c.power_default, if code == 0 { shown(settled(h, v, 0, &|c| c.power.map(|r| r.now))) } else { String::new() });
+        }
+        None => out += "\npower none",
+    }
+    for (kind, name, range, less) in [(MEMORY, "memory", c.memory, 100), (CORE, "core", c.core, 30)] {
+        let Some(r) = range else { out += &format!("\n{name} none"); continue };
+        out += &format!("\n{name} {} ({}..{})", r.now, r.min, r.max);
+        let v = if probe { (r.now - less).max(r.min) } else { r.now };
+        for way in 0..WAYS {
+            let code = h.offset(way, kind, v);
+            out += &format!(" | way {way} {v}: {code} {}", if code == 0 { shown(settled(h, v, 0, &|c| offset_of(c, kind))) } else { String::new() });
+            if probe && code == 0 { let _ = set_clock(h, kind, r.now); }
+        }
+    }
+    if let Err(e) = set_all(h, &Change { power: c.power.map(|r| r.now), core: offset_of(&c, CORE), memory: offset_of(&c, MEMORY), ceiling: None }) { out += &format!("\nbringing back: {e}"); }
+    Ok(out)
 }
 
 // ───────────────────────────── what was found, and what froze the computer ─────────────────────────────
@@ -301,9 +427,16 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         // a light scene lets the clock go to the top, where too little voltage shows first
         Ok(b.run(true, false, seconds * 4 / 10)?.map(|_| hot))
     };
-    let base = stock(card);
+    let mut base = stock(card);
     step(Stage::Baseline, base);
-    b.set(&base)?;
+    // laptops may show a power limit and not let it change; the clocks can still be tuned
+    let fixed = Card { power: None, ..card.clone() };
+    let mut card = card;
+    if let Err(e) = b.set(&base) {
+        if base.power.is_none() { return Err(e); }
+        (base, card) = (stock(&fixed), &fixed);
+        b.set(&base)?;
+    }
     let before = b.run(false, false, 25)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?;
     lock(&s.progress).before = Some(before);
     s.stopped()?;
@@ -452,18 +585,20 @@ mod tests {
     }
 
     /// A card with its own idea of what may be changed.
-    struct Picky { card: RefCell<Card>, power: i32, core: i32, memory: i32, ceiling: i32, step: i32, calls: RefCell<Vec<&'static str>> }
+    struct Picky { card: RefCell<Card>, power: i32, core: i32, memory: i32, ceiling: i32, step: i32, /** The only way that works; the others say yes and do nothing. */ way: Option<usize>, /** Memory clears the core offset. */ clears: bool, calls: RefCell<Vec<&'static str>> }
     impl Picky {
-        fn new(card: Card) -> Picky { Picky { card: RefCell::new(card), power: 0, core: 0, memory: 0, ceiling: 0, step: 1, calls: RefCell::default() } }
+        fn new(card: Card) -> Picky { Picky { card: RefCell::new(card), power: 0, core: 0, memory: 0, ceiling: 0, step: 1, way: None, clears: false, calls: RefCell::default() } }
     }
     impl Hardware for Picky {
         fn card(&self) -> Result<Card, String> { Ok(self.card.borrow().clone()) }
         fn power(&self, w: i32) -> i32 { self.calls.borrow_mut().push("power"); if self.power == 0 { if let Some(r) = &mut self.card.borrow_mut().power { r.now = w; } } self.power }
-        fn offset(&self, kind: i32, mhz: i32) -> i32 {
+        fn offset(&self, way: usize, kind: i32, mhz: i32) -> i32 {
+            if self.way.is_some_and(|w| w != way) { return 0; }
             self.calls.borrow_mut().push(if kind == CORE { "core" } else { "memory" });
             let code = if kind == CORE { self.core } else { self.memory };
             let mut c = self.card.borrow_mut();
             if code == 0 { if let Some(r) = if kind == CORE { &mut c.core } else { &mut c.memory } { r.now = mhz / self.step * self.step; } }
+            if code == 0 && kind == MEMORY && self.clears { if let Some(r) = &mut c.core { r.now = 0; } }
             code
         }
         fn ceiling(&self, _: u32) -> i32 { self.calls.borrow_mut().push("ceiling"); self.ceiling }
@@ -485,7 +620,7 @@ mod tests {
         assert_eq!(set_all(&h, &Change { core: Some(60), memory: Some(500), ..Default::default() }), Ok(()));
         assert!(active(&Change { core: Some(60), memory: Some(500), ..Default::default() }, &h.card.borrow()));
         let h = Picky { step: 1000, ..Picky::new(card()) };
-        assert_eq!(set_all(&h, &Change { core: Some(60), ..Default::default() }), Err("Zegar rdzenia: Karta nie potwierdziła zmiany.".into()));
+        assert_eq!(set_all(&h, &Change { core: Some(60), ..Default::default() }), Err("Zegar rdzenia: Karta nie potwierdziła zmiany: miało być 60, jest 0.".into()));
         // a refusal names the part
         let h = Picky { memory: 3, ..Picky::new(card()) };
         assert_eq!(set_all(&h, &Change { memory: Some(500), ..Default::default() }), Err("Zegar pamięci: Ta karta nie pozwala na tę zmianę.".into()));
@@ -502,6 +637,47 @@ mod tests {
     fn seek(goal: Goal, card: Card, h: impl Fn(Picky) -> Picky) -> Result<Change, String> {
         let b = Refusing { h: h(Picky::new(card.clone())), card };
         search(goal, &b.card, None, &b, &Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) }).map(|r| r.0)
+    }
+
+    #[test]
+    fn a_silent_refusal_leads_to_the_next_way() {
+        let both = Change { core: Some(60), memory: Some(500), ..Default::default() };
+        for way in 0..WAYS {
+            let h = Picky { way: Some(way), clears: true, ..Picky::new(card()) };
+            assert_eq!(set_all(&h, &both), Ok(()));
+            assert!(active(&both, &h.card.borrow()));
+            // memory alone must not lose the core offset set before
+            assert_eq!(set_all(&h, &Change { memory: Some(1000), ..Default::default() }), Ok(()));
+            assert_eq!((h.card.borrow().core.unwrap().now, h.card.borrow().memory.unwrap().now), (60, 1000));
+            // the report leaves everything as it was
+            let was = h.card.borrow().clone();
+            let text = tries(&h, true).unwrap();
+            assert_eq!(*h.card.borrow(), was, "{text}");
+            assert!(text.contains(&format!("way {way} 900: 0 ok")) && text.contains("shows 1000"), "{text}");
+        }
+        // a refused power limit doesn't keep the clocks from being set
+        let h = Picky { power: 3, ..Picky::new(card()) };
+        assert_eq!((set_all(&h, &Change { power: Some(200), ..both }), h.card.borrow().core.unwrap().now), (Err("Limit mocy: Ta karta nie pozwala na tę zmianę.".into()), 60));
+    }
+
+    #[test]
+    fn the_clock_table() {
+        let mut t = table_with(MEMORY, 1250);
+        assert_eq!((t[0], t[7], t[10] as i32), (0x21cf8, 4, 625_000));
+        assert_eq!(table_offset(&t, MEMORY), None); // not marked as changeable
+        (t[9], t[11], t[12]) = (1, -1_000_000i32 as u32, 3_000_000);
+        assert_eq!((table_offset(&t, MEMORY), table_offset(&t, CORE)), (Some(Range { now: 1250, min: -2000, max: 6000 }), None));
+        assert_eq!(table_with(CORE, -30)[10] as i32, -30_000);
+        let at = |now| Some(Range { now, min: -1, max: 1 });
+        assert_eq!((both(at(0), at(90)), both(at(60), at(0)), both(None, at(0)), both(at(0), None)), (at(90), at(60), at(0), at(0)));
+    }
+
+    /// Only reads: both libraries must describe the card the same way.
+    #[test]
+    #[ignore]
+    fn both_libraries_here() {
+        let (n, s) = (Nvml::open().unwrap(), States::open().unwrap());
+        for kind in [CORE, MEMORY] { println!("{:?} {:?}", n.offset(kind), s.offset(kind)); assert_eq!(n.offset(kind), s.offset(kind)); }
     }
 
     #[test]

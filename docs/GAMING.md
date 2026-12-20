@@ -20,8 +20,8 @@ Licznik FPS i ustawianie karty wymagają uprawnień administratora. NEXUS urucha
 - Próbowany krok jest zapisywany na dysku. Jeśli komputer się zawiesi, następne szukanie zatrzyma się niżej.
 - Gdy NEXUS zniknie w trakcie, pomocnik przywraca poprzednie wartości.
 - Używana jest pierwsza karta NVIDIA. AMD i Intel nie są obsługiwane.
-- Karty przyjmują różne rzeczy. NEXUS ustawia tylko to, co się różni od obecnego stanu, i pomija to, czego karta nie ma: limit mocy (częste w laptopach) albo blokadę zegara (starsze karty, wtedy „Ciszej” obniża limit mocy do 85%). Gdy nowa funkcja NVML odmawia, próbuje starszej.
-- „Kopiuj raport o karcie” daje tekst z zakresami i kodami odpowiedzi sterownika. Kod 0 to zgoda, 3 brak obsługi, 13 brak funkcji w sterowniku. Dwa kody po ukośniku to nowa i starsza funkcja.
+- Karty przyjmują różne rzeczy. NEXUS ustawia tylko to, co się różni od obecnego stanu, i pomija to, czego karta nie ma: limit mocy (częste w laptopach) albo blokadę zegara (starsze karty, wtedy „Ciszej” obniża limit mocy do 85%). Zegary ustawia po kolei trzema sposobami (nowa funkcja NVML, starsza NVML, NVAPI), aż karta naprawdę pokaże nową wartość. Pamięć idzie przed rdzeniem, bo na GTX 16 jej zmiana może skasować ustawienie rdzenia.
+- „Kopiuj raport o karcie” daje tekst z zakresami i kodami odpowiedzi sterownika. Kod 0 to zgoda, 3 brak obsługi, 13 brak funkcji w sterowniku. „way 0/1/2” to te trzy sposoby, „ok” znaczy, że karta pokazała wartość, a „shows X”, że przyjęła ją tylko pozornie. Raport na chwilę ustawia wartości trochę niższe od obecnych i przywraca poprzednie.
 
 ## Wentylatory karty (`src/fans.rs`)
 

@@ -347,7 +347,7 @@ impl App {
             tell = button(ui, if en { "Copy card report" } else { "Kopiuj raport o karcie" }, Btn::Ghost, idle).clicked();
             ui.add(egui::Label::new(RichText::new(if en { "Something doesn't work? Send us this text: it says what your card and driver accept. It holds no personal data." } else { "Coś nie działa? Wyślij nam ten tekst: mówi, co przyjmuje Twoja karta i sterownik. Nie ma w nim danych osobowych." }).size(13.0).color(MUTED)).wrap());
         });
-        if tell { let out = self.gm.report.clone(); self.job("", move || { *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(agent::ask_text(Ask::GpuReport)?); Ok(()) }); }
+        if tell { let out = self.gm.report.clone(); self.job("", move || { *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(agent::ask_text(Ask::GpuReport(true))?); Ok(()) }); }
         let text = self.gm.report.lock().unwrap_or_else(|e| e.into_inner()).take();
         if let Some(t) = text { ui.ctx().copy_text(t); self.toast(Level::Ok, self.tr("Skopiowano", "Copied"), self.tr("Raport o karcie jest w schowku.", "The card report is on the clipboard.")); }
         if let Some(c) = set { self.job("Ustawienia karty zapisane i sprawdzone.", move || agent::ask(Ask::Gpu(c))); }

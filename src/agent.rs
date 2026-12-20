@@ -20,7 +20,7 @@ pub enum Ask {
     Frames(bool),
     Gpu(gputune::Change),
     /// Text about what the card accepts.
-    GpuReport,
+    GpuReport(/** Try slightly lower values for a moment. */ bool),
     /// While on, the card goes back to how it was when NEXUS disappears.
     Hold(bool),
     Nvidia(nvidia::Job),
@@ -183,7 +183,7 @@ pub fn self_test() {
     println!("game: {:?}", crate::fps::game());
     let same = gputune::read().map(|c| gputune::Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None });
     println!("card {same:?}: {:?}", same.clone().and_then(|c| ask(Ask::Gpu(c))));
-    println!("report:\n{}", ask_text(Ask::GpuReport).unwrap_or_else(|e| e));
+    println!("report:\n{}", ask_text(Ask::GpuReport(false)).unwrap_or_else(|e| e));
     println!("out of range: {:?}", ask(Ask::Gpu(gputune::Change { power: Some(9999), ..Default::default() })));
     println!("board: {:?}", board::program().and_then(|p| ask(Ask::Board(Some(p.to_string_lossy().into_owned())))));
     std::thread::sleep(Duration::from_secs(5));
@@ -244,7 +244,7 @@ fn serve(name: &str, owner: u32) -> Option<()> {
                 etw::Trace::start(move |pid, times| { say(&up, &Answer::Frames(pid, times)); }).map(|t| trace = Some(t))
             }
             Ask::Gpu(c) => gputune::apply(&c),
-            Ask::GpuReport => gputune::report().map(|t| text = t),
+            Ask::GpuReport(probe) => gputune::report(probe).map(|t| text = t),
             Ask::Hold(true) => gputune::current().map(|c| before = Some(c)),
             Ask::Hold(false) => { before = None; Ok(()) }
             Ask::Nvidia(j) => nvidia::apply(&j),
