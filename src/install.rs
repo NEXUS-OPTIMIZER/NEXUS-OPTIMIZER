@@ -128,6 +128,8 @@ pub fn refresh_status(ctx: &eframe::egui::Context) {
 pub struct Settings {
     /// Install verified updates automatically (on exit, or right away while NEXUS sits in the tray).
     pub auto_update: bool,
+    /// Ask GitHub for a newer version at startup.
+    pub check_updates: bool,
     /// Closing the window keeps NEXUS in the tray instead of quitting.
     pub close_to_tray: bool,
     pub overlay_tint: f32,
@@ -135,7 +137,7 @@ pub struct Settings {
 }
 
 impl Default for Settings {
-    fn default() -> Self { Settings { auto_update: false, close_to_tray: true, overlay_tint: 0.12, overlay_refract: true } }
+    fn default() -> Self { Settings { auto_update: false, check_updates: true, close_to_tray: true, overlay_tint: 0.12, overlay_refract: true } }
 }
 
 fn settings_file() -> PathBuf { app_data_dir().join("settings.txt") }
@@ -150,6 +152,7 @@ impl Settings {
                 let b = v == "1" || v.eq_ignore_ascii_case("true");
                 match k {
                     "auto_update" => s.auto_update = b,
+                    "check_updates" => s.check_updates = b,
                     "close_to_tray" => s.close_to_tray = b,
                     "overlay_refract" => s.overlay_refract = b,
                     "overlay_tint" => if let Ok(f) = v.parse::<f32>() { s.overlay_tint = f.clamp(0.0, 1.0) },
@@ -165,8 +168,8 @@ impl Settings {
         std::fs::write(
             settings_file(),
             format!(
-                "auto_update={}\nclose_to_tray={}\noverlay_refract={}\noverlay_tint={:.3}\n",
-                b(self.auto_update), b(self.close_to_tray), b(self.overlay_refract), self.overlay_tint
+                "auto_update={}\ncheck_updates={}\nclose_to_tray={}\noverlay_refract={}\noverlay_tint={:.3}\n",
+                b(self.auto_update), b(self.check_updates), b(self.close_to_tray), b(self.overlay_refract), self.overlay_tint
             ),
         )
     }

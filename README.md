@@ -19,6 +19,12 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 </div>
 
+## In English
+
+NEXUS Optimizer is a free, open source (MIT) tool for Windows 10 and 11. It checks the computer, explains the problems it finds and repairs them after you confirm. Registry changes keep the previous values and can be undone. It also has hardware stability tests, an FPS counter, game profiles and tuning for NVIDIA cards. The program speaks English, Polish, German and Spanish.
+
+[Download](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
+
 ## Windows ostrzega albo Defender usuwa plik?
 
 NEXUS jest nowy i nie ma jeszcze podpisu cyfrowego, dlatego Windows bywa ostrożny. Kod jest otwarty, a pliki buduje GitHub, więc każdy może to sprawdzić.

@@ -1,0 +1,27 @@
+# Privacy policy
+
+NEXUS Optimizer has no accounts, no telemetry and no analytics. Scan results, test results, settings and backups stay on your computer in `%APPDATA%\NEXUS-OPTIMIZER`.
+
+Like every connection to a server, the connections below show your IP address to that server. NEXUS adds no name, no computer details and no identifier; it introduces itself only as `NEXUS-OPTIMIZER`.
+
+## Connections NEXUS makes by itself
+
+| When | Server | Why | How to turn it off |
+|---|---|---|---|
+| At startup | GitHub (`api.github.com`, `github.com`) | Asks for the newest version and downloads it if there is one. Installing needs your confirmation or the "Automatic updates" option | Updates → "Check for new versions" (from version 0.8.2) |
+
+## Connections you start
+
+| What you use | Server |
+|---|---|
+| Speed test | The chosen server: Cloudflare, Clouvider, CESNET or the server of Kamil Szczepański |
+| Ping, DNS and connection checks, Smart Scan and the check-up | Your router, public DNS servers such as Cloudflare and Google, and well-known sites such as Microsoft and Steam |
+| Game ping test | Network locations close to the game's servers, or addresses you enter |
+| Driver and Windows updates | Windows Update, run by Microsoft |
+| Updating launchers | winget, run by Microsoft, and the publishers of those programs |
+| Processor temperature in the portable version | GitHub, to download `nexus-sensors.exe` once |
+| Links | Open in your browser |
+
+These services have their own privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Cloudflare](https://www.cloudflare.com/privacypolicy/), [Microsoft](https://privacy.microsoft.com/privacystatement).
+
+Questions: [open an issue](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues).

@@ -3158,6 +3158,7 @@ impl App {
         let mut autostart = st.autostart;
         let mut close_tray = self.settings.close_to_tray;
         let mut auto_upd = self.settings.auto_update;
+        let mut check_upd = self.settings.check_updates;
         let done = |ui: &mut Ui, text: &str| { ui.label(RichText::new(format!("✔ {text}")).color(GREEN).size(13.0)); };
         group(ui, Id::new("setup"), |ui| {
             let install_sub = if st.running_installed {
@@ -3181,9 +3182,17 @@ impl App {
             row(ui, RowSpec { icon: "📌", color: ORANGE, title: if en { "Taskbar" } else { "Pasek zadań" }, subtitle: if en { "Windows doesn't let apps pin themselves. With NEXUS open: right-click its taskbar icon → “Pin to taskbar”." } else { "Windows nie pozwala programom przypinać się samemu. Gdy NEXUS jest otwarty: prawy klik na jego ikonie na pasku zadań → „Przypnij do paska zadań”." }, sep: true, clickable: false }, |_ui| {});
             row(ui, RowSpec { icon: "🚀", color: GREEN, title: if en { "Start with Windows" } else { "Uruchamiaj z Windows" }, subtitle: if en { "Starts hidden in the tray next to the clock — almost no resources." } else { "Startuje schowany w zasobniku obok zegara — prawie nie zużywa zasobów." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut autostart, !busy && known); });
             row(ui, RowSpec { icon: "🗂", color: TEAL, title: if en { "Close to tray" } else { "Zamykanie chowa do zasobnika" }, subtitle: if en { "The window's ✕ keeps NEXUS in the tray. Quit from the tray icon menu (right-click)." } else { "Przycisk ✕ zostawia NEXUS w zasobniku. Zakończysz go z menu ikony (prawy klik)." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut close_tray, true); });
+            row(ui, RowSpec { icon: "🔍", color: INDIGO, title: if en { "Check for new versions" } else { "Sprawdzaj nowe wersje" }, subtitle: if en { "Asks GitHub when NEXUS starts. Turned off, NEXUS connects to nothing by itself." } else { "Pyta GitHuba przy starcie. Gdy wyłączone, NEXUS sam z niczym się nie łączy." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut check_upd, true); });
             row(ui, RowSpec { icon: "⬇", color: BLUE, title: if en { "Automatic updates" } else { "Automatyczne aktualizacje" }, subtitle: if en { "Verified (SHA-256) GitHub releases install themselves: after you close NEXUS, or right away while it sits in the tray. The previous version is kept for rollback." } else { "Zweryfikowane (SHA-256) wydania z GitHuba instalują się same: po zamknięciu NEXUS albo od razu, gdy jest w zasobniku. Poprzednia wersja zostaje do cofnięcia." }, sep: false, clickable: false }, |ui| { toggle(ui, &mut auto_upd, true); });
         });
         if known && autostart != st.autostart { act = Some(if autostart { 3 } else { 4 }); }
+        if check_upd != self.settings.check_updates {
+            self.settings.check_updates = check_upd;
+            // nothing can install itself when nothing is looked for
+            if !check_upd { self.settings.auto_update = false; auto_upd = false; }
+            let _ = self.settings.save();
+        }
+        if auto_upd && !self.settings.check_updates { self.settings.check_updates = true; }
         if close_tray != self.settings.close_to_tray || auto_upd != self.settings.auto_update {
             self.settings.close_to_tray = close_tray;
             self.settings.auto_update = auto_upd;

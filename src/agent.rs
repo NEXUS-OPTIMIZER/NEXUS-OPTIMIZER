@@ -19,6 +19,8 @@ const ARG: &str = "--nexus-agent";
 pub enum Ask {
     Frames(bool),
     Gpu(gputune::Change),
+    /// Text about what the card accepts.
+    GpuReport,
     /// While on, the card goes back to how it was when NEXUS disappears.
     Hold(bool),
     Nvidia(nvidia::Job),
@@ -31,7 +33,7 @@ pub enum Ask {
     Board(Option<String>),
 }
 #[derive(Serialize, Deserialize, Debug)]
-enum Answer { Done(u64, Result<(), String>), /** Process and the times of its frames in units of 100 ns. */ Frames(u32, Vec<i64>), Board(board::Readings) }
+enum Answer { Done(u64, Result<String, String>), /** Process and the times of its frames in units of 100 ns. */ Frames(u32, Vec<i64>), Board(board::Readings) }
 
 #[derive(Clone, PartialEq, Debug, Default)]
 pub enum Status { #[default] Off, Starting, Ready, Failed(String) }
@@ -40,7 +42,7 @@ pub enum Status { #[default] Off, Starting, Ready, Failed(String) }
 pub struct Stream { pub times: VecDeque<i64>, pub seen: Instant }
 
 #[derive(Default)]
-struct Inner { status: Mutex<Status>, down: Mutex<Option<File>>, replies: Mutex<HashMap<u64, Result<(), String>>>, answered: Condvar, next: AtomicU64, frames: Mutex<HashMap<u32, Stream>> }
+struct Inner { status: Mutex<Status>, down: Mutex<Option<File>>, replies: Mutex<HashMap<u64, Result<String, String>>>, answered: Condvar, next: AtomicU64, frames: Mutex<HashMap<u32, Stream>> }
 
 fn inner() -> &'static Inner { static I: OnceLock<Inner> = OnceLock::new(); I.get_or_init(Inner::default) }
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
@@ -62,7 +64,9 @@ pub fn ensure() -> Result<(), String> {
 }
 
 /// Sends a job and waits for its result.
-pub fn ask(job: Ask) -> Result<(), String> {
+pub fn ask(job: Ask) -> Result<(), String> { ask_text(job).map(|_| ()) }
+/// The same for jobs that answer with text.
+pub fn ask_text(job: Ask) -> Result<String, String> {
     ensure()?;
     let i = inner();
     let id = i.next.fetch_add(1, Ordering::Relaxed);
@@ -177,8 +181,9 @@ pub fn self_test() {
         println!("{:?}", all.iter().map(|(p, n)| format!("{} {n} ({:?})", exe_of(*p).as_deref().map_or("?".into(), crate::games::exe_name), crate::fps::stats(&crate::fps::recent(*p, 3.0)).map(|s| (s.avg.round(), s.low.round())))).collect::<Vec<_>>());
     }
     println!("game: {:?}", crate::fps::game());
-    let same = gputune::read().map(|c| gputune::Change { power: Some(c.power.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None });
+    let same = gputune::read().map(|c| gputune::Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None });
     println!("card {same:?}: {:?}", same.clone().and_then(|c| ask(Ask::Gpu(c))));
+    println!("report:\n{}", ask_text(Ask::GpuReport).unwrap_or_else(|e| e));
     println!("out of range: {:?}", ask(Ask::Gpu(gputune::Change { power: Some(9999), ..Default::default() })));
     println!("board: {:?}", board::program().and_then(|p| ask(Ask::Board(Some(p.to_string_lossy().into_owned())))));
     std::thread::sleep(Duration::from_secs(5));
@@ -228,6 +233,7 @@ fn serve(name: &str, owner: u32) -> Option<()> {
     let mut before: Option<gputune::Change> = None;
     let mut control: Option<fans::Control> = None;
     let mut reader: Option<board::Reader> = None;
+    let mut text = String::new();
     for line in BufReader::new(down).lines().map_while(Result::ok) {
         let Ok((id, job)) = serde_json::from_str::<(u64, Ask)>(&line) else { continue };
         let r = match job {
@@ -238,6 +244,7 @@ fn serve(name: &str, owner: u32) -> Option<()> {
                 etw::Trace::start(move |pid, times| { say(&up, &Answer::Frames(pid, times)); }).map(|t| trace = Some(t))
             }
             Ask::Gpu(c) => gputune::apply(&c),
+            Ask::GpuReport => gputune::report().map(|t| text = t),
             Ask::Hold(true) => gputune::current().map(|c| before = Some(c)),
             Ask::Hold(false) => { before = None; Ok(()) }
             Ask::Nvidia(j) => nvidia::apply(&j),
@@ -249,7 +256,7 @@ fn serve(name: &str, owner: u32) -> Option<()> {
             Ask::Board(Some(file)) => { let up = up.clone(); board::Reader::start(&file, move |r| { say(&up, &Answer::Board(r)); }).map(|r| reader = Some(r)) }
             Ask::FansAlive => if control.as_ref().is_some_and(|c| c.alive()) { Ok(()) } else { Err(String::new()) },
         };
-        if !say(&up, &Answer::Done(id, r)) { break; }
+        if !say(&up, &Answer::Done(id, r.map(|_| std::mem::take(&mut text)))) { break; }
     }
     drop(control);
     drop(reader);

@@ -18,6 +18,8 @@ pub struct GamesUi {
     records: Option<Vec<fps::Record>>,
     playing: Option<fps::Game>,
     card: Option<Result<gputune::Card, String>>,
+    /// Filled by a job, then copied to the clipboard.
+    report: Arc<std::sync::Mutex<Option<String>>>,
     draft: Change,
     memory: gputune::Memory,
     goal: Goal,
@@ -42,7 +44,7 @@ pub struct GamesUi {
 }
 impl Default for GamesUi {
     fn default() -> Self {
-        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, playing: None, card: None, draft: Change::default(), memory: gputune::Memory::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None }
+        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, playing: None, card: None, report: Arc::default(), draft: Change::default(), memory: gputune::Memory::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None }
     }
 }
 
@@ -261,7 +263,7 @@ impl App {
         page_header(ui, Page::Gaming, if en { "Graphics card" } else { "Karta graficzna" }, if en { "Undervolting and light overclocking. Everything goes back to factory settings after a restart." } else { "Undervolting i lekkie podkręcanie. Po restarcie wszystko wraca do ustawień fabrycznych." });
         if self.gm.card.is_none() {
             let c = gputune::read();
-            if let Ok(c) = &c { self.gm.draft = Change { power: Some(c.power.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
+            if let Ok(c) = &c { self.gm.draft = Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
             self.gm.card = Some(c);
         }
         let info = match self.gm.card.clone().expect("just read") {
@@ -271,13 +273,13 @@ impl App {
         if let Some(s) = self.gm.search.clone() { self.search_view(ui, en, &s); return; }
         let idle = self.gm.job.is_none() && !self.st.busy();
         let (mut begin, mut set) = (None, None);
-        let changed = info.power.now != info.power_default || info.core.is_some_and(|r| r.now != 0) || info.memory.is_some_and(|r| r.now != 0);
+        let changed = info.power.is_some_and(|r| r.now != info.power_default) || info.core.is_some_and(|r| r.now != 0) || info.memory.is_some_and(|r| r.now != 0);
         card(ui, Id::new("gpu_now"), |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| { ui.label(heavy(info.name.clone(), 21.0)); row_badge(ui, if changed { if en { "Changed" } else { "Zmieniona" } } else if en { "Factory settings" } else { "Ustawienia fabryczne" }, if changed { BLUE } else { GRAY }); });
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
-                figure(ui, if en { "Power limit" } else { "Limit mocy" }, &info.power.now.to_string(), "W", TEXT);
+                if let Some(r) = info.power { figure(ui, if en { "Power limit" } else { "Limit mocy" }, &r.now.to_string(), "W", TEXT); }
                 if let Some(r) = info.core { figure(ui, if en { "Core" } else { "Rdzeń" }, &format!("{:+}", r.now), "MHz", TEXT); }
                 if let Some(r) = info.memory { figure(ui, if en { "Memory" } else { "Pamięć" }, &format!("{:+}", r.now), "MHz", TEXT); }
             });
@@ -299,7 +301,7 @@ impl App {
             ui.add(egui::Label::new(RichText::new(text)).wrap());
             ui.add(egui::Label::new(RichText::new(if en { "NEXUS raises the clock step by step and checks every calculation. After an error it steps back and repeats a longer test. The PC may freeze once, so save your work. After a restart the card is normal again." } else { "NEXUS podnosi zegar krok po kroku i sprawdza każde obliczenie. Po błędzie cofa się i robi dłuższy test. Komputer może się raz zawiesić, więc zapisz pracę. Po restarcie karta znów działa normalnie." }).size(13.0).color(MUTED)).wrap());
             ui.add_space(8.0);
-            if button(ui, if en { "Search · about 10 min" } else { "Szukaj · około 10 min" }, Btn::Primary, idle && info.core.is_some()).clicked() { begin = Some(self.gm.goal); }
+            if button(ui, if en { "Search · about 10 min" } else { "Szukaj · około 10 min" }, Btn::Primary, idle).clicked() { begin = Some(self.gm.goal); }
         });
         if let Some(f) = self.gm.memory.found.clone().filter(|f| f.card == info.name) {
             ui.add_space(8.0);
@@ -311,7 +313,7 @@ impl App {
                 ui.add_space(6.0);
                 readings(ui, &f.before, &f.after, en);
                 ui.add_space(8.0);
-                let active = f.change.power == Some(info.power.now) && f.change.core == info.core.map(|r| r.now) && f.change.memory == info.memory.map(|r| r.now) && changed;
+                let active = changed && gputune::active(&f.change, &info);
                 ui.horizontal(|ui| {
                     if button(ui, if active { if en { "Active" } else { "Działa" } } else if en { "Apply" } else { "Zastosuj" }, Btn::Primary, idle && !active).clicked() { set = Some(f.change); }
                     ui.add(egui::Label::new(RichText::new(if en { "Apply again after every restart. Check your games: if one crashes, restore factory settings." } else { "Zastosuj ponownie po każdym restarcie. Sprawdź w grach: jeśli któraś się wysypie, przywróć fabryczne." }).size(13.0).color(MUTED)).wrap());
@@ -330,7 +332,7 @@ impl App {
                     ui.add(egui::Slider::new(v, range).step_by(step).suffix(format!(" {unit}")));
                 });
             };
-            if let Some(v) = &mut d.power { line(ui, if en { "Power limit" } else { "Limit mocy" }, v, info.power.min..=info.power.max, 1.0, "W"); }
+            if let (Some(v), Some(r)) = (&mut d.power, info.power) { line(ui, if en { "Power limit" } else { "Limit mocy" }, v, r.min..=r.max, 1.0, "W"); }
             if let Some(v) = &mut d.core { line(ui, if en { "Core" } else { "Rdzeń" }, v, -300..=300, 15.0, "MHz"); }
             if let Some(v) = &mut d.memory { line(ui, if en { "Memory" } else { "Pamięć" }, v, -500..=1500, 50.0, "MHz"); }
             ui.add_space(6.0);
@@ -339,6 +341,15 @@ impl App {
                 ui.add(egui::Label::new(RichText::new(if en { "A lower power limit is always safe. After changing the clocks run the stability test." } else { "Niższy limit mocy jest zawsze bezpieczny. Po zmianie zegarów zrób test stabilności." }).size(13.0).color(MUTED)).wrap());
             });
         });
+        ui.add_space(8.0);
+        let mut tell = false;
+        ui.horizontal(|ui| {
+            tell = button(ui, if en { "Copy card report" } else { "Kopiuj raport o karcie" }, Btn::Ghost, idle).clicked();
+            ui.add(egui::Label::new(RichText::new(if en { "Something doesn't work? Send us this text: it says what your card and driver accept. It holds no personal data." } else { "Coś nie działa? Wyślij nam ten tekst: mówi, co przyjmuje Twoja karta i sterownik. Nie ma w nim danych osobowych." }).size(13.0).color(MUTED)).wrap());
+        });
+        if tell { let out = self.gm.report.clone(); self.job("", move || { *out.lock().unwrap_or_else(|e| e.into_inner()) = Some(agent::ask_text(Ask::GpuReport)?); Ok(()) }); }
+        let text = self.gm.report.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some(t) = text { ui.ctx().copy_text(t); self.toast(Level::Ok, self.tr("Skopiowano", "Copied"), self.tr("Raport o karcie jest w schowku.", "The card report is on the clipboard.")); }
         if let Some(c) = set { self.job("Ustawienia karty zapisane i sprawdzone.", move || agent::ask(Ask::Gpu(c))); }
         if let Some(g) = begin {
             match stress::gpu::adapters().into_iter().find(|a| a.nvidia) { Some(a) => self.gm.search = Some(gputune::start(g, a)), None => self.notify(Level::Err, "Gaming", self.tr("Nie znaleziono karty NVIDIA.", "No NVIDIA card found.")) }

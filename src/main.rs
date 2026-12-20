@@ -327,7 +327,7 @@ fn main()->eframe::Result<()>{
  if std::env::var_os("NEXUS_TEST_INSTANCE").is_none()&&tray::signal_running_instance(){return Ok(());}
  let start_in_tray=std::env::args().any(|a|a=="--tray");
  let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_title("NEXUS OPTIMIZER").with_inner_size([1280.0,820.0]).with_min_inner_size([1000.0,660.0]).with_icon(Arc::new(ui::app_icon())),..Default::default()};
- eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|cc|{ui::setup(&cc.egui_ctx);let mut a=App::default();a.settings=install::Settings::load();a.overlay_tint=a.settings.overlay_tint;a.overlay_refract=a.settings.overlay_refract;a.start_in_tray=start_in_tray;a.log(ui::Level::Info,format!("NEXUS OPTIMIZER v{VERSION} uruchomiony"));a.verify_tweaks_at_startup();a.open_test_page();if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))
+ eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|cc|{ui::setup(&cc.egui_ctx);let mut a=App::default();a.settings=install::Settings::load();a.overlay_tint=a.settings.overlay_tint;a.overlay_refract=a.settings.overlay_refract;a.start_in_tray=start_in_tray;a.log(ui::Level::Info,format!("NEXUS OPTIMIZER v{VERSION} uruchomiony"));a.verify_tweaks_at_startup();a.open_test_page();if a.agreement_accepted&&a.settings.check_updates{a.updates();}Ok(Box::new(a))}))
 }
 
 fn install_windows_update_drivers()->String{

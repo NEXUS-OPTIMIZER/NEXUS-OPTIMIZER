@@ -1032,3 +1032,8 @@ The real processor temperature and the speed of the case fans and the pump. Need
 Save|Speichern|Guardar
 Fan|Lüfter|Ventilador
 Your PawnIO is old and FACEIT may block it. Update it from pawnio.eu.|Dein PawnIO ist alt und FACEIT könnte es blockieren. Auf pawnio.eu aktualisieren.|Tu PawnIO es antiguo y FACEIT puede bloquearlo. Actualízalo desde pawnio.eu.
+Check for new versions|Nach neuen Versionen suchen|Buscar nuevas versiones
+Asks GitHub when NEXUS starts. Turned off, NEXUS connects to nothing by itself.|Fragt beim Start GitHub. Ausgeschaltet verbindet sich NEXUS von selbst mit nichts.|Pregunta a GitHub al iniciar. Desactivado, NEXUS no se conecta a nada por sí solo.
+Copy card report|Kartenbericht kopieren|Copiar informe de la tarjeta
+Something doesn't work? Send us this text: it says what your card and driver accept. It holds no personal data.|Etwas geht nicht? Schick uns diesen Text: Er zeigt, was deine Karte und der Treiber annehmen. Er enthält keine persönlichen Daten.|¿Algo no funciona? Envíanos este texto: indica qué aceptan tu tarjeta y el controlador. No contiene datos personales.
+The card report is on the clipboard.|Der Kartenbericht ist in der Zwischenablage.|El informe de la tarjeta está en el portapapeles.

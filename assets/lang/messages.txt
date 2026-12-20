@@ -407,3 +407,9 @@ Pobrany czytnik czujników ma złą sumę kontrolną.|The downloaded sensor read
 Pobrany plik aktualizacji jest uszkodzony.|The downloaded update is damaged.|Das geladene Update ist beschädigt.|La actualización descargada está dañada.
 Nie można odłożyć poprzedniej wersji: {}|Can't set the previous version aside: {}
 Nie można zapisać nowej wersji: {}|Can't save the new version: {}
+Limit mocy: {}|Power limit: {}|Leistungslimit: {}|Límite de potencia: {}
+Zegar rdzenia: {}|Core clock: {}|Kerntakt: {}|Frecuencia del núcleo: {}
+Zegar pamięci: {}|Memory clock: {}|Speichertakt: {}|Frecuencia de la memoria: {}
+Najwyższy zegar: {}|Highest clock: {}|Höchsttakt: {}|Frecuencia máxima: {}
+Ta karta nie pozwala ograniczyć zegara ani mocy.|This card lets neither its clock nor its power be limited.|Diese Karte lässt weder Takt noch Leistung begrenzen.|Esta tarjeta no permite limitar ni la frecuencia ni la potencia.
+Ta karta albo jej sterownik nie pozwala zmieniać zegarów.|This card or its driver does not allow changing clocks.|Diese Karte oder ihr Treiber erlaubt keine Taktänderung.|Esta tarjeta o su controlador no permite cambiar las frecuencias.
