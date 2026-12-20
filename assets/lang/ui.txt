@@ -1,0 +1,666 @@
+# English|Deutsch|Español. {} stands for a changing part; keep their order.
+After cleaning, the first launch of a game may stutter.|Nach dem Leeren kann der erste Spielstart ruckeln.|Tras limpiar, el primer inicio de un juego puede ir a tirones.
+DirectX shaders|DirectX-Shader|Shaders de DirectX
+NVIDIA and AMD shaders|NVIDIA- und AMD-Shader|Shaders de NVIDIA y AMD
+File thumbnails|Dateivorschau|Miniaturas de archivos
+Windows recreates them as you browse folders.|Windows erstellt sie beim Öffnen von Ordnern neu.|Windows las vuelve a crear al abrir carpetas.
+Close Discord first. Messages and sign-in stay.|Schließe zuerst Discord. Nachrichten und Anmeldung bleiben.|Cierra antes Discord. Los mensajes y la sesión se conservan.
+Own IP|Eigene IP|IP propia
+Game servers often ignore such probes. No answer doesn't mean the server is down.|Spielserver ignorieren solche Anfragen oft. Keine Antwort heißt nicht, dass der Server aus ist.|Los servidores de juego suelen ignorar estas pruebas. Que no respondan no significa que estén caídos.
+Preview unavailable: TEMP environment variable is missing.|Vorschau nicht möglich: Die Variable TEMP fehlt.|Vista previa no disponible: falta la variable TEMP.
+Cannot read TEMP folder: {}|TEMP-Ordner nicht lesbar: {}|No se puede leer la carpeta TEMP: {}
+Preview: {} files older than 7 days, approximately {} MB. Unavailable entries: {}. Only files directly inside TEMP are considered; folders and subfolders are not touched.|Vorschau: {} Dateien älter als 7 Tage, etwa {} MB. Nicht verfügbar: {}. Nur Dateien direkt in TEMP zählen; Unterordner bleiben unberührt.|Vista previa: {} archivos de más de 7 días, unos {} MB. No disponibles: {}. Solo cuentan los archivos directamente en TEMP; las subcarpetas no se tocan.
+Stable for gaming|Stabil für Spiele|Estable para jugar
+Stable, but the ping is high|Stabil, aber hoher Ping|Estable, pero con ping alto
+The ping jumps around|Der Ping schwankt stark|El ping varía mucho
+Packet loss detected|Paketverlust erkannt|Se han detectado pérdidas de paquetes
+This address doesn't answer pings|Diese Adresse antwortet nicht auf Pings|Esta dirección no responde a pings
+Too short to judge|Zu kurz für ein Urteil|Demasiado corto para valorar
+No significant loss or jitter.|Keine nennenswerten Verluste oder Schwankungen.|Sin pérdidas ni variaciones importantes.
+A distant server has a higher ping. Compare with another address.|Ein entfernter Server hat höheren Ping. Vergleiche mit einer anderen Adresse.|Un servidor lejano tiene más ping. Compara con otra dirección.
+Some servers ignore pings on purpose. It doesn't prove the connection is down. Pick another address.|Manche Server ignorieren Pings absichtlich. Das beweist keinen Ausfall. Wähle eine andere Adresse.|Algunos servidores ignoran los pings a propósito. No prueba que falle la conexión. Elige otra dirección.
+Let the test run for at least 10 seconds.|Lass den Test mindestens 10 Sekunden laufen.|Deja la prueba al menos 10 segundos.
+It already shows on the way to your router. Check the cable or Wi-Fi.|Das Problem zeigt sich schon bis zum Router. Prüfe Kabel oder WLAN.|El problema ya aparece hasta el router. Revisa el cable o el Wi-Fi.
+The path to your router is clean. The problem starts further away.|Der Weg zum Router ist sauber. Das Problem liegt dahinter.|El camino al router está bien. El problema empieza más lejos.
+The router doesn't answer pings, so it's unclear on which side the problem starts.|Der Router antwortet nicht auf Pings, daher ist unklar, auf welcher Seite das Problem liegt.|El router no responde a pings, así que no se sabe en qué lado está el problema.
+Auto (nearest)|Auto (nächster)|Auto (el más cercano)
+Prague|Prag|Praga
+New York|New York|Nueva York
+Automatic (DHCP)|Automatisch (DHCP)|Automático (DHCP)
+about {} s|etwa {} s|unos {} s
+about {} min|etwa {} min|unos {} min
+{} s|{} s|{} s
+{} of {}|{} von {}|{} de {}
+Can't be undone|Nicht umkehrbar|No se puede deshacer
+Reversible|Umkehrbar|Reversible
+Needs attention|Braucht Aufmerksamkeit|Requiere atención
+Script|Skript|Script
+Failed|Fehlgeschlagen|Error
+Partly verified|Teilweise geprüft|Verificado en parte
+Check this|Bitte prüfen|Revísalo
+Backup saved|Sicherung erstellt|Copia guardada
+Verified|Geprüft|Verificado
+Done|Fertig|Listo
+Hide details|Details ausblenden|Ocultar detalles
+Technical details|Technische Details|Detalles técnicos
+Copy path|Pfad kopieren|Copiar ruta
+System scan|Systemscan|Análisis del sistema
+Hardware scan|Hardwarescan|Análisis del hardware
+Driver scan|Treiberscan|Análisis de controladores
+Driver update search|Suche nach Treiberupdates|Búsqueda de controladores
+Live Monitor|Live-Monitor|Monitor en vivo
+Live monitor|Live-Monitor|Monitor en vivo
+Game detection|Spieleerkennung|Detección de juegos
+Privacy audit|Datenschutzprüfung|Revisión de privacidad
+App scan|App-Scan|Análisis de aplicaciones
+Network checks|Netzwerkprüfung|Pruebas de red
+CPU test|CPU-Test|Prueba de CPU
+started (read-only)|gestartet (nur lesen)|iniciado (solo lectura)
+Smart Scan: system → hardware → drivers. Read-only — nothing will be changed.|Smart Scan: System → Hardware → Treiber. Nur lesen, nichts wird geändert.|Smart Scan: sistema → hardware → controladores. Solo lectura, no se cambia nada.
+Checking:|Prüfe:|Comprobando:
+Found {} recommendations ({} can be applied automatically).|{} Empfehlungen gefunden ({} automatisch anwendbar).|{} recomendaciones encontradas ({} se aplican automáticamente).
+{} driver updates found|{} Treiberupdates gefunden|{} controladores nuevos encontrados
+{} recommendations available|{} Empfehlungen verfügbar|{} recomendaciones disponibles
+{} results|{} Ergebnisse|{} resultados
+Queued:|In Warteschlange:|En cola:
+Applied:|Angewendet:|Aplicado:
+Applied|Angewendet|Aplicado
+Changes|Änderungen|Cambios
+Search|Suchen|Buscar
+Scanning…|Scanne…|Analizando…
+Dashboard|Übersicht|Inicio
+Recommendations|Empfehlungen|Recomendaciones
+Activity log|Protokoll|Registro
+Scans|Scans|Análisis
+System|System|Sistema
+Hardware|Hardware|Hardware
+Drivers|Treiber|Controladores
+Optimize|Optimieren|Optimizar
+Tweaks|Tweaks|Ajustes
+Tweak library|Bibliothek|Biblioteca
+Library|Bibliothek|Biblioteca
+Apps & startup|Apps und Autostart|Aplicaciones e inicio
+Network and DNS|Netzwerk und DNS|Red y DNS
+Network & DNS|Netzwerk und DNS|Red y DNS
+Cleanup|Bereinigung|Limpieza
+Tools|Werkzeuge|Herramientas
+Privacy|Datenschutz|Privacidad
+Safety|Sicherheit|Seguridad
+Backups & restore|Sicherung und Wiederherstellung|Copias y restauración
+Updates|Updates|Actualizaciones
+Preparing…|Vorbereitung…|Preparando…
+Ready|Bereit|Listo
+no NVIDIA telemetry|keine NVIDIA-Daten|sin datos de NVIDIA
+Open NEXUS|NEXUS öffnen|Abrir NEXUS
+Performance overlay|Leistungs-Overlay|Overlay de rendimiento
+Quit NEXUS|NEXUS beenden|Salir de NEXUS
+NEXUS icon added to the tray (next to the clock, also under hidden icons)|NEXUS-Symbol neben der Uhr hinzugefügt (auch unter ausgeblendeten Symbolen)|Icono de NEXUS añadido junto al reloj (también en iconos ocultos)
+Couldn't add the tray icon|Symbol konnte nicht hinzugefügt werden|No se pudo añadir el icono
+NEXUS is running in the tray (next to the clock)|NEXUS läuft neben der Uhr weiter|NEXUS sigue activo junto al reloj
+Overlay: on|Overlay: an|Overlay: activado
+Overlay: off|Overlay: aus|Overlay: desactivado
+{} change(s) selected|Ausgewählte Änderungen: {}|Cambios seleccionados: {}
+Review & apply|Prüfen und anwenden|Revisar y aplicar
+{} item(s) selected, {}|Ausgewählt: {}, {}|Seleccionados: {}, {}
+Review & run|Prüfen und starten|Revisar y ejecutar
+Optimization center|Optimierungszentrum|Centro de optimización
+Scan your PC, review what NEXUS suggests, and approve only what you want. Every change gets a backup.|Scanne den PC, sieh dir die Vorschläge an und bestätige nur, was du willst. Jede Änderung wird gesichert.|Analiza el PC, revisa lo que propone NEXUS y aprueba solo lo que quieras. Cada cambio tiene copia.
+SMART SCAN  ·  READ-ONLY|SMART SCAN  ·  NUR LESEN|SMART SCAN  ·  SOLO LECTURA
+Find the best optimizations for this PC|Finde die besten Optimierungen für diesen PC|Encuentra las mejores optimizaciones para este PC
+NEXUS checks Windows, hardware and drivers, then prepares a list of suggestions. Nothing changes until you confirm it.|NEXUS prüft Windows, Hardware und Treiber und erstellt Vorschläge. Nichts ändert sich ohne deine Bestätigung.|NEXUS revisa Windows, el hardware y los controladores y prepara propuestas. Nada cambia sin tu confirmación.
+Scan|Scannen|Analizar
+Review|Prüfen|Revisar
+Approve|Bestätigen|Aprobar
+Scan again|Erneut scannen|Analizar de nuevo
+Run Smart Scan|Smart Scan starten|Iniciar Smart Scan
+View recommendations ({})|Empfehlungen ansehen ({})|Ver recomendaciones ({})
+stage {}/3|Schritt {}/3|etapa {}/3
+optimization score|Optimierungswert|nivel de optimización
+no scan yet|noch kein Scan|sin análisis
+Now:|Jetzt:|Ahora:
+Live|Live|En vivo
+no telemetry|keine Daten|sin datos
+Quick actions|Schnellaktionen|Acciones rápidas
+Active — Game Mode on, Game DVR off|Aktiv: Spielmodus an, Game DVR aus|Activo: modo Juego activado, Game DVR desactivado
+Game Mode on, Game DVR off. Backed up and reversible.|Spielmodus an, Game DVR aus. Gesichert und umkehrbar.|Modo Juego activado, Game DVR desactivado. Con copia y reversible.
+Safe cleanup|Sichere Bereinigung|Limpieza segura
+Old TEMP files (7+ days) and DNS cache. Preview first.|Alte TEMP-Dateien (über 7 Tage) und DNS-Cache. Erst Vorschau.|Archivos TEMP antiguos (más de 7 días) y caché DNS. Con vista previa.
+Startup apps|Autostart-Apps|Aplicaciones de inicio
+Pick apps that should not start with Windows.|Wähle Apps, die nicht mit Windows starten sollen.|Elige qué aplicaciones no deben iniciarse con Windows.
+Always-on-top CPU / RAM / GPU window for gaming.|CPU-/RAM-/GPU-Fenster über dem Spiel.|Ventana de CPU / RAM / GPU siempre visible al jugar.
+Driver updates|Treiberupdates|Controladores nuevos
+Search Windows Update for newer drivers.|Suche in Windows Update nach neueren Treibern.|Busca controladores nuevos en Windows Update.
+Undo any change made by NEXUS.|Jede Änderung von NEXUS rückgängig machen.|Deshaz cualquier cambio de NEXUS.
+Recent activity|Letzte Ereignisse|Actividad reciente
+Nothing yet.|Noch nichts.|Nada por ahora.
+Full activity log|Ganzes Protokoll|Registro completo
+What NEXUS found on this PC. Switch on what you want to change — nothing happens until you confirm.|Das hat NEXUS auf diesem PC gefunden. Schalte ein, was du ändern willst. Ohne deine Bestätigung passiert nichts.|Lo que NEXUS ha encontrado en este PC. Activa lo que quieras cambiar. No pasa nada hasta que confirmes.
+Everything looks good|Alles sieht gut aus|Todo está bien
+No scan yet|Noch kein Scan|Sin análisis
+The last scan found nothing that needs attention.|Der letzte Scan fand nichts Auffälliges.|El último análisis no encontró nada que revisar.
+Run Smart Scan to get personalized recommendations.|Starte Smart Scan für passende Empfehlungen.|Inicia Smart Scan para recibir recomendaciones.
+Quick changes|Schnelle Änderungen|Cambios rápidos
+With a script|Mit Skript|Con script
+Selected|Ausgewählt|Seleccionado
+Select all quick changes|Alle schnellen Änderungen auswählen|Seleccionar todos los cambios rápidos
+Clear selection|Auswahl aufheben|Quitar selección
+Script  ›|Skript  ›|Script  ›
+Run  ›|Ausführen  ›|Ejecutar  ›
+Everything NEXUS does on this PC — every check, change, backup and error — in real time.|Alles, was NEXUS auf diesem PC tut: jede Prüfung, Änderung, Sicherung und jeder Fehler, in Echtzeit.|Todo lo que hace NEXUS en este PC: cada comprobación, cambio, copia y error, en tiempo real.
+Clear|Leeren|Borrar
+Windows version, memory, startup, services and security status.|Windows-Version, Speicher, Autostart, Dienste und Sicherheit.|Versión de Windows, memoria, inicio, servicios y seguridad.
+Read-only system check|Systemprüfung (nur lesen)|Revisión del sistema (solo lectura)
+10 checks, about 10–30 seconds. Nothing is changed.|10 Prüfungen, etwa 10–30 Sekunden. Nichts wird geändert.|10 comprobaciones, unos 10–30 segundos. No se cambia nada.
+Start scan|Scan starten|Iniciar análisis
+Results|Ergebnisse|Resultados
+Result|Ergebnis|Resultado
+Export report (.txt)|Bericht exportieren (.txt)|Exportar informe (.txt)
+Report|Bericht|Informe
+CPU, GPU, motherboard, RAM, drives, network and devices reporting errors.|CPU, GPU, Mainboard, RAM, Laufwerke, Netzwerk und Geräte mit Fehlern.|CPU, GPU, placa base, RAM, discos, red y dispositivos con errores.
+Hardware Intelligence|Hardware-Analyse|Análisis del hardware
+Detects every component and its state. Read-only.|Erkennt jede Komponente und ihren Zustand. Nur lesen.|Detecta cada componente y su estado. Solo lectura.
+Scan hardware|Hardware scannen|Analizar hardware
+Components|Komponenten|Componentes
+All PnP drivers, devices with errors, Driver Store packages and Windows Update driver offers.|Alle PnP-Treiber, Geräte mit Fehlern, Treiberpakete und Angebote von Windows Update.|Todos los controladores PnP, dispositivos con errores, paquetes y ofertas de Windows Update.
+PnP drivers|PnP-Treiber|controladores PnP
+devices with errors|Geräte mit Fehlern|dispositivos con errores
+updates available|Updates verfügbar|actualizaciones disponibles
+Scan all drivers|Alle Treiber scannen|Analizar controladores
+Read-only inventory of drivers and Driver Store.|Liste der Treiber und des Treiberspeichers, nur lesen.|Inventario de controladores, solo lectura.
+Check for driver updates|Nach Treiberupdates suchen|Buscar controladores nuevos
+Asks Windows Update for newer drivers. Installing is a separate, confirmed step.|Fragt Windows Update nach neueren Treibern. Die Installation ist ein eigener, bestätigter Schritt.|Pregunta a Windows Update por controladores nuevos. Instalar es un paso aparte que confirmas tú.
+Check|Prüfen|Comprobar
+{} driver update(s) ready|{} Treiberupdate(s) bereit|{} controladores listos
+Before installing, NEXUS creates a restore point and exports current drivers.|Vor der Installation erstellt NEXUS einen Wiederherstellungspunkt und sichert die Treiber.|Antes de instalar, NEXUS crea un punto de restauración y guarda los controladores actuales.
+Install…|Installieren…|Instalar…
+Preparing backups and installing drivers…|Sicherungen werden erstellt und Treiber installiert…|Preparando copias e instalando controladores…
+NEXUS checks and judges the results itself. Every item has a script you can open.|NEXUS prüft und bewertet die Ergebnisse selbst. Jeder Eintrag hat ein Skript, das du öffnen kannst.|NEXUS comprueba y valora los resultados por sí mismo. Cada elemento tiene un script que puedes abrir.
+items|Einträge|elementos
+make changes|ändern etwas|hacen cambios
+check|prüfen|comprueban
+window or restart|Fenster oder Neustart|ventana o reinicio
+Search: RAM, ping, GPU, startup…|Suchen: RAM, Ping, GPU, Autostart…|Buscar: RAM, ping, GPU, inicio…
+All|Alle|Todo
+Make changes|Ändern|Cambian
+Window or restart|Fenster oder Neustart|Ventana o reinicio
+Every category|Jede Kategorie|Todas las categorías
+Select all checks|Alle Prüfungen auswählen|Seleccionar comprobaciones
+Save all scripts|Alle Skripte speichern|Guardar todos los scripts
+{} of {} items|{} von {} Einträgen|{} de {} elementos
+Undoes the newest tweak made by NEXUS.|Macht den neuesten Tweak von NEXUS rückgängig.|Deshace el último ajuste hecho por NEXUS.
+Needs repair|Reparatur nötig|Por reparar
+OK|In Ordnung|Correcto
+Last:|Zuletzt:|Último:
+Failed:|Fehlgeschlagen:|Error:
+Not yet|Noch nicht|Todavía no
+{} + your choice|{} + deine Auswahl|{} + tu elección
+Profiles, Windows Game Mode and running-game detection. No guaranteed FPS gain — every change is reversible.|Profile, Windows-Spielmodus und Erkennung laufender Spiele. Kein garantierter FPS-Gewinn, jede Änderung ist umkehrbar.|Perfiles, modo Juego de Windows y detección de juegos. Sin ganancia de FPS garantizada; todo es reversible.
+Profile|Profil|Perfil
+Restores the Game Mode settings saved before NEXUS changed them.|Stellt die Spielmodus-Einstellungen von vor der Änderung wieder her.|Restaura la configuración del modo Juego anterior al cambio.
+Enables Windows Game Mode and disables Game DVR background recording.|Schaltet den Windows-Spielmodus ein und die Game-DVR-Aufnahme aus.|Activa el modo Juego de Windows y desactiva la grabación de Game DVR.
+Detect running games|Laufende Spiele erkennen|Detectar juegos abiertos
+Looks for known game processes. Never closes anything.|Sucht bekannte Spielprozesse. Schließt nie etwas.|Busca procesos de juegos conocidos. Nunca cierra nada.
+Detect|Erkennen|Detectar
+Installed desktop apps and the apps that start with Windows. Uninstalling is never automated.|Installierte Apps und Apps, die mit Windows starten. Deinstalliert wird nie automatisch.|Aplicaciones instaladas y las que se inician con Windows. Nunca se desinstala nada automáticamente.
+Startup manager|Autostart-Manager|Gestor de inicio
+Turn off apps that don't need to start with Windows. A backup is saved first.|Schalte Apps aus, die nicht mit Windows starten müssen. Vorher wird gesichert.|Desactiva lo que no necesite iniciarse con Windows. Antes se guarda una copia.
+Installed apps|Installierte Apps|Aplicaciones instaladas
+Lists up to 100 installed desktop apps.|Zeigt bis zu 100 installierte Apps.|Muestra hasta 100 aplicaciones instaladas.
+Scan apps|Apps scannen|Analizar aplicaciones
+Open|Öffnen|Abrir
+Network|Netzwerk|Red
+Adapter status, latency and packet loss. Results depend on router load and Wi-Fi quality.|Adapterstatus, Latenz und Paketverlust. Das Ergebnis hängt von Router und WLAN ab.|Estado del adaptador, latencia y pérdidas. Depende de la carga del router y del Wi-Fi.
+Pings your router and 1.1.1.1. Read-only.|Pingt deinen Router und 1.1.1.1. Nur lesen.|Hace ping a tu router y a 1.1.1.1. Solo lectura.
+Run checks|Prüfung starten|Iniciar pruebas
+A short CPU micro-test — not an in-game FPS benchmark. Compare results only on the same PC and power plan.|Ein kurzer CPU-Test, kein FPS-Benchmark. Vergleiche nur auf demselben PC und Energieplan.|Una breve prueba de CPU, no un benchmark de FPS. Compara solo en el mismo PC y plan de energía.
+CPU micro-test|CPU-Kurztest|Prueba breve de CPU
+Single-threaded math loop, a few seconds.|Rechenschleife auf einem Thread, einige Sekunden.|Bucle de cálculo en un hilo, unos segundos.
+Run test|Test starten|Iniciar prueba
+Old temporary files, and caches that programs rebuild by themselves.|Alte temporäre Dateien und Caches, die Programme selbst neu aufbauen.|Archivos temporales antiguos y cachés que los programas vuelven a crear.
+Safe maintenance|Sichere Wartung|Mantenimiento seguro
+You will see how many files and how much space before anything is deleted.|Du siehst Anzahl und Größe, bevor etwas gelöscht wird.|Verás cuántos archivos y cuánto espacio antes de borrar nada.
+Preview…|Vorschau…|Vista previa…
+Documents, Downloads, Recycle Bin|Dokumente, Downloads, Papierkorb|Documentos, Descargas, Papelera
+Never touched|Nie angetastet|No se tocan
+Files in use|Dateien in Benutzung|Archivos en uso
+Skipped|Übersprungen|Se omiten
+Deleted TEMP files|Gelöschte TEMP-Dateien|Archivos TEMP borrados
+Cannot be restored|Nicht wiederherstellbar|No se pueden recuperar
+Real-time CPU, RAM and GPU (NVIDIA via nvidia-smi). System details refresh every 5 seconds.|CPU, RAM und GPU in Echtzeit (NVIDIA über nvidia-smi). Systemdetails alle 5 Sekunden.|CPU, RAM y GPU en tiempo real (NVIDIA con nvidia-smi). Los detalles se actualizan cada 5 segundos.
+Small always-on-top glass window with CPU, RAM and GPU — useful while gaming. Drag it by the header. FPS needs game API integration (not yet).|Kleines Glasfenster über allem mit CPU, RAM und GPU, praktisch beim Spielen. An der Kopfzeile ziehen. FPS gibt es noch nicht.|Pequeña ventana de cristal siempre visible con CPU, RAM y GPU, útil al jugar. Arrástrala por la cabecera. Aún sin FPS.
+Bends what's behind the overlay like Apple's Liquid Glass. ✔ Visible in OBS, Discord and screenshots.|Bricht das Bild dahinter wie Apples Liquid Glass. ✔ Sichtbar in OBS, Discord und Screenshots.|Refracta lo que hay detrás como el Liquid Glass de Apple. ✔ Visible en OBS, Discord y capturas.
+Bends what's behind the overlay like Apple's Liquid Glass. ⚠ This system can't show the glass in recordings — the overlay is hidden from OBS and screenshots. Turn off to record it.|Bricht das Bild dahinter wie Apples Liquid Glass. ⚠ Dieses System zeigt das Glas nicht in Aufnahmen; in OBS und Screenshots ist das Overlay unsichtbar. Zum Aufnehmen ausschalten.|Refracta lo que hay detrás como el Liquid Glass de Apple. ⚠ Este sistema no muestra el cristal en grabaciones; el overlay no se ve en OBS ni en capturas. Desactívalo para grabarlo.
+Bends what's behind the overlay like Apple's Liquid Glass. Visible in OBS and Discord where the system allows it.|Bricht das Bild dahinter wie Apples Liquid Glass. In OBS und Discord sichtbar, wo das System es erlaubt.|Refracta lo que hay detrás como el Liquid Glass de Apple. Visible en OBS y Discord si el sistema lo permite.
+Real glass (GPU refraction)|Echtes Glas (GPU-Brechung)|Cristal real (refracción por GPU)
+Overlay transparency|Transparenz des Overlays|Transparencia del overlay
+Higher = clearer glass, the game shows through more.|Höher = klareres Glas, das Spiel scheint mehr durch.|Más alto = cristal más claro, se ve más el juego.
+System details|Systemdetails|Detalles del sistema
+Read-only audit of advertising ID, telemetry and app permissions. Security services are never disabled.|Prüft Werbe-ID, Telemetrie und App-Berechtigungen, nur lesen. Sicherheitsdienste werden nie abgeschaltet.|Revisa el ID de publicidad, la telemetría y los permisos, solo lectura. Nunca se desactiva la seguridad.
+Checks current-user privacy settings.|Prüft die Datenschutzeinstellungen dieses Kontos.|Revisa la privacidad de esta cuenta.
+Audit|Prüfen|Revisar
+Open Windows privacy settings|Windows-Datenschutz öffnen|Abrir privacidad de Windows
+Every change NEXUS makes is backed up first. Restore any of them here. A registry backup is not a full system image.|NEXUS sichert jede Änderung vorher. Hier stellst du sie wieder her. Eine Registry-Sicherung ist kein Systemabbild.|NEXUS guarda una copia antes de cada cambio. Restáuralas aquí. Una copia del registro no es una imagen del sistema.
+Latest registry backup|Letzte Registry-Sicherung|Última copia del registro
+Game Mode, mouse and menu-delay keys saved before the last change.|Schlüssel für Spielmodus, Maus und Menüs vor der letzten Änderung.|Claves del modo Juego, ratón y menús antes del último cambio.
+Gaming Mode settings|Einstellungen des Gaming Mode|Configuración de Gaming Mode
+Restores GameBar and GameConfigStore; switches profile to Balanced.|Stellt GameBar und GameConfigStore wieder her und wechselt zum Profil Balanced.|Restaura GameBar y GameConfigStore y vuelve al perfil Balanced.
+Previous power plan|Vorheriger Energieplan|Plan de energía anterior
+Switches back to the plan active before High performance.|Wechselt zurück zum Plan vor „Höchstleistung“.|Vuelve al plan activo antes de Alto rendimiento.
+Startup entries|Autostart-Einträge|Entradas de inicio
+Re-adds Run/RunOnce entries that NEXUS disabled.|Fügt von NEXUS deaktivierte Einträge wieder hinzu.|Vuelve a añadir las entradas que NEXUS desactivó.
+Exported driver packages|Gesicherte Treiberpakete|Controladores guardados
+Re-adds drivers from the last export via pnputil. May need UAC and restart.|Fügt die zuletzt gesicherten Treiber per pnputil hinzu. Evtl. UAC und Neustart nötig.|Vuelve a añadir los últimos controladores con pnputil. Puede pedir UAC y reinicio.
+Previous NEXUS version|Vorherige NEXUS-Version|Versión anterior de NEXUS
+Rolls back the last program update.|Macht das letzte Programmupdate rückgängig.|Deshace la última actualización del programa.
+Restore…|Wiederherstellen…|Restaurar…
+No backup|Keine Sicherung|Sin copia
+Last driver export:|Letzte Treibersicherung:|Última copia de controladores:
+Wi-Fi settings are never modified by NEXUS.|NEXUS ändert nie WLAN-Einstellungen.|NEXUS nunca cambia la configuración Wi-Fi.
+NEXUS checks GitHub releases, downloads the EXE and verifies its SHA-256. Installing always needs your confirmation.|NEXUS prüft GitHub, lädt die EXE und prüft ihre SHA-256. Installiert wird nur mit deiner Bestätigung.|NEXUS consulta GitHub, descarga el EXE y verifica su SHA-256. Instalar siempre requiere tu confirmación.
+Not checked yet|Noch nicht geprüft|Sin comprobar
+Check for updates|Nach Updates suchen|Buscar actualizaciones
+Install downloaded update…|Geladenes Update installieren…|Instalar la actualización…
+Roll back last update…|Letztes Update zurücknehmen…|Deshacer la última actualización…
+Install & shortcuts|Installation und Verknüpfungen|Instalación y accesos directos
+Running from the install folder. Shortcuts and updates use this copy.|Läuft aus dem Installationsordner. Verknüpfungen und Updates nutzen diese Kopie.|Se ejecuta desde la carpeta instalada. Los accesos y actualizaciones usan esta copia.
+Installed, but this copy runs from elsewhere (e.g. Downloads). Update the installed copy, then use the shortcut.|Installiert, aber diese Kopie läuft woanders (z. B. Downloads). Aktualisiere die installierte Kopie und nutze die Verknüpfung.|Instalado, pero esta copia se ejecuta desde otro sitio (p. ej. Descargas). Actualiza la copia instalada y usa el acceso directo.
+Copies NEXUS to %LOCALAPPDATA%\Programs (no admin rights). Shortcuts and updates will point there.|Kopiert NEXUS nach %LOCALAPPDATA%\Programs (ohne Adminrechte). Verknüpfungen und Updates zeigen dorthin.|Copia NEXUS a %LOCALAPPDATA%\Programs (sin permisos de administrador). Los accesos y actualizaciones apuntarán ahí.
+Install NEXUS on this PC|NEXUS auf diesem PC installieren|Instalar NEXUS en este PC
+Installed|Installiert|Instalado
+Update copy|Kopie aktualisieren|Actualizar copia
+Install|Installieren|Instalar
+Desktop shortcut|Desktop-Verknüpfung|Acceso en el escritorio
+NEXUS icon on the desktop.|NEXUS-Symbol auf dem Desktop.|Icono de NEXUS en el escritorio.
+Start menu|Startmenü|Menú Inicio
+Find NEXUS by typing its name in Start.|Finde NEXUS über die Suche im Startmenü.|Encuentra NEXUS escribiendo su nombre en Inicio.
+Refresh|Erneuern|Actualizar
+Create|Erstellen|Crear
+Taskbar|Taskleiste|Barra de tareas
+Windows doesn't let apps pin themselves. With NEXUS open: right-click its taskbar icon → “Pin to taskbar”.|Windows erlaubt das Anheften nicht automatisch. Bei offenem NEXUS: Rechtsklick auf das Symbol → „An Taskleiste anheften“.|Windows no deja que las apps se anclen solas. Con NEXUS abierto: clic derecho en su icono → «Anclar a la barra de tareas».
+Start with Windows|Mit Windows starten|Iniciar con Windows
+Starts hidden in the tray next to the clock — almost no resources.|Startet versteckt neben der Uhr und braucht fast nichts.|Se inicia oculto junto al reloj y casi no consume.
+Close to tray|In den Infobereich schließen|Cerrar a la bandeja
+The window's ✕ keeps NEXUS in the tray. Quit from the tray icon menu (right-click).|Mit ✕ bleibt NEXUS neben der Uhr. Beenden per Rechtsklick auf das Symbol.|Con ✕ NEXUS sigue junto al reloj. Sal desde el menú del icono (clic derecho).
+Automatic updates|Automatische Updates|Actualizaciones automáticas
+Verified (SHA-256) GitHub releases install themselves: after you close NEXUS, or right away while it sits in the tray. The previous version is kept for rollback.|Geprüfte (SHA-256) Versionen von GitHub installieren sich selbst: nach dem Schließen oder sofort, wenn NEXUS neben der Uhr läuft. Die alte Version bleibt erhalten.|Las versiones verificadas (SHA-256) de GitHub se instalan solas: al cerrar NEXUS o enseguida si está junto al reloj. Se guarda la versión anterior.
+Automatic updates: on|Automatische Updates: an|Actualizaciones automáticas: sí
+Automatic updates: off|Automatische Updates: aus|Actualizaciones automáticas: no
+Installing NEXUS…|NEXUS wird installiert…|Instalando NEXUS…
+Creating shortcut…|Verknüpfung wird erstellt…|Creando acceso directo…
+Changing start with Windows…|Autostart wird geändert…|Cambiando el inicio con Windows…
+Apply selected changes?|Ausgewählte Änderungen anwenden?|¿Aplicar los cambios seleccionados?
+Back up & apply|Sichern und anwenden|Guardar copia y aplicar
+Cancel|Abbrechen|Cancelar
+For each item NEXUS saves a backup, applies the change and verifies it. If anything fails, earlier changes are rolled back automatically.|NEXUS sichert jeden Eintrag, wendet ihn an und prüft ihn. Schlägt etwas fehl, werden frühere Änderungen zurückgenommen.|NEXUS guarda una copia de cada elemento, lo aplica y lo verifica. Si algo falla, deshace los cambios anteriores.
+Cleanup deletes TEMP files older than 7 days and flushes DNS. Deleted files cannot be restored.|Löscht TEMP-Dateien älter als 7 Tage und leert den DNS-Cache. Gelöschtes ist nicht wiederherstellbar.|Borra archivos TEMP de más de 7 días y vacía la caché DNS. Lo borrado no se puede recuperar.
+Applying selected changes…|Änderungen werden angewendet…|Aplicando los cambios…
+Run selected scripts?|Ausgewählte Skripte starten?|¿Ejecutar los scripts seleccionados?
+Run|Starten|Ejecutar
+Checks|Prüfungen|Comprobaciones
+Total|Gesamt|Total
+Total:|Gesamt:|Total:
+Total {}|Gesamt {}|Total {}
+Windows will ask once for administrator approval.|Windows fragt einmal nach Administratorrechten.|Windows pedirá una vez permiso de administrador.
+Enable Gaming Mode?|Gaming Mode einschalten?|¿Activar Gaming Mode?
+Back up & enable|Sichern und einschalten|Guardar copia y activar
+NEXUS backs up the registry, then changes three HKCU values:|NEXUS sichert die Registry und ändert dann drei HKCU-Werte:|NEXUS guarda el registro y cambia tres valores de HKCU:
+Turns on Windows Game Mode|Schaltet den Windows-Spielmodus ein|Activa el modo Juego de Windows
+Turns off Game DVR background recording|Schaltet die Game-DVR-Aufnahme aus|Desactiva la grabación de Game DVR
+You can undo it in Tweaks|Rückgängig unter Tweaks|Puedes deshacerlo en Ajustes
+Restore Gaming Mode?|Gaming Mode wiederherstellen?|¿Restaurar Gaming Mode?
+Restore latest registry backup?|Letzte Registry-Sicherung wiederherstellen?|¿Restaurar la última copia del registro?
+Restore now|Jetzt wiederherstellen|Restaurar ahora
+GameBar and GameConfigStore keys will be restored from the latest Gaming Mode backup.|Die Schlüssel GameBar und GameConfigStore werden aus der letzten Sicherung wiederhergestellt.|Se restaurarán las claves GameBar y GameConfigStore de la última copia.
+Registry keys from the latest NEXUS backup will be restored. Current values of these keys will be replaced.|Die Schlüssel aus der letzten NEXUS-Sicherung werden wiederhergestellt und ersetzen die jetzigen Werte.|Se restaurarán las claves de la última copia de NEXUS y sustituirán a los valores actuales.
+Restore|Wiederherstellen|Restaurar
+Run safe maintenance?|Sichere Wartung starten?|¿Iniciar el mantenimiento seguro?
+Run maintenance|Wartung starten|Iniciar mantenimiento
+NEXUS deletes old files from your main TEMP folder (older than 7 days; files in use are skipped) and flushes DNS. It never touches documents, downloads or the Recycle Bin.|NEXUS löscht alte Dateien aus deinem TEMP-Ordner (über 7 Tage, benutzte werden übersprungen) und leert den DNS-Cache. Dokumente, Downloads und Papierkorb bleiben unberührt.|NEXUS borra archivos antiguos de tu carpeta TEMP (más de 7 días; omite los que están en uso) y vacía la caché DNS. Nunca toca documentos, descargas ni la papelera.
+Deleted files cannot be restored.|Gelöschte Dateien sind nicht wiederherstellbar.|Los archivos borrados no se pueden recuperar.
+Safe maintenance…|Sichere Wartung…|Mantenimiento seguro…
+Startup — current user|Autostart dieses Kontos|Inicio de esta cuenta
+Back up & disable|Sichern und ausschalten|Guardar copia y desactivar
+Switch on the apps you DON'T want to start with Windows. Only Run and RunOnce entries of the current account are supported.|Schalte die Apps ein, die NICHT mit Windows starten sollen. Nur Run- und RunOnce-Einträge dieses Kontos.|Marca las aplicaciones que NO quieres que se inicien con Windows. Solo entradas Run y RunOnce de esta cuenta.
+No startup entries for the current user.|Keine Autostart-Einträge für dieses Konto.|No hay entradas de inicio en esta cuenta.
+Selected:|Ausgewählt:|Seleccionados:
+Install driver updates?|Treiberupdates installieren?|¿Instalar los controladores?
+I agree — back up & install|Einverstanden, sichern und installieren|De acuerdo, guardar copia e instalar
+Windows Update reported {} driver update(s).|Windows Update meldet {} Treiberupdate(s).|Windows Update ofrece {} controladores.
+Create a Windows restore point|Wiederherstellungspunkt erstellen|Crear un punto de restauración
+Export current driver packages|Aktuelle Treiber sichern|Guardar los controladores actuales
+Ask for administrator rights (UAC)|Administratorrechte anfordern (UAC)|Pedir permiso de administrador (UAC)
+Download and install via Windows Update|Über Windows Update laden und installieren|Descargar e instalar con Windows Update
+Updates with unaccepted licenses are skipped. A restart may be needed — don't turn the PC off during install.|Updates mit nicht akzeptierter Lizenz werden übersprungen. Evtl. ist ein Neustart nötig; schalte den PC dabei nicht aus.|Se omiten las actualizaciones con licencia sin aceptar. Puede hacer falta reiniciar; no apagues el PC durante la instalación.
+Restore drivers?|Treiber wiederherstellen?|¿Restaurar los controladores?
+Yes, restore packages|Ja, Pakete wiederherstellen|Sí, restaurar
+NEXUS re-adds driver packages from the last export using pnputil. Windows may pick them for connected devices. May require administrator rights and a restart.|NEXUS fügt die gesicherten Treiber per pnputil wieder hinzu. Windows kann sie für Geräte wählen. Evtl. Adminrechte und Neustart nötig.|NEXUS vuelve a añadir los controladores guardados con pnputil. Windows puede usarlos. Puede requerir administrador y reinicio.
+Enable High performance plan?|Plan „Höchstleistung“ einschalten?|¿Activar el plan Alto rendimiento?
+NEXUS saves the current plan GUID, switches to High performance and verifies it. May increase power draw and temperatures; no guaranteed FPS gain.|NEXUS merkt sich den jetzigen Plan, wechselt zu Höchstleistung und prüft es. Mehr Verbrauch und Wärme möglich, kein garantierter FPS-Gewinn.|NEXUS guarda el plan actual, cambia a Alto rendimiento y lo verifica. Puede aumentar el consumo y la temperatura; sin ganancia de FPS garantizada.
+Power|Energie|Energía
+Restore power plan?|Energieplan wiederherstellen?|¿Restaurar el plan de energía?
+Restore previous plan|Vorherigen Plan wiederherstellen|Restaurar el plan anterior
+NEXUS restores the GUID saved before the change and verifies the active plan.|NEXUS stellt den gemerkten Plan wieder her und prüft es.|NEXUS restaura el plan guardado y lo verifica.
+Disable mouse acceleration?|Mausbeschleunigung ausschalten?|¿Desactivar la aceleración del ratón?
+NEXUS backs up the mouse key, sets MouseSpeed, MouseThreshold1 and MouseThreshold2 to 0 and verifies them. Pointer feel will change.|NEXUS sichert den Schlüssel, setzt MouseSpeed, MouseThreshold1 und MouseThreshold2 auf 0 und prüft es. Das Mausgefühl ändert sich.|NEXUS guarda la clave, pone MouseSpeed, MouseThreshold1 y MouseThreshold2 a 0 y lo verifica. Cambiará la sensación del ratón.
+Mouse|Maus|Ratón
+Install NEXUS update?|NEXUS-Update installieren?|¿Instalar la actualización de NEXUS?
+Install & restart|Installieren und neu starten|Instalar y reiniciar
+The download was verified against the GitHub release SHA256. The installer keeps a copy of the current EXE, swaps the file after the app closes and starts the new version.|Der Download wurde per SHA256 geprüft. Die jetzige EXE wird gesichert, nach dem Schließen ersetzt und die neue Version gestartet.|La descarga se verificó con el SHA256 de GitHub. Se guarda el EXE actual, se sustituye al cerrar y se inicia la nueva versión.
+If the swap fails, the script tries to restore the previous file. Don't turn off the PC during the update.|Schlägt der Austausch fehl, wird die alte Datei wiederhergestellt. Schalte den PC dabei nicht aus.|Si falla, se intenta restaurar el archivo anterior. No apagues el PC durante la actualización.
+Roll back NEXUS update?|NEXUS-Update zurücknehmen?|¿Deshacer la actualización de NEXUS?
+Restore previous version|Vorherige Version wiederherstellen|Restaurar la versión anterior
+NEXUS restores the EXE saved before the last update and restarts.|NEXUS stellt die vorherige EXE wieder her und startet neu.|NEXUS restaura el EXE anterior y se reinicia.
+Continue|Weiter|Continuar
+Start the test to see the chart|Starte den Test, um das Diagramm zu sehen|Inicia la prueba para ver el gráfico
+Test stopped.|Test gestoppt.|Prueba detenida.
+No connection to the test server. Check the internet connection or pick another server.|Keine Verbindung zum Testserver. Prüfe das Internet oder wähle einen anderen Server.|Sin conexión con el servidor de prueba. Revisa internet o elige otro servidor.
+The server is limiting tests right now. Pick another one or wait a few minutes.|Der Server begrenzt gerade Tests. Wähle einen anderen oder warte einige Minuten.|El servidor limita las pruebas ahora. Elige otro o espera unos minutos.
+The test was interrupted. Try again or pick another server.|Der Test wurde unterbrochen. Versuche es erneut oder wähle einen anderen Server.|La prueba se interrumpió. Inténtalo de nuevo o elige otro servidor.
+History|Verlauf|Historial
+Connection test|Verbindungstest|Prueba de conexión
+Speed, ping and packet loss on your current connection.|Geschwindigkeit, Ping und Paketverlust deiner Verbindung.|Velocidad, ping y pérdidas de tu conexión actual.
+Speed|Geschwindigkeit|Velocidad
+Download|Download|Descarga
+Upload|Upload|Subida
+Server|Server|Servidor
+Idle ping|Ping im Leerlauf|Ping en reposo
+Rise under load|Anstieg unter Last|Aumento con carga
+Measuring ping|Ping wird gemessen|Midiendo el ping
+Downloading|Lädt herunter|Descargando
+Uploading|Lädt hoch|Subiendo
+The ping rises a lot while the line is busy. A download during a game can cause lag.|Der Ping steigt unter Last stark. Ein Download beim Spielen kann Lags verursachen.|El ping sube mucho con la línea ocupada. Descargar mientras juegas puede causar lag.
+The ping rises noticeably while the line is busy.|Der Ping steigt unter Last spürbar.|El ping sube un poco con la línea ocupada.
+The ping stays low even when the line is busy.|Der Ping bleibt auch unter Last niedrig.|El ping se mantiene bajo incluso con la línea ocupada.
+Stop|Stoppen|Detener
+Start speed test|Geschwindigkeitstest starten|Iniciar prueba de velocidad
+Save data|Daten sparen|Ahorrar datos
+Uses up to about 50 MB. Less accurate on a fast line.|Braucht bis zu 50 MB. Bei schnellen Leitungen ungenauer.|Usa hasta unos 50 MB. Menos preciso en líneas rápidas.
+Phone internet: the test can use hundreds of MB of your plan.|Handy-Internet: Der Test kann Hunderte MB verbrauchen.|Internet del móvil: la prueba puede gastar cientos de MB.
+Takes about 20 s. Can use over 1 GB on a fast line.|Dauert etwa 20 s. Bei schnellen Leitungen über 1 GB möglich.|Tarda unos 20 s. Puede usar más de 1 GB en líneas rápidas.
+Can't find this address.|Adresse nicht gefunden.|No se encuentra esta dirección.
+Router|Router|Router
+Own address|Eigene Adresse|Dirección propia
+60-second stability|Stabilität über 60 Sekunden|Estabilidad en 60 segundos
+Start 60 s test|60-s-Test starten|Iniciar prueba de 60 s
+Address or name, e.g. example.com|Adresse oder Name, z. B. example.com|Dirección o nombre, p. ej. example.com
+Ping now|Ping jetzt|Ping ahora
+Average|Durchschnitt|Media
+Lowest / highest|Niedrigster / höchster|Mínimo / máximo
+Jitter|Jitter|Jitter
+Packet loss|Paketverlust|Pérdida de paquetes
+Lost / sent|Verloren / gesendet|Perdidos / enviados
+Timeouts in a row (now / most)|Timeouts in Folge (jetzt / max.)|Timeouts seguidos (ahora / máx.)
+Spikes over 100 ms|Spitzen über 100 ms|Picos de más de 100 ms
+Two pings per second, each waits up to 1 s for a reply. Some servers and routers skip pings on purpose, so a missing reply doesn't always mean lost game traffic.|Zwei Pings pro Sekunde, je bis zu 1 s Wartezeit. Manche Server und Router lassen Pings absichtlich aus; eine fehlende Antwort heißt nicht immer Verlust im Spiel.|Dos pings por segundo, cada uno espera hasta 1 s. Algunos servidores y routers omiten pings a propósito, así que no responder no siempre significa pérdida en el juego.
+Target|Ziel|Destino
+Recent tests|Letzte Tests|Pruebas recientes
+{} ms, jitter {} ms, loss {}%|{} ms, Jitter {} ms, Verlust {}%|{} ms, jitter {} ms, pérdida {}%
+loss|Verlust|pérdida
+loss {}%|Verlust {}%|pérdida {}%
+places|Orte|lugares
+{} places|{} Orte|{} lugares
+Copy|Kopieren|Copiar
+Clear history|Verlauf löschen|Borrar historial
+Copied|Kopiert|Copiado
+The result is on the clipboard.|Das Ergebnis ist in der Zwischenablage.|El resultado está en el portapapeles.
+Export|Export|Exportar
+Check your ping to the places where your games have servers.|Prüfe deinen Ping zu den Orten, an denen deine Spiele Server haben.|Comprueba tu ping a los lugares donde tus juegos tienen servidores.
+Your server list has a mistake, so the built-in one is used.|Deine Serverliste hat einen Fehler, daher gilt die eingebaute.|Tu lista de servidores tiene un error, así que se usa la integrada.
+Test my servers|Meine Server testen|Probar mis servidores
+Test this game|Dieses Spiel testen|Probar este juego
+Test everything|Alles testen|Probar todo
+Test cancelled.|Test abgebrochen.|Prueba cancelada.
+Lowest ping|Niedrigster Ping|Ping más bajo
+Weakest connection|Schwächste Verbindung|Conexión más débil
+{} ms.|{} ms.|{} ms.
+Add a server|Server hinzufügen|Añadir un servidor
+Address from the game's console, e.g. 203.0.113.5:27015|Adresse aus der Spielkonsole, z. B. 203.0.113.5:27015|Dirección de la consola del juego, p. ej. 203.0.113.5:27015
+This address is not valid or is already on the list.|Diese Adresse ist ungültig oder schon in der Liste.|Esta dirección no es válida o ya está en la lista.
+Add|Hinzufügen|Añadir
+Your servers|Deine Server|Tus servidores
+Servers|Server|Servidores
+No answer. This doesn't mean the server is down.|Keine Antwort. Das heißt nicht, dass der Server aus ist.|Sin respuesta. No significa que el servidor esté caído.
+60 s chart|60-s-Diagramm|Gráfico de 60 s
+Remove|Entfernen|Quitar
+Excellent {}|Ausgezeichnet {}|Excelente {}
+Good {}|Gut {}|Bueno {}
+Fair {}|Mittel {}|Regular {}
+Bad {}|Schlecht {}|Malo {}
+NEW|NEU|NUEVO
+Measured to addresses of the game's publisher.|Gemessen zu Adressen des Spieleherstellers.|Medido a direcciones del editor del juego.
+Measured to other servers in the same cities, not to the game's own.|Gemessen zu anderen Servern in denselben Städten, nicht zu denen des Spiels.|Medido a otros servidores en las mismas ciudades, no a los del juego.
+Ping in a match can differ by a few ms. The rating is a NEXUS estimate from 5 tries.|Im Match kann der Ping um einige ms abweichen. Die Bewertung ist eine NEXUS-Schätzung aus 5 Versuchen.|En partida el ping puede variar unos ms. La nota es una estimación de NEXUS con 5 intentos.
+Edit list (JSON)|Liste bearbeiten (JSON)|Editar lista (JSON)
+Reload|Neu laden|Recargar
+Built-in list|Eingebaute Liste|Lista integrada
+FACEIT picks the server itself; your party can rule out one place.|FACEIT wählt den Server selbst; deine Gruppe kann einen Ort ausschließen.|FACEIT elige el servidor; tu grupo puede descartar un lugar.
+Valve's network relays from the official Steam list. Match traffic goes through a relay to the game server.|Valves Netzwerkknoten aus der offiziellen Steam-Liste. Der Spielverkehr läuft über einen Knoten zum Server.|Nodos de red de Valve de la lista oficial de Steam. El tráfico de la partida pasa por un nodo hasta el servidor.
+Epic Games' own ping hosts.|Test-Hosts von Epic Games.|Servidores de prueba de Epic Games.
+Cities from Riot Games' server list.|Städte aus der Serverliste von Riot Games.|Ciudades de la lista de servidores de Riot Games.
+Riot doesn't state the cities of LoL servers; these come from player guides. The server depends on your account's region.|Riot nennt die Städte der LoL-Server nicht; diese stammen aus Spieler-Guides. Der Server hängt von der Region deines Kontos ab.|Riot no indica las ciudades de los servidores de LoL; estas vienen de guías de jugadores. El servidor depende de la región de tu cuenta.
+Typical European server cities. Only the R6 Siege regions are certain; the rest comes from players or is a guess (Apex, PUBG).|Typische Serverstädte in Europa. Sicher sind nur die Regionen von R6 Siege; der Rest stammt von Spielern oder ist geschätzt (Apex, PUBG).|Ciudades típicas de servidores en Europa. Solo son seguras las regiones de R6 Siege; el resto viene de jugadores o es una suposición (Apex, PUBG).
+Apex / other|Apex / andere|Apex / otros
+Poland (Warsaw)|Polen (Warschau)|Polonia (Varsovia)
+Germany (Frankfurt)|Deutschland (Frankfurt)|Alemania (Fráncfort)
+Germany|Deutschland|Alemania
+France|Frankreich|Francia
+United Kingdom|Vereinigtes Königreich|Reino Unido
+Netherlands (Amsterdam)|Niederlande (Amsterdam)|Países Bajos (Ámsterdam)
+Sweden (Stockholm)|Schweden (Stockholm)|Suecia (Estocolmo)
+France (Paris)|Frankreich (Paris)|Francia (París)
+United Kingdom (London)|Vereinigtes Königreich (London)|Reino Unido (Londres)
+Finland (Helsinki)|Finnland (Helsinki)|Finlandia (Helsinki)
+Romania (Bucharest)|Rumänien (Bukarest)|Rumanía (Bucarest)
+Spain (Madrid)|Spanien (Madrid)|España (Madrid)
+Türkiye (Istanbul)|Türkei (Istanbul)|Turquía (Estambul)
+Austria (Vienna)|Österreich (Wien)|Austria (Viena)
+Bahrain|Bahrain|Baréin
+Ireland (Dublin)|Irland (Dublin)|Irlanda (Dublín)
+Italy (Milan)|Italien (Mailand)|Italia (Milán)
+TR (Istanbul)|TR (Istanbul)|TR (Estambul)
+RU (Munich)|RU (München)|RU (Múnich)
+Checks, changes nothing|Prüft, ändert nichts|Comprueba, no cambia nada
+Makes a change|Nimmt eine Änderung vor|Hace un cambio
+Opens the right window|Öffnet das richtige Fenster|Abre la ventana adecuada
+Needs a restart|Neustart nötig|Requiere reinicio
+Show script|Skript zeigen|Ver script
+Hide script|Skript ausblenden|Ocultar script
+Running {} items|{} Einträge laufen|Ejecutando {} elementos
+Running scripts…|Skripte laufen…|Ejecutando scripts…
+Checking the PC…|PC wird geprüft…|Revisando el PC…
+Everything is fine.|Alles in Ordnung.|Todo está bien.
+Everything is fine|Alles in Ordnung|Todo está bien
+To repair: {}|Zu reparieren: {}|Por reparar: {}
+PC check-up|PC-Prüfung|Revisión del PC
+Checking your PC|NEXUS prüft deinen PC|Revisando tu PC
+NEXUS checks everything for you|NEXUS prüft alles für dich|NEXUS lo revisa todo por ti
+It judges the results itself and shows only what needs repair.|Es bewertet die Ergebnisse selbst und zeigt nur, was repariert werden muss.|Valora los resultados y muestra solo lo que hay que reparar.
+Fine|In Ordnung|Correcto
+Fine: {} of {}|In Ordnung: {} von {}|Correcto: {} de {}
+elapsed {} s|vergangen: {} s|transcurrido: {} s
+Repair all ({})|Alles reparieren ({})|Reparar todo ({})
+Check everything|Alles prüfen|Revisarlo todo
+Check again|Erneut prüfen|Revisar de nuevo
+Thorough check|Gründliche Prüfung|Revisión completa
+Repair  ›|Reparieren  ›|Reparar  ›
+Repair everything?|Alles reparieren?|¿Repararlo todo?
+Repair|Reparieren|Reparar
+Takes {}|Dauert {}|Tarda {}
+Takes {}.|Dauert {}.|Tarda {}.
+Windows will ask for administrator approval.|Windows fragt nach Administratorrechten.|Windows pedirá permiso de administrador.
+Separately, because they need your choice or a restart: {}|Einzeln, weil sie deine Auswahl oder einen Neustart brauchen: {}|Aparte, porque necesitan tu elección o un reinicio: {}
+Repairing|Reparatur|Reparando
+Repairing…|Repariere…|Reparando…
+Scripts saved|Skripte gespeichert|Scripts guardados
+Scripts|Skripte|Scripts
+Run again|Erneut starten|Ejecutar de nuevo
+Close|Schließen|Cerrar
+Asks for administrator approval|Fragt nach Administratorrechten|Pide permiso de administrador
+Last result|Letztes Ergebnis|Último resultado
+Last run failed|Letzter Lauf fehlgeschlagen|La última vez falló
+The script is running…|Das Skript läuft…|El script se está ejecutando…
+The script is running… Elapsed: {} s, usually takes: {}|Das Skript läuft… Vergangen: {} s, dauert meist: {}|El script se está ejecutando… Transcurrido: {} s, suele tardar: {}
+Undo|Rückgängig|Deshacer
+NEXUS writes the same values through its engine: it backs up, checks the result and allows undo.|NEXUS schreibt dieselben Werte selbst: mit Sicherung, Prüfung und Rückgängig.|NEXUS escribe los mismos valores con su motor: guarda copia, comprueba el resultado y permite deshacer.
+Undo the change|Änderung rückgängig machen|Deshacer el cambio
+Save as .ps1|Als .ps1 speichern|Guardar como .ps1
+The script is on the clipboard.|Das Skript ist in der Zwischenablage.|El script está en el portapapeles.
+Active (NEXUS)|Aktiv (NEXUS)|Activo (NEXUS)
+Changed outside NEXUS|Außerhalb von NEXUS geändert|Cambiado fuera de NEXUS
+Already active|Schon aktiv|Ya activo
+Inactive|Inaktiv|Inactivo
+Not on this Windows|Nicht auf diesem Windows|No en este Windows
+Can't read|Nicht lesbar|No se puede leer
+Test it|Teste es|Pruébalo
+Needs restart|Neustart nötig|Requiere reinicio
+Needs sign-out|Abmelden nötig|Requiere cerrar sesión
+More power|Mehr Strom|Más consumo
+High-performance GPU:|Leistungsstarke GPU:|GPU de alto rendimiento:
+Quiet mode during a game|Ruhe während des Spiels|Silencio durante el juego
+Cleaned:|Geleert:|Limpiado:
+Restored notifications after an interrupted game session|Benachrichtigungen nach abgebrochener Spielsitzung wiederhergestellt|Notificaciones restauradas tras una sesión interrumpida
+Game running: notifications silenced|Spiel läuft: Benachrichtigungen stumm|Juego en marcha: notificaciones silenciadas
+Game closed: notifications restored|Spiel beendet: Benachrichtigungen wieder an|Juego cerrado: notificaciones restauradas
+Your games|Deine Spiele|Tus juegos
+Silence notifications while playing|Benachrichtigungen beim Spielen stummschalten|Silenciar notificaciones al jugar
+Works while a game from this list is running and NEXUS is open, also next to the clock. Everything returns when the game closes.|Wirkt, solange ein Spiel aus der Liste und NEXUS laufen, auch neben der Uhr. Danach ist alles wie vorher.|Funciona mientras haya un juego de la lista y NEXUS abierto, también junto al reloj. Al cerrar el juego todo vuelve.
+High-performance GPU|Leistungsstarke GPU|GPU de alto rendimiento
+Add a game|Spiel hinzufügen|Añadir un juego
+Choose the game's EXE file. The high-performance GPU matters on PCs with two graphics cards.|Wähle die EXE des Spiels. Die starke GPU zählt bei PCs mit zwei Grafikkarten.|Elige el EXE del juego. La GPU de alto rendimiento importa en PCs con dos tarjetas gráficas.
+Choose…|Auswählen…|Elegir…
+Choose the game file|Spieldatei auswählen|Elige el archivo del juego
+Caches|Caches|Cachés
+Clean selected|Auswahl leeren|Limpiar selección
+Each change saves the previous value, is checked after writing and can be undone.|Jede Änderung merkt sich den alten Wert, wird geprüft und ist umkehrbar.|Cada cambio guarda el valor anterior, se comprueba y se puede deshacer.
+Only applied|Nur angewendete|Solo aplicados
+Search tweaks|Tweaks suchen|Buscar ajustes
+AI and Recall|KI und Recall|IA y Recall
+AI|KI|IA
+Gaming|Gaming|Juegos
+Nothing matches.|Nichts gefunden.|Sin resultados.
+Undo all NEXUS changes|Alle NEXUS-Änderungen rückgängig machen|Deshacer todos los cambios de NEXUS
+This session|Diese Sitzung|Esta sesión
+Saved changes|Gespeicherte Änderungen|Cambios guardados
+Search history|Verlauf durchsuchen|Buscar en el historial
+Export CSV|CSV exportieren|Exportar CSV
+Undo all|Alles rückgängig|Deshacer todo
+No active NEXUS changes.|Keine aktiven NEXUS-Änderungen.|Sin cambios activos de NEXUS.
+No entries.|Keine Einträge.|Sin entradas.
+This change doesn't work on this version of Windows.|Diese Änderung funktioniert nicht auf dieser Windows-Version.|Este cambio no funciona en esta versión de Windows.
+Undo:|Rückgängig:|Deshacer:
+Restores the values from before the change.|Stellt die Werte von vor der Änderung wieder her.|Restaura los valores anteriores al cambio.
+This setting is already active.|Diese Einstellung ist schon aktiv.|Este ajuste ya está activo.
+Nothing to undo|Nichts rückgängig zu machen|Nada que deshacer
+NEXUS has no active changes now.|NEXUS hat gerade keine aktiven Änderungen.|NEXUS no tiene cambios activos ahora.
+Apply|Anwenden|Aplicar
+The change takes effect after restarting the PC.|Die Änderung wirkt nach einem Neustart.|El cambio se aplica tras reiniciar el PC.
+The change takes effect after signing out and back in.|Die Änderung wirkt nach Ab- und Anmelden.|El cambio se aplica al cerrar sesión y volver a entrar.
+NEXUS will restore the values from before the change.|NEXUS stellt die Werte von vor der Änderung wieder her.|NEXUS restaurará los valores anteriores.
+Undo all NEXUS changes?|Alle NEXUS-Änderungen rückgängig machen?|¿Deshacer todos los cambios de NEXUS?
+Undo the power plan, startup items and drivers in Backups & restore.|Energieplan, Autostart und Treiber stellst du unter „Sicherung und Wiederherstellung“ zurück.|El plan de energía, el inicio y los controladores se deshacen en Copias y restauración.
+This set has no IPv6 addresses. Queries over IPv6 will still go to the router.|Dieser Satz hat keine IPv6-Adressen. Anfragen über IPv6 gehen weiter an den Router.|Este conjunto no tiene direcciones IPv6. Las consultas por IPv6 seguirán yendo al router.
+A company network or VPN may need its own DNS.|Firmennetz oder VPN braucht evtl. eigenes DNS.|Una red de empresa o VPN puede necesitar su propio DNS.
+Clean these caches?|Diese Caches leeren?|¿Limpiar estas cachés?
+Clean|Leeren|Limpiar
+Deleted files can't be restored. The programs will recreate them.|Gelöschtes ist nicht wiederherstellbar. Die Programme erstellen es neu.|Lo borrado no se puede recuperar. Los programas lo volverán a crear.
+Restore the previous DNS?|Vorheriges DNS wiederherstellen?|¿Restaurar el DNS anterior?
+Change|Änderung|Cambio
+Undoing all changes|Alle Änderungen werden rückgängig gemacht|Deshaciendo todos los cambios
+Cleaning caches|Caches werden geleert|Limpiando cachés
+Restoring DNS|DNS wird wiederhergestellt|Restaurando DNS
+Game ping|Spiel-Ping|Ping en juegos
+Diagnostics|Diagnose|Diagnóstico
+DNS turns site names into addresses. A faster one opens pages sooner; it does not lower ping in games.|DNS wandelt Namen in Adressen um. Ein schnelleres öffnet Seiten früher, senkt aber nicht den Ping in Spielen.|El DNS convierte nombres en direcciones. Uno más rápido abre antes las páginas, pero no baja el ping en los juegos.
+Network adapter|Netzwerkadapter|Adaptador de red
+No connected adapter.|Kein verbundener Adapter.|Ningún adaptador conectado.
+Automatic|Automatisch|Automático
+Set manually|Manuell gesetzt|Configurado a mano
+Restore previous|Vorheriges wiederherstellen|Restaurar el anterior
+Flush DNS cache|DNS-Cache leeren|Vaciar caché DNS
+Current DNS|Aktuelles DNS|DNS actual
+DNS servers|DNS-Server|Servidores DNS
+Find the fastest|Schnellstes finden|Buscar el más rápido
+Your current DNS is already the fastest.|Dein DNS ist schon das schnellste.|Tu DNS actual ya es el más rápido.
+Apply fastest:|Schnellstes anwenden:|Aplicar el más rápido:
+The test sends ordinary DNS queries for four popular sites to every server on the list. The result is the median response time.|Der Test fragt jeden Server nach vier bekannten Seiten. Das Ergebnis ist die mittlere Antwortzeit.|La prueba consulta cuatro webs conocidas en cada servidor. El resultado es la mediana del tiempo de respuesta.
+no IPv6 answer|keine IPv6-Antwort|sin respuesta IPv6
+In use|In Benutzung|En uso
+Delete|Löschen|Borrar
+no answer|keine Antwort|sin respuesta
+Your own server|Eigener Server|Tu propio servidor
+Name|Name|Nombre
+Second IPv4 (optional)|Zweite IPv4 (optional)|Segunda IPv4 (opcional)
+IPv6 (optional)|IPv6 (optional)|IPv6 (opcional)
+Second IPv6 (optional)|Zweite IPv6 (optional)|Segunda IPv6 (opcional)
+Flushing DNS cache|DNS-Cache wird geleert|Vaciando la caché DNS
+Set before, not through this screen. NEXUS has no earlier value to restore here.|Schon vorher gesetzt, nicht hier. NEXUS hat keinen alten Wert zum Wiederherstellen.|Configurado antes, no desde aquí. NEXUS no tiene un valor anterior que restaurar.
+Before: {}   Now: {}   Target: {}|Vorher: {}   Jetzt: {}   Ziel: {}|Antes: {}   Ahora: {}   Objetivo: {}
+Now: {}   Target: {}|Jetzt: {}   Ziel: {}|Ahora: {}   Objetivo: {}
+Apply again|Erneut anwenden|Aplicar de nuevo
+Undo this tweak|Diesen Tweak rückgängig machen|Deshacer este ajuste
+Undone|Rückgängig gemacht|Deshecho
+Changed outside|Außerhalb geändert|Cambiado fuera
+Cleaned|Geleert|Limpiado
+Blocks malicious sites|Blockiert schädliche Seiten|Bloquea sitios maliciosos
+Also blocks adult content|Blockiert auch Inhalte für Erwachsene|Bloquea también contenido para adultos
+Blocks ads and trackers|Blockiert Werbung und Tracker|Bloquea anuncios y rastreadores
+Enter a name (up to 40 characters).|Gib einen Namen ein (bis 40 Zeichen).|Escribe un nombre (hasta 40 caracteres).
+Not a valid address:|Keine gültige Adresse:|Dirección no válida:
+Enter at least one IPv4 address.|Gib mindestens eine IPv4-Adresse ein.|Escribe al menos una dirección IPv4.
+This address can't be a DNS server.|Diese Adresse kann kein DNS-Server sein.|Esta dirección no puede ser un servidor DNS.
+Language|Sprache|Idioma
+Turn off Windows Recall|Windows Recall ausschalten|Desactivar Windows Recall
+Stops Recall from saving screen snapshots and removes the component. Relevant to Copilot+ PCs.|Verhindert Bildschirmfotos durch Recall und entfernt die Komponente. Betrifft Copilot+-PCs.|Impide que Recall guarde capturas y quita el componente. Para equipos Copilot+.
+Windows deletes the Recall snapshots saved so far. Undo restores the settings, not the snapshots.|Windows löscht die bisherigen Recall-Aufnahmen. Rückgängig stellt die Einstellungen wieder her, nicht die Aufnahmen.|Windows borra las capturas guardadas. Deshacer restaura los ajustes, no las capturas.
+Turn off Click to Do|Click to Do ausschalten|Desactivar Click to Do
+Blocks Click to Do from analysing on-screen content.|Click to Do darf den Bildschirm nicht analysieren.|Impide que Click to Do analice la pantalla.
+Turn off Windows Copilot|Windows Copilot ausschalten|Desactivar Windows Copilot
+Turns off the Copilot pane and its taskbar button. The newer Copilot is a regular app: uninstall it in Settings → Apps.|Schaltet die Copilot-Leiste und ihre Taste aus. Der neuere Copilot ist eine App: deinstalliere ihn unter Einstellungen → Apps.|Desactiva el panel de Copilot y su botón. El Copilot nuevo es una app normal: desinstálalo en Configuración → Aplicaciones.
+Turn off AI in Notepad|KI im Editor ausschalten|Desactivar la IA del Bloc de notas
+Hides AI features in Notepad.|Blendet KI-Funktionen im Editor aus.|Oculta las funciones de IA del Bloc de notas.
+Turn off AI in Paint|KI in Paint ausschalten|Desactivar la IA de Paint
+Turns off Image Creator, Cocreator and generative fill.|Schaltet Image Creator, Cocreator und generatives Füllen aus.|Desactiva Image Creator, Cocreator y el relleno generativo.
+Limit telemetry|Telemetrie begrenzen|Limitar la telemetría
+Sets the lowest diagnostic data level. On Home and Pro, Windows still sends required data.|Setzt die niedrigste Stufe für Diagnosedaten. Home und Pro senden weiterhin Pflichtdaten.|Pone el nivel mínimo de datos. En Home y Pro, Windows sigue enviando los obligatorios.
+Turn off advertising ID|Werbe-ID ausschalten|Desactivar el ID de publicidad
+Apps can no longer use the ID to tailor ads.|Apps können die ID nicht mehr für Werbung nutzen.|Las apps ya no pueden usarlo para personalizar anuncios.
+Turn off activity history|Aktivitätsverlauf ausschalten|Desactivar el historial de actividad
+Windows stops recording and uploading the apps and files you open.|Windows speichert und sendet geöffnete Apps und Dateien nicht mehr.|Windows deja de guardar y enviar las apps y archivos que abres.
+Turn off Bing in Start|Bing im Startmenü ausschalten|Desactivar Bing en Inicio
+Start search shows only results from this PC.|Die Suche zeigt nur Ergebnisse von diesem PC.|La búsqueda muestra solo resultados de este PC.
+Turn off Windows tips and ads|Windows-Tipps und Werbung ausschalten|Desactivar consejos y anuncios
+Turns off tips, suggestions and promoted apps in Start, Settings and on the lock screen.|Schaltet Tipps, Vorschläge und beworbene Apps in Start, Einstellungen und Sperrbildschirm aus.|Desactiva consejos, sugerencias y apps promocionadas en Inicio, Configuración y la pantalla de bloqueo.
+Don't share updates with other PCs|Updates nicht mit anderen PCs teilen|No compartir actualizaciones con otros PCs
+Windows downloads updates only from Microsoft servers. Windows Update keeps working.|Windows lädt Updates nur von Microsoft. Windows Update funktioniert weiter.|Windows descarga solo de Microsoft. Windows Update sigue funcionando.
+Turn on Windows Game Mode|Windows-Spielmodus einschalten|Activar el modo Juego de Windows
+Windows prioritises the game and holds some background work. Also turns off Game DVR.|Windows bevorzugt das Spiel und bremst Hintergrundarbeit. Schaltet auch Game DVR aus.|Windows da prioridad al juego y frena tareas de fondo. También desactiva Game DVR.
+Optimizations for windowed games|Optimierungen für Fensterspiele|Optimizaciones para juegos en ventana
+Lowers latency in DirectX 10 and 11 games running windowed or borderless.|Senkt die Latenz bei DirectX-10/11-Spielen im Fenster oder randlos.|Reduce la latencia en juegos DirectX 10 y 11 en ventana o sin bordes.
+Variable refresh rate (VRR)|Variable Bildwiederholrate (VRR)|Frecuencia variable (VRR)
+Enables VRR for games without native support. Needs a G-Sync or FreeSync display.|VRR für Spiele ohne eigene Unterstützung. Braucht G-Sync- oder FreeSync-Monitor.|Activa VRR en juegos sin soporte propio. Necesita monitor G-Sync o FreeSync.
+GPU scheduling (HAGS)|GPU-Planung (HAGS)|Programación de GPU (HAGS)
+Required for DLSS Frame Generation. Some games stutter with it, so compare before and after.|Nötig für DLSS Frame Generation. Manche Spiele ruckeln damit, also vergleiche.|Necesario para DLSS Frame Generation. Algunos juegos van a tirones; compara antes y después.
+Turn off Game Bar background capture|Game-Bar-Aufnahme ausschalten|Desactivar la grabación de Game Bar
+Xbox Game Bar stops recording gameplay in the background.|Xbox Game Bar nimmt nicht mehr im Hintergrund auf.|Xbox Game Bar deja de grabar en segundo plano.
+Turn off multimedia network throttling|Netzwerkdrosselung bei Multimedia ausschalten|Quitar el límite de red multimedia
+Windows stops limiting network traffic during audio and video playback. A benefit in games is unproven.|Windows drosselt das Netzwerk bei Audio und Video nicht mehr. Ein Nutzen in Spielen ist nicht belegt.|Windows deja de limitar la red al reproducir audio y vídeo. No está demostrado que ayude en juegos.
+Limit background update downloads|Update-Downloads im Hintergrund begrenzen|Limitar las descargas de actualizaciones
+Windows and Store updates use at most 10% of your connection in the background. Windows Update keeps working.|Windows- und Store-Updates nutzen höchstens 10 % der Leitung. Windows Update funktioniert weiter.|Las actualizaciones usan como máximo el 10 % de la conexión. Windows Update sigue funcionando.
+No update restarts from 8 AM to 2 AM|Keine Update-Neustarts von 8 bis 2 Uhr|Sin reinicios por actualización de 8:00 a 2:00
+Windows will not restart the PC during these hours. This is the longest range it allows.|In dieser Zeit startet Windows nicht neu. Mehr erlaubt es nicht.|Windows no reiniciará en esas horas. Es el máximo que permite.
+Remove the startup app delay|Autostart-Verzögerung entfernen|Quitar el retraso de las apps de inicio
+Startup apps launch right after sign-in. On a slow drive sign-in may feel less smooth.|Autostart-Apps starten sofort nach der Anmeldung. Auf langsamen Laufwerken kann es zäher wirken.|Las apps se abren nada más iniciar sesión. En un disco lento puede ir menos fluido.
+Keep browsers out of the background|Browser nicht im Hintergrund laufen lassen|Que los navegadores no sigan en segundo plano
+Edge and Chrome quit when you close the window. They will show “Managed by your organization”.|Edge und Chrome beenden sich mit dem Fenster. Sie zeigen dann „Von Ihrer Organisation verwaltet“.|Edge y Chrome se cierran con la ventana. Mostrarán «Administrado por tu organización».
+Turn off mouse acceleration|Mausbeschleunigung ausschalten|Desactivar la aceleración del ratón
+The pointer always moves in proportion to your hand. Does not raise FPS.|Der Zeiger folgt der Hand immer proportional. Erhöht keine FPS.|El puntero se mueve siempre en proporción a tu mano. No sube los FPS.
+Faster Windows menus|Schnellere Windows-Menüs|Menús de Windows más rápidos
+Menus open after 100 ms instead of 400 ms.|Menüs öffnen nach 100 statt 400 ms.|Los menús se abren en 100 ms en vez de 400.
+Turn off window animations|Fensteranimationen ausschalten|Desactivar animaciones de ventanas
+Windows and the taskbar respond without animation. Does not raise FPS.|Fenster und Taskleiste reagieren ohne Animation. Erhöht keine FPS.|Las ventanas y la barra responden sin animación. No sube los FPS.
+Turn off hibernation|Ruhezustand ausschalten|Desactivar la hibernación
+Removes hiberfil.sys and frees space. Also turns off Fast Startup.|Entfernt hiberfil.sys und schafft Platz. Schaltet auch den Schnellstart aus.|Elimina hiberfil.sys y libera espacio. También desactiva el inicio rápido.
+Keep hibernation on for laptops: it protects unsaved work when the battery runs out.|Auf Laptops lieber anlassen: Er schützt ungespeicherte Arbeit bei leerem Akku.|En portátiles déjala activada: protege tu trabajo si se agota la batería.
+Backup before change|Sicherung vor der Änderung|Copia antes del cambio
+A registry or Wi-Fi change was selected. Save current settings before continuing?|Eine Registry- oder WLAN-Änderung wurde gewählt. Jetzige Einstellungen vorher sichern?|Se eligió un cambio del registro o Wi-Fi. ¿Guardar antes los ajustes actuales?
+Save a copy of current settings|Jetzige Einstellungen sichern|Guardar una copia de los ajustes

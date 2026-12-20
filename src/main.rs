@@ -8,6 +8,8 @@ mod dns;
 mod games;
 mod nettest;
 mod gameping;
+mod scripts;
+mod lang;
 mod cache;
 mod ui;
 use eframe::egui;
@@ -21,10 +23,10 @@ struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:ui::Page,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>,
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:ui::Page,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>,
  // --- UI state (see ui.rs) ---
- overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String,tw:ui::TweaksUi,net:ui::NetUi}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new(),tw:ui::TweaksUi::default(),net:ui::NetUi::default()}}}
+ overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String,tw:ui::TweaksUi,net:ui::NetUi,sc:ui::ScriptsUi}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:{let l=lang::load();lang::set(l);l!=lang::Lang::Pl},rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new(),tw:ui::TweaksUi::default(),net:ui::NetUi::default(),sc:ui::ScriptsUi::default()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -211,104 +213,7 @@ fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];
 fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{hidden_command("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
 #[cfg(test)]
 mod tests{
- use super::{backup_manifest_entry_allowed,catalog_action,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan,startup_path_allowed};
- #[test] fn catalog_exposes_only_real_implemented_actions(){
-  assert_eq!(catalog_action("Włącz Windows Game Mode"),Some("Włącz Gaming Mode"));
-  assert_eq!(catalog_action("Punkt przywracania przed większymi zmianami"),Some("Utwórz punkt przywracania"));
-  assert_eq!(catalog_action("Utwórz punkt przywracania przed aktualizacją"),Some("Utwórz punkt przywracania"));
-  assert_eq!(catalog_action("Oczyść pliki tymczasowe narzędziem Windows"),Some("Zwolnij miejsce na dysku"));
-  assert_eq!(catalog_action("Zaktualizuj definicje Defendera"),Some("Zaktualizuj definicje Defendera"));
-  assert_eq!(catalog_action("Włącz zaporę Windows"),None);
-  assert_eq!(catalog_action("Sprawdź stan zapory Windows"),Some("DIAG: Sprawdź stan zapory Windows"));
- }
- #[test] fn ten_catalog_diagnostics_are_executable(){
-  let titles=[
-   "Sprawdź integralność plików systemowych","Sprawdź stan zdrowia dysków (Windows)","Sprawdź TRIM dla SSD",
-   "Zweryfikuj system plików","Sprawdź opóźnienia do routera","Sprawdź utratę pakietów",
-   "Zweryfikuj DNS","Sprawdź ochronę w czasie rzeczywistym Defendera",
-   "Sprawdź stan zapory Windows","Sprawdź błędy urządzeń w Menedżerze urządzeń",
-   "Sprawdź magazyn składników Windows (DISM)",
-   "Przejrzyj błędy dziennika System (24 h)",
-   "Przejrzyj błędy dziennika Aplikacja (24 h)",
-   "Sprawdź zdarzenia awarii systemu (BugCheck)",
-   "Sprawdź usługi Windows Update i BITS",
-   "Sprawdź oczekujący restart Windows",
-   "Zrób inwentaryzację autostartu",
-   "Sprawdź procesy z największym użyciem CPU",
-   "Sprawdź procesy z największym użyciem RAM",
-   "Sprawdź konfigurację IP i DNS kart sieciowych",
-   "Sprawdź tablicę routingu sieci",
-   "Sprawdź konfigurację proxy Windows",
-   "Sprawdź dostępne punkty przywracania",
-   "Sprawdź konfigurację pliku stronicowania",
-   "Sprawdź status szyfrowania BitLocker",
-   "Sprawdź rozdzielczość i odświeżanie ekranów",
-   "Sprawdź urządzenia audio",
-   "Sprawdź sterowniki bez podpisu cyfrowego",
-   "Sprawdź automatyczne usługi zatrzymane",
-   "Sprawdź wolne miejsce na woluminach"
-  ];
-  for title in titles{assert!(catalog_action(title).unwrap_or("").starts_with("DIAG: "),"{title}");}
- }
- #[test] fn fifty_manual_catalog_entries_are_now_runnable_diagnostics(){
-  let titles=[
-   "Sprawdź aktualizacje Windows",
-   "Przejrzyj aplikacje z uprawnieniami startowymi",
-   "Przejrzyj dziennik błędów systemu",
-   "Sprawdź stan usług Windows",
-   "Zweryfikuj ustawienia powiadomień",
-   "Przejrzyj funkcje opcjonalne Windows",
-   "Sprawdź ustawienia Game DVR",
-   "Sprawdź nakładki aplikacji",
-   "Sprawdź preferowany procesor graficzny aplikacji",
-   "Zweryfikuj wykorzystanie GPU",
-   "Zweryfikuj taktowanie pod obciążeniem",
-   "Przejrzyj procesy obciążające CPU",
-   "Zweryfikuj plan zasilania",
-   "Sprawdź obciążenie poszczególnych rdzeni",
-   "Przejrzyj aplikacje obciążające CPU w tle",
-   "Sprawdź wykorzystanie RAM",
-   "Zidentyfikuj procesy zużywające pamięć",
-   "Sprawdź plik stronicowania",
-   "Sprawdź błędy pamięci w Podglądzie zdarzeń",
-   "Sprawdź zapas wolnej pamięci",
-   "Sprawdź wolne miejsce na SSD",
-   "Przejrzyj folder Pobrane",
-   "Znajdź duże pliki użytkownika",
-   "Sprawdź jakość połączenia przewodowego",
-   "Zweryfikuj siłę sygnału Wi-Fi",
-   "Sprawdź zajętość kanałów Wi-Fi",
-   "Sprawdź obciążenie sieci przez aplikacje",
-   "Zweryfikuj datę sterownika chipsetu",
-   "Sprawdź sterownik audio",
-   "Sprawdź sterownik LAN i Wi-Fi",
-   "Zweryfikuj sterownik kontrolera pamięci",
-   "Sprawdź podpis cyfrowy sterownika",
-   "Sprawdź stan SmartScreen",
-   "Przejrzyj aplikacje uruchamiane przy starcie",
-   "Sprawdź szyfrowanie urządzenia",
-   "Zweryfikuj kopie zapasowe",
-   "Sprawdź historię ochrony Windows",
-   "Przejrzyj uprawnienia lokalizacji aplikacji",
-   "Przejrzyj uprawnienia mikrofonu",
-   "Przejrzyj uprawnienia kamery",
-   "Sprawdź uprawnienia aplikacji działających w tle",
-   "Przejrzyj dane diagnostyczne Windows",
-   "Sprawdź synchronizację ustawień",
-   "Sprawdź aktualne odświeżanie monitora",
-   "Sprawdź dostępne urządzenia audio",
-   "Sprawdź opóźnienie audio Bluetooth",
-   "Zweryfikuj domyślne urządzenie komunikacyjne",
-   "Przejrzyj zainstalowane programy",
-   "Sprawdź konflikty aplikacji startowych",
-   "Sprawdź logi awarii aplikacji",
-  ];
-  assert_eq!(titles.len(),50);
-  for title in titles{
-   let expected=format!("DIAG: {title}");
-   assert!(catalog_action(title).map(|a|a==expected).unwrap_or(false),"{title}");
-  }
- }
+ use super::{backup_manifest_entry_allowed,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan,startup_path_allowed};
  #[test] fn startup_restore_accepts_only_current_user_run_keys(){
   assert!(startup_path_allowed("HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"));
   assert!(startup_path_allowed("HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce"));
@@ -403,7 +308,7 @@ mod tests{
 
 fn main()->eframe::Result<()>{
  // started by NEXUS itself through UAC for one change: do it and exit, no window
- if let Some(code)=tweaks::elevate::run_if_helper(){std::process::exit(code);}
+ if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper){std::process::exit(code);}
  // a second launch (desktop shortcut, Start menu…) just brings the running NEXUS to the front
  // (test hook: NEXUS_TEST_INSTANCE allows a second copy, used with its own APPDATA)
  if std::env::var_os("NEXUS_TEST_INSTANCE").is_none()&&tray::signal_running_instance(){return Ok(());}
@@ -653,10 +558,6 @@ fn format_driver_install_result(raw:&str)->String{
  }
 }
 
-fn language_file()->std::path::PathBuf{let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);base.join("NEXUS-OPTIMIZER").join("language.txt")}
-fn load_language()->bool{std::fs::read_to_string(language_file()).ok().map(|s|s.trim()=="en").unwrap_or(false)}
-fn save_language(english:bool)->std::io::Result<()>{let path=language_file();if let Some(parent)=path.parent(){std::fs::create_dir_all(parent)?;}std::fs::write(path,if english{"en"}else{"pl"})}
-
 fn profile_file()->std::path::PathBuf{
  let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
  base.join("NEXUS-OPTIMIZER").join("profile.txt")
@@ -765,283 +666,9 @@ fn verify_startup_entry(name:&str,path:&str,kind:&str,value:&str)->Result<(),Str
 fn restore_latest_startup()->Result<std::path::PathBuf,String>{
  let root=backup_root();let mut d=std::fs::read_dir(root).map_err(|e|e.to_string())?.filter_map(Result::ok).filter(|e|e.file_name().to_string_lossy().starts_with("startup-")&&e.path().join("startup.json").is_file()).collect::<Vec<_>>();d.sort_by_key(|e|e.metadata().and_then(|m|m.modified()).ok());let p=d.last().ok_or("Brak kopii autostartu")?.path();restore_startup(&p)?;Ok(p)
 }
-fn create_system_restore_point()->Result<String,String>{
- let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
- let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
- let dir=base.join("NEXUS-OPTIMIZER").join("RestorePoints").join(format!("restore-{stamp}"));
- std::fs::create_dir_all(&dir).map_err(|e|format!("Nie można utworzyć katalogu wyniku: {e}"))?;
- let script_path=dir.join("create-restore-point.ps1");let result_path=dir.join("result.json");
- let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
- let script_q=q(&script_path);let result_q=q(&result_path);
- let script=format!(r#"$ErrorActionPreference='Stop'
-$result='{}'
-try {{
- $before=@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue | ForEach-Object {{$_.SequenceNumber}})
- Checkpoint-Computer -Description 'NEXUS Optimizer' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop | Out-Null
- $point=Get-ComputerRestorePoint -ErrorAction Stop | Sort-Object SequenceNumber -Descending | Select-Object -First 1
- if(-not $point -or $before -contains $point.SequenceNumber){{throw 'Windows nie potwierdził utworzenia nowego punktu przywracania.'}}
- [pscustomobject]@{{status='ok';sequence=[string]$point.SequenceNumber;description=[string]$point.Description;created=[string]$point.CreationTime}} | ConvertTo-Json -Compress | Set-Content -Encoding UTF8 $result
-}} catch {{
- [pscustomobject]@{{status='error';message=$_.Exception.Message}} | ConvertTo-Json -Compress | Set-Content -Encoding UTF8 $result
- exit 1
-}}"#,q(&result_path));
- write_powershell_script(&script_path,&script).map_err(|e|format!("Nie można zapisać skryptu: {e}"))?;
- let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#);
- let out=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output().map_err(|e|format!("Nie można uruchomić żądania UAC: {e}"))?;
- if !out.status.success(){return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());}
- let raw=String::from_utf8_lossy(&out.stdout);
- let value:serde_json::Value=serde_json::from_str(raw.trim()).map_err(|e|format!("Nieprawidłowy wynik tworzenia punktu: {e}; {raw}"))?;
- if value["status"].as_str()!=Some("ok"){return Err(value["message"].as_str().unwrap_or("Windows nie potwierdził punktu przywracania.").to_string());}
- let sequence=value["sequence"].as_str().unwrap_or("?");
- let description=value["description"].as_str().unwrap_or("NEXUS Optimizer");
- let created=value["created"].as_str().unwrap_or("czas niedostępny");
- Ok(format!("{description}; numer {sequence}; {created}"))
-}
-
-fn catalog_auto_description(title:&str)->&'static str{match title{
- "Punkt przywracania przed większymi zmianami"|"Utwórz punkt przywracania przed aktualizacją"=>"Tworzy punkt przywracania Windows po potwierdzeniu UAC. Wymaga aktywnej Ochrony systemu; Windows może ograniczać częstotliwość tworzenia punktów. To nie jest pełna kopia obrazu dysku.",
- "Włącz Windows Game Mode"=>"Włącza Game Mode dla bieżącego konta Windows i wyłącza Game DVR. NEXUS zapisuje kopię kluczy rejestru, stosuje zmiany i sprawdza każdą wartość. Nie gwarantuje wzrostu FPS.",
- "Oczyść pliki tymczasowe narzędziem Windows"=>"Usuwa z głównego folderu TEMP użytkownika pliki starsze niż 7 dni (pliki używane są pomijane) i czyści pamięć DNS. Usuniętych plików TEMP nie można odzyskać z kopii NEXUS.",
- "Zaktualizuj definicje Defendera"=>"Uruchamia aktualizację sygnatur Microsoft Defender i sprawdza, czy Windows raportuje wersję definicji. Nie wyłącza ochrony ani nie zmienia ustawień zabezpieczeń.",
- _=>"Uruchamia przypisaną do tej pozycji akcję. Przed zastosowaniem przeczytaj komunikat potwierdzenia, zakres zmiany i informację o kopii zapasowej."
-}}
-fn catalog_manual_steps(title:&str,category:&str)->Vec<&'static str>{match title{
- "Ustaw natywną rozdzielczość monitora"=>vec!["Kliknij prawym przyciskiem pulpit i wybierz Ustawienia ekranu.","W Rozdzielczość ekranu wybierz wartość oznaczoną jako zalecana.","Zatwierdź i sprawdź, czy obraz jest prawidłowy."],
- "Sprawdź aktualne odświeżanie monitora"=>vec!["Otwórz Ustawienia → System → Ekran.","Wejdź w Ekran zaawansowany.","Wybierz monitor i sprawdź częstotliwość; ustaw najwyższą stabilną wartość obsługiwaną przez ekran."],
- "Wyłącz autostart niepotrzebnych aplikacji"|"Usuń zbędne aplikacje z autostartu"=>vec!["Naciśnij Ctrl + Shift + Esc, aby otworzyć Menedżer zadań.","Otwórz Aplikacje autostartu.","Wyłączaj tylko rozpoznane programy, których nie potrzebujesz po starcie."],
- "Ustaw właściwy mikrofon wejściowy"|"Ustaw poziom mikrofonu"=>vec!["Otwórz Ustawienia → System → Dźwięk.","W sekcji Wejście wybierz właściwy mikrofon.","Sprawdź poziom wejścia i wykonaj test mikrofonu."],
- "Zaktualizuj sterownik audio"=>vec!["Otwórz Menedżer urządzeń.","Rozwiń Kontrolery dźwięku, wideo i gier.","Sterownik pobierz przez Windows Update albo oficjalną stronę producenta."],
- "Włącz Windows Game Mode"=>vec!["Otwórz Ustawienia → Granie → Tryb gry.","Sprawdź, czy Tryb gry jest włączony.","Uruchom grę i porównaj płynność w tych samych warunkach."],
- "Sprawdź integralność plików systemowych"=>vec!["Otwórz Terminal lub Wiersz polecenia jako administrator.","Uruchom sfc /verifyonly, aby wykonać kontrolę bez naprawiania plików.","Przeczytaj podsumowanie; naprawę uruchamiaj osobno po wykonaniu kopii ważnych danych."],
- "Punkt przywracania przed większymi zmianami"=>vec!["Wyszukaj w menu Start: Utwórz punkt przywracania.","Wybierz dysk systemowy i sprawdź, czy Ochrona systemu jest włączona.","Kliknij Utwórz, wpisz opis punktu i poczekaj na potwierdzenie."],
- _=>match category{
- "Windows i system"=>vec!["Otwórz Ustawienia Windows (Win + I) i przejdź do sekcji związanej z tą pozycją.","Odszukaj opcję po nazwie i sprawdź jej obecny stan.","Zmień ją tylko wtedy, gdy rozumiesz skutek; zatwierdź i sprawdź działanie systemu."],
- "Gaming i opóźnienia"=>vec!["Otwórz ustawienia konkretnej gry lub Ustawienia Windows → Granie.","Znajdź opcję odpowiadającą nazwie tej pozycji.","Zmieniaj jedną rzecz naraz i porównaj FPS oraz frametime w tej samej scenie."],
- "Grafika i GPU"=>vec!["Otwórz Panel sterowania NVIDIA lub oprogramowanie producenta GPU.","Wybierz ustawienia globalne albo profil konkretnej gry.","Zmieniaj tylko opcje obsługiwane przez kartę i monitor, a następnie przetestuj grę."],
- "CPU i procesor"|"Zasilanie i temperatury"=>vec!["Sprawdź temperatury i taktowanie podczas obciążenia.","Użyj ustawień Windows lub oficjalnego programu producenta sprzętu.","Nie zmieniaj napięć, limitów mocy ani BIOS/OC bez znajomości skutków."],
- "RAM i pamięć"=>vec!["Otwórz Menedżer zadań → Wydajność → Pamięć.","Sprawdź użycie pamięci i procesy zużywające najwięcej RAM.","Nie wyłączaj pliku stronicowania ani nie używaj programów typu RAM cleaner."],
- "Dyski i pliki"=>vec!["Otwórz Ustawienia → System → Pamięć lub Ten komputer.","Sprawdź wolne miejsce i stan dysku przed usuwaniem plików.","Usuwaj tylko pliki, które rozpoznajesz; nie kasuj ręcznie folderów Windows."],
- "Sieć i ping"=>vec!["Otwórz Ustawienia → Sieć i Internet.","Sprawdź stan połączenia, typ połączenia i jakość sygnału.","Jeśli możesz, porównaj Wi-Fi z Ethernetem; nie zmieniaj losowo DNS ani ustawień routera."],
- "Sterowniki"=>vec!["Otwórz Menedżer urządzeń i znajdź odpowiednie urządzenie.","Właściwości → Sterownik: sprawdź producenta, wersję i datę.","Aktualizację pobierz przez Windows Update albo oficjalną stronę producenta urządzenia."],
- "Bezpieczeństwo"|"Prywatność"=>vec!["Otwórz Zabezpieczenia Windows lub Ustawienia → Prywatność i zabezpieczenia.","Znajdź wskazaną opcję i sprawdź, które aplikacje z niej korzystają.","Nie wyłączaj Defendera, zapory ani SmartScreen dla wydajności."],
- "Monitor i obraz"=>vec!["Otwórz Ustawienia → System → Ekran.","Wybierz właściwy monitor i przejdź do ustawień zaawansowanych lub kolorów.","Wybieraj tylko tryby obsługiwane przez monitor i kabel; po zmianie sprawdź obraz."],
- "Audio"=>vec!["Otwórz Ustawienia → System → Dźwięk.","Wybierz urządzenie wejściowe lub wyjściowe, którego dotyczy pozycja.","Wykonaj test dźwięku/mikrofonu i przywróć poprzednią opcję, jeśli pojawią się problemy."],
- "Aplikacje i autostart"=>vec!["Otwórz Menedżer zadań lub Ustawienia → Aplikacje.","Znajdź wskazaną aplikację i sprawdź jej wydawcę oraz przeznaczenie.","Wyłączaj lub usuwaj tylko rozpoznane programy, których nie potrzebujesz."],
- _=>vec!["Otwórz narzędzie Windows lub panel producenta związany z tą pozycją.","Odszukaj ustawienie po nazwie i sprawdź jego obecny stan.","Wprowadź tylko świadomą zmianę, zapisz poprzednią wartość i sprawdź efekt."]
-}}}
-
-fn catalog_action(title:&str)->Option<&'static str>{match title{
- "Punkt przywracania przed większymi zmianami"=>Some("Utwórz punkt przywracania"),
- "Utwórz punkt przywracania przed aktualizacją"=>Some("Utwórz punkt przywracania"),
- "Włącz Windows Game Mode"=>Some("Włącz Gaming Mode"),
- "Oczyść pliki tymczasowe narzędziem Windows"=>Some("Zwolnij miejsce na dysku"),
- "Zaktualizuj definicje Defendera"=>Some("Zaktualizuj definicje Defendera"),
- "Sprawdź integralność plików systemowych"=>Some("DIAG: Sprawdź integralność plików systemowych"),
- "Sprawdź stan zdrowia dysków (Windows)"=>Some("DIAG: Sprawdź stan zdrowia dysków (Windows)"),
- "Sprawdź TRIM dla SSD"=>Some("DIAG: Sprawdź TRIM dla SSD"),
- "Zweryfikuj system plików"=>Some("DIAG: Zweryfikuj system plików"),
- "Sprawdź opóźnienia do routera"=>Some("DIAG: Sprawdź opóźnienia do routera"),
- "Sprawdź utratę pakietów"=>Some("DIAG: Sprawdź utratę pakietów"),
- "Zweryfikuj DNS"=>Some("DIAG: Zweryfikuj DNS"),
- "Sprawdź ochronę w czasie rzeczywistym Defendera"=>Some("DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"),
- "Sprawdź stan zapory Windows"=>Some("DIAG: Sprawdź stan zapory Windows"),
- "Sprawdź błędy urządzeń w Menedżerze urządzeń"=>Some("DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"),
- "Sprawdź magazyn składników Windows (DISM)"=>Some("DIAG: Sprawdź magazyn składników Windows (DISM)"),
- "Przejrzyj błędy dziennika System (24 h)"=>Some("DIAG: Przejrzyj błędy dziennika System (24 h)"),
- "Przejrzyj błędy dziennika Aplikacja (24 h)"=>Some("DIAG: Przejrzyj błędy dziennika Aplikacja (24 h)"),
- "Sprawdź zdarzenia awarii systemu (BugCheck)"=>Some("DIAG: Sprawdź zdarzenia awarii systemu (BugCheck)"),
- "Sprawdź usługi Windows Update i BITS"=>Some("DIAG: Sprawdź usługi Windows Update i BITS"),
- "Sprawdź oczekujący restart Windows"=>Some("DIAG: Sprawdź oczekujący restart Windows"),
- "Zrób inwentaryzację autostartu"=>Some("DIAG: Zrób inwentaryzację autostartu"),
- "Sprawdź procesy z największym użyciem CPU"=>Some("DIAG: Sprawdź procesy z największym użyciem CPU"),
- "Sprawdź procesy z największym użyciem RAM"=>Some("DIAG: Sprawdź procesy z największym użyciem RAM"),
- "Sprawdź konfigurację IP i DNS kart sieciowych"=>Some("DIAG: Sprawdź konfigurację IP i DNS kart sieciowych"),
- "Sprawdź tablicę routingu sieci"=>Some("DIAG: Sprawdź tablicę routingu sieci"),
- "Sprawdź konfigurację proxy Windows"=>Some("DIAG: Sprawdź konfigurację proxy Windows"),
- "Sprawdź dostępne punkty przywracania"=>Some("DIAG: Sprawdź dostępne punkty przywracania"),
- "Sprawdź konfigurację pliku stronicowania"=>Some("DIAG: Sprawdź konfigurację pliku stronicowania"),
- "Sprawdź status szyfrowania BitLocker"=>Some("DIAG: Sprawdź status szyfrowania BitLocker"),
- "Sprawdź rozdzielczość i odświeżanie ekranów"=>Some("DIAG: Sprawdź rozdzielczość i odświeżanie ekranów"),
- "Sprawdź urządzenia audio"=>Some("DIAG: Sprawdź urządzenia audio"),
- "Sprawdź sterowniki bez podpisu cyfrowego"=>Some("DIAG: Sprawdź sterowniki bez podpisu cyfrowego"),
- "Sprawdź automatyczne usługi zatrzymane"=>Some("DIAG: Sprawdź automatyczne usługi zatrzymane"),
- "Sprawdź wolne miejsce na woluminach"=>Some("DIAG: Sprawdź wolne miejsce na woluminach"),
- "Sprawdź aktualizacje Windows"=>Some("DIAG: Sprawdź aktualizacje Windows"),
- "Przejrzyj aplikacje z uprawnieniami startowymi"=>Some("DIAG: Przejrzyj aplikacje z uprawnieniami startowymi"),
- "Przejrzyj dziennik błędów systemu"=>Some("DIAG: Przejrzyj dziennik błędów systemu"),
- "Sprawdź stan usług Windows"=>Some("DIAG: Sprawdź stan usług Windows"),
- "Zweryfikuj ustawienia powiadomień"=>Some("DIAG: Zweryfikuj ustawienia powiadomień"),
- "Przejrzyj funkcje opcjonalne Windows"=>Some("DIAG: Przejrzyj funkcje opcjonalne Windows"),
- "Sprawdź ustawienia Game DVR"=>Some("DIAG: Sprawdź ustawienia Game DVR"),
- "Sprawdź nakładki aplikacji"=>Some("DIAG: Sprawdź nakładki aplikacji"),
- "Sprawdź preferowany procesor graficzny aplikacji"=>Some("DIAG: Sprawdź preferowany procesor graficzny aplikacji"),
- "Zweryfikuj wykorzystanie GPU"=>Some("DIAG: Zweryfikuj wykorzystanie GPU"),
- "Zweryfikuj taktowanie pod obciążeniem"=>Some("DIAG: Zweryfikuj taktowanie pod obciążeniem"),
- "Przejrzyj procesy obciążające CPU"=>Some("DIAG: Przejrzyj procesy obciążające CPU"),
- "Zweryfikuj plan zasilania"=>Some("DIAG: Zweryfikuj plan zasilania"),
- "Sprawdź obciążenie poszczególnych rdzeni"=>Some("DIAG: Sprawdź obciążenie poszczególnych rdzeni"),
- "Przejrzyj aplikacje obciążające CPU w tle"=>Some("DIAG: Przejrzyj aplikacje obciążające CPU w tle"),
- "Sprawdź wykorzystanie RAM"=>Some("DIAG: Sprawdź wykorzystanie RAM"),
- "Zidentyfikuj procesy zużywające pamięć"=>Some("DIAG: Zidentyfikuj procesy zużywające pamięć"),
- "Sprawdź plik stronicowania"=>Some("DIAG: Sprawdź plik stronicowania"),
- "Sprawdź błędy pamięci w Podglądzie zdarzeń"=>Some("DIAG: Sprawdź błędy pamięci w Podglądzie zdarzeń"),
- "Sprawdź zapas wolnej pamięci"=>Some("DIAG: Sprawdź zapas wolnej pamięci"),
- "Sprawdź wolne miejsce na SSD"=>Some("DIAG: Sprawdź wolne miejsce na SSD"),
- "Przejrzyj folder Pobrane"=>Some("DIAG: Przejrzyj folder Pobrane"),
- "Znajdź duże pliki użytkownika"=>Some("DIAG: Znajdź duże pliki użytkownika"),
- "Sprawdź jakość połączenia przewodowego"=>Some("DIAG: Sprawdź jakość połączenia przewodowego"),
- "Zweryfikuj siłę sygnału Wi-Fi"=>Some("DIAG: Zweryfikuj siłę sygnału Wi-Fi"),
- "Sprawdź zajętość kanałów Wi-Fi"=>Some("DIAG: Sprawdź zajętość kanałów Wi-Fi"),
- "Sprawdź obciążenie sieci przez aplikacje"=>Some("DIAG: Sprawdź obciążenie sieci przez aplikacje"),
- "Zweryfikuj datę sterownika chipsetu"=>Some("DIAG: Zweryfikuj datę sterownika chipsetu"),
- "Sprawdź sterownik audio"=>Some("DIAG: Sprawdź sterownik audio"),
- "Sprawdź sterownik LAN i Wi-Fi"=>Some("DIAG: Sprawdź sterownik LAN i Wi-Fi"),
- "Zweryfikuj sterownik kontrolera pamięci"=>Some("DIAG: Zweryfikuj sterownik kontrolera pamięci"),
- "Sprawdź podpis cyfrowy sterownika"=>Some("DIAG: Sprawdź podpis cyfrowy sterownika"),
- "Sprawdź stan SmartScreen"=>Some("DIAG: Sprawdź stan SmartScreen"),
- "Przejrzyj aplikacje uruchamiane przy starcie"=>Some("DIAG: Przejrzyj aplikacje uruchamiane przy starcie"),
- "Sprawdź szyfrowanie urządzenia"=>Some("DIAG: Sprawdź szyfrowanie urządzenia"),
- "Zweryfikuj kopie zapasowe"=>Some("DIAG: Zweryfikuj kopie zapasowe"),
- "Sprawdź historię ochrony Windows"=>Some("DIAG: Sprawdź historię ochrony Windows"),
- "Przejrzyj uprawnienia lokalizacji aplikacji"=>Some("DIAG: Przejrzyj uprawnienia lokalizacji aplikacji"),
- "Przejrzyj uprawnienia mikrofonu"=>Some("DIAG: Przejrzyj uprawnienia mikrofonu"),
- "Przejrzyj uprawnienia kamery"=>Some("DIAG: Przejrzyj uprawnienia kamery"),
- "Sprawdź uprawnienia aplikacji działających w tle"=>Some("DIAG: Sprawdź uprawnienia aplikacji działających w tle"),
- "Przejrzyj dane diagnostyczne Windows"=>Some("DIAG: Przejrzyj dane diagnostyczne Windows"),
- "Sprawdź synchronizację ustawień"=>Some("DIAG: Sprawdź synchronizację ustawień"),
- "Sprawdź aktualne odświeżanie monitora"=>Some("DIAG: Sprawdź aktualne odświeżanie monitora"),
- "Sprawdź dostępne urządzenia audio"=>Some("DIAG: Sprawdź dostępne urządzenia audio"),
- "Sprawdź opóźnienie audio Bluetooth"=>Some("DIAG: Sprawdź opóźnienie audio Bluetooth"),
- "Zweryfikuj domyślne urządzenie komunikacyjne"=>Some("DIAG: Zweryfikuj domyślne urządzenie komunikacyjne"),
- "Przejrzyj zainstalowane programy"=>Some("DIAG: Przejrzyj zainstalowane programy"),
- "Sprawdź konflikty aplikacji startowych"=>Some("DIAG: Sprawdź konflikty aplikacji startowych"),
- "Sprawdź logi awarii aplikacji"=>Some("DIAG: Sprawdź logi awarii aplikacji"),
- _=>None
-}}
-
-fn run_catalog_diagnostic(name:&str)->Result<String,String>{
- let script=match name{
-  "DIAG: Sprawdź integralność plików systemowych"=>"sfc.exe /verifyonly; 'Kod SFC: '+$LASTEXITCODE",
-  "DIAG: Sprawdź stan zdrowia dysków (Windows)"=>"try { $d=Get-PhysicalDisk -ErrorAction Stop; if(-not $d){'Windows nie udostępnia statusu nośników'} else {$d | Select-Object FriendlyName,MediaType,HealthStatus,OperationalStatus,Size | Format-Table -AutoSize | Out-String} } catch { 'Status zdrowia nośników niedostępny: '+$_.Exception.Message }",
-  "DIAG: Sprawdź TRIM dla SSD"=>"fsutil.exe behavior query DisableDeleteNotify; 'Kod fsutil: '+$LASTEXITCODE",
-  "DIAG: Zweryfikuj system plików"=>"$drive=$env:SystemDrive; chkdsk.exe $drive /scan; 'Kod CHKDSK: '+$LASTEXITCODE",
-  "DIAG: Sprawdź opóźnienia do routera"=>"$g=(Get-CimInstance Win32_NetworkAdapterConfiguration -Filter 'IPEnabled=True' | Where-Object {$_.DefaultIPGateway} | Select-Object -First 1 -ExpandProperty DefaultIPGateway | Select-Object -First 1); if(-not $g){'Nie wykryto bramy domyślnej'} else {$r=Test-Connection -ComputerName $g -Count 4 -ErrorAction SilentlyContinue; 'Brama: '+$g+'; odpowiedzi: '+@($r).Count+'/4'; if($r){'Średni ping: '+[math]::Round((($r|Measure-Object ResponseTime -Average).Average),1)+' ms'}}",
-  "DIAG: Sprawdź utratę pakietów"=>"$r=Test-Connection -ComputerName '1.1.1.1' -Count 5 -ErrorAction SilentlyContinue; 'Cel testu: 1.1.1.1; odpowiedzi: '+@($r).Count+'/5; utrata: '+(100-(20*@($r).Count))+'%; średni ping: '+$(if($r){[math]::Round((($r|Measure-Object ResponseTime -Average).Average),1)}else{'brak'})+' ms",
-  "DIAG: Zweryfikuj DNS"=>"try {$r=Resolve-DnsName -Name 'www.microsoft.com' -Type A -ErrorAction Stop; 'DNS działa; rekordy A: '+(($r|Where-Object Type -eq 'A'|Select-Object -ExpandProperty IPAddress)-join ', ')} catch {'Błąd DNS: '+$_.Exception.Message; exit 2}",
-  "DIAG: Sprawdź ochronę w czasie rzeczywistym Defendera"=>"try {$s=Get-MpComputerStatus -ErrorAction Stop; 'Antywirus: '+$s.AntivirusEnabled+'; ochrona w czasie rzeczywistym: '+$s.RealTimeProtectionEnabled+'; sygnatury: '+$s.AntivirusSignatureVersion} catch {'Status Defendera niedostępny: '+$_.Exception.Message; exit 2}",
-  "DIAG: Sprawdź stan zapory Windows"=>"try {Get-NetFirewallProfile -ErrorAction Stop | Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction | Format-Table -AutoSize | Out-String} catch {'Nie można odczytać profili zapory: '+$_.Exception.Message; exit 2}",
-  "DIAG: Sprawdź błędy urządzeń w Menedżerze urządzeń"=>"$d=Get-CimInstance Win32_PnPEntity -ErrorAction Stop | Where-Object {$_.ConfigManagerErrorCode -ne 0}; if($d){$d | Select-Object Name,ConfigManagerErrorCode,PNPDeviceID | Format-Table -AutoSize | Out-String} else {'Nie wykryto urządzeń zgłaszających błędy'}",
-  "DIAG: Sprawdź magazyn składników Windows (DISM)"=>r#"dism.exe /Online /Cleanup-Image /ScanHealth; 'Kod DISM: '+$LASTEXITCODE"#,
-  "DIAG: Przejrzyj błędy dziennika System (24 h)"=>r#"$since=(Get-Date).AddHours(-24); $e=Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=$since} -MaxEvents 30 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message|Format-List|Out-String}else{'Brak błędów krytycznych lub Error w dzienniku System z ostatnich 24 h'}"#,
-  "DIAG: Przejrzyj błędy dziennika Aplikacja (24 h)"=>r#"$since=(Get-Date).AddHours(-24); $e=Get-WinEvent -FilterHashtable @{LogName='Application';Level=1,2;StartTime=$since} -MaxEvents 30 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,LevelDisplayName,Message|Format-List|Out-String}else{'Brak błędów krytycznych lub Error w dzienniku Application z ostatnich 24 h'}"#,
-  "DIAG: Sprawdź zdarzenia awarii systemu (BugCheck)"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='System';Id=1001} -MaxEvents 15 -ErrorAction SilentlyContinue; if($e){$e|Select-Object TimeCreated,Id,ProviderName,Message|Format-List|Out-String}else{'Nie znaleziono zdarzeń BugCheck 1001'}"#,
-  "DIAG: Sprawdź usługi Windows Update i BITS"=>r#"$names='wuauserv','BITS','UsoSvc'; foreach($n in $names){$s=Get-Service -Name $n -ErrorAction SilentlyContinue; if($s){'{0}: {1}; start={2}' -f $s.Name,$s.Status,(Get-CimInstance Win32_Service -Filter ('Name='''+$n+'''') -ErrorAction SilentlyContinue).StartMode}else{'{0}: niedostępna' -f $n}}"#,
-  "DIAG: Sprawdź oczekujący restart Windows"=>r#"$paths=@('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending','HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired'); $found=@($paths|Where-Object {Test-Path $_}); $rename=(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager' -Name PendingFileRenameOperations -ErrorAction SilentlyContinue).PendingFileRenameOperations; 'Oczekujący restart: '+[bool]($found.Count -gt 0 -or $rename); if($found){$found}; if($rename){'Oczekujące zmiany nazw plików: TAK'}"#,
-  "DIAG: Zrób inwentaryzację autostartu"=>r#"$s=Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue; if($s){$s|Select-Object Name,Command,Location,User|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wpisów autostartu lub brak dostępu'}"#,
-  "DIAG: Sprawdź procesy z największym użyciem CPU"=>r#"$p=Get-Process -ErrorAction SilentlyContinue|Sort-Object CPU -Descending|Select-Object -First 15 ProcessName,Id,@{n='CPU_s';e={[math]::Round($_.CPU,1)}},@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}}; $p|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź procesy z największym użyciem RAM"=>r#"$p=Get-Process -ErrorAction SilentlyContinue|Sort-Object WorkingSet64 -Descending|Select-Object -First 15 ProcessName,Id,@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}},@{n='CPU_s';e={[math]::Round($_.CPU,1)}}; $p|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź konfigurację IP i DNS kart sieciowych"=>r#"$c=Get-NetIPConfiguration -ErrorAction SilentlyContinue; if($c){$c|Select-Object InterfaceAlias,IPv4Address,IPv4DefaultGateway,DNSServer|Format-List|Out-String}else{'Brak danych konfiguracji IP'}"#,
-  "DIAG: Sprawdź tablicę routingu sieci"=>r#"Get-NetRoute -AddressFamily IPv4 -ErrorAction SilentlyContinue|Sort-Object RouteMetric|Select-Object -First 30 DestinationPrefix,NextHop,InterfaceAlias,RouteMetric|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź konfigurację proxy Windows"=>r#"$u=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings' -ErrorAction SilentlyContinue; 'ProxyEnabled: '+$u.ProxyEnable; 'ProxyServer: '+$u.ProxyServer; 'AutoConfigURL: '+$u.AutoConfigURL; 'WinHTTP:'; netsh winhttp show proxy"#,
-  "DIAG: Sprawdź dostępne punkty przywracania"=>r#"try{$r=Get-ComputerRestorePoint -ErrorAction Stop;if($r){$r|Sort-Object SequenceNumber -Descending|Select-Object -First 15 SequenceNumber,Description,CreationTime,RestorePointType|Format-Table -AutoSize|Out-String}else{'Brak dostępnych punktów przywracania'}}catch{'Nie można odczytać punktów przywracania: '+$_.Exception.Message}"#,
-  "DIAG: Sprawdź konfigurację pliku stronicowania"=>r#"$c=Get-CimInstance Win32_ComputerSystem; 'Automatyczne zarządzanie: '+$c.AutomaticManagedPagefile; $p=Get-CimInstance Win32_PageFileSetting -ErrorAction SilentlyContinue; if($p){$p|Select-Object Name,InitialSize,MaximumSize|Format-Table -AutoSize|Out-String}else{'Brak jawnej konfiguracji — Windows może zarządzać plikiem automatycznie'}"#,
-  "DIAG: Sprawdź status szyfrowania BitLocker"=>r#"try{Get-BitLockerVolume -ErrorAction Stop|Select-Object MountPoint,VolumeType,VolumeStatus,ProtectionStatus,EncryptionPercentage|Format-Table -AutoSize|Out-String}catch{'Informacje BitLocker niedostępne: '+$_.Exception.Message}"#,
-  "DIAG: Sprawdź rozdzielczość i odświeżanie ekranów"=>r#"$v=Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue; if($v){$v|Select-Object Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,DriverVersion|Format-Table -AutoSize|Out-String}else{'Brak danych o ekranach'}"#,
-  "DIAG: Sprawdź urządzenia audio"=>r#"$a=Get-CimInstance Win32_SoundDevice -ErrorAction SilentlyContinue; if($a){$a|Select-Object Name,Manufacturer,Status,PNPDeviceID|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wykrytych urządzeń audio'}"#,
-  "DIAG: Sprawdź sterowniki bez podpisu cyfrowego"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue|Where-Object {$_.IsSigned -eq $false}; if($d){$d|Select-Object DeviceName,DriverProviderName,DriverVersion,InfName|Format-Table -Wrap -AutoSize|Out-String}else{'Nie wykryto sterowników PnP bez podpisu cyfrowego'}"#,
-  "DIAG: Sprawdź automatyczne usługi zatrzymane"=>r#"$s=Get-CimInstance Win32_Service -Filter "StartMode='Auto' AND State='Stopped'" -ErrorAction SilentlyContinue; if($s){$s|Select-Object Name,DisplayName,StartMode,State|Format-Table -AutoSize|Out-String}else{'Brak zatrzymanych usług ustawionych na automatyczny start'}"#,
-  "DIAG: Sprawdź wolne miejsce na woluminach"=>r#"$v=Get-Volume -ErrorAction SilentlyContinue|Where-Object {$_.DriveLetter}; if($v){$v|Select-Object DriveLetter,FileSystemLabel,FileSystem,HealthStatus,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='SizeGB';e={[math]::Round($_.Size/1GB,1)}}|Format-Table -AutoSize|Out-String}else{'Nie można odczytać woluminów'}"#,
-  "DIAG: Sprawdź aktualizacje Windows"=>r#"$s=New-Object -ComObject Microsoft.Update.Session; $q=$s.CreateUpdateSearcher(); $r=$q.Search("IsInstalled=0 and IsHidden=0 and Type='Software'"); 'Dostępne aktualizacje: '+$r.Updates.Count; for($i=0;$i -lt [Math]::Min($r.Updates.Count,20);$i++){$r.Updates.Item($i).Title}"#,
-  "DIAG: Przejrzyj aplikacje z uprawnieniami startowymi"=>r#"$s=Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue; if($s){$s|Select Name,User,Location,Command|Format-List|Out-String}else{'Brak wpisów autostartu'}"#,
-  "DIAG: Przejrzyj dziennik błędów systemu"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='System';Level=1,2;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 40 -ErrorAction SilentlyContinue; if($e){$e|Select TimeCreated,Id,ProviderName,Message|Format-List|Out-String}else{'Brak błędów z ostatnich 7 dni'}"#,
-  "DIAG: Sprawdź stan usług Windows"=>r#"$s=Get-CimInstance Win32_Service|Where {$_.State -ne 'Running' -and $_.StartMode -eq 'Auto'}; if($s){$s|Select Name,DisplayName,State,StartMode|Format-Table -AutoSize|Out-String}else{'Brak zatrzymanych usług automatycznych'}"#,
-  "DIAG: Zweryfikuj ustawienia powiadomień"=>r#"$v=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications' -ErrorAction SilentlyContinue; 'ToastEnabled: '+$v.ToastEnabled"#,
-  "DIAG: Przejrzyj funkcje opcjonalne Windows"=>r#"try{Get-WindowsOptionalFeature -Online|Where State -eq 'Enabled'|Select FeatureName,State|Format-Table -AutoSize|Out-String}catch{'Nie można odczytać funkcji: '+$_.Exception.Message}"#,
-  "DIAG: Sprawdź ustawienia Game DVR"=>r#"$g=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' -ErrorAction SilentlyContinue; $s=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; 'GameDVR_Enabled: '+$g.GameDVR_Enabled; 'GameDVR_FSEBehaviorMode: '+$s.GameDVR_FSEBehaviorMode"#,
-  "DIAG: Sprawdź nakładki aplikacji"=>r#"$p=Get-Process|Where {$_.ProcessName -match 'GameBar|Xbox|Discord|Steam|NVIDIA|Overwolf|Medal|RTSS|Afterburner'}; if($p){$p|Select ProcessName,Id,CPU|Format-Table -AutoSize|Out-String}else{'Nie wykryto typowych procesów nakładek'}"#,
-  "DIAG: Sprawdź preferowany procesor graficzny aplikacji"=>r#"$p='HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'; $v=Get-ItemProperty $p -ErrorAction SilentlyContinue; if($v){$v.PSObject.Properties|Where Name -notmatch '^PS'|ForEach {'{0} = {1}' -f $_.Name,$_.Value}}else{'Brak jawnych preferencji GPU'}"#,
-  "DIAG: Zweryfikuj wykorzystanie GPU"=>r#"try{$c=Get-Counter '\\GPU Engine(*)\\Utilization Percentage' -SampleInterval 1 -MaxSamples 2; $c.CounterSamples|Where {$_.CookedValue -gt 0}|Sort CookedValue -Descending|Select -First 12 InstanceName,@{n='UsagePercent';e={[math]::Round($_.CookedValue,1)}}|Format-Table -AutoSize|Out-String}catch{'Licznik GPU niedostępny: '+$_.Exception.Message}"#,
-  "DIAG: Zweryfikuj taktowanie pod obciążeniem"=>r#"$c=Get-CimInstance Win32_Processor; $c|Select Name,CurrentClockSpeed,MaxClockSpeed,LoadPercentage|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Przejrzyj procesy obciążające CPU"=>r#"$p=Get-Process|Sort CPU -Descending|Select -First 20 ProcessName,Id,@{n='CPU_s';e={[math]::Round($_.CPU,1)}}; $p|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Zweryfikuj plan zasilania"=>r#"powercfg.exe /getactivescheme"#,
-  "DIAG: Sprawdź obciążenie poszczególnych rdzeni"=>r#"try{(Get-Counter 'Processor(*)% Processor Time' -SampleInterval 1 -MaxSamples 2).CounterSamples|Where InstanceName -ne '_Total'|Select InstanceName,@{n='LoadPercent';e={[math]::Round($_.CookedValue,1)}}|Format-Table -AutoSize|Out-String}catch{'Licznik CPU niedostępny: '+$_.Exception.Message}"#,
-  "DIAG: Przejrzyj aplikacje obciążające CPU w tle"=>r#"$p=Get-Process|Sort CPU -Descending|Select -First 25 ProcessName,Id,@{n='CPU_s';e={[math]::Round($_.CPU,1)}},@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}}; $p|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź wykorzystanie RAM"=>r#"$o=Get-CimInstance Win32_OperatingSystem; $t=$o.TotalVisibleMemorySize/1MB; $f=$o.FreePhysicalMemory/1MB; 'RAM: '+[math]::Round($t,2)+' GB; wolne: '+[math]::Round($f,2)+' GB; użycie: '+[math]::Round((($t-$f)/$t)*100,1)+'%'"#,
-  "DIAG: Zidentyfikuj procesy zużywające pamięć"=>r#"$p=Get-Process|Sort WorkingSet64 -Descending|Select -First 20 ProcessName,Id,@{n='RAM_MB';e={[math]::Round($_.WorkingSet64/1MB,1)}}; $p|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź plik stronicowania"=>r#"$c=Get-CimInstance Win32_ComputerSystem; 'Automatyczne zarządzanie: '+$c.AutomaticManagedPagefile; Get-CimInstance Win32_PageFileUsage|Select Name,AllocatedBaseSize,CurrentUsage,PeakUsage|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Sprawdź błędy pamięci w Podglądzie zdarzeń"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='System';ProviderName='Microsoft-Windows-MemoryDiagnostics-Results'} -MaxEvents 10 -ErrorAction SilentlyContinue; if($e){$e|Select TimeCreated,Id,Message|Format-List|Out-String}else{'Brak wyników diagnostyki pamięci'}"#,
-  "DIAG: Sprawdź zapas wolnej pamięci"=>r#"$o=Get-CimInstance Win32_OperatingSystem; $t=$o.TotalVisibleMemorySize; $f=$o.FreePhysicalMemory; 'Wolna pamięć: '+[math]::Round($f/1MB,2)+' GB ('+[math]::Round(($f/$t)*100,1)+'%); '+$(if(($f/$t) -lt .15){'Niski zapas wolnej pamięci'}else{'Zapas wolnej pamięci powyżej 15%'})"#,
-  "DIAG: Sprawdź wolne miejsce na SSD"=>r#"$v=Get-Volume|Where DriveLetter; $v|Select DriveLetter,FileSystemLabel,@{n='FreeGB';e={[math]::Round($_.SizeRemaining/1GB,1)}},@{n='FreePercent';e={if($_.Size){[math]::Round(100*$_.SizeRemaining/$_.Size,1)}else{0}}}|Format-Table -AutoSize|Out-String"#,
-  "DIAG: Przejrzyj folder Pobrane"=>r#"$p=Join-Path $env:USERPROFILE 'Downloads'; if(Test-Path $p){$f=Get-ChildItem $p -File|Sort Length -Descending|Select -First 20 Name,@{n='SizeMB';e={[math]::Round($_.Length/1MB,1)}},LastWriteTime; if($f){$f|Format-Table -AutoSize|Out-String}else{'Brak plików'}}else{'Folder Pobrane nie istnieje'}"#,
-  "DIAG: Znajdź duże pliki użytkownika"=>r#"$roots=@('Desktop','Documents','Downloads')|ForEach {Join-Path $env:USERPROFILE $_}|Where {Test-Path $_}; $f=foreach($r in $roots){Get-ChildItem $r -File -Recurse -ErrorAction SilentlyContinue}; $f|Sort Length -Descending|Select -First 25 FullName,@{n='SizeMB';e={[math]::Round($_.Length/1MB,1)}}|Format-Table -Wrap -AutoSize|Out-String"#,
-  "DIAG: Sprawdź jakość połączenia przewodowego"=>r#"$a=Get-NetAdapter -Physical|Where {$_.Name -match 'Ethernet' -or $_.InterfaceDescription -match 'Ethernet|Gigabit|PCIe'}; if($a){$a|Select Name,InterfaceDescription,Status,LinkSpeed|Format-Table -AutoSize|Out-String}else{'Nie wykryto fizycznego interfejsu Ethernet'}"#,
-  "DIAG: Zweryfikuj siłę sygnału Wi-Fi"=>r#"netsh.exe wlan show interfaces"#,
-  "DIAG: Sprawdź zajętość kanałów Wi-Fi"=>r#"netsh.exe wlan show networks mode=bssid"#,
-  "DIAG: Sprawdź obciążenie sieci przez aplikacje"=>r#"$c=Get-NetTCPConnection -State Established -ErrorAction SilentlyContinue|Group OwningProcess|Sort Count -Descending|Select -First 15; foreach($g in $c){$p=Get-Process -Id ([int]$g.Name) -ErrorAction SilentlyContinue; '{0} PID {1}: {2} połączeń' -f $p.ProcessName,$g.Name,$g.Count}"#,
-  "DIAG: Zweryfikuj datę sterownika chipsetu"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver|Where DeviceName -match 'chipset|SMBus|PCI Express|AMD GPIO|Management Engine'; if($d){$d|Select DeviceName,DriverProviderName,DriverVersion,DriverDate,InfName|Format-Table -Wrap -AutoSize|Out-String}else{'Nie rozpoznano sterowników chipsetu'}"#,
-  "DIAG: Sprawdź sterownik audio"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver|Where {$_.DeviceClass -eq 'MEDIA' -or $_.DeviceName -match 'Audio|Sound'}; if($d){$d|Select DeviceName,DriverProviderName,DriverVersion,DriverDate|Format-Table -Wrap -AutoSize|Out-String}else{'Brak danych o sterownikach audio'}"#,
-  "DIAG: Sprawdź sterownik LAN i Wi-Fi"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver|Where DeviceClass -eq 'NET'; if($d){$d|Select DeviceName,DriverProviderName,DriverVersion,DriverDate|Format-Table -Wrap -AutoSize|Out-String}else{'Brak danych LAN/Wi-Fi'}"#,
-  "DIAG: Zweryfikuj sterownik kontrolera pamięci"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver|Where DeviceName -match 'storage controller|SATA|NVMe|RAID|NVM Express'; if($d){$d|Select DeviceName,DriverProviderName,DriverVersion,DriverDate|Format-Table -Wrap -AutoSize|Out-String}else{'Nie wykryto kontrolerów pamięci po nazwie'}"#,
-  "DIAG: Sprawdź podpis cyfrowy sterownika"=>r#"$d=Get-CimInstance Win32_PnPSignedDriver|Where IsSigned -eq $false; if($d){$d|Select DeviceName,DriverProviderName,DriverVersion,InfName|Format-Table -Wrap -AutoSize|Out-String}else{'Wszystkie wykryte sterowniki PnP są podpisane'}"#,
-  "DIAG: Sprawdź stan SmartScreen"=>r#"$a=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -Name EnableSmartScreen -ErrorAction SilentlyContinue; 'SmartScreenEnabled: '+$a.SmartScreenEnabled; 'Policy EnableSmartScreen: '+$b.EnableSmartScreen"#,
-  "DIAG: Przejrzyj aplikacje uruchamiane przy starcie"=>r#"$s=Get-CimInstance Win32_StartupCommand; if($s){$s|Select Name,User,Location,Command|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wpisów autostartu'}"#,
-  "DIAG: Sprawdź szyfrowanie urządzenia"=>r#"manage-bde.exe -status"#,
-  "DIAG: Zweryfikuj kopie zapasowe"=>r#"'Status kopii Windows:'; wbadmin.exe get status 2>&1; 'Punkty przywracania:'; try{Get-ComputerRestorePoint|Sort CreationTime -Descending|Select -First 5 Description,CreationTime|Format-Table -AutoSize|Out-String}catch{'Brak dostępu do punktów przywracania'}"#,
-  "DIAG: Sprawdź historię ochrony Windows"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Operational';Id=1116,1117,1118,1119} -MaxEvents 20 -ErrorAction SilentlyContinue; if($e){$e|Select TimeCreated,Id,Message|Format-List|Out-String}else{'Brak ostatnich zdarzeń wykrycia/obsługi zagrożeń'}"#,
-  "DIAG: Przejrzyj uprawnienia lokalizacji aplikacji"=>r#"$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location'; if(Test-Path $p){Get-ChildItem $p|ForEach {$v=Get-ItemProperty $_.PSPath; [pscustomobject]@{App=$_.PSChildName;Value=$v.Value}}|Format-Table -AutoSize|Out-String}else{'Brak jawnych wpisów uprawnień lokalizacji'}"#,
-  "DIAG: Przejrzyj uprawnienia mikrofonu"=>r#"$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone'; if(Test-Path $p){Get-ChildItem $p|ForEach {$v=Get-ItemProperty $_.PSPath; [pscustomobject]@{App=$_.PSChildName;Value=$v.Value}}|Format-Table -AutoSize|Out-String}else{'Brak jawnych wpisów uprawnień mikrofonu'}"#,
-  "DIAG: Przejrzyj uprawnienia kamery"=>r#"$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam'; if(Test-Path $p){Get-ChildItem $p|ForEach {$v=Get-ItemProperty $_.PSPath; [pscustomobject]@{App=$_.PSChildName;Value=$v.Value}}|Format-Table -AutoSize|Out-String}else{'Brak jawnych wpisów uprawnień kamery'}"#,
-  "DIAG: Sprawdź uprawnienia aplikacji działających w tle"=>r#"$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications'; $v=Get-ItemProperty $p -ErrorAction SilentlyContinue; 'GlobalUserDisabled: '+$v.GlobalUserDisabled; if(Test-Path $p){Get-ChildItem $p|Select -Expand PSChildName}else{'Brak jawnej konfiguracji'}"#,
-  "DIAG: Przejrzyj dane diagnostyczne Windows"=>r#"$a=Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection' -ErrorAction SilentlyContinue; 'Policy AllowTelemetry: '+$a.AllowTelemetry; 'CurrentVersion AllowTelemetry: '+$b.AllowTelemetry"#,
-  "DIAG: Sprawdź synchronizację ustawień"=>r#"$p='HKCU:\Software\Microsoft\Windows\CurrentVersion\SettingSync'; if(Test-Path $p){Get-ItemProperty $p|Format-List *|Out-String; Get-ChildItem $p|Select -Expand PSChildName}else{'Brak jawnych ustawień synchronizacji'}"#,
-  "DIAG: Sprawdź aktualne odświeżanie monitora"=>r#"$v=Get-CimInstance Win32_VideoController; if($v){$v|Select Name,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate,DriverVersion|Format-Table -AutoSize|Out-String}else{'Brak danych trybu wyświetlania'}"#,
-  "DIAG: Sprawdź dostępne urządzenia audio"=>r#"$a=Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue; if($a){$a|Select FriendlyName,Class,Status,InstanceId|Format-Table -Wrap -AutoSize|Out-String}else{'Brak danych o endpointach audio'}"#,
-  "DIAG: Sprawdź opóźnienie audio Bluetooth"=>r#"$b=Get-PnpDevice -Class Bluetooth -ErrorAction SilentlyContinue; if($b){$b|Select FriendlyName,Status,InstanceId|Format-Table -Wrap -AutoSize|Out-String; 'Opóźnienia nie są mierzone standardowym interfejsem PnP'}else{'Brak urządzeń Bluetooth'}"#,
-  "DIAG: Zweryfikuj domyślne urządzenie komunikacyjne"=>r#"$a=Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue; if($a){$a|Select FriendlyName,Status,InstanceId|Format-Table -Wrap -AutoSize|Out-String; 'Lista endpointów; wybór domyślnego urządzenia pozostaje po stronie użytkownika'}else{'Brak endpointów audio'}"#,
-  "DIAG: Przejrzyj zainstalowane programy"=>r#"$k=@('HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'); $a=Get-ItemProperty $k -ErrorAction SilentlyContinue|Where DisplayName|Sort DisplayName; $a|Select DisplayName,DisplayVersion,Publisher|Format-Table -Wrap -AutoSize|Out-String; 'Raport tylko do odczytu — niczego nie odinstalowano'"#,
-  "DIAG: Sprawdź konflikty aplikacji startowych"=>r#"$s=Get-CimInstance Win32_StartupCommand -ErrorAction SilentlyContinue; if($s){$s|Group Name|Where Count -gt 1|Select Name,Count|Format-Table -AutoSize|Out-String; $s|Select Name,Location,Command|Format-Table -Wrap -AutoSize|Out-String}else{'Brak wpisów autostartu'}"#,
-  "DIAG: Sprawdź logi awarii aplikacji"=>r#"$e=Get-WinEvent -FilterHashtable @{LogName='Application';Id=1000,1001} -MaxEvents 30 -ErrorAction SilentlyContinue; if($e){$e|Select TimeCreated,Id,ProviderName,Message|Format-List|Out-String}else{'Brak ostatnich zdarzeń awarii aplikacji'}"#,
-  _=>return Err(format!("Nieznany skrypt diagnostyczny: {name}"))
- };
- let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|format!("Nie można uruchomić diagnostyki: {e}"))?;
- let stdout=String::from_utf8_lossy(&out.stdout).trim().to_string();
- let stderr=String::from_utf8_lossy(&out.stderr).trim().to_string();
- if out.status.success(){if stdout.is_empty(){Ok(if stderr.is_empty(){"Brak danych z diagnostyki".into()}else{stderr})}else{Ok(stdout)}}else{Err(if stderr.is_empty(){if stdout.is_empty(){format!("Skrypt zakończył się kodem {:?}",out.status.code())}else{stdout}}else{stderr})}
-}
-
 fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  let mut backups:Vec<(String,std::path::PathBuf)>=Vec::new();
- let mut non_reversible:Vec<String>=Vec::new();
- let mut restore_point_created=false;
  for name in names{
-  if name.starts_with("DIAG: "){
-   match run_catalog_diagnostic(name){
-    Ok(report)=>non_reversible.push(format!("{} — {}",name.trim_start_matches("DIAG: "),report.replace('\n'," | "))),
-    Err(e)=>non_reversible.push(format!("{} — diagnostyka nieudana: {e}",name.trim_start_matches("DIAG: ")))
-   }
-   continue;
-  }
-  if name=="Utwórz punkt przywracania"{
-   if restore_point_created{continue;}
-   match create_system_restore_point(){
-    Ok(report)=>{restore_point_created=true;non_reversible.push(format!("Punkt przywracania: {report}"));continue;}
-    Err(e)=>{
-     let mut rollback_errors=Vec::new();
-     for (kind,path) in backups.iter().rev(){let r=undo_change(kind,path);if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
-     return Err(if rollback_errors.is_empty(){format!("Nie udało się utworzyć punktu przywracania: {e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("Nie udało się utworzyć punktu przywracania: {e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
-    }
-   }
-  }
-  if name=="Zaktualizuj definicje Defendera"{
-   match update_defender_signatures(){
-    Ok(report)=>{non_reversible.push(format!("Defender: {report}"));continue;}
-    Err(e)=>{
-     let mut rollback_errors=Vec::new();
-     for (kind,path) in backups.iter().rev(){let r=undo_change(kind,path);if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
-     return Err(if rollback_errors.is_empty(){format!("{e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("{e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
-    }
-   }
-  }
   let result=match name.as_str(){
    "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("game_mode_on".to_string(),p)),
    "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
@@ -1061,20 +688,10 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
  }
  let maintenance_selected=names.iter().any(|n|n=="Zwolnij miejsce na dysku");
  let maintenance_result=if maintenance_selected{Some(run_safe_maintenance())}else{None};
- if backups.is_empty()&&maintenance_result.is_none()&&non_reversible.is_empty(){return Err("Nie wybrano żadnych obsługiwanych akcji ani diagnostyk.".into());}
+ if backups.is_empty()&&maintenance_result.is_none(){return Err("Nie wybrano żadnej zmiany.".into());}
  let mut summary=format!("Zastosowano i zweryfikowano {} odwracalnych tweaków.",backups.len());
- if !non_reversible.is_empty(){summary.push_str(" Wyniki akcji/diagnostyki: ");summary.push_str(&non_reversible.join("; "));}
  if let Some(result)=maintenance_result{summary.push_str(" ");summary.push_str(&result);summary.push_str(" Uwaga: usuniętych plików TEMP nie można cofnąć.");}
  summary.push_str(" Kopie odwracalnych zmian zapisano w folderze NEXUS.");Ok(summary)
-}
-
-fn update_defender_signatures()->Result<String,String>{
- let script="$ErrorActionPreference='Stop'; Update-MpSignature -ErrorAction Stop; $s=Get-MpComputerStatus -ErrorAction Stop; if(-not $s.AntivirusSignatureVersion){throw 'Brak potwierdzonej wersji sygnatur Defendera'}; 'Wersja sygnatur: '+$s.AntivirusSignatureVersion+'; ostatnia aktualizacja: '+$s.AntivirusSignatureLastUpdated";
- let out=powershell_command().args(["-NoProfile","-NonInteractive","-Command",script]).output().map_err(|e|format!("Nie można uruchomić aktualizacji Defendera: {e}"))?;
- if !out.status.success(){return Err(format!("Windows Defender nie potwierdził aktualizacji: {}",String::from_utf8_lossy(&out.stderr).trim()));}
- let report=String::from_utf8_lossy(&out.stdout).trim().to_string();
- if report.is_empty()||!report.contains("Wersja sygnatur:"){return Err("Aktualizacja zakończyła się bez wiarygodnego potwierdzenia wersji sygnatur.".into());}
- Ok(report)
 }
 
 fn preview_safe_maintenance(english:bool)->String{
@@ -1320,6 +937,23 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   out.push(Change{name:"Włącz Gaming Mode".into(),description:"Windows daje grze pierwszeństwo i nie nagrywa rozgrywki w tle.".into(),kind:ChangeKind::Registry,selected:false});
  }
  out
+}
+
+/// Names of every hint Smart Scan can give, from scans where everything is wrong.
+#[cfg(test)]
+fn all_hints()->std::collections::BTreeSet<String>{all_hints_with_text().into_iter().map(|h|h.0).collect()}
+#[cfg(test)]
+fn all_hints_with_text()->Vec<(String,String)>{
+ let row=|n:&str,d:&str|(n.to_string(),d.to_string());
+ let rows=[
+  row("Defender i Windows Update","Defender: False; realtime: False\nStopped"),row("Urządzenia ze błędami sterowników","x"),row("Urządzenia z błędami sterowników","Karta 43"),
+  row("Wolne miejsce na dyskach","C: 5.0 GB wolne z 930 GB"),row("Dyski fizyczne i stan","X; health=Warning"),row("Temperatury ACPI (jeśli dostępne)","ACPI: 95 C"),row("Temperatury ACPI (jeśli dostępne)","ACPI: 95C"),
+  row("Karty sieciowe","Wi-Fi; x; Disconnected; 0"),row("Autostart","Wpisy autostartu: 12"),row("Plan zasilania","Balanced"),row("Game Mode i Game DVR","GameDVR_Enabled=1"),
+  row("Akceleracja myszy","MouseSpeed=1"),row("Opóźnienie menu Windows","MenuShowDelay=400"),row("RAM i dostępna pamięć","RAM: 16 GB; wolne: 1 GB"),
+  row(GAMING_HW_CHECK,"Hz=60; MaxHz=165; Modules=1; MemType=26; MemMHz=2133; Battery=0; OnAC=1"),row(GAMING_HW_CHECK,"Battery=1; OnAC=0"),
+  row(SYSTEM_EXTRA_CHECK,"Dysk systemowy: wolne 12 % (100 GB)\nHibernacja: 12.0 GB na dysku\nWirtualizacja: x; używają 4.0 GB\nResizable BAR: wyłączony"),
+ ];
+ recommendations_from_scan(&rows).into_iter().map(|c|(c.name,c.description)).collect()
 }
 
 fn agreement_file()->std::path::PathBuf{

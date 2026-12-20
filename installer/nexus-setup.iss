@@ -43,18 +43,28 @@ Compression=lzma2/max
 SolidCompression=yes
 CloseApplications=force
 RestartApplications=no
-LicenseFile=..\USER_AGREEMENT.md
-ShowLanguageDialog=auto
+; the language picked here is also the language of the program (see [Code])
+ShowLanguageDialog=yes
 
 [Languages]
-Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"
-Name: "english"; MessagesFile: "compiler:Default.isl"
+Name: "polish"; MessagesFile: "compiler:Languages\Polish.isl"; LicenseFile: "..\USER_AGREEMENT.md"
+Name: "english"; MessagesFile: "compiler:Default.isl"; LicenseFile: "..\USER_AGREEMENT.en.md"
+Name: "german"; MessagesFile: "compiler:Languages\German.isl"; LicenseFile: "..\USER_AGREEMENT.en.md"
+Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"; LicenseFile: "..\USER_AGREEMENT.en.md"
 
 [CustomMessages]
 polish.Autostart=Uruchamiaj NEXUS razem z Windows (schowany obok zegara)
 english.Autostart=Start NEXUS with Windows (hidden next to the clock)
+german.Autostart=NEXUS mit Windows starten (versteckt neben der Uhr)
+spanish.Autostart=Iniciar NEXUS con Windows (oculto junto al reloj)
 polish.LaunchNow=Uruchom NEXUS Optimizer
 english.LaunchNow=Launch NEXUS Optimizer
+german.LaunchNow=NEXUS Optimizer starten
+spanish.LaunchNow=Iniciar NEXUS Optimizer
+polish.LangCode=pl
+english.LangCode=en
+german.LangCode=de
+spanish.LangCode=es
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -81,3 +91,21 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/IM {#MyAppExeName} /F"; Flags: run
 [UninstallDelete]
 ; previous-version backups left by the self-updater
 Type: files; Name: "{app}\nexus-optimizer.previous-*.exe"
+
+[Code]
+{ The program reads its language from this file. A silent install asks nothing, so it keeps the language already set. }
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Dir, FileName: String;
+  Code: AnsiString;
+begin
+  if CurStep <> ssPostInstall then Exit;
+  Dir := ExpandConstant('{userappdata}\NEXUS-OPTIMIZER');
+  FileName := Dir + '\language.txt';
+  if WizardSilent and FileExists(FileName) then Exit;
+  if ForceDirectories(Dir) then
+  begin
+    Code := ExpandConstant('{cm:LangCode}');
+    SaveStringToFile(FileName, Code, False);
+  end;
+end;

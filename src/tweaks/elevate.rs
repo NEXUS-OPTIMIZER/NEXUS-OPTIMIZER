@@ -57,6 +57,14 @@ pub fn run_if_helper() -> Option<i32> {
 pub struct Uac;
 impl Admin for Uac {
     fn run(&self, job: &Job) -> Result<(), Failure> {
+        let json = serde_json::to_vec(job).map_err(|e| Failure::clean(e.to_string()))?;
+        runas(&format!("{ARG} {}", to_hex(&json)))
+    }
+}
+
+/// Starts NEXUS' own EXE as administrator with the given arguments and waits for it.
+pub fn runas(params: &str) -> Result<(), Failure> {
+    {
         use windows_sys::Win32::{
             Foundation::{CloseHandle, GetLastError, ERROR_CANCELLED},
             System::Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE},
@@ -64,8 +72,6 @@ impl Admin for Uac {
         };
         let wide = |s: &std::ffi::OsStr| { use std::os::windows::ffi::OsStrExt; s.encode_wide().chain(Some(0)).collect::<Vec<u16>>() };
         let exe = std::env::current_exe().map_err(|e| Failure::clean(e.to_string()))?;
-        let json = serde_json::to_vec(job).map_err(|e| Failure::clean(e.to_string()))?;
-        let params = format!("{ARG} {}", to_hex(&json));
         if params.len() > 30_000 { return Err(Failure::clean("Za dużo zmian naraz. Zastosuj je w mniejszych grupach.")); }
         let (exe, params, verb) = (wide(exe.as_os_str()), wide(params.as_ref()), wide("runas".as_ref()));
         let mut code = 0u32;

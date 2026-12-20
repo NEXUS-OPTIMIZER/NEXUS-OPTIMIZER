@@ -89,7 +89,7 @@ fn ping_chart(ui: &mut Ui, samples: &[Probe], avg: Option<f32>, running: bool, e
     }
     for s in (0..=60).step_by(10) { p.text(pos2(x(s as f32 * 2.0).min(plot.right()), plot.bottom() + 12.0), Align2::CENTER_CENTER, format!("{s} s"), font.clone(), MUTED); }
     if samples.is_empty() {
-        p.text(plot.center(), Align2::CENTER_CENTER, if en { "Start the test to see the chart" } else { "Uruchom test, aby zobaczyć wykres" }, FontId::proportional(14.0), MUTED);
+        p.text(plot.center(), Align2::CENTER_CENTER, tx(if en { "Start the test to see the chart" } else { "Uruchom test, aby zobaczyć wykres" }), FontId::proportional(14.0), MUTED);
         return;
     }
     for (i, s) in samples.iter().enumerate() {
@@ -157,7 +157,7 @@ fn game_card(ui: &mut Ui, size: egui::Vec2, game: &Game, en: bool, best: Option<
     p.rect_stroke(rect, cr(16.0), Stroke::new(1.0_f32, white(0.03 + 0.04 * hov)), StrokeKind::Inside);
     p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(BLUE, 0.95 * sel)), StrokeKind::Inside);
     paint_squircle(p, Rect::from_min_size(rect.min + vec2(12.0, 12.0), vec2(28.0, 28.0)), icon, color);
-    let name = ui.painter().layout(game.title(en).to_owned(), FontId::new(13.5, bf()), TEXT, size.x - 20.0);
+    let name = ui.painter().layout(tx(game.title(en)), FontId::new(13.5, bf()), TEXT, size.x - 20.0);
     p.with_clip_rect(rect.intersect(ui.clip_rect())).galley(pos2(rect.left() + 12.0, rect.bottom() - 12.0 - name.size().y), name, TEXT);
     let right = pos2(rect.right() - 12.0, rect.top() + 26.0);
     match best {

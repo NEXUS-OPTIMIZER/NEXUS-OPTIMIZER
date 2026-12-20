@@ -1,0 +1,790 @@
+# Polski|English|Deutsch|Español. Library items, their descriptions and script results.
+# No curly quotes in script results: PowerShell reads them as string ends.
+Windows i system|Windows and system|Windows und System|Windows y sistema
+Gaming i opóźnienia|Gaming and latency|Gaming und Latenz|Juegos y latencia
+Grafika i GPU|Graphics and GPU|Grafik und GPU|Gráficos y GPU
+CPU i procesor|CPU and processor|CPU und Prozessor|CPU y procesador
+RAM i pamięć|RAM and memory|RAM und Speicher|RAM y memoria
+Dyski i pliki|Drives and files|Laufwerke und Dateien|Discos y archivos
+Sieć i ping|Network and ping|Netzwerk und Ping|Red y ping
+Sterowniki|Drivers|Treiber|Controladores
+Bezpieczeństwo|Security|Sicherheit|Seguridad
+Prywatność|Privacy|Datenschutz|Privacidad
+Zasilanie i temperatury|Power and temperatures|Energie und Temperaturen|Energía y temperaturas
+Monitor i obraz|Monitor and image|Monitor und Bild|Monitor e imagen
+Audio|Audio|Audio|Audio
+Aplikacje i autostart|Apps and startup|Apps und Autostart|Aplicaciones e inicio
+Diagnostyka i stabilność|Diagnostics and stability|Diagnose und Stabilität|Diagnóstico y estabilidad
+Punkt przywracania przed większymi zmianami|Restore point before bigger changes|Wiederherstellungspunkt vor größeren Änderungen|Punto de restauración antes de cambios grandes
+Sprawdź aktualizacje Windows|Check Windows updates|Windows-Updates prüfen|Comprobar actualizaciones de Windows
+Usuń zbędne aplikacje z autostartu|Remove unneeded startup apps|Unnötige Autostart-Apps entfernen|Quitar apps de inicio innecesarias
+Ogranicz aplikacje działające w tle|Limit background apps|Hintergrund-Apps begrenzen|Limitar apps en segundo plano
+Przejrzyj aplikacje z uprawnieniami startowymi|Review apps allowed to start|Apps mit Startrecht prüfen|Revisar apps con permiso de inicio
+Sprawdź integralność plików systemowych|Check system file integrity|Systemdateien prüfen|Comprobar los archivos del sistema
+Przejrzyj dziennik błędów systemu|Review the system error log|Systemfehlerprotokoll prüfen|Revisar el registro de errores
+Sprawdź stan usług Windows|Check Windows services|Windows-Dienste prüfen|Comprobar los servicios de Windows
+Zweryfikuj ustawienia powiadomień|Check notification settings|Benachrichtigungen prüfen|Comprobar las notificaciones
+Przejrzyj funkcje opcjonalne Windows|Review optional Windows features|Optionale Windows-Features prüfen|Revisar las funciones opcionales de Windows
+Włącz Windows Game Mode|Turn on Windows Game Mode|Windows-Spielmodus einschalten|Activar el modo Juego de Windows
+Sprawdź ustawienia Game DVR|Check Game DVR settings|Game DVR prüfen|Comprobar Game DVR
+Ustaw właściwy tryb wyświetlania gry|Set the right display mode for games|Richtigen Anzeigemodus für Spiele setzen|Elegir el modo de pantalla del juego
+Włącz pełny ekran, jeśli gra go obsługuje|Turn on full screen in CS2|Vollbild in CS2 einschalten|Activar pantalla completa en CS2
+Sprawdź limit FPS w grze|Check the in-game FPS limit|FPS-Limit im Spiel prüfen|Comprobar el límite de FPS del juego
+Dopasuj limit FPS do odświeżania monitora|Match the FPS limit to the refresh rate|FPS-Limit an den Monitor anpassen|Ajustar el límite de FPS al monitor
+Sprawdź V-Sync i VRR|Check V-Sync and VRR|V-Sync und VRR prüfen|Comprobar V-Sync y VRR
+Zweryfikuj ustawienia NVIDIA Reflex|Check NVIDIA Reflex|NVIDIA Reflex prüfen|Comprobar NVIDIA Reflex
+Sprawdź nakładki aplikacji|Check app overlays|Overlays prüfen|Comprobar los overlays
+Zamknij zbędne launchery przed grą|Close unneeded launchers before playing|Unnötige Launcher vor dem Spiel schließen|Cerrar launchers antes de jugar
+Zaktualizuj sterownik GPU ze źródła producenta|Update the graphics driver|Grafiktreiber aktualisieren|Actualizar el controlador gráfico
+Sprawdź preferowany procesor graficzny aplikacji|Check which GPU apps use|Prüfen, welche GPU Apps nutzen|Comprobar qué GPU usan las apps
+Ustaw właściwy tryb zasilania GPU|Set the right GPU power mode|GPU-Energiemodus einstellen|Ajustar el modo de energía de la GPU
+Zweryfikuj skalowanie obrazu|Check image scaling|Bildskalierung prüfen|Comprobar el escalado de imagen
+Sprawdź rozdzielczość renderowania|Check the render resolution|Renderauflösung prüfen|Comprobar la resolución de renderizado
+Przejrzyj ustawienia shader cache|Review the shader cache|Shader-Cache prüfen|Revisar la caché de shaders
+Sprawdź temperaturę GPU pod obciążeniem|Check GPU temperature under load|GPU-Temperatur unter Last prüfen|Comprobar la temperatura de la GPU
+Zweryfikuj wykorzystanie GPU|Check GPU usage|GPU-Auslastung prüfen|Comprobar el uso de la GPU
+Sprawdź ustawienia G-SYNC lub FreeSync|Check G-SYNC or FreeSync|G-SYNC oder FreeSync prüfen|Comprobar G-SYNC o FreeSync
+Przywróć domyślne ustawienia sterownika po problemach|Reset graphics settings after problems|Grafikeinstellungen nach Problemen zurücksetzen|Restablecer los gráficos tras problemas
+Sprawdź temperatury CPU|Check CPU temperatures|CPU-Temperaturen prüfen|Comprobar la temperatura de la CPU
+Zweryfikuj taktowanie pod obciążeniem|Check clock speed under load|Takt unter Last prüfen|Comprobar la frecuencia con carga
+Sprawdź ograniczenia termiczne|Check thermal throttling|Thermische Drosselung prüfen|Comprobar la limitación térmica
+Przejrzyj procesy obciążające CPU|Review processes using the CPU|CPU-lastige Prozesse prüfen|Revisar procesos que cargan la CPU
+Zweryfikuj plan zasilania|Check the power plan|Energieplan prüfen|Comprobar el plan de energía
+Sprawdź stabilność po zmianie BIOS|Check stability after a BIOS change|Stabilität nach BIOS-Änderung prüfen|Comprobar la estabilidad tras cambiar la BIOS
+Sprawdź działanie Precision Boost|Check CPU boost|CPU-Boost prüfen|Comprobar el boost de la CPU
+Zweryfikuj chłodzenie procesora|Check CPU cooling|CPU-Kühlung prüfen|Comprobar la refrigeración de la CPU
+Sprawdź obciążenie poszczególnych rdzeni|Check the load of each core|Last der einzelnen Kerne prüfen|Comprobar la carga de cada núcleo
+Przejrzyj aplikacje obciążające CPU w tle|Review background apps using the CPU|Hintergrund-Apps mit CPU-Last prüfen|Revisar apps de fondo que usan CPU
+Sprawdź wykorzystanie RAM|Check RAM usage|RAM-Auslastung prüfen|Comprobar el uso de RAM
+Zidentyfikuj procesy zużywające pamięć|Find processes using memory|Speicherfresser finden|Encontrar procesos que usan memoria
+Zweryfikuj konfigurację kanałów RAM|Check RAM channels|RAM-Kanäle prüfen|Comprobar los canales de RAM
+Sprawdź profil pamięci w BIOS|Check the memory profile in BIOS|Speicherprofil im BIOS prüfen|Comprobar el perfil de memoria en la BIOS
+Przetestuj pamięć narzędziem diagnostycznym|Test the memory|Arbeitsspeicher testen|Probar la memoria
+Sprawdź plik stronicowania|Check the page file|Auslagerungsdatei prüfen|Comprobar el archivo de paginación
+Sprawdź zapas wolnej pamięci|Check free memory|Freien Speicher prüfen|Comprobar la memoria libre
+Zamknij nieużywane aplikacje|Close unused apps|Ungenutzte Apps schließen|Cerrar apps sin usar
+Sprawdź błędy pamięci w Podglądzie zdarzeń|Check for memory errors|Auf Speicherfehler prüfen|Buscar errores de memoria
+Zweryfikuj zgodność modułów RAM|Check that RAM modules match|RAM-Module auf Gleichheit prüfen|Comprobar que los módulos coinciden
+Sprawdź stan zdrowia dysków (Windows)|Check drive health (Windows)|Laufwerkszustand prüfen (Windows)|Comprobar la salud de los discos (Windows)
+Sprawdź wolne miejsce na SSD|Check free SSD space|Freien SSD-Platz prüfen|Comprobar el espacio libre del SSD
+Oczyść pliki tymczasowe narzędziem Windows|Clean temporary files|Temporäre Dateien löschen|Limpiar archivos temporales
+Opróżnij Kosz po sprawdzeniu zawartości|Empty the Recycle Bin after a look|Papierkorb nach Prüfung leeren|Vaciar la papelera tras revisarla
+Przejrzyj folder Pobrane|Review the Downloads folder|Downloads-Ordner prüfen|Revisar la carpeta Descargas
+Znajdź duże pliki użytkownika|Find your large files|Große Dateien finden|Encontrar archivos grandes
+Sprawdź TRIM dla SSD|Check SSD TRIM|TRIM für SSD prüfen|Comprobar TRIM del SSD
+Zweryfikuj system plików|Check the file system|Dateisystem prüfen|Comprobar el sistema de archivos
+Przenieś archiwalne pliki na inny nośnik|Move old files to another drive|Alte Dateien auf anderes Laufwerk verschieben|Mover archivos antiguos a otro disco
+Sprawdź temperaturę NVMe|Check NVMe temperature|NVMe-Temperatur prüfen|Comprobar la temperatura NVMe
+Sprawdź jakość połączenia przewodowego|Check the wired connection|Kabelverbindung prüfen|Comprobar la conexión por cable
+Zweryfikuj siłę sygnału Wi-Fi|Check Wi-Fi signal strength|WLAN-Signal prüfen|Comprobar la señal Wi-Fi
+Sprawdź zajętość kanałów Wi-Fi|Check Wi-Fi channel use|WLAN-Kanäle prüfen|Comprobar los canales Wi-Fi
+Sprawdź opóźnienia do routera|Check latency to the router|Latenz zum Router prüfen|Comprobar la latencia al router
+Sprawdź utratę pakietów|Check packet loss|Paketverlust prüfen|Comprobar la pérdida de paquetes
+Zaktualizuj sterownik karty sieciowej|Update the network driver|Netzwerktreiber aktualisieren|Actualizar el controlador de red
+Zweryfikuj DNS|Check DNS|DNS prüfen|Comprobar el DNS
+Sprawdź obciążenie sieci przez aplikacje|Check network use by apps|Netzwerklast durch Apps prüfen|Comprobar el uso de red de las apps
+Wyłącz VPN tylko jeśli go nie potrzebujesz|Turn off VPN if you don't need it|VPN ausschalten, wenn nicht nötig|Desactivar la VPN si no la necesitas
+Sprawdź ustawienia QoS routera|Check router QoS settings|QoS im Router prüfen|Comprobar el QoS del router
+Sprawdź błędy urządzeń w Menedżerze urządzeń|Check devices for errors|Geräte auf Fehler prüfen|Buscar dispositivos con errores
+Zweryfikuj datę sterownika chipsetu|Check the chipset driver|Chipsatztreiber prüfen|Comprobar el controlador del chipset
+Sprawdź sterownik audio|Check the audio driver|Audiotreiber prüfen|Comprobar el controlador de audio
+Sprawdź sterownik LAN i Wi-Fi|Check LAN and Wi-Fi drivers|LAN- und WLAN-Treiber prüfen|Comprobar controladores LAN y Wi-Fi
+Zweryfikuj sterownik kontrolera pamięci|Check the storage controller driver|Speichercontroller-Treiber prüfen|Comprobar el controlador de almacenamiento
+Pobieraj sterowniki wyłącznie od producenta|Open the makers' driver pages|Treiberseiten der Hersteller öffnen|Abrir las webs oficiales de controladores
+Utwórz punkt przywracania przed aktualizacją|Create a restore point before updating|Wiederherstellungspunkt vor dem Update erstellen|Crear un punto de restauración antes de actualizar
+Zapisz kopię pakietów sterowników|Save a copy of the drivers|Treiber sichern|Guardar una copia de los controladores
+Unikaj automatycznych instalatorów z nieznanych stron|Block unwanted bundled programs|Unerwünschte Programme blockieren|Bloquear programas no deseados
+Sprawdź podpis cyfrowy sterownika|Check driver signatures|Treibersignaturen prüfen|Comprobar la firma de los controladores
+Sprawdź ochronę w czasie rzeczywistym Defendera|Check Defender real-time protection|Defender-Echtzeitschutz prüfen|Comprobar la protección en tiempo real
+Zaktualizuj definicje Defendera|Update Defender definitions|Defender-Definitionen aktualisieren|Actualizar las definiciones de Defender
+Sprawdź stan zapory Windows|Check Windows Firewall|Windows-Firewall prüfen|Comprobar el firewall de Windows
+Sprawdź stan SmartScreen|Check SmartScreen|SmartScreen prüfen|Comprobar SmartScreen
+Przejrzyj aplikacje uruchamiane przy starcie|Review apps that start with Windows|Autostart-Apps prüfen|Revisar las apps de inicio
+Usuń nieużywane aplikacje z autostartu|Remove unused startup apps|Ungenutzte Autostart-Apps entfernen|Quitar apps de inicio sin usar
+Sprawdź szyfrowanie urządzenia|Check device encryption|Geräteverschlüsselung prüfen|Comprobar el cifrado del dispositivo
+Zweryfikuj kopie zapasowe|Check backups|Sicherungen prüfen|Comprobar las copias de seguridad
+Sprawdź historię ochrony Windows|Check protection history|Schutzverlauf prüfen|Comprobar el historial de protección
+Nie wyłączaj zabezpieczeń dla wzrostu FPS|Keep protection on|Schutz eingeschaltet lassen|Mantener la protección activada
+Przejrzyj uprawnienia lokalizacji aplikacji|Review location access|Standortzugriff prüfen|Revisar el acceso a la ubicación
+Przejrzyj uprawnienia mikrofonu|Review microphone access|Mikrofonzugriff prüfen|Revisar el acceso al micrófono
+Przejrzyj uprawnienia kamery|Review camera access|Kamerazugriff prüfen|Revisar el acceso a la cámara
+Ogranicz zbędne powiadomienia aplikacji|Silence unneeded notifications|Unnötige Benachrichtigungen stummschalten|Silenciar notificaciones innecesarias
+Sprawdź uprawnienia aplikacji działających w tle|Check background app access|Hintergrundrechte der Apps prüfen|Comprobar permisos en segundo plano
+Przejrzyj dane diagnostyczne Windows|Review Windows diagnostic data|Windows-Diagnosedaten prüfen|Revisar los datos de diagnóstico
+Usuń nieużywane konta aplikacji|Remove unused app accounts|Ungenutzte App-Konten entfernen|Quitar cuentas de apps sin usar
+Sprawdź synchronizację ustawień|Check settings sync|Einstellungssync prüfen|Comprobar la sincronización de ajustes
+Przejrzyj uprawnienia dostępu do plików|Review file access|Dateizugriff prüfen|Revisar el acceso a archivos
+Zachowaj funkcje potrzebne do działania systemu|Keep essential Windows services|Wichtige Windows-Dienste behalten|Conservar los servicios esenciales
+Dobierz plan zasilania do sposobu użycia|Choose the power plan|Energieplan wählen|Elegir el plan de energía
+Sprawdź temperatury podczas gry|Check temperatures while gaming|Temperaturen beim Spielen prüfen|Comprobar temperaturas al jugar
+Oczyść filtry przeciwkurzowe komputera|See if dust filters need cleaning|Prüfen, ob Staubfilter gereinigt werden müssen|Ver si hay que limpiar los filtros
+Zweryfikuj przepływ powietrza w obudowie|Check case airflow|Luftstrom im Gehäuse prüfen|Comprobar el flujo de aire
+Sprawdź krzywe wentylatorów w aplikacji producenta|Set fan curves in the maker's app|Lüfterkurven im Herstellerprogramm einstellen|Ajustar las curvas de ventilador
+Sprawdź temperatury dysków|Check drive temperatures|Laufwerkstemperaturen prüfen|Comprobar la temperatura de los discos
+Unikaj stałego maksymalnego obciążenia bez potrzeby|Avoid constant full load|Dauerhafte Volllast vermeiden|Evitar la carga máxima constante
+Zweryfikuj działanie wentylatorów|Check the fans|Lüfter prüfen|Comprobar los ventiladores
+Sprawdź temperaturę otoczenia|Check temperatures at rest|Temperaturen im Leerlauf prüfen|Comprobar temperaturas en reposo
+Przywróć domyślne ustawienia po niestabilnym OC|Undo an unstable overclock|Instabiles Übertakten zurücksetzen|Deshacer un overclock inestable
+Ustaw natywną rozdzielczość monitora|Set the native monitor resolution|Native Monitorauflösung einstellen|Poner la resolución nativa
+Sprawdź aktualne odświeżanie monitora|Check the current refresh rate|Aktuelle Bildwiederholrate prüfen|Comprobar la frecuencia actual
+Sprawdź poprawny kabel i port obrazu|Check the display cable and port|Bildkabel und Anschluss prüfen|Comprobar el cable y puerto de imagen
+Skonfiguruj HDR tylko jeśli monitor je obsługuje|Set up HDR|HDR einrichten|Configurar HDR
+Sprawdź VRR / Adaptive Sync|Turn on VRR / Adaptive Sync|VRR / Adaptive Sync einschalten|Activar VRR / Adaptive Sync
+Ustaw właściwy format kolorów|Set the right colour format|Richtiges Farbformat einstellen|Elegir el formato de color
+Skalibruj jasność i kontrast|Calibrate brightness and contrast|Helligkeit und Kontrast kalibrieren|Calibrar brillo y contraste
+Sprawdź tryb niskiego opóźnienia monitora|Check low-latency display settings|Einstellungen für niedrige Latenz prüfen|Comprobar ajustes de baja latencia
+Zweryfikuj ustawienia wielu monitorów|Set up multiple monitors|Mehrere Monitore einstellen|Ajustar varios monitores
+Sprawdź overscan i skalowanie|Check overscan and scaling|Overscan und Skalierung prüfen|Comprobar overscan y escalado
+Sprawdź dostępne urządzenia audio|Check available audio devices|Verfügbare Audiogeräte prüfen|Comprobar dispositivos de audio disponibles
+Ustaw właściwy mikrofon wejściowy|Choose the right microphone|Richtiges Mikrofon wählen|Elegir el micrófono correcto
+Sprawdź częstotliwość próbkowania|Check the sample rate|Abtastrate prüfen|Comprobar la frecuencia de muestreo
+Wyłącz nieużywane urządzenia audio|Turn off unused audio devices|Ungenutzte Audiogeräte ausschalten|Desactivar dispositivos de audio sin usar
+Zweryfikuj ulepszenia dźwięku|Check sound enhancements|Audioverbesserungen prüfen|Comprobar las mejoras de sonido
+Sprawdź opóźnienie audio Bluetooth|Check Bluetooth audio delay|Bluetooth-Audioverzögerung prüfen|Comprobar el retardo de audio Bluetooth
+Zaktualizuj sterownik audio|Update the audio driver|Audiotreiber aktualisieren|Actualizar el controlador de audio
+Ustaw poziom mikrofonu|Set the microphone level|Mikrofonpegel einstellen|Ajustar el nivel del micrófono
+Sprawdź komunikację głosową w grze|Keep game sound loud during voice chat|Spielton bei Sprachchat laut lassen|Mantener el volumen del juego al hablar
+Zweryfikuj domyślne urządzenie komunikacyjne|Check the default chat microphone|Standardmikrofon für Chats prüfen|Comprobar el micrófono de chat
+Przejrzyj zainstalowane programy|Review installed programs|Installierte Programme prüfen|Revisar los programas instalados
+Wyłącz autostart niepotrzebnych aplikacji|Turn off unneeded startup apps|Unnötigen Autostart ausschalten|Desactivar el inicio de apps innecesarias
+Zaktualizuj launchery gier|Update game launchers|Spiele-Launcher aktualisieren|Actualizar los launchers
+Wyczyść cache aplikacji z poziomu aplikacji|Clean app caches|App-Caches leeren|Limpiar cachés de apps
+Sprawdź aplikacje działające w tle|Close background apps|Hintergrund-Apps schließen|Cerrar apps en segundo plano
+Przenieś gry na szybszy dysk, jeśli ma to sens|Move games to a faster drive|Spiele auf schnelleres Laufwerk verschieben|Mover juegos a un disco más rápido
+Zweryfikuj nakładki Steam i Discord|Check Steam and Discord overlays|Steam- und Discord-Overlays prüfen|Comprobar overlays de Steam y Discord
+Ogranicz zbędne programy monitorujące|Close unneeded monitoring tools|Unnötige Monitoring-Programme schließen|Cerrar programas de monitorización
+Sprawdź konflikty aplikacji startowych|Check for startup conflicts|Autostart-Konflikte prüfen|Buscar conflictos de inicio
+Zamknij aplikacje przed testem wydajności|Close apps before a performance test|Apps vor dem Leistungstest schließen|Cerrar apps antes de una prueba
+Wykonaj czysty pomiar FPS przed zmianami|Measure performance before changes|Leistung vor Änderungen messen|Medir el rendimiento antes de cambios
+Powtórz benchmark w tych samych warunkach|Repeat the benchmark|Benchmark wiederholen|Repetir el benchmark
+Sprawdź logi awarii aplikacji|Check app crash logs|App-Absturzprotokolle prüfen|Comprobar los fallos de apps
+Sprawdź Podgląd zdarzeń Windows|Check Windows Event Viewer|Ereignisanzeige prüfen|Comprobar el Visor de eventos
+Monitoruj frametime, nie tylko średni FPS|Watch frame times, not just FPS|Frametimes beobachten, nicht nur FPS|Vigilar el frametime, no solo los FPS
+Porównaj temperatury przed i po zmianach|Compare temperatures before and after|Temperaturen vorher und nachher vergleichen|Comparar temperaturas antes y después
+Testuj pojedynczą zmianę naraz|See active NEXUS changes|Aktive NEXUS-Änderungen ansehen|Ver los cambios activos de NEXUS
+Cofnij ostatnią zmianę po pogorszeniu stabilności|Undo the last change|Letzte Änderung rückgängig machen|Deshacer el último cambio
+Zapisz konfigurację przed optymalizacją|Save the configuration before optimizing|Konfiguration vor dem Optimieren sichern|Guardar la configuración antes de optimizar
+Sprawdź stabilność po aktualizacji sterowników|Check stability after driver updates|Stabilität nach Treiberupdates prüfen|Comprobar la estabilidad tras actualizar controladores
+Sprawdź magazyn składników Windows (DISM)|Check the Windows component store (DISM)|Windows-Komponentenspeicher prüfen (DISM)|Comprobar el almacén de componentes (DISM)
+Przejrzyj błędy dziennika System (24 h)|Review System log errors|Fehler im Systemprotokoll prüfen|Revisar errores del registro Sistema
+Przejrzyj błędy dziennika Aplikacja (24 h)|Review Application log errors|Fehler im Anwendungsprotokoll prüfen|Revisar errores del registro Aplicación
+Sprawdź zdarzenia awarii systemu (BugCheck)|Check for blue screens|Auf Bluescreens prüfen|Buscar pantallazos azules
+Sprawdź usługi Windows Update i BITS|Check Windows Update and BITS services|Dienste Windows Update und BITS prüfen|Comprobar los servicios Windows Update y BITS
+Sprawdź oczekujący restart Windows|Check for a pending restart|Auf ausstehenden Neustart prüfen|Comprobar si falta reiniciar
+Zrób inwentaryzację autostartu|List startup programs|Autostart auflisten|Listar los programas de inicio
+Sprawdź procesy z największym użyciem CPU|Check top CPU processes|Prozesse mit höchster CPU-Last prüfen|Comprobar los procesos con más CPU
+Sprawdź procesy z największym użyciem RAM|Check top RAM processes|Prozesse mit höchstem RAM-Verbrauch prüfen|Comprobar los procesos con más RAM
+Sprawdź konfigurację IP i DNS kart sieciowych|Check IP and DNS configuration|IP- und DNS-Konfiguration prüfen|Comprobar la configuración IP y DNS
+Sprawdź tablicę routingu sieci|Check network routing|Netzwerkrouting prüfen|Comprobar el enrutamiento
+Sprawdź konfigurację proxy Windows|Check the Windows proxy|Windows-Proxy prüfen|Comprobar el proxy de Windows
+Sprawdź dostępne punkty przywracania|Check restore points|Wiederherstellungspunkte prüfen|Comprobar los puntos de restauración
+Sprawdź konfigurację pliku stronicowania|Check page file settings|Einstellungen der Auslagerungsdatei prüfen|Comprobar los ajustes de paginación
+Sprawdź status szyfrowania BitLocker|Check BitLocker|BitLocker prüfen|Comprobar BitLocker
+Sprawdź rozdzielczość i odświeżanie ekranów|Check resolution and refresh rate|Auflösung und Bildwiederholrate prüfen|Comprobar resolución y frecuencia
+Sprawdź urządzenia audio|Check audio devices|Audiogeräte prüfen|Comprobar los dispositivos de audio
+Sprawdź sterowniki bez podpisu cyfrowego|Check for unsigned drivers|Auf unsignierte Treiber prüfen|Buscar controladores sin firma
+Sprawdź automatyczne usługi zatrzymane|Check stopped automatic services|Gestoppte automatische Dienste prüfen|Comprobar servicios automáticos detenidos
+Sprawdź wolne miejsce na woluminach|Check free space on drives|Freien Platz auf Laufwerken prüfen|Comprobar el espacio libre en discos
+Utwórz punkt przywracania|Create a restore point|Wiederherstellungspunkt erstellen|Crear un punto de restauración
+Włącza Ochronę systemu na dysku Windows, jeśli jest wyłączona, i tworzy punkt przywracania.|Turns on System Protection for the Windows drive if it is off, then creates a restore point.|Schaltet den Computerschutz bei Bedarf ein und erstellt einen Wiederherstellungspunkt.|Activa la Protección del sistema si está desactivada y crea un punto de restauración.
+Wyłącz programy z autostartu|Turn off startup programs|Autostart-Programme ausschalten|Desactivar programas de inicio
+Przejrzyj programy uruchamiane z systemem|Review programs starting with Windows|Programme im Autostart prüfen|Revisar los programas de inicio
+Pokazuje programy startujące z Twoim kontem i wyłącza te, które zaznaczysz.|Lists programs starting with your account and turns off the ones you tick.|Zeigt Programme im Autostart und schaltet die markierten aus.|Muestra los programas de inicio y desactiva los que marques.
+Włącza pełny ekran w ustawieniach CS2. Zamknij wcześniej grę.|Turns on full screen in CS2 settings. Close the game first.|Schaltet Vollbild in CS2 ein. Schließe vorher das Spiel.|Activa la pantalla completa en CS2. Cierra antes el juego.
+Steam Cloud może przywrócić stare ustawienia, jeśli gra była ostatnio włączona na innym komputerze.|Steam Cloud may bring old settings back if you last played on another PC.|Steam Cloud kann alte Einstellungen zurückholen, wenn du zuletzt an einem anderen PC gespielt hast.|Steam Cloud puede recuperar ajustes antiguos si jugaste por última vez en otro PC.
+Dopasuj limit FPS w CS2|Match the FPS limit in CS2|FPS-Limit in CS2 anpassen|Ajustar el límite de FPS en CS2
+Ustawia limit FPS w CS2 o 3 niższy niż odświeżanie, jak zaleca się przy G-SYNC i FreeSync. Zamknij wcześniej grę.|Sets the CS2 FPS limit 3 below the refresh rate, as advised for G-SYNC and FreeSync. Close the game first.|Setzt das FPS-Limit in CS2 auf 3 unter die Bildwiederholrate, wie für G-SYNC und FreeSync empfohlen. Schließe vorher das Spiel.|Pone el límite de FPS de CS2 3 por debajo de la frecuencia, como se aconseja con G-SYNC y FreeSync. Cierra antes el juego.
+W rozgrywkach turniejowych wielu graczy woli brak limitu. Możesz to cofnąć.|Many competitive players prefer no limit. You can undo this.|Viele Wettkampfspieler bevorzugen kein Limit. Du kannst es rückgängig machen.|Muchos jugadores competitivos prefieren no tener límite. Puedes deshacerlo.
+Pokazuje działające launchery i zamyka te, które zaznaczysz.|Lists running launchers and closes the ones you tick.|Zeigt laufende Launcher und schließt die markierten.|Muestra los launchers abiertos y cierra los que marques.
+Zaktualizuj sterownik karty graficznej|Update the graphics card driver|Grafikkartentreiber aktualisieren|Actualizar el controlador de la tarjeta gráfica
+Instaluje nowszy sterownik karty graficznej z Windows Update. Wcześniej tworzy punkt przywracania.|Installs a newer graphics driver from Windows Update. Creates a restore point first.|Installiert einen neueren Grafiktreiber über Windows Update. Vorher entsteht ein Wiederherstellungspunkt.|Instala un controlador gráfico más nuevo de Windows Update. Antes crea un punto de restauración.
+Ekran może na chwilę zgasnąć. Windows Update bywa starszy niż strona producenta.|The screen may go dark for a moment. Windows Update can be older than the maker's site.|Der Bildschirm kann kurz schwarz werden. Windows Update ist teils älter als die Herstellerseite.|La pantalla puede apagarse un momento. Windows Update puede ser más antiguo que la web del fabricante.
+Instaluje nowszy sterownik sieci z Windows Update. Wcześniej tworzy punkt przywracania.|Installs a newer network driver from Windows Update. Creates a restore point first.|Installiert einen neueren Netzwerktreiber über Windows Update. Vorher entsteht ein Wiederherstellungspunkt.|Instala un controlador de red más nuevo de Windows Update. Antes crea un punto de restauración.
+Połączenie może się na chwilę przerwać.|The connection may drop for a moment.|Die Verbindung kann kurz abbrechen.|La conexión puede cortarse un momento.
+Instaluje nowszy sterownik dźwięku z Windows Update. Wcześniej tworzy punkt przywracania.|Installs a newer sound driver from Windows Update. Creates a restore point first.|Installiert einen neueren Audiotreiber über Windows Update. Vorher entsteht ein Wiederherstellungspunkt.|Instala un controlador de sonido más nuevo de Windows Update. Antes crea un punto de restauración.
+Wyłącza oszczędzanie energii złącza karty graficznej (PCI Express) przy pracy z gniazdka.|Turns off power saving of the graphics card link (PCI Express) on mains power.|Schaltet das Energiesparen der Grafikkartenverbindung (PCI Express) im Netzbetrieb aus.|Desactiva el ahorro de energía de la conexión gráfica (PCI Express) con corriente.
+Komputer może zużywać trochę więcej prądu w spoczynku.|The PC may use a bit more power at idle.|Der PC braucht im Leerlauf evtl. etwas mehr Strom.|El PC puede consumir algo más en reposo.
+Przywróć ustawienia grafiki programów|Reset graphics settings of programs|Grafikeinstellungen der Programme zurücksetzen|Restablecer los gráficos de los programas
+Usuwa ustawienia karty graficznej zapisane w Windows dla poszczególnych programów. Panelu NVIDIA i AMD nie zmienia.|Removes per-program graphics settings stored in Windows. Doesn't touch the NVIDIA or AMD panel.|Entfernt in Windows gespeicherte Grafikeinstellungen einzelner Programme. NVIDIA- und AMD-Panel bleiben unberührt.|Quita los ajustes gráficos por programa guardados en Windows. No toca el panel de NVIDIA ni AMD.
+Uruchom komputer do BIOS-u|Restart into BIOS|Ins BIOS neu starten|Reiniciar en la BIOS
+Sprawdź profil XMP/EXPO pamięci RAM|Check the XMP/EXPO memory profile|XMP/EXPO-Profil des RAM prüfen|Comprobar el perfil XMP/EXPO de la RAM
+Włącz Resizable BAR|Turn on Resizable BAR|Resizable BAR einschalten|Activar Resizable BAR
+Uruchamia komputer ponownie prosto do BIOS-u. Samych ustawień BIOS-u żaden program dla Windows nie zmieni.|Restarts the PC straight into BIOS. No Windows program can change BIOS settings for you.|Startet den PC direkt ins BIOS neu. Die BIOS-Einstellungen selbst kann kein Windows-Programm ändern.|Reinicia el PC directamente en la BIOS. Ningún programa de Windows puede cambiar sus ajustes.
+Komputer uruchomi się ponownie za 60 sekund. Zapisz pracę. „Cofnij” przerywa odliczanie.|The PC restarts in 60 seconds. Save your work. “Undo” stops the countdown.|Der PC startet in 60 Sekunden neu. Speichere deine Arbeit. „Rückgängig“ stoppt den Countdown.|El PC se reinicia en 60 segundos. Guarda tu trabajo. «Deshacer» detiene la cuenta atrás.
+Zaplanuj test pamięci|Schedule a memory test|Speichertest planen|Programar una prueba de memoria
+Włącza test pamięci Windows przy następnym uruchomieniu komputera. Trwa zwykle kilkanaście minut.|Runs the Windows memory test at the next restart. It usually takes 10–20 minutes.|Startet den Windows-Speichertest beim nächsten Neustart. Dauert meist 10–20 Minuten.|Ejecuta la prueba de memoria de Windows en el próximo reinicio. Suele tardar 10–20 minutos.
+Test ruszy dopiero, gdy sam uruchomisz komputer ponownie. Wynik pokaże się po zalogowaniu.|The test starts only when you restart the PC. The result appears after sign-in.|Der Test startet erst, wenn du neu startest. Das Ergebnis erscheint nach der Anmeldung.|La prueba empieza cuando reinicies. El resultado aparece al iniciar sesión.
+Wybierz programy do zamknięcia|Choose programs to close|Programme zum Schließen wählen|Elegir programas para cerrar
+Sprawdź aplikacje zużywające pamięć RAM|Check apps using RAM|Apps mit hohem RAM-Verbrauch prüfen|Comprobar apps que usan RAM
+Pokazuje otwarte programy z użyciem RAM i zamyka te, które zaznaczysz.|Lists open programs with their RAM use and closes the ones you tick.|Zeigt offene Programme mit RAM-Verbrauch und schließt die markierten.|Muestra los programas abiertos y su RAM y cierra los que marques.
+Usuń stare pliki tymczasowe|Delete old temporary files|Alte temporäre Dateien löschen|Borrar archivos temporales antiguos
+Dysk systemowy zapełnia się|The system drive is filling up|Das Systemlaufwerk füllt sich|El disco del sistema se llena
+Zwolnij miejsce na dysku|Free up disk space|Speicherplatz freigeben|Liberar espacio en disco
+Usuwa z folderu TEMP pliki starsze niż 7 dni i odświeża pamięć DNS. Plików w użyciu nie rusza.|Deletes TEMP files older than 7 days and flushes DNS. Files in use stay.|Löscht TEMP-Dateien älter als 7 Tage und leert den DNS-Cache. Benutzte Dateien bleiben.|Borra archivos TEMP de más de 7 días y vacía la caché DNS. No toca los que están en uso.
+Usuniętych plików nie da się przywrócić.|Deleted files can't be restored.|Gelöschte Dateien sind nicht wiederherstellbar.|Los archivos borrados no se pueden recuperar.
+Pokazuje, co jest w Koszu, i pyta, czy go opróżnić.|Shows what is in the Recycle Bin and asks whether to empty it.|Zeigt den Inhalt des Papierkorbs und fragt, ob er geleert werden soll.|Muestra qué hay en la papelera y pregunta si vaciarla.
+Plików z Kosza nie da się potem przywrócić.|Files from the bin can't be restored afterwards.|Dateien aus dem Papierkorb sind danach nicht wiederherstellbar.|Los archivos de la papelera no se podrán recuperar.
+Przenieś stare duże pliki|Move old large files|Alte große Dateien verschieben|Mover archivos grandes antiguos
+Szuka dużych plików nieużywanych od pół roku i przenosi zaznaczone do wybranego folderu.|Finds large files unused for half a year and moves the ticked ones to a folder you choose.|Sucht große, seit einem halben Jahr ungenutzte Dateien und verschiebt die markierten in einen Ordner deiner Wahl.|Busca archivos grandes sin usar en medio año y mueve los marcados a la carpeta que elijas.
+Rozłącza połączenia VPN ustawione w Windows. Programy VPN innych firm tylko wymienia.|Disconnects VPNs set up in Windows. Other VPN programs are only listed.|Trennt in Windows eingerichtete VPNs. Andere VPN-Programme werden nur genannt.|Desconecta las VPN configuradas en Windows. Otros programas VPN solo se mencionan.
+Otwiera panel Twojego routera w przeglądarce. Ustawienia QoS każdy router ma gdzie indziej.|Opens your router's page in the browser. Every router keeps QoS somewhere else.|Öffnet die Seite deines Routers. QoS liegt bei jedem Router woanders.|Abre la página de tu router. Cada router tiene el QoS en un sitio distinto.
+Rozpoznaje płytę główną i kartę graficzną i otwiera oficjalne strony ze sterownikami.|Detects the motherboard and graphics card and opens the official driver pages.|Erkennt Mainboard und Grafikkarte und öffnet die offiziellen Treiberseiten.|Detecta la placa base y la gráfica y abre las webs oficiales.
+Kopiuje wszystkie dodatkowe sterowniki do folderu w ProgramData. Niczego w systemie nie zmienia.|Copies all added drivers to a folder in ProgramData. Changes nothing in the system.|Kopiert alle zusätzlichen Treiber in einen Ordner in ProgramData. Ändert nichts am System.|Copia todos los controladores añadidos a una carpeta en ProgramData. No cambia nada.
+Włącza w Microsoft Defender blokowanie niechcianych programów dołączanych do instalatorów.|Makes Microsoft Defender block unwanted programs bundled with installers.|Lässt Microsoft Defender unerwünschte Beigaben in Installern blockieren.|Hace que Microsoft Defender bloquee programas no deseados incluidos en instaladores.
+Włącz ochronę Windows|Turn on Windows protection|Windows-Schutz einschalten|Activar la protección de Windows
+Sprawdź ochronę Microsoft Defender|Check Microsoft Defender protection|Microsoft-Defender-Schutz prüfen|Comprobar la protección de Microsoft Defender
+Włącza ochronę Defendera w czasie rzeczywistym i zaporę we wszystkich sieciach.|Turns on Defender real-time protection and the firewall for all networks.|Schaltet Defender-Echtzeitschutz und Firewall für alle Netzwerke ein.|Activa la protección en tiempo real y el firewall en todas las redes.
+Zaktualizuj definicje wirusów|Update virus definitions|Virendefinitionen aktualisieren|Actualizar las definiciones de virus
+Pobiera najnowsze definicje wirusów Microsoft Defender.|Downloads the latest Microsoft Defender virus definitions.|Lädt die neuesten Virendefinitionen für Microsoft Defender.|Descarga las últimas definiciones de Microsoft Defender.
+Pokazuje aplikacje wysyłające powiadomienia i wycisza te, które zaznaczysz.|Lists apps sending notifications and silences the ones you tick.|Zeigt Apps mit Benachrichtigungen und schaltet die markierten stumm.|Muestra las apps que envían notificaciones y silencia las que marques.
+Otwiera listę kont używanych przez aplikacje. Usunięcie konta Windows pozwala zrobić tylko tam.|Opens the list of accounts used by apps. Windows lets you remove one only there.|Öffnet die Liste der App-Konten. Entfernen erlaubt Windows nur dort.|Abre la lista de cuentas de las apps. Windows solo deja quitarlas ahí.
+Pokazuje aplikacje ze Sklepu z dostępem do Twoich plików i odbiera go tym, które zaznaczysz.|Lists Store apps with access to your files and revokes it for the ones you tick.|Zeigt Store-Apps mit Zugriff auf deine Dateien und entzieht ihn den markierten.|Muestra las apps de la Tienda con acceso a tus archivos y se lo quita a las que marques.
+Włącz plan wysokiej wydajności|Turn on the High performance plan|Plan „Höchstleistung“ einschalten|Activar el plan Alto rendimiento
+Podłącz laptopa do zasilania przed grą|Plug the laptop in before gaming|Laptop vor dem Spielen ans Netz anschließen|Enchufa el portátil antes de jugar
+Włącza plan Wysoka wydajność. Na baterii niczego nie zmienia.|Turns on the High performance plan. Changes nothing on battery.|Schaltet den Plan Höchstleistung ein. Im Akkubetrieb ändert es nichts.|Activa el plan Alto rendimiento. Con batería no cambia nada.
+Większe zużycie prądu i wyższe temperatury.|More power use and higher temperatures.|Mehr Stromverbrauch und höhere Temperaturen.|Más consumo y temperaturas más altas.
+Otwórz program do wentylatorów|Open the fan program|Lüfterprogramm öffnen|Abrir el programa de ventiladores
+Szuka programu do wentylatorów i go uruchamia. Krzywe da się ustawić tylko w nim albo w BIOS-ie.|Finds a fan program and starts it. Curves can be set only there or in BIOS.|Sucht ein Lüfterprogramm und startet es. Kurven lassen sich nur dort oder im BIOS einstellen.|Busca un programa de ventiladores y lo abre. Las curvas solo se ajustan ahí o en la BIOS.
+Ustaw natywną rozdzielczość|Set the native resolution|Native Auflösung einstellen|Poner la resolución nativa
+Ustawia każdy ekran na jego rozdzielczość natywną i najwyższe odświeżanie.|Sets every screen to its native resolution and highest refresh rate.|Stellt jeden Bildschirm auf native Auflösung und höchste Bildwiederholrate.|Pone cada pantalla en su resolución nativa y frecuencia máxima.
+Ekran może na chwilę zgasnąć. Bez potwierdzenia w 15 sekund obraz sam wróci.|The screen may go dark for a moment. Without confirmation in 15 seconds the old picture returns.|Der Bildschirm kann kurz schwarz werden. Ohne Bestätigung in 15 Sekunden kommt das alte Bild zurück.|La pantalla puede apagarse un momento. Sin confirmar en 15 segundos vuelve la imagen anterior.
+Ustaw najwyższe odświeżanie|Set the highest refresh rate|Höchste Bildwiederholrate einstellen|Poner la frecuencia máxima
+Ustaw pełne odświeżanie monitora|Use the monitor's full refresh rate|Volle Bildwiederholrate nutzen|Usar toda la frecuencia del monitor
+Ustawia na każdym ekranie najwyższe odświeżanie dla obecnej rozdzielczości.|Sets the highest refresh rate for the current resolution on every screen.|Stellt auf jedem Bildschirm die höchste Bildwiederholrate der aktuellen Auflösung ein.|Pone en cada pantalla la frecuencia máxima para la resolución actual.
+Otwiera ustawienia HDR. Opcja jest tam aktywna tylko wtedy, gdy monitor obsługuje HDR.|Opens HDR settings. The option is active only if the monitor supports HDR.|Öffnet die HDR-Einstellungen. Die Option ist nur bei HDR-Monitoren aktiv.|Abre los ajustes HDR. La opción solo está activa si el monitor admite HDR.
+Otwiera zaawansowane ustawienia ekranu z głębią i formatem kolorów. Zmienia je panel karty graficznej.|Opens advanced display settings with colour depth and format. The graphics panel changes them.|Öffnet erweiterte Anzeigeeinstellungen mit Farbtiefe und -format. Ändern lässt es sich im Grafikpanel.|Abre los ajustes avanzados con profundidad y formato de color. Se cambian en el panel gráfico.
+Uruchamia kreator kalibracji Windows. Jasność i kontrast oceniasz wzrokiem, więc skrypt tego nie ustawi.|Starts the Windows calibration wizard. Brightness and contrast are judged by eye, so a script can't set them.|Startet die Windows-Kalibrierung. Helligkeit und Kontrast beurteilt das Auge, das kann kein Skript.|Abre el asistente de calibración. El brillo y el contraste se juzgan a ojo; un script no puede ajustarlos.
+Pokazuje mikrofony i ustawia zaznaczony jako domyślny, także do rozmów.|Lists microphones and makes the ticked one the default, also for calls.|Zeigt Mikrofone und macht das markierte zum Standard, auch für Anrufe.|Muestra los micrófonos y pone el marcado como predeterminado, también para llamadas.
+Ustaw głośność mikrofonu|Set the microphone volume|Mikrofonlautstärke einstellen|Ajustar el volumen del micrófono
+Ustawia domyślny mikrofon na 90 % i wyłącza wyciszenie.|Sets the default microphone to 90 % and unmutes it.|Stellt das Standardmikrofon auf 90 % und hebt die Stummschaltung auf.|Pone el micrófono predeterminado al 90 % y quita el silencio.
+Pokazuje urządzenia dźwiękowe i wyłącza te, które zaznaczysz.|Lists sound devices and turns off the ones you tick.|Zeigt Audiogeräte und schaltet die markierten aus.|Muestra los dispositivos de sonido y desactiva los que marques.
+Windows przestaje ściszać grę o 80 % podczas rozmowy. Sprawdza też dostęp do mikrofonu.|Windows stops lowering the game by 80 % during a call. Also checks microphone access.|Windows senkt das Spiel bei Gesprächen nicht mehr um 80 %. Prüft auch den Mikrofonzugriff.|Windows deja de bajar el juego un 80 % durante una llamada. También comprueba el acceso al micrófono.
+Aktualizuje zainstalowane launchery i Discorda przez winget, menedżer pakietów Windows.|Updates installed launchers and Discord through winget, the Windows package manager.|Aktualisiert Launcher und Discord über winget, den Windows-Paketmanager.|Actualiza los launchers y Discord con winget, el gestor de paquetes de Windows.
+Zamknij wcześniej gry. Windows może poprosić o zgodę administratora dla instalatora.|Close games first. Windows may ask for administrator approval.|Schließe vorher Spiele. Windows fragt evtl. nach Administratorrechten.|Cierra antes los juegos. Windows puede pedir permiso de administrador.
+Pokazuje pamięć podręczną programów i czyści zaznaczoną. Logowanie i ustawienia zostają.|Lists program caches and cleans the ticked ones. Sign-ins and settings stay.|Zeigt Programm-Caches und leert die markierten. Anmeldungen und Einstellungen bleiben.|Muestra las cachés de programas y limpia las marcadas. Se conservan sesiones y ajustes.
+Zamknij wcześniej te programy. Usuniętych plików nie da się przywrócić.|Close those programs first. Deleted files can't be restored.|Schließe diese Programme vorher. Gelöschtes ist nicht wiederherstellbar.|Cierra antes esos programas. Lo borrado no se puede recuperar.
+Pokazuje, na jakich dyskach masz gry Steam, i otwiera ekran Steam do ich przenoszenia.|Shows which drives hold your Steam games and opens Steam's move screen.|Zeigt, auf welchen Laufwerken deine Steam-Spiele liegen, und öffnet Steam zum Verschieben.|Muestra en qué discos están tus juegos de Steam y abre la pantalla para moverlos.
+Pokazuje działające programy monitorujące i zamyka te, które zaznaczysz.|Lists running monitoring tools and closes the ones you tick.|Zeigt laufende Monitoring-Programme und schließt die markierten.|Muestra los programas de monitorización y cierra los que marques.
+Otwiera Xbox Game Bar, który pokazuje FPS i opóźnienia w grze. Czasu klatek nie odczyta sam skrypt.|Opens Xbox Game Bar, which shows FPS and latency in games. A script can't read frame times.|Öffnet die Xbox Game Bar mit FPS und Latenz im Spiel. Frametimes kann ein Skript nicht lesen.|Abre Xbox Game Bar, que muestra FPS y latencia. Un script no puede leer el frametime.
+Zapisuje do folderu ustawienia, które NEXUS potrafi zmieniać: rejestr, plan zasilania i listę sterowników. Niczego nie zmienia.|Saves the settings NEXUS can change to a folder: registry, power plan and driver list. Changes nothing.|Sichert Einstellungen, die NEXUS ändern kann: Registry, Energieplan und Treiberliste. Ändert nichts.|Guarda en una carpeta lo que NEXUS puede cambiar: registro, plan de energía y lista de controladores. No cambia nada.
+Napraw urządzenia z błędami|Fix devices with errors|Geräte mit Fehlern reparieren|Reparar dispositivos con errores
+Zdiagnozuj urządzenia z błędami|Diagnose devices with errors|Geräte mit Fehlern untersuchen|Diagnosticar dispositivos con errores
+Wyszukuje sprzęt na nowo i ponownie uruchamia urządzenia zgłaszające błąd.|Rescans hardware and restarts devices that report an error.|Sucht Hardware neu und startet fehlerhafte Geräte neu.|Vuelve a buscar hardware y reinicia los dispositivos con error.
+Sprawdź nieaktywne karty sieciowe|Check inactive network adapters|Inaktive Netzwerkadapter prüfen|Comprobar adaptadores de red inactivos
+Włącza wyłączone fizyczne karty sieciowe i pokazuje stan pozostałych.|Turns on disabled physical network adapters and shows the others.|Schaltet deaktivierte Netzwerkadapter ein und zeigt die übrigen.|Activa los adaptadores de red desactivados y muestra los demás.
+Sprawdź usługę Windows Update|Check the Windows Update service|Dienst Windows Update prüfen|Comprobar el servicio Windows Update
+Uruchamia usługi Windows Update. Jeśli są wyłączone, przywraca im start ręczny.|Starts the Windows Update services. If they are disabled, sets them back to manual.|Startet die Windows-Update-Dienste. Deaktivierte werden auf manuell gesetzt.|Inicia los servicios de Windows Update. Si están desactivados, los pone en manual.
+Maszyna wirtualna używa RAM-u|A virtual machine is using RAM|Eine virtuelle Maschine belegt RAM|Una máquina virtual usa RAM
+Zatrzymuje WSL i pokazuje pozostałe działające maszyny wirtualne.|Stops WSL and lists other running virtual machines.|Stoppt WSL und zeigt andere laufende virtuelle Maschinen.|Detiene WSL y muestra otras máquinas virtuales activas.
+Niezapisana praca w oknach WSL przepadnie.|Unsaved work in WSL windows will be lost.|Ungespeicherte Arbeit in WSL geht verloren.|Se perderá el trabajo sin guardar en WSL.
+Porównuje limit FPS w CS2 z odświeżaniem ekranu.|Compares the CS2 FPS limit with the screen refresh rate.|Vergleicht das FPS-Limit in CS2 mit der Bildwiederholrate.|Compara el límite de FPS de CS2 con la frecuencia de la pantalla.
+Sprawdza V-Sync w CS2 i zmienne odświeżanie Windows.|Checks V-Sync in CS2 and variable refresh in Windows.|Prüft V-Sync in CS2 und VRR in Windows.|Comprueba V-Sync en CS2 y la frecuencia variable de Windows.
+Sprawdza, czy CS2 używa NVIDIA Reflex.|Checks whether CS2 uses NVIDIA Reflex.|Prüft, ob CS2 NVIDIA Reflex nutzt.|Comprueba si CS2 usa NVIDIA Reflex.
+Porównuje rozdzielczość ekranów i CS2 z rozdzielczością natywną.|Compares screen and CS2 resolution with the native one.|Vergleicht die Auflösung von Bildschirm und CS2 mit der nativen.|Compara la resolución de las pantallas y de CS2 con la nativa.
+Sprawdza, ile miejsca zajmują shadery gier.|Checks how much space game shaders take.|Prüft, wie viel Platz Spiele-Shader belegen.|Comprueba cuánto ocupan los shaders.
+Zweryfikuj temperatury sprzętu|Check hardware temperatures|Hardwaretemperaturen prüfen|Comprobar las temperaturas del hardware
+Przez 15 sekund mierzy temperaturę karty i limit procesora. Włącz go podczas gry, żeby sprawdzić komputer pod obciążeniem.|Measures GPU temperature and the CPU limit for 15 seconds. Run it while gaming to test under load.|Misst 15 Sekunden lang GPU-Temperatur und CPU-Limit. Starte es beim Spielen, um unter Last zu prüfen.|Mide 15 segundos la temperatura de la GPU y el límite de la CPU. Ejecútalo mientras juegas.
+Sprawdza, czy procesor był ostatnio zwalniany z powodu temperatury lub zasilania.|Checks whether the CPU was slowed down lately by heat or power.|Prüft, ob die CPU zuletzt wegen Wärme oder Strom gedrosselt wurde.|Comprueba si la CPU se ha ralentizado por temperatura o energía.
+Szuka z ostatnich 30 dni błędów sprzętu, niebieskich ekranów, nagłych wyłączeń i resetów karty graficznej.|Looks for hardware errors, blue screens, sudden shutdowns and GPU resets from the last 30 days.|Sucht Hardwarefehler, Bluescreens, plötzliche Abschaltungen und GPU-Resets der letzten 30 Tage.|Busca errores de hardware, pantallazos, apagones y reinicios de la GPU de los últimos 30 días.
+Obciąża jeden wątek na 6 sekund i sprawdza, czy procesor przyspiesza ponad zegar bazowy.|Loads one thread for 6 seconds and checks whether the CPU boosts.|Belastet einen Thread 6 Sekunden und prüft, ob die CPU hochtaktet.|Carga un hilo 6 segundos y comprueba si la CPU acelera.
+Przez 20 sekund obciąża cały procesor i sprawdza, czy zwalnia z powodu temperatury.|Loads the whole CPU for 20 seconds and checks whether heat slows it down.|Belastet die ganze CPU 20 Sekunden und prüft, ob sie wegen Wärme drosselt.|Carga toda la CPU 20 segundos y comprueba si se frena por temperatura.
+Komputer będzie przez chwilę głośniejszy i wolniejszy. Nie uruchamiaj podczas gry.|The PC will be louder and slower for a moment. Don't run it while gaming.|Der PC wird kurz lauter und langsamer. Nicht beim Spielen starten.|El PC hará más ruido e irá más lento un momento. No lo ejecutes jugando.
+Rozważ drugi moduł RAM (dual-channel)|Consider a second RAM module (dual channel)|Zweites RAM-Modul erwägen (Dual-Channel)|Considera un segundo módulo de RAM (doble canal)
+Sprawdza moduły RAM, ich prędkość i tryb dwukanałowy.|Checks RAM modules, their speed and dual channel.|Prüft RAM-Module, Geschwindigkeit und Dual-Channel.|Comprueba los módulos de RAM, su velocidad y el doble canal.
+Sprawdza, czy ważne usługi Windows nie są wyłączone.|Checks that important Windows services aren't disabled.|Prüft, ob wichtige Windows-Dienste nicht deaktiviert sind.|Comprueba que los servicios importantes no estén desactivados.
+Przez 10 sekund sprawdza, czy jakiś program stale obciąża procesor.|Checks for 10 seconds whether a program keeps loading the CPU.|Prüft 10 Sekunden, ob ein Programm die CPU dauerhaft belastet.|Comprueba durante 10 segundos si algún programa carga la CPU.
+Sprawdza złącze każdego monitora i to, czy działa z pełnym odświeżaniem.|Checks each monitor's connector and whether it runs at full refresh rate.|Prüft den Anschluss jedes Monitors und die volle Bildwiederholrate.|Comprueba la conexión de cada monitor y si usa toda su frecuencia.
+Sprawdza ustawienia Windows wpływające na opóźnienie obrazu w grach.|Checks Windows settings that affect display latency in games.|Prüft Windows-Einstellungen, die die Bildlatenz in Spielen beeinflussen.|Comprueba los ajustes de Windows que afectan a la latencia de imagen.
+Sprawdza jakość dźwięku ustawioną dla głośników i słuchawek.|Checks the sound quality set for speakers and headphones.|Prüft die Klangqualität von Lautsprechern und Kopfhörern.|Comprueba la calidad de sonido de altavoces y auriculares.
+Liczy urządzenia z włączonymi ulepszeniami dźwięku.|Counts devices with sound enhancements on.|Zählt Geräte mit aktiven Audioverbesserungen.|Cuenta los dispositivos con mejoras de sonido.
+Sprawdza, ile nakładek działa teraz naraz.|Checks how many overlays run at once.|Prüft, wie viele Overlays gleichzeitig laufen.|Comprueba cuántos overlays funcionan a la vez.
+Mierzy procesor, pamięć i dysk i porównuje wynik z poprzednim. FPS w grze nie mierzy.|Measures CPU, memory and disk and compares with the last result. Doesn't measure in-game FPS.|Misst CPU, Speicher und Laufwerk und vergleicht mit dem letzten Ergebnis. FPS im Spiel misst es nicht.|Mide CPU, memoria y disco y lo compara con el resultado anterior. No mide los FPS del juego.
+Szuka w dziennikach Windows z 7 dni błędów dysku i systemu plików, a resztę tylko liczy.|Looks for disk and file system errors in the Windows logs of 7 days and only counts the rest.|Sucht in den Protokollen von 7 Tagen nach Laufwerks- und Dateisystemfehlern und zählt den Rest nur.|Busca errores de disco y del sistema de archivos de 7 días y solo cuenta el resto.
+Mierzy temperaturę karty przez 15 sekund i porównuje ją z poprzednim pomiarem.|Measures GPU temperature for 15 seconds and compares it with the last one.|Misst die GPU-Temperatur 15 Sekunden und vergleicht sie mit der letzten.|Mide la temperatura de la GPU 15 segundos y la compara con la anterior.
+Pokazuje aktywne zmiany NEXUS od najnowszej.|Lists active NEXUS changes, newest first.|Zeigt aktive NEXUS-Änderungen, neueste zuerst.|Muestra los cambios activos de NEXUS, el más reciente primero.
+Sprawdza, które programy używają teraz karty graficznej.|Checks which programs use the graphics card now.|Prüft, welche Programme gerade die Grafikkarte nutzen.|Comprueba qué programas usan ahora la gráfica.
+Sprawdza, czy wszystkie wątki procesora pracują.|Checks that all CPU threads work.|Prüft, ob alle CPU-Threads arbeiten.|Comprueba que funcionen todos los hilos de la CPU.
+Sprawdza domyślny mikrofon i jego głośność.|Checks the default microphone and its volume.|Prüft das Standardmikrofon und seine Lautstärke.|Comprueba el micrófono predeterminado y su volumen.
+Sprawdź kondycję dysku|Check drive condition|Laufwerkszustand prüfen|Comprobar el estado del disco
+Sprawdza temperaturę, zużycie i stan dysków.|Checks temperature, wear and state of drives.|Prüft Temperatur, Abnutzung und Zustand der Laufwerke.|Comprueba la temperatura, el desgaste y el estado de los discos.
+Sprawdza, czy pliki Windows nie są uszkodzone.|Checks whether Windows files are damaged.|Prüft, ob Windows-Dateien beschädigt sind.|Comprueba si hay archivos de Windows dañados.
+Sprawdza magazyn, z którego Windows naprawia swoje pliki.|Checks the store Windows repairs its files from.|Prüft den Speicher, aus dem Windows seine Dateien repariert.|Comprueba el almacén con el que Windows repara sus archivos.
+Szuka błędów systemu plików na dysku Windows. Niczego nie naprawia.|Looks for file system errors on the Windows drive. Repairs nothing.|Sucht Dateisystemfehler auf dem Windows-Laufwerk. Repariert nichts.|Busca errores del sistema de archivos en el disco de Windows. No repara nada.
+Sprawdza, czy któryś dysk zgłasza awarię.|Checks whether a drive reports a failure.|Prüft, ob ein Laufwerk einen Ausfall meldet.|Comprueba si algún disco avisa de un fallo.
+Sprawdza, czy Windows dba o dyski SSD (TRIM).|Checks that Windows looks after SSDs (TRIM).|Prüft, ob Windows SSDs pflegt (TRIM).|Comprueba que Windows cuide los SSD (TRIM).
+Sprawdza ping do routera i utratę pakietów w internecie.|Checks ping to the router and packet loss on the internet.|Prüft den Ping zum Router und Paketverlust im Internet.|Comprueba el ping al router y la pérdida de paquetes.
+Sprawdza, czy adresy stron zamieniają się na IP i jak szybko.|Checks that site names resolve and how fast.|Prüft, ob und wie schnell Namen aufgelöst werden.|Comprueba si los nombres se resuelven y con qué rapidez.
+Sprawdza, czy antywirus działa i ma świeże definicje.|Checks that the antivirus works and is up to date.|Prüft, ob der Virenschutz läuft und aktuell ist.|Comprueba que el antivirus funcione y esté al día.
+Sprawdza, czy zapora działa we wszystkich sieciach.|Checks that the firewall is on for all networks.|Prüft, ob die Firewall in allen Netzwerken aktiv ist.|Comprueba que el firewall esté activo en todas las redes.
+Sprawdza, czy Defender miał ostatnio zagrożenie, którego nie usunął.|Checks whether Defender recently failed to remove a threat.|Prüft, ob Defender zuletzt eine Bedrohung nicht entfernen konnte.|Comprueba si Defender no pudo quitar alguna amenaza.
+Sprawdza, czy SmartScreen ostrzega przed groźnymi plikami.|Checks that SmartScreen warns about dangerous files.|Prüft, ob SmartScreen vor gefährlichen Dateien warnt.|Comprueba que SmartScreen avise de archivos peligrosos.
+Sprawdza, czy któreś urządzenie nie działa.|Checks whether a device isn't working.|Prüft, ob ein Gerät nicht funktioniert.|Comprueba si algún dispositivo no funciona.
+Sprawdza, czy Windows czeka na restart po aktualizacji.|Checks whether Windows waits for a restart after an update.|Prüft, ob Windows auf einen Neustart wartet.|Comprueba si Windows espera un reinicio.
+Sprawdza, czy są nowe aktualizacje Windows.|Checks for new Windows updates.|Sucht neue Windows-Updates.|Busca actualizaciones de Windows.
+Sprawdza w Windows Update, czy są nowsze sterowniki.|Checks Windows Update for newer drivers.|Sucht in Windows Update nach neueren Treibern.|Busca controladores nuevos en Windows Update.
+Sprawdza, czy wszystkie sterowniki mają podpis cyfrowy.|Checks that all drivers are signed.|Prüft, ob alle Treiber signiert sind.|Comprueba que todos los controladores estén firmados.
+Sprawdza, ile programów startuje razem z Windows.|Checks how many programs start with Windows.|Prüft, wie viele Programme mit Windows starten.|Comprueba cuántos programas se inician con Windows.
+Sprawdza, czy nie brakuje wolnej pamięci RAM.|Checks that there is enough free RAM.|Prüft, ob genug RAM frei ist.|Comprueba que haya RAM libre suficiente.
+Sprawdza, czy Windows ma plik stronicowania. Bez niego gry potrafią się wyłączać.|Checks that Windows has a page file. Games can crash without it.|Prüft, ob es eine Auslagerungsdatei gibt. Ohne sie können Spiele abstürzen.|Comprueba que haya archivo de paginación. Sin él los juegos pueden cerrarse.
+Sprawdza wynik ostatniego testu pamięci Windows.|Checks the result of the last Windows memory test.|Prüft das Ergebnis des letzten Speichertests.|Comprueba el resultado de la última prueba de memoria.
+Sprawdza, czy na dyskach nie kończy się miejsce.|Checks that drives aren't running out of space.|Prüft, ob auf Laufwerken der Platz knapp wird.|Comprueba que no falte espacio en los discos.
+Sprawdza, czy stare pliki w Pobranych nie zajmują dużo miejsca.|Checks whether old downloads take a lot of space.|Prüft, ob alte Downloads viel Platz belegen.|Comprueba si las descargas antiguas ocupan mucho.
+Szuka największych plików na Pulpicie, w Dokumentach i Pobranych.|Finds the largest files on the Desktop, in Documents and Downloads.|Sucht die größten Dateien auf Desktop, in Dokumenten und Downloads.|Busca los archivos más grandes en Escritorio, Documentos y Descargas.
+Sprawdza, czy komputer ma prawidłowy adres IP, bramę i DNS.|Checks that the PC has a valid IP address, gateway and DNS.|Prüft IP-Adresse, Gateway und DNS des PCs.|Comprueba la dirección IP, la puerta de enlace y el DNS.
+Sprawdza, czy ruch nie idzie przez serwer proxy. Złośliwe programy czasem go ustawiają.|Checks that traffic doesn't go through a proxy. Malware sometimes sets one.|Prüft, ob der Verkehr über einen Proxy läuft. Schadprogramme richten manchmal einen ein.|Comprueba que el tráfico no pase por un proxy. El malware a veces lo configura.
+Sprawdza, czy masz świeży punkt przywracania.|Checks that you have a recent restore point.|Prüft, ob es einen aktuellen Wiederherstellungspunkt gibt.|Comprueba que tengas un punto de restauración reciente.
+Sprawdza, czy działa Historia plików albo OneDrive.|Checks whether File History or OneDrive is on.|Prüft, ob Dateiversionsverlauf oder OneDrive läuft.|Comprueba si funcionan Historial de archivos u OneDrive.
+Sprawdza, czy dysk Windows jest zaszyfrowany.|Checks whether the Windows drive is encrypted.|Prüft, ob das Windows-Laufwerk verschlüsselt ist.|Comprueba si el disco de Windows está cifrado.
+Sprawdza, czy nie działa przestarzały i niebezpieczny protokół SMB 1.|Checks that the old, unsafe SMB 1 protocol is off.|Prüft, ob das alte, unsichere SMB 1 aus ist.|Comprueba que el antiguo e inseguro SMB 1 esté desactivado.
+Sprawdza, czy Windows ma działające urządzenie dźwiękowe.|Checks that Windows has a working sound device.|Prüft, ob ein funktionierendes Audiogerät da ist.|Comprueba que haya un dispositivo de sonido que funcione.
+Sprawdza, czy używasz słuchawek Bluetooth, które w grach opóźniają dźwięk.|Checks for Bluetooth headphones, which delay sound in games.|Prüft auf Bluetooth-Kopfhörer, die den Ton in Spielen verzögern.|Comprueba si usas auriculares Bluetooth, que retrasan el sonido.
+Sprawdza, czy powiadomienia są włączone.|Checks whether notifications are on.|Prüft, ob Benachrichtigungen an sind.|Comprueba si las notificaciones están activas.
+Sprawdza, czy Windows nie nagrywa gier w tle.|Checks that Windows doesn't record games in the background.|Prüft, ob Windows Spiele im Hintergrund aufnimmt.|Comprueba que Windows no grabe juegos en segundo plano.
+Sprawdza, czy żaden program nie jest ustawiony na słabszą kartę.|Checks that no program is set to the weaker graphics card.|Prüft, ob kein Programm auf die schwächere Grafikkarte gestellt ist.|Comprueba que ningún programa use la gráfica más débil.
+Sprawdza, czy plan zasilania nie ogranicza komputera.|Checks that the power plan doesn't hold the PC back.|Prüft, ob der Energieplan den PC nicht bremst.|Comprueba que el plan de energía no limite el PC.
+Sprawdza prędkość połączenia kablem.|Checks the wired connection speed.|Prüft die Geschwindigkeit der Kabelverbindung.|Comprueba la velocidad por cable.
+Sprawdza siłę sygnału Wi-Fi i liczbę sieci w okolicy.|Checks Wi-Fi signal strength and nearby networks.|Prüft WLAN-Signal und Netzwerke in der Nähe.|Comprueba la señal Wi-Fi y las redes cercanas.
+Przez 2 sekundy sprawdza, czy coś nie pobiera danych w tle.|Checks for 2 seconds whether something downloads in the background.|Prüft 2 Sekunden, ob etwas im Hintergrund lädt.|Comprueba 2 segundos si algo descarga en segundo plano.
+Pokazuje, które aplikacje używały w ostatnim tygodniu lokalizacji, mikrofonu i kamery.|Shows which apps used location, microphone and camera in the last week.|Zeigt, welche Apps in der letzten Woche Standort, Mikrofon und Kamera nutzten.|Muestra qué apps usaron ubicación, micrófono y cámara en la última semana.
+Sprawdza, czy przeglądarki nie działają po zamknięciu.|Checks whether Store apps may run in the background.|Prüft, ob Store-Apps im Hintergrund laufen dürfen.|Comprueba si las apps de la Tienda pueden funcionar en segundo plano.
+Sprawdza, ile danych diagnostycznych wysyła Windows.|Checks how much diagnostic data Windows sends.|Prüft, wie viele Diagnosedaten Windows sendet.|Comprueba cuántos datos de diagnóstico envía Windows.
+Sprawdza, czy Windows synchronizuje ustawienia z kontem Microsoft.|Checks whether Windows syncs settings with a Microsoft account.|Prüft, ob Windows Einstellungen mit einem Microsoft-Konto abgleicht.|Comprueba si Windows sincroniza ajustes con la cuenta Microsoft.
+Szuka programów znanych z psucia Windows: „aktualizatorów sterowników” i „czyścicieli”.|Looks for programs known for breaking Windows, such as driver updaters and cleaners.|Sucht Programme, die Windows oft schaden, etwa Treiber-Updater und Cleaner.|Busca programas conocidos por estropear Windows, como actualizadores de controladores y limpiadores.
+Sprawdza, czy któryś program często się wyłącza.|Checks whether a program crashes often.|Prüft, ob ein Programm oft abstürzt.|Comprueba si algún programa falla a menudo.
+Wyłącz V-Sync w CS2|Turn off V-Sync in CS2|V-Sync in CS2 ausschalten|Desactivar V-Sync en CS2
+Wyłącza V-Sync w CS2. Zamknij wcześniej grę.|Turns off V-Sync in CS2. Close the game first.|Schaltet V-Sync in CS2 aus. Schließe vorher das Spiel.|Desactiva V-Sync en CS2. Cierra antes el juego.
+Włącz NVIDIA Reflex w CS2|Turn on NVIDIA Reflex in CS2|NVIDIA Reflex in CS2 einschalten|Activar NVIDIA Reflex en CS2
+Włącza NVIDIA Reflex w CS2. Zamknij wcześniej grę.|Turns on NVIDIA Reflex in CS2. Close the game first.|Schaltet NVIDIA Reflex in CS2 ein. Schließe vorher das Spiel.|Activa NVIDIA Reflex en CS2. Cierra antes el juego.
+Wyczyść shadery gier|Clean game shaders|Spiele-Shader leeren|Limpiar los shaders
+Usuwa zapisane shadery DirectX, NVIDIA i AMD. Gry utworzą je ponownie.|Deletes stored DirectX, NVIDIA and AMD shaders. Games recreate them.|Löscht gespeicherte Shader von DirectX, NVIDIA und AMD. Spiele erstellen sie neu.|Borra los shaders guardados de DirectX, NVIDIA y AMD. Los juegos los crean de nuevo.
+Pierwsze uruchomienie każdej gry może przez chwilę przycinać. Zamknij wcześniej gry.|The first launch of each game may stutter for a while. Close games first.|Der erste Start jedes Spiels kann kurz ruckeln. Schließe vorher Spiele.|El primer inicio de cada juego puede ir a tirones. Cierra antes los juegos.
+Przywróć ważne usługi Windows|Restore important Windows services|Wichtige Windows-Dienste wiederherstellen|Restaurar servicios importantes
+Przywraca wyłączonym ważnym usługom Windows ich zwykły sposób uruchamiania i je włącza.|Gives disabled important services their usual start type and starts them.|Setzt deaktivierte wichtige Dienste auf ihren normalen Starttyp und startet sie.|Devuelve a los servicios importantes su inicio normal y los inicia.
+Napraw pliki systemowe Windows|Repair Windows system files|Windows-Systemdateien reparieren|Reparar archivos de Windows
+Naprawia uszkodzone pliki systemowe Windows.|Repairs damaged Windows system files.|Repariert beschädigte Windows-Systemdateien.|Repara los archivos de Windows dañados.
+Napraw magazyn składników Windows|Repair the Windows component store|Windows-Komponentenspeicher reparieren|Reparar el almacén de componentes
+Naprawia magazyn składników Windows. Może pobrać pliki z Windows Update.|Repairs the Windows component store. May download files from Windows Update.|Repariert den Komponentenspeicher. Lädt evtl. Dateien von Windows Update.|Repara el almacén de componentes. Puede descargar archivos de Windows Update.
+Napraw system plików|Repair the file system|Dateisystem reparieren|Reparar el sistema de archivos
+Naprawia znalezione błędy systemu plików na dysku Windows. Część napraw kończy się przy restarcie.|Repairs file system errors found on the Windows drive. Some repairs finish at restart.|Repariert gefundene Dateisystemfehler auf dem Windows-Laufwerk. Manches endet erst beim Neustart.|Repara los errores encontrados en el disco de Windows. Parte termina al reiniciar.
+Przed naprawą zrób kopię ważnych plików.|Back up important files before the repair.|Sichere wichtige Dateien vor der Reparatur.|Haz copia de los archivos importantes antes.
+Włącz TRIM|Turn on TRIM|TRIM einschalten|Activar TRIM
+Włącza TRIM dla dysków SSD.|Turns on TRIM for SSDs.|Schaltet TRIM für SSDs ein.|Activa TRIM en los SSD.
+Odśwież połączenie z siecią|Refresh the network connection|Netzwerkverbindung erneuern|Renovar la conexión de red
+Uruchamia ponownie kartę sieciową i czyści pamięć DNS.|Restarts the network adapter and flushes DNS.|Startet den Netzwerkadapter neu und leert den DNS-Cache.|Reinicia el adaptador de red y vacía la caché DNS.
+Internet zniknie na kilka sekund. Nie uruchamiaj podczas gry ani pobierania.|The internet drops for a few seconds. Don't run it while gaming or downloading.|Das Internet ist einige Sekunden weg. Nicht beim Spielen oder Laden starten.|Internet se corta unos segundos. No lo ejecutes jugando ni descargando.
+Przeskanuj komputer Defenderem|Scan the PC with Defender|PC mit Defender scannen|Analizar el PC con Defender
+Uruchamia szybkie skanowanie Microsoft Defender.|Runs a Microsoft Defender quick scan.|Startet einen Schnellscan mit Microsoft Defender.|Inicia un análisis rápido de Microsoft Defender.
+Włącz SmartScreen|Turn on SmartScreen|SmartScreen einschalten|Activar SmartScreen
+Włącza ostrzeżenia SmartScreen.|Turns on SmartScreen warnings.|Schaltet SmartScreen-Warnungen ein.|Activa los avisos de SmartScreen.
+Uruchom komputer ponownie|Restart the PC|PC neu starten|Reiniciar el PC
+Uruchamia komputer ponownie za minutę.|Restarts the PC in a minute.|Startet den PC in einer Minute neu.|Reinicia el PC en un minuto.
+Zapisz pracę. „Cofnij” przerywa odliczanie.|Save your work. “Undo” stops the countdown.|Speichere deine Arbeit. „Rückgängig“ stoppt den Countdown.|Guarda tu trabajo. «Deshacer» detiene la cuenta atrás.
+Zainstaluj aktualizacje Windows|Install Windows updates|Windows-Updates installieren|Instalar actualizaciones de Windows
+Pobiera i instaluje czekające aktualizacje Windows.|Downloads and installs pending Windows updates.|Lädt und installiert ausstehende Windows-Updates.|Descarga e instala las actualizaciones pendientes.
+Może potrwać kilkanaście minut i wymagać restartu.|May take 10–20 minutes and need a restart.|Kann 10–20 Minuten dauern und einen Neustart brauchen.|Puede tardar 10–20 minutos y requerir reinicio.
+Zainstaluj nowsze sterowniki|Install newer drivers|Neuere Treiber installieren|Instalar controladores nuevos
+Instaluje nowsze sterowniki z Windows Update. Wcześniej tworzy punkt przywracania.|Installs newer drivers from Windows Update. Creates a restore point first.|Installiert neuere Treiber über Windows Update. Vorher entsteht ein Wiederherstellungspunkt.|Instala controladores nuevos de Windows Update. Antes crea un punto de restauración.
+Ekran, dźwięk lub internet mogą na chwilę zniknąć.|Screen, sound or internet may drop for a moment.|Bild, Ton oder Internet können kurz ausfallen.|La pantalla, el sonido o internet pueden fallar un momento.
+Włącz plik stronicowania|Turn on the page file|Auslagerungsdatei einschalten|Activar el archivo de paginación
+Oddaje Windows zarządzanie plikiem stronicowania. Działa po restarcie.|Lets Windows manage the page file. Works after a restart.|Überlässt Windows die Auslagerungsdatei. Wirkt nach einem Neustart.|Deja que Windows gestione la paginación. Se aplica al reiniciar.
+Wyłącz SMB 1|Turn off SMB 1|SMB 1 ausschalten|Desactivar SMB 1
+Wyłącza stary protokół SMB 1.|Turns off the old SMB 1 protocol.|Schaltet das alte Protokoll SMB 1 aus.|Desactiva el antiguo protocolo SMB 1.
+Bardzo stare dyski sieciowe i drukarki mogą przestać działać.|Very old network drives and printers may stop working.|Sehr alte Netzlaufwerke und Drucker funktionieren evtl. nicht mehr.|Los discos de red e impresoras muy antiguos pueden dejar de funcionar.
+Wyłącz proxy|Turn off the proxy|Proxy ausschalten|Desactivar el proxy
+Wyłącza proxy w ustawieniach Windows.|Turns off the proxy in Windows settings.|Schaltet den Proxy in Windows aus.|Desactiva el proxy en Windows.
+W sieci firmowej lub szkolnej proxy może być potrzebne.|A company or school network may need the proxy.|Firmen- oder Schulnetze brauchen den Proxy evtl.|Una red de empresa o escuela puede necesitarlo.
+Otwórz ustawienia kopii zapasowej|Open backup settings|Sicherungseinstellungen öffnen|Abrir los ajustes de copia de seguridad
+Otwiera ustawienia kopii zapasowej Windows.|Opens Windows backup settings.|Öffnet die Windows-Sicherung.|Abre la copia de seguridad de Windows.
+Odinstaluj te programy|Uninstall these programs|Diese Programme deinstallieren|Desinstalar estos programas
+Otwiera listę programów do odinstalowania.|Opens the list of programs to uninstall.|Öffnet die Liste zum Deinstallieren.|Abre la lista de programas para desinstalar.
+Wymaga uprawnień administratora.|Needs administrator rights.|Braucht Administratorrechte.|Requiere permisos de administrador.
+Cofnij: {}|Undo: {}|Rückgängig: {}|Deshacer: {}
+Błąd: {}|Error: {}|Fehler: {}|Error: {}
+Gotowe.|Done.|Fertig.|Listo.
+Zapamiętuje stan sprzed zmiany. Pierwszy zapis zostaje, żeby cofanie wróciło do początku.|Remembers the state before the change. The first record stays, so undo returns to the start.
+Ustawia wartość rejestru i zapamiętuje poprzednią.|Sets a registry value and remembers the previous one.
+Okno z listą. Zwraca tylko to, co zaznaczysz; Anuluj niczego nie zmienia.|A window with a list. Returns only what you tick; Cancel changes nothing.
+Ustawienia CS2 ostatnio używanego konta Steam.|CS2 settings of the Steam account used last.
+Odczyt i zmiana trybu ekranu przez Windows (ChangeDisplaySettingsEx).|Reads and changes the display mode through Windows (ChangeDisplaySettingsEx).
+bez odpowiedzi w 15 sekund obraz sam wraca do poprzedniego|without an answer in 15 seconds the old picture returns
+Mikrofon domyślny i jego głośność przez Windows Core Audio.|Default microphone and its volume through Windows Core Audio.
+Próbka temperatur i taktowania. Obciążenie procesora jest opcjonalne i krótkie.|Samples temperatures and clocks. The CPU load is optional and short.
+osobne procesy, po jednym na wątek procesora; same kończą po wyznaczonym czasie|separate processes, one per CPU thread; they end by themselves
+Szuka w Windows Update nowszego sterownika wybranej klasy i go instaluje.|Finds a newer driver of the chosen class in Windows Update and installs it.
+Prosi programy o zamknięcie, tak jak kliknięcie X. Niezapisana praca wywoła zwykłe pytanie programu.|Asks programs to close, like clicking X. Unsaved work brings up the program's usual question.
+definicje Defendera przychodzą kilka razy dziennie i instalują się same|Defender definitions arrive several times a day and install themselves
+Nie ma zapisanego stanu do cofnięcia.|There is no saved state to undo.|Kein gespeicherter Zustand zum Zurücksetzen.|No hay estado guardado que deshacer.
+Windows nie zapisał wartości {}.|Windows didn't save the value {}.|Windows hat den Wert {} nicht gespeichert.|Windows no guardó el valor {}.
+Przywrócono: {}|Restored: {}|Wiederhergestellt: {}|Restaurado: {}
+Wykonaj|Go|Ausführen|Ejecutar
+Anuluj|Cancel|Abbrechen|Cancelar
+Nie znaleziono ustawień CS2 na tym komputerze.|CS2 settings not found on this PC.|CS2-Einstellungen nicht gefunden.|No se encontraron ajustes de CS2.
+CS2 działa. Zamknij grę i uruchom skrypt ponownie.|CS2 is running. Close the game and run the script again.|CS2 läuft. Schließe das Spiel und starte das Skript erneut.|CS2 está abierto. Cierra el juego y ejecuta el script otra vez.
+W pliku CS2 nie ma ustawienia {}.|The CS2 file has no setting {}.|Die CS2-Datei hat keine Einstellung {}.|El archivo de CS2 no tiene el ajuste {}.
+Przywrócono {}: {}|Restored {}: {}|{} wiederhergestellt: {}|Restaurado {}: {}
+{}: już ustawione {}x{}, {} Hz|{}: already set to {}x{}, {} Hz|{}: schon auf {}x{}, {} Hz|{}: ya está en {}x{}, {} Hz
+{}: monitor nie przyjmuje {}x{}, {} Hz|{}: the monitor doesn't accept {}x{}, {} Hz|{}: Der Monitor akzeptiert {}x{}, {} Hz nicht|{}: el monitor no acepta {}x{}, {} Hz
+Widzisz prawidłowy obraz? Bez odpowiedzi wrócimy do poprzedniego ustawienia za 15 sekund.|Does the picture look right? Without an answer the old setting returns in 15 seconds.|Ist das Bild richtig? Ohne Antwort kommt die alte Einstellung in 15 Sekunden zurück.|¿Se ve bien la imagen? Sin respuesta se vuelve al ajuste anterior en 15 segundos.
+{}: wrócono do {}x{}, {} Hz|{}: back to {}x{}, {} Hz|{}: zurück auf {}x{}, {} Hz|{}: de vuelta a {}x{}, {} Hz
+Karta graficzna: max {} C, wentylator do {} %, zegar do {} MHz, pobór do {} W|Graphics card: max {} C, fan up to {} %, clock up to {} MHz, power up to {} W|Grafikkarte: max. {} C, Lüfter bis {} %, Takt bis {} MHz, Verbrauch bis {} W|Gráfica: máx. {} C, ventilador hasta {} %, reloj hasta {} MHz, consumo hasta {} W
+Karta graficzna: brak odczytu (działa tylko z kartami NVIDIA).|Graphics card: no reading (works only with NVIDIA cards).|Grafikkarte: keine Werte (nur mit NVIDIA-Karten).|Gráfica: sin lectura (solo con tarjetas NVIDIA).
+Strefy termiczne płyty: {} C|Motherboard thermal zones: {} C|Temperaturzonen des Mainboards: {} C|Zonas térmicas de la placa: {} C
+Temperatury procesora Windows tu nie udostępnia.|Windows doesn't provide the CPU temperature here.|Windows liefert hier keine CPU-Temperatur.|Windows no ofrece aquí la temperatura de la CPU.
+Procesor: wydajność do {} % bazowej, limit {} %|CPU: performance up to {} % of base, limit {} %|CPU: Leistung bis {} % des Basistakts, Limit {} %|CPU: rendimiento hasta el {} % del base, límite {} %
+Uwaga: Windows ogranicza procesor. Zwykle przez temperaturę albo zasilanie.|Note: Windows is limiting the CPU, usually because of heat or power.|Achtung: Windows begrenzt die CPU, meist wegen Wärme oder Strom.|Atención: Windows limita la CPU, normalmente por temperatura o energía.
+Procesor nie jest ograniczany.|The CPU isn't limited.|Die CPU wird nicht begrenzt.|La CPU no está limitada.
+Windows ogranicza teraz procesor.|Windows is limiting the CPU now.|Windows begrenzt gerade die CPU.|Windows limita ahora la CPU.
+Teraz: {}, wersja {}|Now: {}, version {}|Jetzt: {}, Version {}|Ahora: {}, versión {}
+Pominięto, wymaga zgody na licencję: {}|Skipped, needs a licence agreement: {}|Übersprungen, Lizenz nötig: {}|Omitido, requiere aceptar la licencia: {}
+Windows Update nie ma nowszego sterownika.|Windows Update has no newer driver.|Windows Update hat keinen neueren Treiber.|Windows Update no tiene un controlador más nuevo.
+NEXUS: sterownik|NEXUS: driver|NEXUS: Treiber|NEXUS: controlador
+Utworzono punkt przywracania.|Restore point created.|Wiederherstellungspunkt erstellt.|Punto de restauración creado.
+Bez punktu przywracania nie instaluję sterownika: {}|No driver is installed without a restore point: {}|Ohne Wiederherstellungspunkt wird kein Treiber installiert: {}|Sin punto de restauración no se instala el controlador: {}
+zainstalowano|installed|installiert|instalado
+nie udało się|failed|fehlgeschlagen|falló
+Uruchom komputer ponownie.|Restart the PC.|Starte den PC neu.|Reinicia el PC.
+Zamknięto: {}|Closed: {}|Geschlossen: {}|Cerrado: {}
+Jeszcze działa (może pyta o zapis): {}|Still running (maybe asking to save): {}|Läuft noch (fragt evtl. nach Speichern): {}|Sigue abierto (quizá pide guardar): {}
+Nie ma okna do zamknięcia: {}|No window to close: {}|Kein Fenster zum Schließen: {}|Sin ventana que cerrar: {}
+Windows nie utworzył nowego punktu. Pozwala na jeden na 24 godziny.|Windows didn't create a new point. It allows one per 24 hours.|Windows hat keinen neuen Punkt erstellt. Erlaubt ist einer pro 24 Stunden.|Windows no creó un punto nuevo. Permite uno cada 24 horas.
+Utworzono punkt nr {}: {}|Created point no. {}: {}|Punkt Nr. {} erstellt: {}|Creado el punto n.º {}: {}
+Brak programów w autostarcie tego konta.|No startup programs for this account.|Keine Autostart-Programme für dieses Konto.|No hay programas de inicio en esta cuenta.
+co ma się nie uruchamiać z Windows|what should not start with Windows|was nicht mit Windows starten soll|qué no debe iniciarse con Windows
+Wyłączono z autostartu: {}|Removed from startup: {}|Aus dem Autostart entfernt: {}|Quitado del inicio: {}
+Niczego nie zmieniono.|Nothing was changed.|Nichts geändert.|No se cambió nada.
+Windows nie podał odświeżania ekranu.|Windows didn't report the refresh rate.|Windows nannte keine Bildwiederholrate.|Windows no indicó la frecuencia.
+Nie działa żaden launcher z otwartym oknem.|No launcher with an open window is running.|Kein Launcher mit offenem Fenster läuft.|No hay launchers con ventana abierta.
+które launchery zamknąć|which launchers to close|welche Launcher schließen|qué launchers cerrar
+Niczego nie zamknięto.|Nothing was closed.|Nichts geschlossen.|No se cerró nada.
+Ten komputer nie ma tego ustawienia.|This PC doesn't have this setting.|Dieser PC hat diese Einstellung nicht.|Este PC no tiene ese ajuste.
+Już wyłączone, nic nie zmieniono.|Already off, nothing changed.|Schon aus, nichts geändert.|Ya estaba desactivado, sin cambios.
+Windows nie zapisał ustawienia.|Windows didn't save the setting.|Windows hat die Einstellung nicht gespeichert.|Windows no guardó el ajuste.
+Wyłączono oszczędzanie energii PCI Express.|PCI Express power saving turned off.|PCI-Express-Energiesparen ausgeschaltet.|Ahorro de energía PCI Express desactivado.
+Przywrócono poziom {}.|Level {} restored.|Stufe {} wiederhergestellt.|Nivel {} restaurado.
+Windows nie ma zapisanych ustawień dla programów.|Windows has no stored settings for programs.|Windows hat keine gespeicherten Einstellungen für Programme.|Windows no tiene ajustes guardados por programa.
+Usunięto: {}|Removed: {}|Entfernt: {}|Quitado: {}
+RAM teraz: {} MT/s, moduł {}|RAM now: {} MT/s, module {}|RAM jetzt: {} MT/s, Modul {}|RAM ahora: {} MT/s, módulo {}
+NEXUS: ponowne uruchomienie do BIOS-u|NEXUS: restart into BIOS|NEXUS: Neustart ins BIOS|NEXUS: reinicio en la BIOS
+Ten komputer nie pozwala wejść do BIOS-u z Windows.|This PC can't enter BIOS from Windows.|Dieser PC kann nicht aus Windows ins BIOS.|Este PC no permite entrar en la BIOS desde Windows.
+Za 60 sekund komputer uruchomi się do BIOS-u. Szukaj: XMP / EXPO (RAM), Resizable BAR albo Load Optimized Defaults (reset).|The PC restarts into BIOS in 60 seconds. Look for XMP / EXPO (RAM), Resizable BAR or Load Optimized Defaults (reset).|Der PC startet in 60 Sekunden ins BIOS. Suche XMP / EXPO (RAM), Resizable BAR oder Load Optimized Defaults (Reset).|El PC entra en la BIOS en 60 segundos. Busca XMP / EXPO (RAM), Resizable BAR o Load Optimized Defaults (restablecer).
+Ponowne uruchomienie anulowane.|Restart cancelled.|Neustart abgebrochen.|Reinicio cancelado.
+Restart anulowany.|Restart cancelled.|Neustart abgebrochen.|Reinicio cancelado.
+Nie było czego anulować.|There was nothing to cancel.|Es gab nichts abzubrechen.|No había nada que cancelar.
+Windows nie pozwolił zaplanować testu.|Windows didn't allow scheduling the test.|Windows ließ den Test nicht planen.|Windows no permitió programar la prueba.
+Test pamięci ruszy przy następnym uruchomieniu komputera.|The memory test starts at the next restart.|Der Speichertest startet beim nächsten Neustart.|La prueba de memoria empezará en el próximo reinicio.
+Test pamięci odwołany.|Memory test cancelled.|Speichertest abgesagt.|Prueba de memoria cancelada.
+Nie ma otwartych programów do zamknięcia.|There are no open programs to close.|Keine offenen Programme zum Schließen.|No hay programas abiertos que cerrar.
+które programy zamknąć|which programs to close|welche Programme schließen|qué programas cerrar
+Usunięto plików: {}, zwolniono {} MB. Pominięto w użyciu: {}.|Files deleted: {}, freed {} MB. Skipped in use: {}.|Gelöschte Dateien: {}, {} MB frei. In Benutzung übersprungen: {}.|Archivos borrados: {}, liberados {} MB. En uso, omitidos: {}.
+Kosz jest pusty.|The Recycle Bin is empty.|Der Papierkorb ist leer.|La papelera está vacía.
+Elementów: {}, {} MB`n`n{}`n`nUsunąć na zawsze?|Items: {}, {} MB`n`n{}`n`nDelete forever?|Elemente: {}, {} MB`n`n{}`n`nEndgültig löschen?|Elementos: {}, {} MB`n`n{}`n`n¿Borrar para siempre?
+NEXUS: Kosz|NEXUS: Recycle Bin|NEXUS: Papierkorb|NEXUS: Papelera
+Kosz zostaje bez zmian.|The bin stays as it was.|Der Papierkorb bleibt unverändert.|La papelera queda igual.
+Opróżniono Kosz: {} elementów.|Recycle Bin emptied: {} items.|Papierkorb geleert: {} Elemente.|Papelera vaciada: {} elementos.
+Nie ma plików większych niż 100 MB nieużywanych od pół roku.|No files over 100 MB unused for half a year.|Keine Dateien über 100 MB, die seit einem halben Jahr ungenutzt sind.|No hay archivos de más de 100 MB sin usar en medio año.
+które pliki przenieść|which files to move|welche Dateien verschieben|qué archivos mover
+Niczego nie przeniesiono.|Nothing was moved.|Nichts verschoben.|No se movió nada.
+Dokąd przenieść pliki?|Where should the files go?|Wohin verschieben?|¿Adónde mover los archivos?
+Pominięto, taki plik już tam jest: {}|Skipped, the file is already there: {}|Übersprungen, schon vorhanden: {}|Omitido, ya existe allí: {}
+Przeniesiono: {}|Moved: {}|Verschoben: {}|Movido: {}
+Pominięto, plik już istnieje: {}|Skipped, the file already exists: {}|Übersprungen, Datei existiert schon: {}|Omitido, el archivo ya existe: {}
+Rozłączono: {}|Disconnected: {}|Getrennt: {}|Desconectado: {}
+Działa też: {}. Rozłącz w jego programie.|Also on: {}. Disconnect it in its program.|Auch aktiv: {}. Trenne es im eigenen Programm.|También activo: {}. Desconéctalo en su programa.
+Żaden VPN nie jest połączony.|No VPN is connected.|Kein VPN verbunden.|No hay ninguna VPN conectada.
+Nie znaleziono adresu routera.|Router address not found.|Router-Adresse nicht gefunden.|No se encontró la dirección del router.
+Otwarto http://{}. Szukaj: QoS, Priorytety albo Bandwidth Control.|Opened http://{}. Look for QoS, Priority or Bandwidth Control.|http://{} geöffnet. Suche QoS, Priorität oder Bandwidth Control.|Abierto http://{}. Busca QoS, Prioridad o Bandwidth Control.
+{}: nie znam strony producenta|{}: maker's site unknown|{}: Herstellerseite unbekannt|{}: web del fabricante desconocida
+Windows nie zapisał żadnego sterownika.|Windows didn't save any driver.|Windows hat keinen Treiber gesichert.|Windows no guardó ningún controlador.
+Zapisano sterowników: {}|Drivers saved: {}|Gesicherte Treiber: {}|Controladores guardados: {}
+Już włączone, nic nie zmieniono.|Already on, nothing changed.|Schon an, nichts geändert.|Ya estaba activado, sin cambios.
+Windows nie zapisał ustawienia. Może zarządzać nim inny antywirus.|Windows didn't save the setting. Another antivirus may control it.|Windows hat die Einstellung nicht gespeichert. Evtl. steuert sie ein anderer Virenschutz.|Windows no guardó el ajuste. Quizá lo controle otro antivirus.
+Włączono blokowanie niechcianych programów.|Blocking of unwanted programs is on.|Blockieren unerwünschter Programme ist an.|Bloqueo de programas no deseados activado.
+Przywrócono poprzednie ustawienie.|Previous setting restored.|Vorherige Einstellung wiederhergestellt.|Ajuste anterior restaurado.
+Defender nie jest głównym antywirusem, więc jego ustawienia zostają.|Defender isn't the main antivirus, so its settings stay.|Defender ist nicht der Haupt-Virenschutz, daher bleiben seine Einstellungen.|Defender no es el antivirus principal, así que sus ajustes se quedan igual.
+Ochrona w czasie rzeczywistym już działa.|Real-time protection is already on.|Echtzeitschutz ist schon an.|La protección en tiempo real ya está activa.
+Włączono ochronę w czasie rzeczywistym.|Real-time protection turned on.|Echtzeitschutz eingeschaltet.|Protección en tiempo real activada.
+Defender nie włączył ochrony. Sprawdź Zabezpieczenia Windows.|Defender didn't turn protection on. Check Windows Security.|Defender hat den Schutz nicht eingeschaltet. Prüfe die Windows-Sicherheit.|Defender no activó la protección. Revisa Seguridad de Windows.
+Zapora, {}: już działa.|Firewall, {}: already on.|Firewall, {}: schon an.|Firewall, {}: ya activo.
+Zapora, {}: włączono.|Firewall, {}: turned on.|Firewall, {}: eingeschaltet.|Firewall, {}: activado.
+Wersja definicji: {}, z dnia {}|Definition version: {}, from {}|Definitionsversion: {}, vom {}|Versión de definiciones: {}, del {}
+Nie ma aplikacji z włączonymi powiadomieniami.|No apps have notifications on.|Keine App hat Benachrichtigungen an.|Ninguna app tiene notificaciones activas.
+które aplikacje wyciszyć|which apps to silence|welche Apps stummschalten|qué apps silenciar
+Wyciszono: {}|Silenced: {}|Stummgeschaltet: {}|Silenciado: {}
+Otwarto Ustawienia > Konta > Poczta e-mail i konta.|Opened Settings > Accounts > Email & accounts.|Geöffnet: Einstellungen > Konten > E-Mail & Konten.|Abierto Configuración > Cuentas > Correo electrónico y cuentas.
+Żadna aplikacja ze Sklepu nie ma takiego dostępu.|No Store app has this access.|Keine Store-App hat diesen Zugriff.|Ninguna app de la Tienda tiene ese acceso.
+komu odebrać dostęp do plików|whose file access to revoke|wem der Dateizugriff entzogen wird|a quién quitar el acceso a archivos
+Odebrano {}: {}|Revoked {}: {}|Entzogen {}: {}|Quitado {}: {}
+Laptop działa na baterii ({} %). Podłącz zasilacz i uruchom skrypt ponownie.|The laptop is on battery ({} %). Plug it in and run the script again.|Der Laptop läuft auf Akku ({} %). Schließe ihn an und starte das Skript erneut.|El portátil usa batería ({} %). Enchúfalo y ejecuta el script otra vez.
+Plan Wysoka wydajność już działa.|The High performance plan is already on.|Der Plan Höchstleistung ist schon aktiv.|El plan Alto rendimiento ya está activo.
+Windows nie ma planu Wysoka wydajność.|Windows has no High performance plan.|Windows hat keinen Plan Höchstleistung.|Windows no tiene el plan Alto rendimiento.
+Włączono plan Wysoka wydajność.|High performance plan turned on.|Plan Höchstleistung eingeschaltet.|Plan Alto rendimiento activado.
+Windows nie przywrócił planu.|Windows didn't restore the plan.|Windows hat den Plan nicht wiederhergestellt.|Windows no restauró el plan.
+Przywrócono poprzedni plan zasilania.|Previous power plan restored.|Vorheriger Energieplan wiederhergestellt.|Plan de energía anterior restaurado.
+Uruchomiono: {}|Started: {}|Gestartet: {}|Iniciado: {}
+Nie masz programu do wentylatorów. Krzywe ustawisz w BIOS-ie: zobacz pozycję „Sprawdź profil pamięci w BIOS”.|You have no fan program. Set the curves in BIOS: see the item Check the memory profile in BIOS.|Du hast kein Lüfterprogramm. Stelle die Kurven im BIOS ein: siehe Speicherprofil im BIOS prüfen.|No tienes programa de ventiladores. Ajusta las curvas en la BIOS: mira Comprobar el perfil de memoria en la BIOS.
+{}: monitor nie podał natywnej rozdzielczości|{}: the monitor didn't report its native resolution|{}: Der Monitor nannte keine native Auflösung|{}: el monitor no indicó su resolución nativa
+{}: Windows nie oferuje natywnej rozdzielczości|{}: Windows doesn't offer the native resolution|{}: Windows bietet die native Auflösung nicht an|{}: Windows no ofrece la resolución nativa
+Otwarto ustawienia HDR.|HDR settings opened.|HDR-Einstellungen geöffnet.|Ajustes HDR abiertos.
+Otwarto zaawansowane ustawienia ekranu.|Advanced display settings opened.|Erweiterte Anzeigeeinstellungen geöffnet.|Ajustes avanzados de pantalla abiertos.
+Uruchomiono kalibrację kolorów.|Colour calibration started.|Farbkalibrierung gestartet.|Calibración de color iniciada.
+Windows nie widzi mikrofonu.|Windows sees no microphone.|Windows sieht kein Mikrofon.|Windows no ve ningún micrófono.
+Teraz: {}|Now: {}|Jetzt: {}|Ahora: {}
+zaznacz jeden mikrofon|tick one microphone|ein Mikrofon markieren|marca un micrófono
+Niczego nie zmieniono: zaznacz dokładnie jeden mikrofon.|Nothing changed: tick exactly one microphone.|Nichts geändert: Markiere genau ein Mikrofon.|Sin cambios: marca exactamente un micrófono.
+Windows nie zmienił mikrofonu.|Windows didn't change the microphone.|Windows hat das Mikrofon nicht geändert.|Windows no cambió el micrófono.
+Ustawiono: {}|Set: {}|Eingestellt: {}|Configurado: {}
+Domyślny jest teraz inny mikrofon. Najpierw przywróć poprzedni.|Another microphone is the default now. Restore the previous one first.|Jetzt ist ein anderes Mikrofon Standard. Stelle zuerst das vorherige ein.|Ahora el predeterminado es otro micrófono. Restaura antes el anterior.
+Przywrócono: {} %|Restored: {} %|Wiederhergestellt: {} %|Restaurado: {} %
+które urządzenia audio wyłączyć|which audio devices to turn off|welche Audiogeräte ausschalten|qué dispositivos de audio desactivar
+mikrofon|microphone|Mikrofon|micrófono
+głośniki|speakers|Lautsprecher|altavoces
+Zostaw włączone co najmniej jedno urządzenie.|Leave at least one device on.|Lass mindestens ein Gerät an.|Deja al menos un dispositivo activo.
+Wyłączono: {}|Turned off: {}|Ausgeschaltet: {}|Desactivado: {}
+Włączono: {}|Turned on: {}|Eingeschaltet: {}|Activado: {}
+Dostęp programów do mikrofonu: {}|Microphone access for programs: {}|Mikrofonzugriff für Programme: {}|Acceso de los programas al micrófono: {}
+zablokowany w Ustawieniach prywatności|blocked in Privacy settings|in den Datenschutzeinstellungen blockiert|bloqueado en Privacidad
+dozwolony|allowed|erlaubt|permitido
+Wyłączono ściszanie gry podczas rozmów.|The game is no longer lowered during calls.|Das Spiel wird bei Gesprächen nicht mehr leiser.|El juego ya no baja de volumen en las llamadas.
+Brak programu winget. Zainstaluj „Instalator aplikacji” ze Sklepu Microsoft.|winget is missing. Install App Installer from the Microsoft Store.|winget fehlt. Installiere App-Installer aus dem Microsoft Store.|Falta winget. Instala Instalador de aplicación desde Microsoft Store.
+zaktualizowano|updated|aktualisiert|actualizado
+masz najnowszą wersję|you have the latest version|neueste Version vorhanden|tienes la última versión
+nie udało się (kod {})|failed (code {})|fehlgeschlagen (Code {})|falló (código {})
+Steam (przeglądarka)|Steam (browser)|Steam (Browser)|Steam (navegador)
+Nie ma czego czyścić.|Nothing to clean.|Nichts zu leeren.|Nada que limpiar.
+co wyczyścić|what to clean|was geleert wird|qué limpiar
+{} działa. Zamknij program i spróbuj ponownie.|{} is running. Close it and try again.|{} läuft. Schließe es und versuche es erneut.|{} está abierto. Ciérralo e inténtalo de nuevo.
+Wyczyszczono: {}, około {} MB|Cleaned: {}, about {} MB|Geleert: {}, etwa {} MB|Limpiado: {}, unos {} MB
+Nie znaleziono Steam.|Steam not found.|Steam nicht gefunden.|No se encontró Steam.
+{}: {} {}, gier: {}|{}: {} {}, games: {}|{}: {} {}, Spiele: {}|{}: {} {}, juegos: {}
+Otwarto w Steam: Ustawienia > Pamięć. Zaznacz grę i wybierz Przenieś.|Opened in Steam: Settings > Storage. Select a game and choose Move.|In Steam geöffnet: Einstellungen > Speicher. Wähle ein Spiel und Verschieben.|Abierto en Steam: Parámetros > Almacenamiento. Elige un juego y Mover.
+Nie działa żaden program monitorujący z otwartym oknem.|No monitoring tool with an open window is running.|Kein Monitoring-Programm mit offenem Fenster läuft.|No hay programas de monitorización con ventana abierta.
+Otwarto Game Bar. Dodaj widżet Wydajność i przypnij go pinezką.|Game Bar opened. Add the Performance widget and pin it.|Game Bar geöffnet. Füge das Leistungs-Widget hinzu und hefte es an.|Game Bar abierta. Añade el widget Rendimiento y fíjalo.
+Zapisano plików: {}|Files saved: {}|Gespeicherte Dateien: {}|Archivos guardados: {}
+Żadne urządzenie nie zgłasza błędu.|No device reports an error.|Kein Gerät meldet einen Fehler.|Ningún dispositivo da error.
+działa|works|funktioniert|funciona
+nadal błąd {}. Potrzebny sterownik producenta.|still error {}. It needs the maker's driver.|weiterhin Fehler {}. Nötig ist der Herstellertreiber.|sigue el error {}. Necesita el controlador del fabricante.
+połączona, {}|connected, {}|verbunden, {}|conectado, {}
+niepołączona, sprawdź kabel lub Wi-Fi|not connected, check the cable or Wi-Fi|nicht verbunden, prüfe Kabel oder WLAN|sin conexión, revisa el cable o el Wi-Fi
+{}: przywrócono start ręczny|{}: manual start restored|{}: manueller Start wiederhergestellt|{}: inicio manual restaurado
+Przywrócono poprzedni stan: {}|Previous state restored: {}|Vorheriger Zustand wiederhergestellt: {}|Estado anterior restaurado: {}
+Zatrzymano WSL.|WSL stopped.|WSL gestoppt.|WSL detenido.
+Nadal działa: {}, {} MB|Still running: {}, {} MB|Läuft noch: {}, {} MB|Sigue activo: {}, {} MB
+Nie działa żadna maszyna wirtualna.|No virtual machine is running.|Keine virtuelle Maschine läuft.|No hay máquinas virtuales activas.
+CS2 nie jest zainstalowany na tym koncie.|CS2 isn't installed on this account.|CS2 ist auf diesem Konto nicht installiert.|CS2 no está instalado en esta cuenta.
+CS2 ma limit {} FPS, a ekran pokazuje {} Hz.|CS2 is limited to {} FPS, but the screen shows {} Hz.|CS2 ist auf {} FPS begrenzt, der Bildschirm zeigt aber {} Hz.|CS2 está limitado a {} FPS, pero la pantalla muestra {} Hz.
+Limit {} FPS pasuje do ekranu {} Hz.|The {} FPS limit suits the {} Hz screen.|Das Limit von {} FPS passt zum {}-Hz-Bildschirm.|El límite de {} FPS encaja con la pantalla de {} Hz.
+CS2 nie ma limitu FPS. Ekran: {} Hz.|CS2 has no FPS limit. Screen: {} Hz.|CS2 hat kein FPS-Limit. Bildschirm: {} Hz.|CS2 no tiene límite de FPS. Pantalla: {} Hz.
+CS2 ma włączony V-Sync, który zwiększa opóźnienie.|CS2 has V-Sync on, which adds latency.|CS2 hat V-Sync an, das erhöht die Latenz.|CS2 tiene V-Sync activado, que aumenta la latencia.
+V-Sync w CS2 jest wyłączony.|V-Sync in CS2 is off.|V-Sync in CS2 ist aus.|V-Sync en CS2 está desactivado.
+Zmienne odświeżanie w Windows jest włączone.|Variable refresh rate in Windows is on.|VRR in Windows ist an.|La frecuencia variable de Windows está activa.
+Zmienne odświeżanie w Windows jest wyłączone. Włącz je w Tweakach, jeśli monitor ma G-SYNC lub FreeSync.|Variable refresh rate in Windows is off. Turn it on in Tweaks if the monitor has G-SYNC or FreeSync.|VRR in Windows ist aus. Schalte es unter Tweaks ein, wenn der Monitor G-SYNC oder FreeSync hat.|La frecuencia variable está desactivada. Actívala en Ajustes si el monitor tiene G-SYNC o FreeSync.
+Reflex działa tylko z kartami NVIDIA.|Reflex works only with NVIDIA cards.|Reflex funktioniert nur mit NVIDIA-Karten.|Reflex solo funciona con tarjetas NVIDIA.
+Nie znaleziono ustawienia Reflex w CS2.|The Reflex setting wasn't found in CS2.|Reflex-Einstellung in CS2 nicht gefunden.|No se encontró el ajuste Reflex en CS2.
+NVIDIA Reflex w CS2 jest wyłączony.|NVIDIA Reflex in CS2 is off.|NVIDIA Reflex in CS2 ist aus.|NVIDIA Reflex en CS2 está desactivado.
+NVIDIA Reflex w CS2 jest włączony{}.|NVIDIA Reflex in CS2 is on{}.|NVIDIA Reflex in CS2 ist an{}.|NVIDIA Reflex en CS2 está activado{}.
+ z Boost| with Boost| mit Boost| con Boost
+{}: {}x{}, monitor nie podał rozdzielczości natywnej.|{}: {}x{}, the monitor didn't report its native resolution.|{}: {}x{}, der Monitor nannte keine native Auflösung.|{}: {}x{}, el monitor no indicó su resolución nativa.
+{}: rozdzielczość natywna {}x{}.|{}: native resolution {}x{}.|{}: native Auflösung {}x{}.|{}: resolución nativa {}x{}.
+{}: {}x{} zamiast natywnej {}x{}, więc obraz jest mniej ostry.|{}: {}x{} instead of the native {}x{}, so the picture is less sharp.|{}: {}x{} statt nativ {}x{}, daher ist das Bild unschärfer.|{}: {}x{} en vez de la nativa {}x{}, así que la imagen es menos nítida.
+CS2 działa w {}x{}. To kwestia gustu, nie błąd.|CS2 runs at {}x{}. That's a matter of taste, not an error.|CS2 läuft in {}x{}. Das ist Geschmackssache, kein Fehler.|CS2 funciona a {}x{}. Es cuestión de gusto, no un error.
+Shadery gier zajmują {} GB.|Game shaders take {} GB.|Spiele-Shader belegen {} GB.|Los shaders ocupan {} GB.
+Karta graficzna ma {} C. To za dużo.|The graphics card is at {} C. That's too hot.|Die Grafikkarte hat {} C. Das ist zu heiß.|La gráfica está a {} C. Es demasiado.
+Karta graficzna ma {} C.|The graphics card is at {} C.|Die Grafikkarte hat {} C.|La gráfica está a {} C.
+Windows ogranicza teraz procesor do {} %.|Windows is limiting the CPU to {} % now.|Windows begrenzt die CPU gerade auf {} %.|Windows limita ahora la CPU al {} %.
+Procesor nie jest teraz ograniczany.|The CPU isn't limited now.|Die CPU wird gerade nicht begrenzt.|La CPU no está limitada ahora.
+W tym tygodniu płyta główna zwalniała procesor {} razy, zwykle przez temperaturę.|This week the motherboard slowed the CPU {} times, usually because of heat.|Das Mainboard hat die CPU diese Woche {}-mal gedrosselt, meist wegen Wärme.|Esta semana la placa frenó la CPU {} veces, normalmente por temperatura.
+W tym tygodniu płyta główna nie zwalniała procesora.|The motherboard didn't slow the CPU this week.|Das Mainboard hat die CPU diese Woche nicht gedrosselt.|Esta semana la placa no frenó la CPU.
+Sprzęt zgłosił {} poważnych błędów. Najczęściej winne jest podkręcanie: wczytaj domyślne ustawienia BIOS-u.|Hardware reported {} serious errors. Overclocking is the usual cause: load BIOS defaults.|Die Hardware meldete {} schwere Fehler. Meist liegt es am Übertakten: Lade die BIOS-Standardwerte.|El hardware dio {} errores graves. Suele ser el overclock: carga los valores por defecto de la BIOS.
+Niebieskie ekrany w ostatnich 30 dniach: {}. Zacznij od testu pamięci.|Blue screens in the last 30 days: {}. Start with a memory test.|Bluescreens in den letzten 30 Tagen: {}. Beginne mit einem Speichertest.|Pantallazos azules en 30 días: {}. Empieza por probar la memoria.
+Sterownik karty graficznej zawiesił się {} razy.|The graphics driver crashed {} times.|Der Grafiktreiber ist {}-mal abgestürzt.|El controlador gráfico falló {} veces.
+Komputer był stabilny przez ostatnie 30 dni.|The PC was stable for the last 30 days.|Der PC lief die letzten 30 Tage stabil.|El PC ha sido estable los últimos 30 días.
+Nagłe wyłączenia: {}. Pojedyncze to zwykle zanik prądu albo przytrzymany przycisk.|Sudden shutdowns: {}. Single ones are usually a power cut or a held button.|Plötzliche Abschaltungen: {}. Einzelne sind meist Stromausfall oder gedrückte Taste.|Apagones repentinos: {}. Los aislados suelen ser cortes de luz o el botón pulsado.
+Procesor osiąga około {} MHz (bazowo {} MHz).|The CPU reaches about {} MHz (base {} MHz).|Die CPU erreicht etwa {} MHz (Basis {} MHz).|La CPU alcanza unos {} MHz (base {} MHz).
+Procesor doszedł tylko do około {} MHz, a bazowo ma {} MHz.|The CPU reached only about {} MHz, below its {} MHz base.|Die CPU erreichte nur etwa {} MHz, unter der Basis von {} MHz.|La CPU solo llegó a unos {} MHz, por debajo de los {} MHz base.
+Pod obciążeniem zegar spadł o {} %. Przyspiesz wentylatory, a jeśli to nie pomoże, oczyść filtry z kurzu.|Under load the clock dropped by {} %. Speed up the fans, and if that doesn't help, clean the dust filters.|Unter Last fiel der Takt um {} %. Stelle die Lüfter schneller; hilft das nicht, reinige die Staubfilter.|Con carga el reloj bajó un {} %. Sube los ventiladores y, si no basta, limpia los filtros.
+Chłodzenie daje radę. Nie trzeba nic czyścić.|Cooling copes well. Nothing needs cleaning.|Die Kühlung reicht aus. Nichts muss gereinigt werden.|La refrigeración va bien. No hay que limpiar nada.
+RAM działa z {} MT/s, a potrafi {} MT/s. Włącz w BIOS-ie XMP lub EXPO.|RAM runs at {} MT/s but can do {} MT/s. Turn on XMP or EXPO in BIOS.|RAM läuft mit {} MT/s, schafft aber {} MT/s. Schalte im BIOS XMP oder EXPO ein.|La RAM va a {} MT/s, pero puede a {} MT/s. Activa XMP o EXPO en la BIOS.
+RAM działa z pełną prędkością {} MT/s.|RAM runs at full speed, {} MT/s.|RAM läuft mit voller Geschwindigkeit, {} MT/s.|La RAM va a toda velocidad, {} MT/s.
+Moduły są takie same: {} x {} GB.|The modules match: {} x {} GB.|Die Module sind gleich: {} x {} GB.|Los módulos son iguales: {} x {} GB.
+Jest jeden moduł RAM. Drugi taki sam przyspieszy gry: {}, {} GB.|There is one RAM module. A second identical one speeds up games: {}, {} GB.|Es gibt ein RAM-Modul. Ein zweites gleiches beschleunigt Spiele: {}, {} GB.|Hay un módulo de RAM. Otro igual acelera los juegos: {}, {} GB.
+Wyłączone ważne usługi: {}.|Important services turned off: {}.|Wichtige Dienste deaktiviert: {}.|Servicios importantes desactivados: {}.
+Wszystkie ważne usługi Windows są dostępne.|All important Windows services are available.|Alle wichtigen Windows-Dienste sind verfügbar.|Todos los servicios importantes están disponibles.
+{} stale zajmuje {} % procesora.|{} keeps using {} % of the CPU.|{} belegt dauerhaft {} % der CPU.|{} usa constantemente el {} % de la CPU.
+Żaden program nie obciąża mocno procesora.|No program loads the CPU heavily.|Kein Programm belastet die CPU stark.|Ningún programa carga mucho la CPU.
+wbudowany ekran|built-in screen|eingebauter Bildschirm|pantalla integrada
+{}, a może {} Hz.|{}, but it can do {} Hz.|{}, möglich sind {} Hz.|{}, pero puede a {} Hz.
+{}. To najwięcej, ile może.|{}. That's its maximum.|{}. Mehr geht nicht.|{}. Es su máximo.
+Optymalizacja gier w oknie jest włączona.|Windowed game optimization is on.|Optimierung für Fensterspiele ist an.|La optimización de juegos en ventana está activa.
+Optymalizacja gier w oknie jest wyłączona, więc gry w oknie mają większe opóźnienie.|Windowed game optimization is off, so windowed games have more latency.|Optimierung für Fensterspiele ist aus, daher haben sie mehr Latenz.|La optimización en ventana está desactivada, así que esos juegos tienen más latencia.
+Planowanie GPU (HAGS): {}. Oba ustawienia są prawidłowe.|GPU scheduling (HAGS): {}. Both settings are fine.|GPU-Planung (HAGS): {}. Beides ist in Ordnung.|Programación de GPU (HAGS): {}. Ambos ajustes son correctos.
+włączone|on|an|activado
+wyłączone|off|aus|desactivado
+Niska jakość: {}, {} Hz. Słuchawki Bluetooth tak działają, gdy używasz ich mikrofonu.|Low quality: {}, {} Hz. Bluetooth headphones do this while their microphone is in use.|Niedrige Qualität: {}, {} Hz. Bluetooth-Kopfhörer tun das, wenn ihr Mikrofon genutzt wird.|Baja calidad: {}, {} Hz. Los auriculares Bluetooth lo hacen al usar su micrófono.
+Wszystkie głośniki i słuchawki ({}) mają pełną jakość dźwięku.|All speakers and headphones ({}) have full sound quality.|Alle Lautsprecher und Kopfhörer ({}) haben volle Klangqualität.|Todos los altavoces y auriculares ({}) tienen calidad completa.
+Ulepszenia dźwięku są dozwolone na {} urządzeniach. Wyłączaj je tylko wtedy, gdy dźwięk trzeszczy.|Sound enhancements are allowed on {} devices. Turn them off only if the sound crackles.|Audioverbesserungen sind auf {} Geräten erlaubt. Schalte sie nur bei Knistern aus.|Las mejoras de sonido están permitidas en {} dispositivos. Desactívalas solo si hay crujidos.
+Działają naraz {} nakładki: {}. Mogą przycinać gry.|{} overlays run at once: {}. They can make games stutter.|{} Overlays laufen gleichzeitig: {}. Spiele können ruckeln.|{} overlays a la vez: {}. Pueden causar tirones.
+Działające nakładki: {}.|Running overlays: {}.|Laufende Overlays: {}.|Overlays activos: {}.
+Żadna nakładka teraz nie działa.|No overlay is running now.|Gerade läuft kein Overlay.|No hay overlays activos.
+Zapisano pierwszy pomiar. Następny zostanie z nim porównany.|First measurement saved. The next one is compared with it.|Erste Messung gespeichert. Die nächste wird damit verglichen.|Primera medición guardada. La próxima se comparará con ella.
+Procesor wypadł o {} % wolniej niż {}. Zamknij programy w tle.|The CPU was {} % slower than on {}. Close background programs.|Die CPU war {} % langsamer als am {}. Schließe Hintergrundprogramme.|La CPU fue un {} % más lenta que el {}. Cierra programas en segundo plano.
+Wynik podobny do poprzedniego albo lepszy ({}).|Similar to the last result or better ({}).|Ähnlich wie zuletzt oder besser ({}).|Similar al anterior o mejor ({}).
+Procesor: {} ms (mniej znaczy lepiej). Pamięć: {} GB/s. Zapis na dysk: {} MB/s.|CPU: {} ms (lower is better). Memory: {} GB/s. Disk write: {} MB/s.|CPU: {} ms (weniger ist besser). Speicher: {} GB/s. Schreiben: {} MB/s.|CPU: {} ms (menos es mejor). Memoria: {} GB/s. Escritura: {} MB/s.
+Dziennik ma {} błędów dysku lub systemu plików. Ostatni: {}.|The log has {} disk or file system errors. Last one: {}.|Das Protokoll hat {} Laufwerks- oder Dateisystemfehler. Letzter: {}.|El registro tiene {} errores de disco o archivos. Último: {}.
+Brak błędów dysku i systemu plików z ostatnich 7 dni.|No disk or file system errors in the last 7 days.|Keine Laufwerks- oder Dateisystemfehler in den letzten 7 Tagen.|Sin errores de disco ni de archivos en 7 días.
+Pozostałe błędy: {}. Takie wpisy ma każdy Windows i nie trzeba z nimi nic robić.|Other errors: {}. Every Windows has such entries; nothing needs doing.|Andere Fehler: {}. Solche Einträge hat jedes Windows; nichts zu tun.|Otros errores: {}. Todos los Windows los tienen; no hay que hacer nada.
+Brak odczytu temperatury karty (działa tylko z kartami NVIDIA).|No GPU temperature reading (works only with NVIDIA cards).|Keine GPU-Temperatur (nur mit NVIDIA-Karten).|Sin temperatura de la GPU (solo con tarjetas NVIDIA).
+Zapisano pierwszy pomiar: {} C.|First measurement saved: {} C.|Erste Messung gespeichert: {} C.|Primera medición guardada: {} C.
+Karta jest o {} C cieplejsza niż {}.|The card is {} C hotter than on {}.|Die Karte ist {} C wärmer als am {}.|La tarjeta está {} C más caliente que el {}.
+Karta ma {} C, poprzednio {} C ({}).|The card is at {} C, previously {} C ({}).|Die Karte hat {} C, zuvor {} C ({}).|La tarjeta está a {} C, antes {} C ({}).
+Ktoś zmienił poza NEXUS: {}. Zobacz Tweaki.|Changed outside NEXUS: {}. See Tweaks.|Außerhalb von NEXUS geändert: {}. Siehe Tweaks.|Cambiado fuera de NEXUS: {}. Mira Ajustes.
+Aktywne zmiany NEXUS: {}. Wszystkie cofniesz w Tweakach.|Active NEXUS changes: {}. You can undo them all in Tweaks.|Aktive NEXUS-Änderungen: {}. Alle sind unter Tweaks umkehrbar.|Cambios activos de NEXUS: {}. Puedes deshacerlos en Ajustes.
+Najwięcej używa teraz: {}, {} %. Podczas gry to normalne.|Top user now: {}, {} %. That's normal while gaming.|Am meisten nutzt gerade: {}, {} %. Beim Spielen normal.|Quien más usa ahora: {}, {} %. Al jugar es normal.
+Żaden program nie obciąża teraz karty graficznej.|No program is loading the graphics card now.|Gerade belastet kein Programm die Grafikkarte.|Ningún programa carga ahora la gráfica.
+Windows używa wszystkich {} wątków procesora.|Windows uses all {} CPU threads.|Windows nutzt alle {} CPU-Threads.|Windows usa los {} hilos de la CPU.
+Windows pokazuje {} z {} wątków procesora.|Windows shows {} of {} CPU threads.|Windows zeigt {} von {} CPU-Threads.|Windows muestra {} de {} hilos.
+Nie ma podłączonego mikrofonu.|No microphone is connected.|Kein Mikrofon angeschlossen.|No hay micrófono conectado.
+Mikrofon {} jest wyciszony.|Microphone {} is muted.|Mikrofon {} ist stumm.|El micrófono {} está silenciado.
+Mikrofon {} jest bardzo cichy: {} %.|Microphone {} is very quiet: {} %.|Mikrofon {} ist sehr leise: {} %.|El micrófono {} está muy bajo: {} %.
+Mikrofon do rozmów: {}, głośność {} %.|Chat microphone: {}, volume {} %.|Chat-Mikrofon: {}, Lautstärke {} %.|Micrófono de chat: {}, volumen {} %.
+{} zgłasza zły stan. Zrób teraz kopię ważnych plików.|{} reports bad health. Back up important files now.|{} meldet einen schlechten Zustand. Sichere jetzt wichtige Dateien.|{} avisa de mal estado. Haz ya copia de lo importante.
+{} jest zużyty w {} %. Zrób kopię plików i zaplanuj wymianę.|{} is {} % worn. Back up files and plan a replacement.|{} ist zu {} % abgenutzt. Sichere Dateien und plane Ersatz.|{} tiene un {} % de desgaste. Haz copia y planea cambiarlo.
+{} ma {} C. To za dużo.|{} is at {} C. That's too hot.|{} hat {} C. Das ist zu heiß.|{} está a {} C. Es demasiado.
+{}: stan dobry{}.|{}: good condition{}.|{}: guter Zustand{}.|{}: buen estado{}.
+Pliki systemowe Windows są w porządku.|Windows system files are fine.|Die Windows-Systemdateien sind in Ordnung.|Los archivos de Windows están bien.
+Część plików systemowych Windows jest uszkodzona.|Some Windows system files are damaged.|Einige Windows-Systemdateien sind beschädigt.|Algunos archivos de Windows están dañados.
+Magazyn składników Windows jest w porządku.|The Windows component store is fine.|Der Komponentenspeicher ist in Ordnung.|El almacén de componentes está bien.
+Magazyn składników Windows jest uszkodzony, ale da się go naprawić.|The Windows component store is damaged but can be repaired.|Der Komponentenspeicher ist beschädigt, aber reparierbar.|El almacén de componentes está dañado, pero se puede reparar.
+Magazyn składników Windows: {}.|Windows component store: {}.|Komponentenspeicher: {}.|Almacén de componentes: {}.
+System plików nie ma błędów.|The file system has no errors.|Das Dateisystem hat keine Fehler.|El sistema de archivos no tiene errores.
+Dysk Windows ma błędy systemu plików ({}).|The Windows drive has file system errors ({}).|Das Windows-Laufwerk hat Dateisystemfehler ({}).|El disco de Windows tiene errores ({}).
+Dysk zgłasza zły stan: {}. Zrób teraz kopię ważnych plików.|A drive reports bad health: {}. Back up important files now.|Laufwerk in schlechtem Zustand: {}. Sichere jetzt wichtige Dateien.|Un disco avisa de mal estado: {}. Haz ya copia de lo importante.
+Wszystkie dyski ({}) zgłaszają dobry stan.|All drives ({}) report good health.|Alle Laufwerke ({}) melden guten Zustand.|Todos los discos ({}) están bien.
+Windows nie podał stanu dysków.|Windows didn't report drive health.|Windows nannte keinen Laufwerkszustand.|Windows no indicó el estado de los discos.
+TRIM jest wyłączony, więc dysk SSD z czasem zwalnia.|TRIM is off, so the SSD slows down over time.|TRIM ist aus, daher wird die SSD mit der Zeit langsamer.|TRIM está desactivado, así que el SSD se ralentiza con el tiempo.
+TRIM jest włączony.|TRIM is on.|TRIM ist an.|TRIM está activado.
+Komputer nie ma połączenia z siecią.|The PC has no network connection.|Der PC hat keine Netzwerkverbindung.|El PC no tiene conexión de red.
+Router odpowiada wolno, w {} ms. Przy Wi-Fi pomaga kabel albo bliższe miejsce.|The router answers slowly, in {} ms. On Wi-Fi, a cable or a closer spot helps.|Der Router antwortet langsam, in {} ms. Bei WLAN hilft ein Kabel oder mehr Nähe.|El router responde lento, en {} ms. Con Wi-Fi ayuda un cable o acercarse.
+Router odpowiada w {} ms.|The router answers in {} ms.|Der Router antwortet in {} ms.|El router responde en {} ms.
+Internet gubi {} % pakietów.|The internet loses {} % of packets.|Das Internet verliert {} % der Pakete.|Internet pierde el {} % de los paquetes.
+Zgubiono {} % pakietów. Dokładniej pokaże to 60-sekundowy test w zakładce Sieć i DNS.|{} % of packets were lost. The 60-second test in Network and DNS shows more.|{} % der Pakete gingen verloren. Genauer zeigt es der 60-Sekunden-Test unter Netzwerk und DNS.|Se perdió el {} % de los paquetes. La prueba de 60 segundos en Red y DNS lo muestra mejor.
+Internet nie gubi pakietów, ping {} ms.|No packet loss, ping {} ms.|Kein Paketverlust, Ping {} ms.|Sin pérdida de paquetes, ping {} ms.
+DNS nie działa, więc strony się nie otworzą.|DNS doesn't work, so sites won't open.|DNS funktioniert nicht, Seiten öffnen sich nicht.|El DNS no funciona, así que las webs no se abrirán.
+DNS działa, ale wolno: {} ms. Szybszy wybierzesz w zakładce Sieć i DNS.|DNS works but slowly: {} ms. Pick a faster one in Network and DNS.|DNS funktioniert, aber langsam: {} ms. Wähle ein schnelleres unter Netzwerk und DNS.|El DNS funciona, pero lento: {} ms. Elige uno más rápido en Red y DNS.
+DNS działa, średnio {} ms.|DNS works, {} ms on average.|DNS funktioniert, im Schnitt {} ms.|El DNS funciona, media de {} ms.
+Chroni Cię {}.|You are protected by {}.|Dich schützt {}.|Te protege {}.
+Ochrona w czasie rzeczywistym jest wyłączona.|Real-time protection is off.|Der Echtzeitschutz ist aus.|La protección en tiempo real está desactivada.
+Ochrona w czasie rzeczywistym działa.|Real-time protection is on.|Der Echtzeitschutz ist an.|La protección en tiempo real funciona.
+Definicje wirusów mają {} dni.|Virus definitions are {} days old.|Die Virendefinitionen sind {} Tage alt.|Las definiciones tienen {} días.
+Definicje wirusów są aktualne.|Virus definitions are up to date.|Die Virendefinitionen sind aktuell.|Las definiciones están al día.
+Zaporą zajmuje się {}.|The firewall is handled by {}.|Die Firewall übernimmt {}.|Del firewall se encarga {}.
+Zapora jest wyłączona dla sieci: {}.|The firewall is off for: {}.|Die Firewall ist aus für: {}.|El firewall está desactivado en: {}.
+Zapora działa we wszystkich sieciach.|The firewall is on for all networks.|Die Firewall ist in allen Netzwerken an.|El firewall funciona en todas las redes.
+Defender nie poradził sobie z zagrożeniem {}. Uruchom skanowanie.|Defender failed to handle a threat on {}. Run a scan.|Defender konnte eine Bedrohung nicht beseitigen ({}). Starte einen Scan.|Defender no pudo con una amenaza ({}). Haz un análisis.
+Defender wykrył w 30 dni zagrożenia ({}) i zgłosił, że się nimi zajął.|Defender found threats in 30 days ({}) and reported dealing with them.|Defender fand in 30 Tagen Bedrohungen ({}) und meldete sie als erledigt.|Defender detectó amenazas en 30 días ({}) e indicó que las trató.
+Brak zagrożeń w ostatnich 30 dniach.|No threats in the last 30 days.|Keine Bedrohungen in den letzten 30 Tagen.|Sin amenazas en 30 días.
+SmartScreen jest wyłączony, więc Windows nie ostrzega przed groźnymi plikami.|SmartScreen is off, so Windows doesn't warn about dangerous files.|SmartScreen ist aus, daher warnt Windows nicht vor gefährlichen Dateien.|SmartScreen está desactivado, así que Windows no avisa de archivos peligrosos.
+SmartScreen jest włączony.|SmartScreen is on.|SmartScreen ist an.|SmartScreen está activado.
+Nie działa: {}.|Not working: {}.|Funktioniert nicht: {}.|No funciona: {}.
+nieznane urządzenie|unknown device|unbekanntes Gerät|dispositivo desconocido
+Wszystkie urządzenia działają.|All devices work.|Alle Geräte funktionieren.|Todos los dispositivos funcionan.
+Windows czeka na restart, żeby dokończyć aktualizację.|Windows is waiting for a restart to finish an update.|Windows wartet auf einen Neustart, um ein Update abzuschließen.|Windows espera un reinicio para terminar una actualización.
+Windows nie czeka na restart.|Windows isn't waiting for a restart.|Windows wartet nicht auf einen Neustart.|Windows no espera ningún reinicio.
+Czekające aktualizacje Windows: {}.|Pending Windows updates: {}.|Ausstehende Windows-Updates: {}.|Actualizaciones pendientes: {}.
+Windows jest aktualny.|Windows is up to date.|Windows ist aktuell.|Windows está actualizado.
+Windows Update ma nowsze sterowniki: {}.|Windows Update has newer drivers: {}.|Windows Update hat neuere Treiber: {}.|Windows Update tiene controladores nuevos: {}.
+Windows Update nie ma nowszych sterowników.|Windows Update has no newer drivers.|Windows Update hat keine neueren Treiber.|Windows Update no tiene controladores nuevos.
+Sterowniki bez podpisu: {}. To częste przy niszowym sprzęcie.|Unsigned drivers: {}. Common with niche hardware.|Unsignierte Treiber: {}. Bei Nischenhardware üblich.|Controladores sin firma: {}. Es habitual en hardware poco común.
+Wszystkie sterowniki mają podpis cyfrowy.|All drivers are signed.|Alle Treiber sind signiert.|Todos los controladores están firmados.
+Z Windows startuje {} programów, z czego {} możesz łatwo wyłączyć.|{} programs start with Windows; {} of them are easy to turn off.|{} Programme starten mit Windows; {} davon sind leicht abschaltbar.|{} programas se inician con Windows; {} son fáciles de desactivar.
+Z Windows startuje {} programów. To rozsądna liczba.|{} programs start with Windows. That's reasonable.|{} Programme starten mit Windows. Das ist in Ordnung.|{} programas se inician con Windows. Es razonable.
+Zostało tylko {} % wolnego RAM-u. Najwięcej zajmuje {}: {} MB.|Only {} % of RAM is free. {} uses the most: {} MB.|Nur {} % RAM frei. Am meisten belegt {}: {} MB.|Solo queda un {} % de RAM. Lo que más usa es {}: {} MB.
+Wolne jest {} % RAM-u.|{} % of RAM is free.|{} % RAM frei.|Queda libre un {} % de RAM.
+Plik stronicowania jest wyłączony. Gry mogą się przez to wyłączać.|The page file is off. Games may crash because of it.|Die Auslagerungsdatei ist aus. Spiele können deshalb abstürzen.|El archivo de paginación está desactivado. Los juegos pueden cerrarse.
+Plik stronicowania działa{}.|The page file works{}.|Die Auslagerungsdatei ist aktiv{}.|El archivo de paginación funciona{}.
+, zarządza nim Windows|, managed by Windows|, verwaltet von Windows|, lo gestiona Windows
+Brak zgłoszonych błędów pamięci.|No memory errors reported.|Keine Speicherfehler gemeldet.|Sin errores de memoria.
+Test pamięci z {} znalazł błędy. Wczytaj domyślne ustawienia BIOS-u i powtórz test.|The memory test from {} found errors. Load BIOS defaults and repeat it.|Der Speichertest vom {} fand Fehler. Lade die BIOS-Standardwerte und wiederhole ihn.|La prueba de memoria del {} encontró errores. Carga los valores por defecto de la BIOS y repítela.
+Ostatni test pamięci ({}) nie znalazł błędów.|The last memory test ({}) found no errors.|Der letzte Speichertest ({}) fand keine Fehler.|La última prueba de memoria ({}) no encontró errores.
+Dysk {}: zgłasza błędy systemu plików.|Drive {}: reports file system errors.|Laufwerk {}: meldet Dateisystemfehler.|El disco {}: da errores de archivos.
+Na dysku Windows zostało {} GB ({} %).|The Windows drive has {} GB left ({} %).|Auf dem Windows-Laufwerk sind noch {} GB frei ({} %).|En el disco de Windows quedan {} GB ({} %).
+Na dysku {}: zostało {} GB ({} %).|Drive {}: has {} GB left ({} %).|Laufwerk {}: noch {} GB frei ({} %).|En el disco {}: quedan {} GB ({} %).
+Dysk {}: {} GB wolnego ({} %).|Drive {}: {} GB free ({} %).|Laufwerk {}: {} GB frei ({} %).|Disco {}: {} GB libres ({} %).
+W Pobranych leży {} GB dużych plików nieużywanych od pół roku.|Downloads holds {} GB of large files unused for half a year.|In Downloads liegen {} GB große Dateien, seit einem halben Jahr ungenutzt.|En Descargas hay {} GB de archivos grandes sin usar en medio año.
+Stare duże pliki w Pobranych zajmują {} GB.|Old large files in Downloads take {} GB.|Alte große Dateien in Downloads belegen {} GB.|Los archivos grandes antiguos en Descargas ocupan {} GB.
+Pliki większe niż 500 MB: {}|Files over 500 MB: {}|Dateien über 500 MB: {}|Archivos de más de 500 MB: {}
+Nie ma plików większych niż 500 MB.|No files over 500 MB.|Keine Dateien über 500 MB.|No hay archivos de más de 500 MB.
+Żadna karta nie ma połączenia z internetem.|No adapter has an internet connection.|Kein Adapter hat eine Internetverbindung.|Ningún adaptador tiene internet.
+{}: router nie podał adresu lub DNS.|{}: the router gave no address or DNS.|{}: Der Router gab keine Adresse oder kein DNS.|{}: el router no dio dirección o DNS.
+{}: adres {}, brama {}.|{}: address {}, gateway {}.|{}: Adresse {}, Gateway {}.|{}: dirección {}, puerta de enlace {}.
+Ruch idzie przez proxy {}. Jeśli to nie Twoje ustawienie, wyłącz je.|Traffic goes through the proxy {}. If you didn't set it, turn it off.|Der Verkehr läuft über den Proxy {}. Falls nicht von dir, schalte ihn aus.|El tráfico pasa por el proxy {}. Si no lo pusiste tú, desactívalo.
+Windows nie używa proxy.|Windows doesn't use a proxy.|Windows nutzt keinen Proxy.|Windows no usa proxy.
+Nie masz żadnego punktu przywracania.|You have no restore point.|Es gibt keinen Wiederherstellungspunkt.|No tienes ningún punto de restauración.
+Ostatni punkt przywracania jest z {}.|The last restore point is from {}.|Der letzte Wiederherstellungspunkt ist vom {}.|El último punto de restauración es del {}.
+Ostatni punkt przywracania: {}.|Last restore point: {}.|Letzter Wiederherstellungspunkt: {}.|Último punto de restauración: {}.
+Kopia plików: {}.|File backup: {}.|Dateisicherung: {}.|Copia de archivos: {}.
+Historia plików|File History|Dateiversionsverlauf|Historial de archivos
+Nie widać Historii plików ani OneDrive. Ważne pliki warto mieć też w innym miejscu.|Neither File History nor OneDrive is on. Keep important files in a second place too.|Weder Dateiversionsverlauf noch OneDrive sind aktiv. Bewahre Wichtiges auch woanders auf.|No hay Historial de archivos ni OneDrive. Guarda lo importante también en otro sitio.
+Ta wersja Windows nie ma BitLockera.|This Windows version has no BitLocker.|Diese Windows-Version hat kein BitLocker.|Esta versión de Windows no tiene BitLocker.
+Dysk Windows jest zaszyfrowany.|The Windows drive is encrypted.|Das Windows-Laufwerk ist verschlüsselt.|El disco de Windows está cifrado.
+Dysk Windows nie jest zaszyfrowany. Na komputerze stacjonarnym to normalne.|The Windows drive isn't encrypted. That's normal on a desktop PC.|Das Windows-Laufwerk ist nicht verschlüsselt. Bei Desktop-PCs ist das normal.|El disco de Windows no está cifrado. En un sobremesa es normal.
+Działa SMB 1, stary protokół z groźnymi lukami.|SMB 1 is on, an old protocol with dangerous holes.|SMB 1 ist an, ein altes Protokoll mit gefährlichen Lücken.|SMB 1 está activo, un protocolo antiguo con fallos peligrosos.
+Nie ma włączonych niebezpiecznych funkcji.|No unsafe features are on.|Keine unsicheren Features sind an.|No hay funciones peligrosas activas.
+Działające głośniki i słuchawki: {}.|Working speakers and headphones: {}.|Funktionierende Lautsprecher und Kopfhörer: {}.|Altavoces y auriculares que funcionan: {}.
+Windows nie widzi głośników ani słuchawek.|Windows sees no speakers or headphones.|Windows sieht keine Lautsprecher oder Kopfhörer.|Windows no ve altavoces ni auriculares.
+Dźwięk przez Bluetooth: {}. Ma zwykle 100-300 ms opóźnienia, do gier lepszy jest kabel.|Sound over Bluetooth: {}. It usually lags 100-300 ms; a cable is better for games.|Ton über Bluetooth: {}. Meist 100-300 ms Verzögerung; für Spiele ist Kabel besser.|Sonido por Bluetooth: {}. Suele tener 100-300 ms de retardo; para jugar es mejor el cable.
+Dźwięk nie idzie przez Bluetooth.|Sound doesn't go over Bluetooth.|Der Ton läuft nicht über Bluetooth.|El sonido no va por Bluetooth.
+Wszystkie powiadomienia są wyłączone.|All notifications are off.|Alle Benachrichtigungen sind aus.|Todas las notificaciones están desactivadas.
+Powiadomienia działają. NEXUS może je wyciszać podczas gry (zakładka Gaming).|Notifications are on. NEXUS can silence them while you play (Gaming page).|Benachrichtigungen sind an. NEXUS kann sie beim Spielen stummschalten (Seite Gaming).|Las notificaciones funcionan. NEXUS puede silenciarlas al jugar (página Juegos).
+Windows stale nagrywa grę w tle, co zabiera FPS.|Windows keeps recording games in the background, which costs FPS.|Windows nimmt Spiele ständig im Hintergrund auf, das kostet FPS.|Windows graba los juegos en segundo plano, lo que resta FPS.
+Windows nie nagrywa gier w tle.|Windows doesn't record games in the background.|Windows nimmt keine Spiele im Hintergrund auf.|Windows no graba juegos en segundo plano.
+Na słabszej karcie działa: {}.|Running on the weaker graphics card: {}.|Auf der schwächeren Grafikkarte läuft: {}.|En la gráfica más débil funciona: {}.
+Żaden program nie jest ustawiony na słabszą kartę.|No program is set to the weaker card.|Kein Programm ist auf die schwächere Karte gestellt.|Ningún programa usa la gráfica más débil.
+Działa plan oszczędzania energii, który spowalnia gry.|The power saver plan is on, which slows games.|Der Energiesparplan ist aktiv und bremst Spiele.|Está activo el plan de ahorro, que frena los juegos.
+Plan zasilania: {}. Nie ogranicza gier.|Power plan: {}. It doesn't limit games.|Energieplan: {}. Er bremst Spiele nicht.|Plan de energía: {}. No limita los juegos.
+Komputer nie jest podłączony kablem.|The PC isn't connected by cable.|Der PC ist nicht per Kabel verbunden.|El PC no está conectado por cable.
+{} działa tylko z {}. Zwykle winny jest kabel: odśwież połączenie, a jeśli to nie pomoże, wymień go.|{} runs at only {}. Usually it's the cable: refresh the connection, and if that doesn't help, replace it.|{} läuft nur mit {}. Meist liegt es am Kabel: Erneuere die Verbindung; hilft das nicht, tausche es.|{} va solo a {}. Suele ser el cable: renueva la conexión y, si no basta, cámbialo.
+Nie używasz teraz Wi-Fi.|You aren't using Wi-Fi now.|Du nutzt gerade kein WLAN.|No estás usando Wi-Fi.
+Sygnał Wi-Fi jest słaby: {} %. Pomoże kabel albo mniejsza odległość od routera.|The Wi-Fi signal is weak: {} %. A cable or being closer to the router helps.|Das WLAN-Signal ist schwach: {} %. Ein Kabel oder mehr Nähe zum Router hilft.|La señal Wi-Fi es débil: {} %. Ayuda un cable o acercarse al router.
+Sygnał Wi-Fi: {} %.|Wi-Fi signal: {} %.|WLAN-Signal: {} %.|Señal Wi-Fi: {} %.
+Sieci w okolicy: {}|Networks nearby: {}|Netzwerke in der Nähe: {}|Redes cercanas: {}
+Coś używa teraz internetu z prędkością {} Mb/s.|Something is using the internet at {} Mb/s now.|Etwas nutzt gerade das Internet mit {} Mb/s.|Algo usa ahora internet a {} Mb/s.
+Sieć jest prawie wolna: {} Mb/s.|The network is almost idle: {} Mb/s.|Das Netzwerk ist fast frei: {} Mb/s.|La red está casi libre: {} Mb/s.
+Lokalizacja|Location|Standort|Ubicación
+Mikrofon|Microphone|Mikrofon|Micrófono
+Kamera|Camera|Kamera|Cámara
+nikt nie używał|not used|nicht genutzt|sin uso
+Aplikacje ze Sklepu nie działają w tle.|Store apps don't run in the background.|Store-Apps laufen nicht im Hintergrund.|Las apps de la Tienda no funcionan en segundo plano.
+Aplikacje ze Sklepu mogą działać w tle. Zużywają mało zasobów, więc możesz to zostawić.|Store apps may run in the background. They use little, so you can leave it.|Store-Apps dürfen im Hintergrund laufen. Sie brauchen wenig, du kannst es lassen.|Las apps de la Tienda pueden funcionar en segundo plano. Consumen poco; puedes dejarlo así.
+Windows wysyła tylko wymagane dane.|Windows sends only required data.|Windows sendet nur Pflichtdaten.|Windows envía solo los datos obligatorios.
+Windows może wysyłać więcej danych diagnostycznych, niż musi.|Windows may send more diagnostic data than it has to.|Windows sendet evtl. mehr Diagnosedaten als nötig.|Windows puede enviar más datos de los necesarios.
+Ustawienia zostają na tym komputerze.|Settings stay on this PC.|Die Einstellungen bleiben auf diesem PC.|Los ajustes se quedan en este PC.
+Windows może synchronizować ustawienia z kontem Microsoft. Jeśli masz kilka komputerów, to wygodne.|Windows may sync settings with your Microsoft account. Handy if you have several PCs.|Windows kann Einstellungen mit dem Microsoft-Konto abgleichen. Praktisch bei mehreren PCs.|Windows puede sincronizar ajustes con tu cuenta Microsoft. Es útil con varios PCs.
+Te programy lepiej odinstalować: {}.|Better uninstall these programs: {}.|Diese Programme besser deinstallieren: {}.|Mejor desinstala estos programas: {}.
+Wśród {} programów nie ma znanych szkodników.|None of the {} programs is a known pest.|Unter {} Programmen ist kein bekannter Störenfried.|Entre {} programas no hay ninguno problemático.
+Najczęściej w tym tygodniu wyłączał się {}: {} razy. Zainstaluj go ponownie, jeśli Ci to przeszkadza.|This week {} crashed most often: {} times. Reinstall it if it bothers you.|Diese Woche stürzte {} am häufigsten ab: {}-mal. Installiere es neu, falls es stört.|Esta semana lo que más falló fue {}: {} veces. Reinstálalo si te molesta.
+Żaden program nie wyłącza się regularnie.|No program crashes regularly.|Kein Programm stürzt regelmäßig ab.|Ningún programa falla con regularidad.
+Zwolniono {} GB. Pliki używane przez działające programy zostały.|Freed {} GB. Files used by running programs stayed.|{} GB frei. Dateien laufender Programme blieben.|Liberados {} GB. Se conservan los archivos en uso.
+Nie udało się: {}. {}|Failed: {}. {}|Fehlgeschlagen: {}. {}|Error: {}. {}
+Wyłączono ponownie: {}|Turned off again: {}|Wieder ausgeschaltet: {}|Desactivado de nuevo: {}
+Windows nie naprawił magazynu ({}).|Windows didn't repair the store ({}).|Windows hat den Speicher nicht repariert ({}).|Windows no reparó el almacén ({}).
+Naprawiono magazyn składników Windows.|Windows component store repaired.|Komponentenspeicher repariert.|Almacén de componentes reparado.
+Wynik: {}|Result: {}|Ergebnis: {}|Resultado: {}
+Uruchom komputer ponownie, żeby dokończyć naprawę.|Restart the PC to finish the repair.|Starte den PC neu, um die Reparatur abzuschließen.|Reinicia el PC para terminar la reparación.
+Włączono TRIM.|TRIM turned on.|TRIM eingeschaltet.|TRIM activado.
+Uruchomiono ponownie: {}|Restarted: {}|Neu gestartet: {}|Reiniciado: {}
+Połączenie wróciło.|The connection is back.|Die Verbindung ist wieder da.|La conexión ha vuelto.
+Połączenie nie wróciło. Uruchom ponownie router.|The connection didn't come back. Restart the router.|Die Verbindung kam nicht zurück. Starte den Router neu.|La conexión no volvió. Reinicia el router.
+Aktywne zagrożenia: {}. Otwórz Zabezpieczenia Windows.|Active threats: {}. Open Windows Security.|Aktive Bedrohungen: {}. Öffne die Windows-Sicherheit.|Amenazas activas: {}. Abre Seguridad de Windows.
+Skanowanie zakończone. Brak aktywnych zagrożeń.|Scan finished. No active threats.|Scan fertig. Keine aktiven Bedrohungen.|Análisis terminado. Sin amenazas activas.
+Włączono SmartScreen.|SmartScreen turned on.|SmartScreen eingeschaltet.|SmartScreen activado.
+NEXUS: ponowne uruchomienie|NEXUS: restart|NEXUS: Neustart|NEXUS: reinicio
+Windows nie przyjął restartu.|Windows didn't accept the restart.|Windows hat den Neustart nicht angenommen.|Windows no aceptó el reinicio.
+Komputer uruchomi się ponownie za 60 sekund.|The PC restarts in 60 seconds.|Der PC startet in 60 Sekunden neu.|El PC se reinicia en 60 segundos.
+Nie ma nic do zainstalowania.|Nothing to install.|Nichts zu installieren.|Nada que instalar.
+Włączono. Uruchom komputer ponownie.|Turned on. Restart the PC.|Eingeschaltet. Starte den PC neu.|Activado. Reinicia el PC.
+Wyłączono SMB 1. Zadziała w pełni po restarcie.|SMB 1 turned off. Takes full effect after a restart.|SMB 1 ausgeschaltet. Wirkt ganz nach einem Neustart.|SMB 1 desactivado. Se aplica del todo al reiniciar.
+Włączono SMB 1.|SMB 1 turned on.|SMB 1 eingeschaltet.|SMB 1 activado.
+Wyłączono proxy.|Proxy turned off.|Proxy ausgeschaltet.|Proxy desactivado.
+Otwarto ustawienia kopii zapasowej.|Backup settings opened.|Sicherungseinstellungen geöffnet.|Ajustes de copia abiertos.
+Otwarto Ustawienia > Aplikacje.|Opened Settings > Apps.|Geöffnet: Einstellungen > Apps.|Abierto Configuración > Aplicaciones.
+Przywraca wartości sprzed zmiany.|Restores the values from before the change.|Stellt die Werte von vor der Änderung wieder her.|Restaura los valores anteriores al cambio.

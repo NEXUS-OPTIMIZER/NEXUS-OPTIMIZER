@@ -1,0 +1,366 @@
+# Polski|English|Deutsch|Español. Messages that the program builds in Polish. A missing language falls back to English.
+Discord działa. Zamknij go i spróbuj ponownie.|Discord is running. Close it and try again.|Discord läuft. Schließe es und versuche es erneut.|Discord está abierto. Ciérralo e inténtalo de nuevo.
+Nie można odczytać kart sieciowych.|Can't read network adapters.
+Nie można odczytać kart sieciowych: {}|Can't read network adapters: {}
+Nieprawidłowa karta sieciowa.|Invalid network adapter.
+Nie znaleziono karty sieciowej.|Network adapter not found.
+netsh nie zmienił ustawień DNS.|netsh didn't change the DNS settings.
+Nie udało się wyczyścić pamięci DNS.|Couldn't flush the DNS cache.
+lista musi mieć od 1 do {} gier|the list must have 1 to {} games
+gameId „{}” jest puste, zajęte albo się powtarza|gameId “{}” is empty, reserved or repeated
+{}: potrzeba od 1 do {} regionów|{}: 1 to {} regions needed
+{}: nieprawidłowy adres „{}:{}”|{}: invalid address “{}:{}”
+wiersz {}: {}|line {}: {}
+Nie można utworzyć folderu instalacji: {}|Can't create the install folder: {}
+Nie można skopiować programu (czy jest uruchomiony z folderu instalacji?): {}|Can't copy the program (is it running from the install folder?): {}
+Nie można ustalić folderu skrótu.|Can't find the shortcut folder.
+Odrzucono nieznaną zmianę.|Unknown change rejected.
+Nieprawidłowy adres DNS.|Invalid DNS address.
+Za dużo zmian naraz. Zastosuj je w mniejszych grupach.|Too many changes at once. Apply them in smaller groups.
+Nie udzielono zgody administratora.|Administrator approval wasn't given.|Keine Administratorrechte erteilt.|No se dio permiso de administrador.
+Nie można uruchomić pomocnika z uprawnieniami administratora.|Can't start the administrator helper.
+Brak odpowiedzi pomocnika.|The helper didn't answer.
+Windows nie przyjął zmiany.|Windows didn't accept the change.|Windows hat die Änderung nicht angenommen.|Windows no aceptó el cambio.
+Zmiana została przerwana.|The change was interrupted.
+Wartość zmieniła się w międzyczasie: {}|The value changed in the meantime: {}
+Windows nie przyjął zmiany: {}|Windows didn't accept the change: {}
+Ustawienia DNS zmieniły się w międzyczasie.|The DNS settings changed in the meantime.
+Windows nie przyjął nowych adresów DNS.|Windows didn't accept the new DNS addresses.
+„{}” nie działa na tej wersji Windows.|“{}” doesn't work on this version of Windows.
+Te ustawienia są już aktywne, nic nie zmieniono.|These settings are already active, nothing changed.|Diese Einstellungen sind schon aktiv, nichts geändert.|Estos ajustes ya están activos, sin cambios.
+{} Nic nie zostało zmienione.|{} Nothing was changed.
+{} Część zmian mogła zostać, użyj „Cofnij”.|{} Some changes may remain, use “Undo”.
+Wartości: {}. Zapis sprawdzony.|Values: {}. Write verified.|Werte: {}. Geprüft.|Valores: {}. Verificado.
+Zastosowano i sprawdzono: {}.|Applied and verified: {}.|Angewendet und geprüft: {}.|Aplicado y verificado: {}.
+Przywrócono poprzednie wartości.|Previous values restored.|Vorherige Werte wiederhergestellt.|Valores anteriores restaurados.
+Wartości zmienione później poza NEXUS zostawiono bez zmian: {}.|Values changed later outside NEXUS were left alone: {}.
+Cofnięto: {}.|Undone: {}.|Rückgängig gemacht: {}.|Deshecho: {}.
+Cofnięto: {}.{}|Undone: {}.{}|Rückgängig gemacht: {}.{}|Deshecho: {}.{}
+Cofanie: {}|Undo: {}|Rückgängig: {}|Deshacer: {}
+Wartość zmieniono poza NEXUS.|The value was changed outside NEXUS.|Der Wert wurde außerhalb von NEXUS geändert.|El valor se cambió fuera de NEXUS.
+Adresy DNS zmieniono poza NEXUS.|The DNS addresses were changed outside NEXUS.
+Ta karta używa już tych adresów DNS.|This adapter already uses these DNS addresses.
+Nie ma czego cofać.|Nothing to undo.|Nichts rückgängig zu machen.|Nada que deshacer.
+DNS zmieniono wcześniej poza NEXUS, zostawiono bez zmian.|The DNS was changed outside NEXUS before, so it was left alone.
+{}: ustawiono {}.|{}: set to {}.|{}: eingestellt auf {}.|{}: configurado en {}.
+{}: przywrócono {}.|{}: restored {}.|{}: {} wiederhergestellt.|{}: restaurado {}.
+{}: DNS zmieniono wcześniej poza NEXUS, zostawiono bez zmian.|{}: the DNS was changed outside NEXUS before, so it was left alone.
+Nieznana zmiana: {}|Unknown change: {}
+Nie można odczytać state.json: {}|Can't read state.json: {}
+Plik state.json jest uszkodzony ({}). NEXUS nie wprowadzi zmian, żeby nie stracić kopii.|state.json is damaged ({}). NEXUS won't make changes, so your backups aren't lost.
+Plik state.json pochodzi z innej wersji NEXUS (schemat {}).|state.json comes from another NEXUS version (schema {}).
+Nie można zapisać {}: {}|Can't save {}: {}
+Nieoczekiwany typ wartości: {}|Unexpected value type: {}
+Nie można odczytać {}: {}|Can't read {}: {}
+Uszkodzona kopia wartości|Damaged backup of a value
+Nieobsługiwany typ wartości rejestru|Unsupported registry value type
+Nie można odczytać stanu hibernacji.|Can't read the hibernation state.
+powercfg nie zmienił ustawienia hibernacji|powercfg didn't change hibernation
+Włącz Gaming Mode|Turn on Gaming Mode|Gaming Mode einschalten|Activar Gaming Mode
+Wyłącz akcelerację myszy|Turn off mouse acceleration|Mausbeschleunigung ausschalten|Desactivar la aceleración del ratón
+Skróć opóźnienie menu Windows|Faster Windows menus|Schnellere Windows-Menüs|Menús de Windows más rápidos
+Nie udało się: {}|Failed: {}|Fehlgeschlagen: {}|Error: {}
+Niepowodzenie: {}|Failed: {}|Fehlgeschlagen: {}|Error: {}
+Błąd odczytu autostartu: {}|Can't read startup: {}
+Sieć i DNS|Network and DNS|Netzwerk und DNS|Red y DNS
+NEXUS Monitor — Overlay: wł.|NEXUS Monitor — Overlay: on
+Umowa użytkownika · przeczytaj przed pierwszym użyciem|User agreement · read before first use|Nutzungsvereinbarung · vor der ersten Nutzung lesen|Acuerdo de usuario · léelo antes de usar
+Zaakceptowano User Agreement|User Agreement accepted|Nutzungsvereinbarung akzeptiert|Acuerdo de usuario aceptado
+Przeczytałem(-am) i akceptuję User Agreement.|I have read and accept the User Agreement.|Ich habe die Nutzungsvereinbarung gelesen und akzeptiere sie.|He leído y acepto el Acuerdo de usuario.
+Akceptuję i przechodzę dalej|I accept, continue|Akzeptieren und weiter|Acepto y continúo
+Nie udało się zapisać akceptacji: {}|Couldn't save your acceptance: {}
+Jeśli nie akceptujesz warunków, zamknij aplikację.|If you don't accept the terms, close the app.|Wenn du nicht zustimmst, schließe die App.|Si no aceptas las condiciones, cierra la aplicación.
+1. Charakter aplikacji|1. What this app is|1. Was diese App ist|1. Qué es esta aplicación
+NEXUS OPTIMIZER jest narzędziem diagnostycznym i pomocniczym. Wyniki oraz rekomendacje mogą być niepełne lub niedokładne. Aplikacja nie gwarantuje wzrostu wydajności ani stabilności.|NEXUS OPTIMIZER is a diagnostic and helper tool. Results and recommendations may be incomplete or inaccurate. The app doesn't guarantee better performance or stability.|NEXUS OPTIMIZER ist ein Diagnose- und Hilfswerkzeug. Ergebnisse und Empfehlungen können unvollständig oder ungenau sein. Mehr Leistung oder Stabilität wird nicht garantiert.|NEXUS OPTIMIZER es una herramienta de diagnóstico y ayuda. Los resultados y recomendaciones pueden ser incompletos o inexactos. No garantiza más rendimiento ni estabilidad.
+2. Zgoda na zmiany|2. Consent to changes|2. Zustimmung zu Änderungen|2. Consentimiento de cambios
+Samo skanowanie jest odczytowe. Żadna optymalizacja nie powinna być wykonywana bez osobnego, świadomego zatwierdzenia. Zmiany rejestru i Wi-Fi wymagają dodatkowego potwierdzenia i kopii zapasowej.|Scanning only reads. No optimization should run without your separate, informed approval. Registry and Wi-Fi changes need extra confirmation and a backup.|Das Scannen liest nur. Keine Optimierung läuft ohne deine bewusste Zustimmung. Änderungen an Registry und WLAN brauchen zusätzliche Bestätigung und eine Sicherung.|El análisis solo lee. Ninguna optimización debe ejecutarse sin tu aprobación expresa. Los cambios del registro y del Wi-Fi requieren confirmación y copia.
+3. Sterowniki i aktualizacje|3. Drivers and updates|3. Treiber und Updates|3. Controladores y actualizaciones
+Driver Center skanuje sterowniki i sprawdza aktualizacje przez Windows Update. {}|Driver Center scans drivers and checks for updates through Windows Update. Installing them needs your separate, explicit confirmation. First the app must create a Windows restore point and export the current driver packages; if that fails, nothing is installed. Updates with unaccepted licences are skipped. Downloading and installing go through Windows Update and may need administrator rights and a restart. The export is not a full system image and doesn't guarantee that every update can be undone.|Driver Center scannt Treiber und sucht Updates über Windows Update. Die Installation braucht deine ausdrückliche Bestätigung. Vorher müssen ein Wiederherstellungspunkt und eine Sicherung der Treiberpakete entstehen; sonst wird nichts installiert. Updates mit nicht akzeptierter Lizenz werden übersprungen. Laden und Installieren laufen über Windows Update und können Administratorrechte und einen Neustart brauchen. Die Sicherung ist kein Systemabbild und garantiert nicht, dass jedes Update umkehrbar ist.|Driver Center analiza los controladores y busca actualizaciones en Windows Update. Instalarlas requiere tu confirmación expresa. Antes la aplicación debe crear un punto de restauración y exportar los controladores actuales; si falla, no se instala nada. Se omiten las actualizaciones con licencia sin aceptar. La descarga e instalación las hace Windows Update y pueden requerir administrador y reinicio. La copia no es una imagen del sistema y no garantiza poder deshacer cada actualización.
+4. Kopie zapasowe i odpowiedzialność|4. Backups and responsibility|4. Sicherungen und Verantwortung|4. Copias y responsabilidad
+Użytkownik powinien mieć aktualną kopię ważnych danych. {}|Keep a current backup of important data. Undo restores the settings NEXUS saved; driver packages can be added back with pnputil. It may not cover every setting, driver, app or outside change and doesn't replace a full system backup.|Halte eine aktuelle Sicherung wichtiger Daten bereit. Rückgängig stellt die von NEXUS gesicherten Einstellungen wieder her; Treiberpakete lassen sich per pnputil wieder hinzufügen. Es deckt nicht jede Einstellung, jeden Treiber oder jede fremde Änderung ab und ersetzt keine vollständige Sicherung.|Ten una copia actual de tus datos importantes. Deshacer restaura los ajustes que guardó NEXUS; los controladores se pueden volver a añadir con pnputil. Puede no cubrir todos los ajustes, controladores o cambios externos y no sustituye una copia completa.
+5. Ryzyko|5. Risk|5. Risiko|5. Riesgo
+Zmiana ustawień systemu, sieci, usług, rejestru lub planu zasilania może powodować utratę funkcji, problemy z łącznością albo niestabilność. Nie zatwierdzaj zmian, których skutków nie rozumiesz.|Changing system, network, service, registry or power settings can cause lost features, connection problems or instability. Don't approve changes you don't understand.|Änderungen an System, Netzwerk, Diensten, Registry oder Energieplan können Funktionen, Verbindung oder Stabilität beeinträchtigen. Bestätige nichts, was du nicht verstehst.|Cambiar ajustes del sistema, red, servicios, registro o energía puede causar pérdida de funciones, problemas de conexión o inestabilidad. No apruebes cambios que no entiendas.
+6. Uprawnienia i kompatybilność|6. Permissions and compatibility|6. Rechte und Kompatibilität|6. Permisos y compatibilidad
+Użytkownik odpowiada za legalne korzystanie z aplikacji i posiadanie uprawnień do zarządzania komputerem. Obsługa zależy od wersji Windows, sterowników i sprzętu. Nie wymagaj uprawnień administratora, jeśli funkcja ich nie potrzebuje.|You are responsible for using the app legally and for having the right to manage the PC. Support depends on the Windows version, drivers and hardware. Give administrator rights only when a feature needs them.|Du bist für die legale Nutzung und die Berechtigung zur Verwaltung des PCs verantwortlich. Die Unterstützung hängt von Windows-Version, Treibern und Hardware ab. Gib Administratorrechte nur, wenn eine Funktion sie braucht.|Eres responsable del uso legal de la aplicación y de tener permiso para administrar el PC. La compatibilidad depende de Windows, los controladores y el hardware. Da permisos de administrador solo cuando hagan falta.
+7. Prywatność|7. Privacy|7. Datenschutz|7. Privacidad
+Diagnostyka jest wykonywana lokalnie. {}|Diagnostics run locally. The update module connects to GitHub to check for a release. If there is a newer version, the program downloads the EXE and its SHA-256 and verifies the file; installing needs your confirmation or the “Automatic updates” option, which is off by default. A copy of the previous EXE is kept. Scan results are not sent to the author. Any future telemetry needs separate, voluntary consent.|Die Diagnose läuft lokal. Das Update-Modul verbindet sich mit GitHub. Gibt es eine neuere Version, lädt das Programm die EXE samt SHA-256 und prüft sie; installiert wird nur mit deiner Bestätigung oder mit der Option „Automatische Updates“, die standardmäßig aus ist. Die vorherige EXE wird aufbewahrt. Scan-Ergebnisse werden nicht an den Autor gesendet. Künftige Telemetrie braucht eine eigene, freiwillige Zustimmung.|El diagnóstico se hace en tu PC. El módulo de actualización se conecta a GitHub. Si hay una versión nueva, descarga el EXE y su SHA-256 y verifica el archivo; instalarla requiere tu confirmación o la opción «Actualizaciones automáticas», desactivada por defecto. Se guarda el EXE anterior. Los resultados no se envían al autor. Cualquier telemetría futura requerirá tu consentimiento voluntario.
+8. Brak gwarancji|8. No warranty|8. Keine Garantie|8. Sin garantía
+Oprogramowanie jest udostępniane w stanie takim, w jakim jest, bez gwarancji nieprzerwanego działania, przydatności do określonego celu ani bezbłędności. Ograniczenia odpowiedzialności obowiązują wyłącznie w zakresie dozwolonym przez prawo.|The software is provided as is, with no warranty of uninterrupted operation, fitness for a purpose or freedom from errors. Limits of liability apply only as far as the law allows.|Die Software wird ohne Mängelgewähr bereitgestellt, ohne Garantie für ununterbrochenen Betrieb, Eignung oder Fehlerfreiheit. Haftungsbeschränkungen gelten nur im gesetzlich zulässigen Rahmen.|El software se ofrece tal cual, sin garantía de funcionamiento ininterrumpido, idoneidad ni ausencia de errores. Los límites de responsabilidad se aplican solo en lo que permita la ley.
+9. Aktualizacje warunków|9. Changes to these terms|9. Änderungen der Bedingungen|9. Cambios en las condiciones
+Istotne zmiany warunków powinny być przedstawione użytkownikowi przed dalszym korzystaniem z odpowiedniej wersji aplikacji.|Important changes to these terms should be shown to you before you keep using the app.|Wichtige Änderungen sollen dir vor der weiteren Nutzung gezeigt werden.|Los cambios importantes deben mostrarse antes de seguir usando la aplicación.
+Overlay wydajności włączony|Performance overlay turned on|Leistungs-Overlay eingeschaltet|Overlay de rendimiento activado
+Overlay wydajności wyłączony|Performance overlay turned off|Leistungs-Overlay ausgeschaltet|Overlay de rendimiento desactivado
+Raport zapisany: {}|Report saved: {}|Bericht gespeichert: {}|Informe guardado: {}
+Nie udało się zapisać raportu: {}|Couldn't save the report: {}
+Brak kopii Gaming Mode — nie było zmian do cofnięcia.|No Gaming Mode backup: there was nothing to undo.
+Brak zapisanych kopii ustawień.|No saved settings backups.|Keine gesicherten Einstellungen.|No hay copias guardadas.
+Przywrócono wpisy autostartu z kopii: {}|Startup entries restored from: {}
+Rollback autostartu nie powiódł się: {}|Restoring startup failed: {}
+Sprawdzanie aktualizacji NEXUS…|Checking for NEXUS updates…|Suche nach NEXUS-Updates…|Buscando actualizaciones de NEXUS…
+Automatyczne aktualizacje: włączone|Automatic updates: on|Automatische Updates: an|Actualizaciones automáticas: sí
+Automatyczne aktualizacje: wyłączone|Automatic updates: off|Automatische Updates: aus|Actualizaciones automáticas: no
+Zainstalowano: {}|Installed: {}|Installiert: {}|Instalado: {}
+Utworzono skrót: {}|Shortcut created: {}|Verknüpfung erstellt: {}|Acceso directo creado: {}
+Dodano do menu Start: {}|Added to Start: {}|Zum Startmenü hinzugefügt: {}|Añadido a Inicio: {}
+NEXUS będzie startował z Windows (schowany w zasobniku).|NEXUS will start with Windows (hidden next to the clock).|NEXUS startet mit Windows (versteckt neben der Uhr).|NEXUS se iniciará con Windows (oculto junto al reloj).
+Wyłączono uruchamianie z Windows.|Start with Windows turned off.|Start mit Windows ausgeschaltet.|Inicio con Windows desactivado.
+Gaming Mode włączony. Kopia rejestru: {}|Gaming Mode on. Registry backup: {}|Gaming Mode an. Registry-Sicherung: {}|Gaming Mode activado. Copia del registro: {}
+Nie udało się bezpiecznie włączyć Gaming Mode: {}|Couldn't turn on Gaming Mode safely: {}
+Przywrócono kopię: {}|Backup restored: {}|Sicherung wiederhergestellt: {}|Copia restaurada: {}
+Przywracanie nie powiodło się: {}|Restoring failed: {}
+Wpisy wyłączone i zweryfikowane. Kopia: {}|Entries turned off and verified. Backup: {}|Einträge ausgeschaltet und geprüft. Sicherung: {}|Entradas desactivadas y verificadas. Copia: {}
+Błąd autostartu: {}|Startup error: {}
+Instalacja sterowników: tworzenie kopii i punktu przywracania…|Driver install: creating a backup and restore point…
+Przywracanie pakietów sterowników…|Restoring driver packages…
+Plan Wysoka wydajność aktywny i zweryfikowany. Kopia poprzedniego planu: {}|High performance plan active and verified. Backup of the previous plan: {}|Plan Höchstleistung aktiv und geprüft. Sicherung des alten Plans: {}|Plan Alto rendimiento activo y verificado. Copia del plan anterior: {}
+Aktywowano plan wysokiej wydajności|High performance plan turned on|Plan Höchstleistung eingeschaltet|Plan Alto rendimiento activado
+Nie udało się zastosować planu: {}|Couldn't apply the plan: {}
+Przywrócono poprzedni plan: {}|Previous plan restored: {}|Vorheriger Plan wiederhergestellt: {}|Plan anterior restaurado: {}
+Rollback planu nie powiódł się: {}|Restoring the plan failed: {}
+Akceleracja myszy wyłączona i zweryfikowana. Kopia: {}|Mouse acceleration off and verified. Backup: {}|Mausbeschleunigung aus und geprüft. Sicherung: {}|Aceleración del ratón desactivada y verificada. Copia: {}
+Nie udało się zmienić ustawień myszy: {}|Couldn't change the mouse settings: {}
+Nie można uruchomić aktualizatora: {}|Can't start the updater: {}
+Nie można uruchomić rollbacku: {}|Can't start the rollback: {}
+Aktualizacja|Update|Update|Actualización
+Nie można ustalić konta użytkownika.|Can't determine the user account.
+Dysk: pominięto|Disk: skipped
+{}, plików: {}|{}, files: {}|{}, Dateien: {}|{}, archivos: {}
+Zwolniono {}.|Freed {}.|{} frei.|Liberados {}.
+Pominięto pliki w użyciu: {}.|Files in use skipped: {}.|Benutzte Dateien übersprungen: {}.|Archivos en uso omitidos: {}.
+{} nie odpowiada. DNS nie został zmieniony.|{} doesn't answer. The DNS wasn't changed.|{} antwortet nicht. Das DNS wurde nicht geändert.|{} no responde. El DNS no se cambió.
+Wyczyszczono pamięć DNS.|DNS cache flushed.|DNS-Cache geleert.|Caché DNS vaciada.
+Nie zapisano daty: {}|The date wasn't saved: {}
+Nie ma czego uruchomić.|Nothing to run.
+Skrypt nie zwrócił wyniku.|The script returned no result.
+Nie można odczytać wyniku skryptu.|Can't read the script result.
+Niepełny wynik skryptu.|Incomplete script result.
+Skrypt zakończył się kodem {}.|The script ended with code {}.
+Nie można uruchomić PowerShell: {}|Can't start PowerShell: {}
+Windows: wersja i build|Windows: version and build|Windows: Version und Build|Windows: versión y compilación
+Czas pracy i rozruch|Uptime and boot|Laufzeit und Start|Tiempo activo y arranque
+CPU i obciążenie|CPU and load|CPU und Last|CPU y carga
+RAM i dostępna pamięć|RAM and free memory|RAM und freier Speicher|RAM y memoria libre
+Wolne miejsce na dyskach|Free disk space|Freier Speicherplatz|Espacio libre en discos
+Autostart|Startup|Autostart|Inicio
+Plan zasilania|Power plan|Energieplan|Plan de energía
+Usługi systemowe|System services|Systemdienste|Servicios del sistema
+Defender i Windows Update|Defender and Windows Update|Defender und Windows Update|Defender y Windows Update
+Game Mode i Game DVR|Game Mode and Game DVR|Spielmodus und Game DVR|Modo Juego y Game DVR
+Monitor, pamięć i zasilanie (gaming)|Monitor, memory and power (gaming)|Monitor, Speicher und Energie (Gaming)|Monitor, memoria y energía (juegos)
+Dysk systemowy, hibernacja i wirtualizacja|System drive, hibernation and virtualization|Systemlaufwerk, Ruhezustand und Virtualisierung|Disco del sistema, hibernación y virtualización
+Wszystkie wykryte sterowniki PnP|All detected PnP drivers|Alle erkannten PnP-Treiber|Todos los controladores PnP
+Akceleracja myszy|Mouse acceleration|Mausbeschleunigung|Aceleración del ratón
+Opóźnienie menu Windows|Windows menu delay|Windows-Menüverzögerung|Retardo de los menús
+Urządzenia z błędami i brakującymi sterownikami|Devices with errors or missing drivers|Geräte mit Fehlern oder fehlenden Treibern|Dispositivos con errores o sin controlador
+Pakiety w Driver Store|Driver Store packages|Pakete im Treiberspeicher|Paquetes del almacén de controladores
+Dostępne aktualizacje sterowników — Windows Update|Available driver updates — Windows Update|Verfügbare Treiberupdates — Windows Update|Controladores disponibles — Windows Update
+Uruchomione gry|Running games|Laufende Spiele|Juegos abiertos
+Ustawienia prywatności|Privacy settings|Datenschutzeinstellungen|Ajustes de privacidad
+Uprawnienia aplikacji|App permissions|App-Berechtigungen|Permisos de aplicaciones
+Zainstalowane aplikacje|Installed apps|Installierte Apps|Aplicaciones instaladas
+Autostart użytkownika|User startup|Autostart des Benutzers|Inicio del usuario
+Stan kart sieciowych|Network adapter status|Status der Netzwerkadapter|Estado de los adaptadores
+Opóźnienie i utrata pakietów|Latency and packet loss|Latenz und Paketverlust|Latencia y pérdidas
+Test CPU jednowątkowy|Single-threaded CPU test|CPU-Test auf einem Thread|Prueba de CPU en un hilo
+CPU load|CPU load|CPU-Last|Carga de CPU
+Dyski|Drives|Laufwerke|Discos
+GPU i sterownik|GPU and driver|GPU und Treiber|GPU y controlador
+Sieć|Network|Netzwerk|Red
+CPU — parametry|CPU — details|CPU — Details|CPU — detalles
+GPU — karty i sterowniki|GPU — cards and drivers|GPU — Karten und Treiber|GPU — tarjetas y controladores
+Płyta główna i BIOS|Motherboard and BIOS|Mainboard und BIOS|Placa base y BIOS
+Moduły RAM|RAM modules|RAM-Module|Módulos de RAM
+Dyski fizyczne i stan|Physical drives and health|Laufwerke und Zustand|Discos físicos y estado
+Karty sieciowe|Network adapters|Netzwerkadapter|Adaptadores de red
+Wi-Fi — interfejs i połączenie|Wi-Fi — interface and connection|WLAN — Schnittstelle und Verbindung|Wi-Fi — interfaz y conexión
+Urządzenia ze błędami sterowników|Devices with driver errors|Geräte mit Treiberfehlern|Dispositivos con errores de controlador
+Urządzenia z błędami|Devices with errors|Geräte mit Fehlern|Dispositivos con errores
+Temperatury ACPI (jeśli dostępne)|ACPI temperatures (if available)|ACPI-Temperaturen (falls verfügbar)|Temperaturas ACPI (si hay)
+OS: {}, wersja {}, build {}, {}|OS: {}, version {}, build {}, {}|OS: {}, Version {}, Build {}, {}|SO: {}, versión {}, compilación {}, {}
+Start: {}; uptime: {}|Boot: {}; uptime: {}|Start: {}; Laufzeit: {}|Arranque: {}; activo: {}
+CPU: {}; rdzenie: {}; wątki: {}; load: {}%|CPU: {}; cores: {}; threads: {}; load: {}%|CPU: {}; Kerne: {}; Threads: {}; Last: {}%|CPU: {}; núcleos: {}; hilos: {}; carga: {}%
+RAM: {} GB; wolne: {} GB|RAM: {} GB; free: {} GB|RAM: {} GB; frei: {} GB|RAM: {} GB; libre: {} GB
+{}: {} GB wolne z {} GB|{}: {} GB free of {} GB|{}: {} GB frei von {} GB|{}: {} GB libres de {} GB
+Wpisy autostartu: {}|Startup entries: {}|Autostart-Einträge: {}|Entradas de inicio: {}
+Wszystkie: {}; uruchomione: {}; zatrzymane: {}|All: {}; running: {}; stopped: {}|Alle: {}; laufend: {}; gestoppt: {}|Todos: {}; activos: {}; detenidos: {}
+Status Defendera niedostępny|Defender status unavailable|Defender-Status nicht verfügbar|Estado de Defender no disponible
+Dysk systemowy: wolne {} % ({} GB)|System drive: {} % free ({} GB)|Systemlaufwerk: {} % frei ({} GB)|Disco del sistema: {} % libre ({} GB)
+Hibernacja: {} GB na dysku|Hibernation: {} GB on disk|Ruhezustand: {} GB auf dem Laufwerk|Hibernación: {} GB en disco
+Wirtualizacja: {}; maszyny wirtualne używają {} GB RAM|Virtualization: {}; virtual machines use {} GB RAM|Virtualisierung: {}; virtuelle Maschinen nutzen {} GB RAM|Virtualización: {}; las máquinas virtuales usan {} GB de RAM
+Wirtualizacja: {}|Virtualization: {}|Virtualisierung: {}|Virtualización: {}
+brak włączonych funkcji|no features on|keine Features aktiv|sin funciones activas
+Integralność pamięci (VBS): {}|Memory integrity (VBS): {}|Speicherintegrität (VBS): {}|Integridad de memoria (VBS): {}
+włączona|on|an|activada
+wyłączona|off|aus|desactivada
+włączony|on|an|activado
+wyłączony|off|aus|desactivado
+brak odczytu dla tej karty|no reading for this card|keine Werte für diese Karte|sin lectura para esta tarjeta
+brak odczytu|no reading|keine Werte|sin lectura
+Urządzenie: {}; producent: {}; wersja: {}; data: {}; INF: {}; podpis: {}|Device: {}; maker: {}; version: {}; date: {}; INF: {}; signed: {}|Gerät: {}; Hersteller: {}; Version: {}; Datum: {}; INF: {}; signiert: {}|Dispositivo: {}; fabricante: {}; versión: {}; fecha: {}; INF: {}; firma: {}
+Urządzenie: {}; kod problemu: {}; PNP: {}|Device: {}; problem code: {}; PNP: {}|Gerät: {}; Problemcode: {}; PNP: {}|Dispositivo: {}; código: {}; PNP: {}
+Urządzenie: {}|Device: {}|Gerät: {}|Dispositivo: {}
+Brak danych o sterownikach PnP|No PnP driver data|Keine Daten zu PnP-Treibern|Sin datos de controladores PnP
+Nie wykryto urządzeń zgłaszających błędy|No devices report errors|Keine Geräte melden Fehler|Ningún dispositivo da error
+Nie wykryto błędów urządzeń|No device errors found|Keine Gerätefehler gefunden|Sin errores de dispositivos
+Sterownik: {}; UpdateID: {}; rewizja: {}; pobrano: {}|Driver: {}; UpdateID: {}; revision: {}; downloaded: {}|Treiber: {}; UpdateID: {}; Revision: {}; geladen: {}|Controlador: {}; UpdateID: {}; revisión: {}; descargado: {}
+Windows Update nie zgłasza dostępnych aktualizacji sterowników|Windows Update reports no driver updates|Windows Update meldet keine Treiberupdates|Windows Update no ofrece controladores
+Gra/proces: {}; PID: {}|Game/process: {}; PID: {}|Spiel/Prozess: {}; PID: {}|Juego/proceso: {}; PID: {}
+Nie wykryto gry z listy rozpoznawanych procesów. Możesz nadal ręcznie włączyć profil Gaming.|No known game is running. You can still turn on the Gaming profile yourself.|Kein bekanntes Spiel läuft. Das Gaming-Profil kannst du trotzdem einschalten.|No hay juegos conocidos abiertos. Puedes activar el perfil Gaming igualmente.
+Brama: {}|Gateway: {}|Gateway: {}|Puerta de enlace: {}
+Brama domyślna niedostępna|Default gateway unavailable|Standardgateway nicht verfügbar|Puerta de enlace no disponible
+Średni ping do routera: {} ms|Average ping to the router: {} ms|Mittlerer Ping zum Router: {} ms|Ping medio al router: {} ms
+Średni ping do 1.1.1.1: {} ms|Average ping to 1.1.1.1: {} ms|Mittlerer Ping zu 1.1.1.1: {} ms|Ping medio a 1.1.1.1: {} ms
+PowerShell CPU micro-test: {} ms; checksum={}; porównuj tylko na tej samej wersji systemu i zasilania.|PowerShell CPU micro-test: {} ms; checksum={}; compare only on the same system version and power plan.|PowerShell-CPU-Kurztest: {} ms; checksum={}; nur bei gleicher Version und gleichem Energieplan vergleichen.|Prueba breve de CPU: {} ms; checksum={}; compara solo con la misma versión y plan de energía.
+Obciążenie CPU: {}%|CPU load: {}%|CPU-Last: {}%|Carga de CPU: {}%
+Brak odczytu obciążenia CPU|No CPU load reading|Keine CPU-Last|Sin lectura de carga de CPU
+RAM użyta: {} GB / {} GB ({}%); wolna: {} GB|RAM used: {} GB / {} GB ({}%); free: {} GB|RAM belegt: {} GB / {} GB ({}%); frei: {} GB|RAM usada: {} GB / {} GB ({}%); libre: {} GB
+{}: zajęte {} GB / {} GB; wolne {} GB|{}: used {} GB / {} GB; free {} GB|{}: belegt {} GB / {} GB; frei {} GB|{}: ocupados {} GB / {} GB; libres {} GB
+{}; sterownik: {}|{}; driver: {}|{}; Treiber: {}|{}; controlador: {}
+{}; driver={}; VRAM raportowany={} GB|{}; driver={}; reported VRAM={} GB|{}; Treiber={}; gemeldeter VRAM={} GB|{}; controlador={}; VRAM indicada={} GB
+Płyta: {}; BIOS: {}; data: {}|Board: {}; BIOS: {}; date: {}|Board: {}; BIOS: {}; Datum: {}|Placa: {}; BIOS: {}; fecha: {}
+Firmware nie udostępnia temperatur przez ACPI|The firmware gives no ACPI temperatures|Die Firmware liefert keine ACPI-Temperaturen|El firmware no da temperaturas ACPI
+Brak danych|No data|Keine Daten|Sin datos
+Błąd odczytu: {}|Read error: {}|Lesefehler: {}|Error de lectura: {}
+Zakończenie|Finishing|Abschluss|Finalizando
+Przygotowywanie kopii sterowników i punktu przywracania…|Preparing driver backup and restore point…
+Przywracanie wyeksportowanych pakietów sterowników…|Restoring exported driver packages…
+Sprawdzanie najnowszego wydania…|Checking the latest release…|Suche neueste Version…|Buscando la última versión…
+Pobieranie i weryfikacja wydania {}…|Downloading and verifying release {}…|Lade und prüfe Version {}…|Descargando y verificando la versión {}…
+Nie udało się sprawdzić aktualizacji: {}|Couldn't check for updates: {}|Suche nach Updates fehlgeschlagen: {}|No se pudo buscar actualizaciones: {}
+Masz najnowszą wersję: {}|You have the latest version: {}|Du hast die neueste Version: {}|Tienes la última versión: {}
+Program jest aktualny.|The program is up to date.|Das Programm ist aktuell.|El programa está actualizado.
+Dostępna wersja: {} (zainstalowana: v{})|Version available: {} (installed: v{})|Version verfügbar: {} (installiert: v{})|Versión disponible: {} (instalada: v{})
+Wydanie istnieje, ale nie zawiera wymaganych plików EXE i SHA256SUMS.|The release exists but lacks the EXE and SHA256SUMS files.
+Masz wersję nowszą lub równą wydaniu GitHub ({}).|Your version is the same as or newer than the GitHub release ({}).|Deine Version ist gleich oder neuer als die auf GitHub ({}).|Tu versión es igual o más nueva que la de GitHub ({}).
+Nie znaleziono nowszej wersji.|No newer version found.|Keine neuere Version gefunden.|No hay versión más nueva.
+Pobieranie aktualizacji {}…|Downloading update {}…|Lade Update {}…|Descargando la actualización {}…
+Pobrano i zweryfikowano aktualizację: {}|Update downloaded and verified: {}|Update geladen und geprüft: {}|Actualización descargada y verificada: {}
+Nie udało się pobrać lub zweryfikować aktualizacji: {}|Couldn't download or verify the update: {}
+NEXUS OPTIMIZER v{} uruchomiony|NEXUS OPTIMIZER v{} started|NEXUS OPTIMIZER v{} gestartet|NEXUS OPTIMIZER v{} iniciado
+Nie można utworzyć katalogu kopii: {}|Can't create the backup folder: {}
+Nie można utworzyć kopii sterowników: {}|Can't back up the drivers: {}
+Nie można zapisać skryptu instalacyjnego: {}|Can't save the install script: {}
+Nie udało się uruchomić instalatora: {}|Couldn't start the installer: {}
+Nie znaleziono zweryfikowanego pliku aktualizacji.|Verified update file not found.
+Nie można odczytać pobranego pliku: {}|Can't read the downloaded file: {}
+Pobrany plik aktualizacji jest pusty.|The downloaded update is empty.
+Nie udało się uruchomić instalatora aktualizacji: {}|Couldn't start the update installer: {}
+Nieprawidłowe źródło aktualizacji.|Invalid update source.
+Plik aktualizacji przekracza limit 200 MB.|The update is larger than 200 MB.
+Plik sum kontrolnych jest zbyt duży.|The checksum file is too large.
+Plik SHA256SUMS nie zawiera prawidłowej sumy EXE|SHA256SUMS has no valid sum for the EXE
+Nieprawidłowy rozmiar pobranego pliku.|The downloaded file has the wrong size.
+Nie można zweryfikować SHA256 przez certutil: {}|Can't verify SHA256 with certutil: {}
+Suma SHA256 nie pasuje. Oczekiwano {}, otrzymano {}.|SHA256 doesn't match. Expected {}, got {}.
+Nie znaleziono eksportu pakietów sterowników.|No exported driver packages found.
+Nie można zapisać skryptu przywracania: {}|Can't save the restore script: {}
+Nie udało się uruchomić przywracania: {}|Couldn't start the restore: {}
+OK: Przywrócono pakiety sterowników. Restart może być wymagany.|OK: driver packages restored. A restart may be needed.
+Instalacja została anulowana lub system nie zwrócił raportu. Żaden wynik nie został potwierdzony.|The install was cancelled or returned no report. Nothing was confirmed.
+Raport instalacji: {}|Install report: {}|Installationsbericht: {}|Informe de instalación: {}
+Instalacja zakończona. Kod Windows Update: {}. Wymagany restart: {}.|Install finished. Windows Update code: {}. Restart needed: {}.
+Wyniki poszczególnych sterowników: {}.|Results per driver: {}.
+Kopia pakietów sterowników: {}|Driver package backup: {}
+Instalacja zakończyła się częściowo: co najmniej jedna pozycja nie została poprawnie zainstalowana. Wyniki: {}. Zachowano eksport sterowników: {}. Sprawdź szczegóły i Windows Update przed ponowną próbą.|The install finished partly: at least one item wasn't installed correctly. Results: {}. Driver backup kept: {}. Check the details and Windows Update before trying again.
+Brak aktualizacji z zaakceptowaną licencją Windows Update. Kopia sterowników: {}|No updates with an accepted licence. Driver backup: {}
+Pobieranie aktualizacji nie powiodło się: {}. Kopia: {}|Downloading the update failed: {}. Backup: {}
+Instalacja przerwana: {}. Kopia: {}|Install stopped: {}. Backup: {}
+Nie można uruchomić reg.exe: {}|Can't start reg.exe: {}
+reg.exe zakończył się błędem: {}|reg.exe failed: {}
+Nie zaznaczono wpisów|No entries selected
+Nie udało się wyłączyć {}: {}|Couldn't turn off {}: {}
+Nie udało się przywrócić {}|Couldn't restore {}
+Brak kopii autostartu|No startup backup
+Nie udało się zastosować {}: {}. Wcześniejsze zmiany cofnięto i zweryfikowano.|Couldn't apply {}: {}. Earlier changes were undone and verified.
+Nie udało się zastosować {}: {}. BŁĄD cofania: {}|Couldn't apply {}: {}. Undo ERROR: {}
+Nie wybrano żadnej zmiany.|No change selected.
+Zastosowano i zweryfikowano {} odwracalnych tweaków.|Applied and verified {} reversible tweaks.|{} umkehrbare Tweaks angewendet und geprüft.|Aplicados y verificados {} ajustes reversibles.
+Uwaga: usuniętych plików TEMP nie można cofnąć.|Note: deleted TEMP files can't be restored.|Hinweis: Gelöschte TEMP-Dateien sind nicht wiederherstellbar.|Nota: los archivos TEMP borrados no se recuperan.
+Kopie odwracalnych zmian zapisano w folderze NEXUS.|Backups of reversible changes are in the NEXUS folder.|Sicherungen liegen im NEXUS-Ordner.|Las copias están en la carpeta de NEXUS.
+Konserwacja zakończona. Usunięte stare pliki TEMP: {}; pominięte/zablokowane: {}; błędy odczytu TEMP: {}. {}.|Maintenance finished. Old TEMP files deleted: {}; skipped or locked: {}; TEMP read errors: {}. {}.|Wartung fertig. Gelöschte alte TEMP-Dateien: {}; übersprungen/gesperrt: {}; Lesefehler: {}. {}.|Mantenimiento terminado. Archivos TEMP borrados: {}; omitidos: {}; errores de lectura: {}. {}.
+DNS odświeżony|DNS flushed|DNS geleert|DNS vaciado
+Nie znaleziono kopii Gaming Mode|No Gaming Mode backup found
+Nie znaleziono kopii NEXUS|No NEXUS backup found
+Nie znaleziono kopii planu zasilania|No power plan backup found
+Nie można odczytać aktywnego planu: {}|Can't read the active plan: {}
+Nie udało się przełączyć planu: {}|Couldn't switch the plan: {}
+Nie udało się przywrócić planu: {}|Couldn't restore the plan: {}
+Raport diagnostyczny — dane lokalne|Diagnostic report — local data
+Ekran działa z częstotliwością {} Hz, a karta graficzna zgłasza obsługę do {} Hz. {}|The screen runs at {} Hz, but the graphics card reports up to {} Hz. It's one of the biggest differences in how smooth games feel. Check too that the cable (DisplayPort or HDMI 2.0+) supports it.|Der Bildschirm läuft mit {} Hz, die Grafikkarte meldet bis zu {} Hz. Das macht Spiele deutlich flüssiger. Prüfe auch, ob das Kabel (DisplayPort oder HDMI 2.0+) es unterstützt.|La pantalla va a {} Hz, pero la gráfica admite hasta {} Hz. Es una de las mayores diferencias de fluidez. Comprueba también que el cable (DisplayPort o HDMI 2.0+) lo admita.
+Pamięć {} pracuje z {} MT/s — to typowa prędkość domyślna, więc profil XMP (Intel) lub EXPO (AMD) jest prawdopodobnie wyłączony. {}|{} memory runs at {} MT/s, the usual default, so the XMP (Intel) or EXPO (AMD) profile is probably off. If the modules are rated higher, turn it on in BIOS. NEXUS never changes BIOS.|{}-Speicher läuft mit {} MT/s, dem üblichen Standard; das XMP- (Intel) oder EXPO-Profil (AMD) ist wohl aus. Sind die Module schneller, schalte es im BIOS ein. NEXUS ändert nie das BIOS.|La memoria {} va a {} MT/s, la velocidad por defecto, así que el perfil XMP (Intel) o EXPO (AMD) estará desactivado. Si los módulos admiten más, actívalo en la BIOS. NEXUS nunca cambia la BIOS.
+Wykryto jeden moduł pamięci, więc RAM działa w trybie jednokanałowym. {}|One memory module found, so RAM runs in single channel. Two identical modules usually raise FPS clearly in CPU-bound games. Check the motherboard manual for the right slots.|Ein Speichermodul gefunden, RAM läuft im Single-Channel. Zwei gleiche Module erhöhen die FPS in CPU-lastigen Spielen meist deutlich. Die richtigen Steckplätze stehen im Handbuch.|Hay un solo módulo, así que la RAM va en un canal. Dos módulos iguales suelen subir bastante los FPS en juegos que dependen de la CPU. Mira en el manual qué ranuras usar.
+Laptop działa na baterii — {}|The laptop is on battery. Windows and GPU drivers limit performance then. Plug it in and choose the “Best performance” power mode before gaming.|Der Laptop läuft auf Akku. Windows und GPU-Treiber begrenzen dann die Leistung. Schließe ihn an und wähle „Beste Leistung“.|El portátil usa batería. Windows y los controladores limitan el rendimiento. Enchúfalo y elige el modo «Máximo rendimiento».
+Wolne jest {}% dysku systemowego. {}|{}% of the system drive is free. Below 15% an SSD can slow down and Windows may lack room for updates.|{}% des Systemlaufwerks sind frei. Unter 15% kann eine SSD langsamer werden und Updates fehlt Platz.|Queda libre un {}% del disco del sistema. Por debajo del 15% el SSD puede ir más lento y faltar sitio para actualizaciones.
+Hibernacja zajmuje miejsce na dysku|Hibernation takes disk space|Der Ruhezustand belegt Speicherplatz|La hibernación ocupa espacio
+Plik hibernacji zajmuje {} GB. {}|The hibernation file takes {} GB. You can turn it off on a desktop PC. Keep it on a laptop.|Die Ruhezustandsdatei belegt {} GB. Auf Desktop-PCs kannst du ihn ausschalten, auf Laptops lass ihn an.|El archivo de hibernación ocupa {} GB. En un sobremesa puedes desactivarla; en un portátil déjala.
+Hyper-V, WSL lub Sandbox zajmuje teraz {} GB pamięci. {}|Hyper-V, WSL or Sandbox is using {} GB of memory. If you don't need it, close it before gaming.|Hyper-V, WSL oder Sandbox belegt {} GB Speicher. Brauchst du es nicht, schließe es vor dem Spielen.|Hyper-V, WSL o Sandbox usa {} GB de memoria. Si no lo necesitas, ciérralo antes de jugar.
+Karta NVIDIA działa bez Resizable BAR. {}|The NVIDIA card runs without Resizable BAR. Some games gain a few percent FPS from it. You turn it on in BIOS if the card, CPU and motherboard support it.|Die NVIDIA-Karte läuft ohne Resizable BAR. Manche Spiele gewinnen einige Prozent FPS. Eingeschaltet wird es im BIOS, wenn Karte, CPU und Mainboard es unterstützen.|La tarjeta NVIDIA va sin Resizable BAR. Algunos juegos ganan unos FPS. Se activa en la BIOS si la tarjeta, la CPU y la placa lo admiten.
+Wykryto możliwie wyłączoną ochronę antywirusową lub ochronę w czasie rzeczywistym. {}|Antivirus or real-time protection may be off. Turning protection off for performance isn't recommended.|Virenschutz oder Echtzeitschutz ist evtl. aus. Für mehr Leistung abschalten ist nicht empfohlen.|El antivirus o la protección en tiempo real puede estar desactivada. No se aconseja quitarla por rendimiento.
+Windows zgłosił urządzenie z kodem problemu. {}|Windows reported a device with a problem code. Its driver may be missing or damaged.|Windows meldet ein Gerät mit Problemcode. Evtl. fehlt der Treiber oder ist beschädigt.|Windows avisa de un dispositivo con problemas. Puede faltar el controlador o estar dañado.
+Na dysku jest mniej niż 15 GB lub 10% wolnego miejsca. NEXUS usunie pliki tymczasowe starsze niż 7 dni.|Less than 15 GB or 10% is free. NEXUS deletes temporary files older than 7 days.|Weniger als 15 GB oder 10% frei. NEXUS löscht temporäre Dateien älter als 7 Tage.|Quedan menos de 15 GB o del 10%. NEXUS borra archivos temporales de más de 7 días.
+Windows zgłasza ostrzeżenie o stanie dysku. {}|Windows warns about a drive's health. Back up important data now.|Windows warnt vor dem Zustand eines Laufwerks. Sichere jetzt wichtige Daten.|Windows avisa del estado de un disco. Haz ya copia de lo importante.
+Odczyt ACPI wskazuje podwyższoną temperaturę. {}|ACPI reports a raised temperature. The reading can be inaccurate, so it's worth measuring.|ACPI meldet eine erhöhte Temperatur. Der Wert kann ungenau sein, miss lieber nach.|ACPI indica temperatura alta. La lectura puede ser inexacta; conviene medir.
+Jedna z kart sieciowych jest rozłączona. {}|One network adapter is disconnected. If you use it, check the cable and driver.|Ein Netzwerkadapter ist getrennt. Falls du ihn nutzt, prüfe Kabel und Treiber.|Un adaptador de red está desconectado. Si lo usas, revisa el cable y el controlador.
+Wykryto co najmniej 8 wpisów autostartu. {}|At least 8 programs start with Windows. Turn off the ones you don't need right after start.|Mindestens 8 Programme starten mit Windows. Schalte aus, was du nicht sofort brauchst.|Al menos 8 programas se inician con Windows. Desactiva los que no necesites al arrancar.
+Podczas skanu dostępne było mniej niż 15% pamięci RAM. {}|Less than 15% of RAM was free during the scan. Close apps you don't use. RAM cleaners don't help.|Beim Scan waren weniger als 15% RAM frei. Schließe ungenutzte Apps. RAM-Cleaner helfen nicht.|Durante el análisis quedaba menos del 15% de RAM. Cierra lo que no uses. Los limpiadores de RAM no ayudan.
+Usługa Windows Update wygląda na zatrzymaną. {}|The Windows Update service looks stopped. Updates may not arrive; don't keep it off for good.|Der Dienst Windows Update scheint gestoppt. Updates fehlen dann; lass ihn nicht dauerhaft aus.|El servicio Windows Update parece detenido. Puede que no lleguen actualizaciones; no lo dejes así.
+Menu otwierają się po 100 ms. Zmienia odczucie szybkości Windows, nie FPS.|Menus open after 100 ms. Changes how fast Windows feels, not FPS.|Menüs öffnen nach 100 ms. Windows fühlt sich schneller an, FPS ändern sich nicht.|Los menús se abren en 100 ms. Cambia la sensación de rapidez, no los FPS.
+Kursor porusza się zawsze proporcjonalnie do ruchu ręki. Nie zwiększa FPS.|The pointer always follows your hand in proportion. Doesn't raise FPS.|Der Zeiger folgt der Hand immer proportional. Erhöht keine FPS.|El puntero sigue siempre a tu mano en proporción. No sube los FPS.
+Procesor szybciej wchodzi na pełne obroty. Zużywa więcej prądu i może podnieść temperatury.|The CPU speeds up faster. Uses more power and may run hotter.|Die CPU taktet schneller hoch. Mehr Strom und evtl. mehr Wärme.|La CPU acelera antes. Consume más y puede calentarse más.
+Windows daje grze pierwszeństwo i nie nagrywa rozgrywki w tle.|Windows gives the game priority and doesn't record in the background.|Windows bevorzugt das Spiel und nimmt nicht im Hintergrund auf.|Windows da prioridad al juego y no graba en segundo plano.
+Przywrócono: {}|Restored: {}|Wiederhergestellt: {}|Restaurado: {}
+Otwarto: {}|Opened: {}|Geöffnet: {}|Abierto: {}
+Brak tag_name|No tag_name
+nieznany błąd|unknown error
+Instalator nie zwrócił raportu. Kod: {}. Kopie: {}|The installer returned no report. Code: {}. Backups: {}
+certutil nie mógł obliczyć SHA256.|certutil couldn't compute SHA256.
+Nie udało się odczytać wyniku SHA256|Couldn't read the SHA256 result
+Nie znaleziono plików INF w kopii.|No INF files in the backup.
+pnputil zakończył się kodem {}|pnputil ended with code {}
+Przywracanie nie zwróciło raportu. Kod: {}|The restore returned no report. Code: {}
+sukces z błędami|success with errors
+sukces|success|Erfolg|correcto
+nie rozpoczęto|not started
+w toku|in progress
+nieznany wynik|unknown result
+brak szczegółów|no details
+brak danych|no data|keine Daten|sin datos
+nie|no|nein|no
+TAK|YES|JA|SÍ
+Część aktualizacji pominięto z powodu niezaakceptowanej licencji.|Some updates were skipped because their licence wasn't accepted.
+Windows Update zgłosił niepowodzenie instalacji (kod {}). Wyniki pozycji: {}. Zachowano eksport sterowników: {}|Windows Update reported a failed install (code {}). Results: {}. Driver backup kept: {}
+Nie można sprawdzić klucza {}: {}|Can't check the key {}: {}
+Nie można bezpiecznie odczytać klucza {}: {}|Can't safely read the key {}: {}
+Brak manifestu kopii: {}|Backup manifest missing: {}
+Nie można zweryfikować katalogu kopii: {}|Can't verify the backup folder: {}
+Odrzucono nieprawidłowy lub nieobsługiwany wpis manifestu kopii.|An invalid backup manifest entry was rejected.
+Brak lub nieprawidłowy plik kopii {}: {}|Backup file {} is missing or invalid: {}
+Plik kopii {} jest pusty lub nieprawidłowy.|Backup file {} is empty or invalid.
+Plik kopii wskazuje poza katalog NEXUS.|The backup file points outside the NEXUS folder.
+Nieznany format kopii zapasowej|Unknown backup format
+Weryfikacja przywrócenia nie powiodła się dla {}|Verifying the restore failed for {}
+Klucz {} nadal istnieje po przywracaniu|The key {} still exists after the restore
+Nieprawidłowy wpis w manifeście kopii|Invalid entry in the backup manifest
+Manifest kopii nie zawiera żadnych wpisów do przywrócenia.|The backup manifest has nothing to restore.
+Nieprawidłowa lista autostartu|Invalid startup list
+Nie potwierdzono wyłączenia {}|Turning off {} wasn't confirmed
+Odrzucono niezatwierdzoną ścieżkę autostartu: {}|Unapproved startup path rejected: {}
+Nazwa wpisu autostartu jest pusta|The startup entry name is empty
+Nieobsługiwany typ wpisu|Unsupported entry type
+Nieobsługiwana ścieżka wpisu autostartu|Unsupported startup entry path
+Nie można zweryfikować wpisu {}: {}|Can't verify the entry {}: {}
+Nie potwierdzono dokładnego przywrócenia wpisu {}: {}|An exact restore of {} wasn't confirmed: {}
+Weryfikacja kopii planu zasilania nie powiodła się|Verifying the power plan backup failed
+Nie rozpoznano GUID aktywnego planu|The active plan's GUID wasn't recognized
+Windows zgłasza nieoczekiwany aktywny plan: {}|Windows reports an unexpected active plan: {}
+{}. Automatyczne cofnięcie: {}|{}. Automatic undo: {}
+potwierdzone|confirmed
+NIEPOTWIERDZONE ({})|NOT CONFIRMED ({})
+Brak kopii planu zasilania: {}|No power plan backup: {}
+Kopia zawiera nieprawidłowy GUID planu|The backup has an invalid plan GUID
+Weryfikacja rollbacku nie powiodła się: oczekiwano {}, jest {}|Verifying the rollback failed: expected {}, got {}
+Pliki: {}|Files: {}|Dateien: {}|Archivos: {}
+Tweaki|Tweaks|Tweaks|Ajustes
+Skrypty|Scripts|Skripte|Scripts
+Windows Defender nie potwierdził aktualizacji: {}|Windows Defender did not confirm the update: {}|Windows Defender hat das Update nicht bestätigt: {}|Windows Defender no confirmó la actualización: {}
+Windows Defender nie potwierdził aktualizacji|Windows Defender did not confirm the update|Windows Defender hat das Update nicht bestätigt|Windows Defender no confirmó la actualización

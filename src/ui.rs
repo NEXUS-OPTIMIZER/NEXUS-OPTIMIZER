@@ -7,10 +7,17 @@ use eframe::egui::{
     self,
     epaint::{PathStroke, Shadow},
     text::LayoutJob,
-    Align, Align2, Color32, CornerRadius, FontFamily, FontId, Frame, Id, Layout, Margin, Painter, Pos2, Rect, RichText,
+    Align, Align2, Color32, CornerRadius, FontFamily, FontId, Frame, Id, Layout, Margin, Painter, Pos2, Rect,
     Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2,
 };
 use std::sync::atomic::AtomicI32;
+use crate::scripts::{Kind as ScriptKind, Target};
+use crate::lang::{self, tx, Lang};
+
+/// Every text on the screen is made here, so it always goes through the translation.
+struct RichText;
+#[allow(clippy::new_ret_no_self)]
+impl RichText { fn new(t: impl Into<String>) -> egui::RichText { egui::RichText::new(tx(t)) } }
 
 #[path = "ui_tweaks.rs"]
 mod tweaks_ui;
@@ -18,6 +25,9 @@ pub use tweaks_ui::TweaksUi;
 #[path = "ui_nettest.rs"]
 mod nettest_ui;
 pub use nettest_ui::NetUi;
+#[path = "ui_scripts.rs"]
+mod scripts_ui;
+pub use scripts_ui::ScriptsUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
@@ -81,7 +91,7 @@ impl LogEntry { pub fn at(&self) -> String { clock_at(self.ts) } }
 pub struct Toast { pub level: Level, pub title: String, pub text: String, pub born: Option<f64> }
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum BgKind { Tweaks, Library, Maintenance, Setup, Engine }
+pub enum BgKind { Tweaks, Script, Checkup, Maintenance, Setup, Engine }
 /// A long-running change executed off the UI thread so the window never freezes.
 pub struct BgTask { pub label: String, pub kind: BgKind, pub names: Vec<String>, pub rx: Receiver<Result<String, String>> }
 
@@ -363,9 +373,9 @@ fn ease_out(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); 1.0 - (1.0 - t).powi(4) 
 // ───────────────────────────── drawing primitives ─────────────────────────────
 pub fn bf() -> FontFamily { FontFamily::Name("bold".into()) }
 fn hf() -> FontFamily { FontFamily::Name("heavy".into()) }
-fn bold(text: impl Into<String>, size: f32) -> RichText { RichText::new(text).family(bf()).size(size) }
+fn bold(text: impl Into<String>, size: f32) -> egui::RichText { RichText::new(text).family(bf()).size(size) }
 /// Large-title style: heavy weight with tight tracking (SF Pro Display feel).
-fn heavy(text: impl Into<String>, size: f32) -> RichText { RichText::new(text).family(hf()).size(size).extra_letter_spacing(-size * 0.018) }
+fn heavy(text: impl Into<String>, size: f32) -> egui::RichText { RichText::new(text).family(hf()).size(size).extra_letter_spacing(-size * 0.018) }
 fn alpha(c: Color32, a: f32) -> Color32 { c.gamma_multiply(a.clamp(0.0, 1.0)) }
 fn white(a: f32) -> Color32 { Color32::from_white_alpha((a.clamp(0.0, 1.0) * 255.0) as u8) }
 pub fn lerp_color(a: Color32, b: Color32, t: f32) -> Color32 {
@@ -770,7 +780,7 @@ fn squircle(ui: &mut Ui, icon: &str, color: Color32, size: f32) {
 }
 
 fn two_lines(ui: &mut Ui, text: &str, size: f32, color: Color32) {
-    let mut job = LayoutJob::single_section(text.to_owned(), egui::TextFormat::simple(FontId::proportional(size), color));
+    let mut job = LayoutJob::single_section(tx(text), egui::TextFormat::simple(FontId::proportional(size), color));
     job.wrap.max_width = ui.available_width();
     job.wrap.max_rows = 2;
     job.wrap.break_anywhere = false;
@@ -811,7 +821,7 @@ fn row_h(ui: &mut Ui, h: f32, spec: RowSpec, trailing: impl FnOnce(&mut Ui)) -> 
     left.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         // centre the text block next to the icon, whether the subtitle takes one line or two
-        let one = ui.painter().layout_no_wrap(spec.subtitle.to_owned(), FontId::proportional(12.5), MUTED).size();
+        let one = ui.painter().layout_no_wrap(tx(spec.subtitle), FontId::proportional(12.5), MUTED).size();
         let sub = if spec.subtitle.is_empty() { 0.0 } else { 2.0 + one.y * if one.x > ui.available_width() { 2.0 } else { 1.0 } };
         let title = ui.painter().layout_no_wrap("A".into(), FontId::proportional(15.0), TEXT).size().y;
         let top = rect.center().y - (title + sub) / 2.0;
@@ -835,7 +845,8 @@ fn button_w(ui: &mut Ui, text: &str, kind: Btn, enabled: bool, width: Option<f32
         (true, Btn::Primary | Btn::Danger) => Color32::WHITE,
         (true, Btn::Ghost) => TEXT,
     };
-    let galley = ui.painter().layout_no_wrap(text.to_string(), FontId::new(14.0, bf()), text_color);
+    let text = &tx(text);
+    let galley = ui.painter().layout_no_wrap(text.clone(), FontId::new(14.0, bf()), text_color);
     let w = width.unwrap_or(galley.size().x + 36.0).max(galley.size().x + 24.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 36.0), if enabled { Sense::click() } else { Sense::hover() });
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
@@ -879,7 +890,8 @@ fn focus_ring(ui: &Ui, resp: &egui::Response, rect: Rect, radius: f32) {
 
 /// Compact outlined button for rows and messages.
 fn pill_button(ui: &mut Ui, text: &str) -> egui::Response {
-    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::new(13.0, bf()), TEXT);
+    let text = &tx(text);
+    let g = ui.painter().layout_no_wrap(text.clone(), FontId::new(13.0, bf()), TEXT);
     let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 26.0, 30.0), Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, text));
@@ -898,7 +910,7 @@ fn rec_tag(name: &str, automatic: bool, en: bool) -> (&'static str, Color32) {
         (true, _) if name == "Zwolnij miejsce na dysku" => (if en { "Can't be undone" } else { "Nie do cofnięcia" }, ORANGE),
         (true, false) => ("Odwracalne", GREEN), (true, true) => ("Reversible", GREEN),
         (false, _) if urgent => (if en { "Needs attention" } else { "Wymaga uwagi" }, ORANGE),
-        (false, false) => ("Tylko odczyt", GRAY), (false, true) => ("Read-only", GRAY),
+        (false, false) => ("Skrypt", GRAY), (false, true) => ("Script", GRAY),
     }
 }
 
@@ -927,7 +939,7 @@ fn toggle(ui: &mut Ui, on: &mut bool, enabled: bool) -> egui::Response {
 /// Segmented control with a sliding glass thumb. Returns the newly clicked index.
 fn segmented(ui: &mut Ui, id: Id, options: &[&str], selected: usize) -> Option<usize> {
     let font = FontId::new(13.0, bf());
-    let seg_w = options.iter().map(|o| ui.painter().layout_no_wrap(o.to_string(), font.clone(), TEXT).size().x + 26.0).fold(0.0f32, f32::max);
+    let seg_w = options.iter().map(|o| ui.painter().layout_no_wrap(tx(*o), font.clone(), TEXT).size().x + 26.0).fold(0.0f32, f32::max);
     let (rect, _) = ui.allocate_exact_size(vec2(seg_w * options.len() as f32 + 4.0, 32.0), Sense::hover());
     let p = ui.painter().clone();
     p.rect_filled(rect, cr(10.0), Color32::from_black_alpha(60));
@@ -943,14 +955,14 @@ fn segmented(ui: &mut Ui, id: Id, options: &[&str], selected: usize) -> Option<u
         let r = Rect::from_min_size(pos2(rect.left() + 2.0 + i as f32 * seg_w, rect.top() + 2.0), vec2(seg_w, 28.0));
         if ui.interact(r, id.with(i), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { out = Some(i); }
         let sel = (1.0 - (x - i as f32).abs()).clamp(0.0, 1.0);
-        p.text(r.center(), Align2::CENTER_CENTER, *o, font.clone(), lerp_color(MUTED, TEXT, sel));
+        p.text(r.center(), Align2::CENTER_CENTER, tx(*o), font.clone(), lerp_color(MUTED, TEXT, sel));
     }
     out
 }
 
 /// Capsule filter chip; returns true when clicked.
 fn chip(ui: &mut Ui, text: &str, selected: bool) -> bool {
-    let galley = ui.painter().layout_no_wrap(text.to_string(), FontId::new(13.0, if selected { bf() } else { FontFamily::Proportional }), Color32::WHITE);
+    let galley = ui.painter().layout_no_wrap(tx(text), FontId::new(13.0, if selected { bf() } else { FontFamily::Proportional }), Color32::WHITE);
     let (rect, resp) = ui.allocate_exact_size(vec2(galley.size().x + 26.0, 30.0), Sense::click());
     let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
     let sel = smooth(ui.ctx(), resp.id.with("s"), if selected { 1.0 } else { 0.0 }, 14.0);
@@ -971,7 +983,7 @@ fn badge(ui: &mut Ui, text: &str, color: Color32) {
 
 /// The same label for the trailing side of a row, where a frame would stretch to the row height.
 fn row_badge(ui: &mut Ui, text: &str, color: Color32) {
-    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::new(11.5, bf()), lerp_color(color, Color32::WHITE, 0.35));
+    let g = ui.painter().layout_no_wrap(tx(text), FontId::new(11.5, bf()), lerp_color(color, Color32::WHITE, 0.35));
     let (r, _) = ui.allocate_exact_size(g.size() + vec2(16.0, 8.0), Sense::hover());
     ui.painter().rect_filled(r, cr(8.0), alpha(color, 0.22));
     ui.painter().galley(r.center() - g.size() / 2.0, g, TEXT);
@@ -1052,7 +1064,7 @@ fn status_card(ui: &mut Ui, en: bool, s: &str) {
 /// Apple-style grouped-list section header.
 fn section(ui: &mut Ui, text: &str) {
     ui.add_space(8.0);
-    ui.horizontal(|ui| { ui.add_space(16.0); ui.label(RichText::new(text.to_uppercase()).size(11.5).color(MUTED).extra_letter_spacing(0.6)); });
+    ui.horizontal(|ui| { ui.add_space(16.0); ui.label(RichText::new(tx(text).to_uppercase()).size(11.5).color(MUTED).extra_letter_spacing(0.6)); });
 }
 
 fn callout(ui: &mut Ui, color: Color32, icon: &str, text: &str) {
@@ -1155,8 +1167,8 @@ fn ring(ui: &mut Ui, id: Id, size: f32, value: f32, color: Color32, center: Opti
         p.circle_filled(pos2(c.x + r * a1.cos(), c.y + r * a1.sin()), w / 2.0, color);
     }
     let text = center.map(str::to_string).unwrap_or_else(|| format!("{:.0}%", v * 100.0));
-    p.text(c - vec2(0.0, size * 0.045), Align2::CENTER_CENTER, text, FontId::new(size * 0.24, hf()), TEXT);
-    p.text(c + vec2(0.0, size * 0.16), Align2::CENTER_CENTER, sub, FontId::proportional((size * 0.085).max(11.0)), MUTED);
+    p.text(c - vec2(0.0, size * 0.045), Align2::CENTER_CENTER, tx(text), FontId::new(size * 0.24, hf()), TEXT);
+    p.text(c + vec2(0.0, size * 0.16), Align2::CENTER_CENTER, tx(sub), FontId::proportional((size * 0.085).max(11.0)), MUTED);
 }
 
 /// Catmull-Rom subdivision for silky curves.
@@ -1322,32 +1334,6 @@ fn stat_tile(ui: &mut Ui, label: &str, value: &str, color: Color32, icon: &str) 
 
 struct ModalSpec<'a> { id: &'a str, icon: &'a str, title: &'a str, accent: Color32, width: f32, confirm: &'a str, cancel: &'a str, can_confirm: bool, danger: bool }
 
-/// Where a manual (guidance-only) item can take the user: (button label, what opens, target for `start`).
-/// Matched by keywords in the item's name + description; `None` when there is no safe place to open (e.g. BIOS).
-fn quick_target(text: &str) -> Option<(&'static str, &'static str)> {
-    let t = text.to_lowercase();
-    let has = |ks: &[&str]| ks.iter().any(|k| t.contains(k));
-    if has(&["xmp", "bios"]) { return None; } // only reachable in the firmware
-    Some(if has(&["odświeżani", "refresh", " hz"]) { ("Ustawienia → Ekran → Zaawansowane", "ms-settings:display-advanced") }
-    else if has(&["hags", "grafik", "gpu scheduling"]) { ("Ustawienia → Ekran → Grafika", "ms-settings:display-advancedgraphics") }
-    else if has(&["na baterii", "zasilacz"]) { ("Ustawienia → Zasilanie", "ms-settings:powersleep") }
-    else if has(&["defender", "antywirus"]) { ("Zabezpieczenia Windows", "windowsdefender:") }
-    else if has(&["windows update"]) { ("Ustawienia → Windows Update", "ms-settings:windowsupdate") }
-    else if has(&["sterownik", "urządzeni", "driver"]) { ("Menedżer urządzeń", "devmgmt.msc") }
-    else if has(&["baterii", "zasilani", "zasilacz", "power"]) { ("Ustawienia → Zasilanie", "ms-settings:powersleep") }
-    else if has(&["miejsce na dysku", "wolne miejsce", "storage"]) { ("Ustawienia → Pamięć (dysk)", "ms-settings:storagesense") }
-    else if has(&["autostart", "uruchamiani", "startup"]) { ("Ustawienia → Aplikacje autostartu", "ms-settings:startupapps") }
-    else if has(&["pamięć ram", "pamięci ram", "menedżer zadań"]) { ("Menedżer zadań", "taskmgr") }
-    else if has(&["game bar", "nagrywani", "dvr"]) { ("Ustawienia → Granie → Xbox Game Bar", "ms-settings:gaming-gamebar") }
-    else if has(&["game mode", "tryb gry"]) { ("Ustawienia → Granie → Tryb gry", "ms-settings:gaming-gamemode") }
-    else if has(&["prywatno", "telemetr", "privacy"]) { ("Ustawienia → Prywatność", "ms-settings:privacy") }
-    else if has(&["mysz", "mouse"]) { ("Ustawienia → Mysz", "ms-settings:mousetouchpad") }
-    else if has(&["punkt przywracania", "restore point"]) { ("Ochrona systemu", "SystemPropertiesProtection") }
-    else if has(&["sieć", "sieci", "dns", "ping", "wi-fi"]) { ("Ustawienia → Sieć", "ms-settings:network-status") }
-    else if has(&["aplikacj", "odinstal"]) { ("Ustawienia → Aplikacje", "ms-settings:appsfeatures") }
-    else { return None; })
-}
-
 /// Glass sheet with dimmed backdrop that springs in. Returns Some(true) on confirm, Some(false) on cancel/Esc.
 fn confirm_modal(ctx: &egui::Context, spec: ModalSpec, body: impl FnOnce(&mut Ui)) -> Option<bool> {
     let id = Id::new(spec.id);
@@ -1429,7 +1415,7 @@ fn nav_item(ui: &mut Ui, page: Page, label: &str, selected: bool, badge: Option<
     focus_ring(ui, &resp, rect.shrink(2.0), 8.0);
     let (icon, color) = page.icon();
     paint_squircle(p, Rect::from_center_size(pos2(rect.left() + 20.0, rect.center().y), vec2(24.0, 24.0)), icon, color);
-    p.text(pos2(rect.left() + 42.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::new(14.0, if selected { bf() } else { FontFamily::Proportional }), if selected { Color32::WHITE } else { TEXT });
+    p.text(pos2(rect.left() + 42.0, rect.center().y), Align2::LEFT_CENTER, tx(label), FontId::new(14.0, if selected { bf() } else { FontFamily::Proportional }), if selected { Color32::WHITE } else { TEXT });
     if let Some((b, c)) = badge {
         let g = p.layout_no_wrap(b, FontId::new(11.0, bf()), Color32::WHITE);
         // same right edge and minimum width for one and two digits
@@ -1573,6 +1559,8 @@ impl App {
                 let msg = if en { format!("Found {n} recommendations ({auto} can be applied automatically).") } else { format!("Znaleziono {n} zaleceń ({auto} do automatycznego zastosowania).") };
                 self.notify(Level::Ok, "Smart Scan", &msg);
                 self.tab = Page::Recommendations;
+                // one click does it all: the quick checks follow the scan by themselves
+                self.start_checkup(false);
                 return;
             }
             _ => {}
@@ -1600,7 +1588,7 @@ impl App {
         let (tx, rx) = mpsc::channel();
         thread::spawn(move || { let _ = tx.send(f()); });
         self.log(Level::Info, label.clone());
-        for n in &names { self.log(Level::Step, format!("{} {}", self.tr("W kolejce:", "Queued:"), n.trim_start_matches("DIAG: "))); }
+        for n in &names { self.log(Level::Step, format!("{} {n}", self.tr("W kolejce:", "Queued:"))); }
         self.bg_task = Some(BgTask { label, kind, names, rx });
     }
 
@@ -1609,13 +1597,16 @@ impl App {
         let Ok(result) = task.rx.try_recv() else { return };
         let task = self.bg_task.take().expect("task present");
         let en = self.lang_en;
+        if task.kind == BgKind::Script { return self.script_done(&result); }
+        if task.kind == BgKind::Checkup { return self.checkup_done(); }
+        let repaired = task.kind == BgKind::Engine && result.is_ok();
         match (&result, task.kind) {
             (Ok(msg), BgKind::Tweaks) => {
                 self.apply_selected_status = msg.clone();
                 self.changes.retain(|c| !task.names.contains(&c.name));
                 for n in &task.names { self.log(Level::Ok, format!("{} {n}", if en { "Applied:" } else { "Zastosowano:" })); }
             }
-            (Ok(msg), BgKind::Library) => { self.apply_selected_status = msg.clone(); }
+            (Ok(_), BgKind::Script | BgKind::Checkup) => {}
             (Ok(msg), BgKind::Maintenance) => { self.maintenance_status = msg.clone(); }
             (Err(e), BgKind::Maintenance) => { self.maintenance_status = e.clone(); }
             (Ok(msg), BgKind::Setup) => { self.setup_status = msg.clone(); }
@@ -1626,6 +1617,7 @@ impl App {
         let text = match &result { Ok(m) => m.clone(), Err(e) => e.clone() };
         let level = if result.is_ok() { level_of(&text) } else { Level::Err };
         self.notify(level, if en { "Changes" } else { "Zmiany" }, &truncate(&text, 400));
+        self.recheck(repaired);
     }
 
     fn open_startup(&mut self) {
@@ -1833,7 +1825,7 @@ impl App {
                         let hl = ui.painter().add(Shape::Noop);
                         let mut selected_rect = None;
                         for (title, items) in sections {
-                            let items: Vec<NavItem> = items.into_iter().filter(|(_, l, _)| query.is_empty() || l.to_lowercase().contains(&query)).collect();
+                            let items: Vec<NavItem> = items.into_iter().filter(|(_, l, _)| query.is_empty() || tx(*l).to_lowercase().contains(&query)).collect();
                             if items.is_empty() { continue; }
                             // Apple-style: groups are separated by space, not by headings
                             if !title.is_empty() { ui.add_space(14.0); }
@@ -1859,10 +1851,7 @@ impl App {
                     });
                     ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
                         ui.horizontal(|ui| {
-                            if let Some(i) = segmented(ui, Id::new("lang_seg"), &["PL", "EN"], if en { 1 } else { 0 }) {
-                                let want = i == 1;
-                                if want != en { self.lang_en = want; let _ = save_language(want); }
-                            }
+                            self.language_menu(ui);
                             ui.allocate_ui_with_layout(vec2(ui.available_width(), 32.0), Layout::right_to_left(Align::Center), |ui| {
                                 badge(ui, &self.profile.to_uppercase(), if self.profile == "Gaming" { PINK } else { BLUE });
                             });
@@ -1919,7 +1908,7 @@ impl App {
                     let dot = pos2(inner.left() + 4.0, y);
                     p.circle_filled(dot, 3.5 + 5.0 * pulse, alpha(GREEN, 0.35 * (1.0 - pulse) * a));
                     p.circle_filled(dot, 3.5, alpha(GREEN, a));
-                    p.text(pos2(inner.left() + 16.0, y), Align2::LEFT_CENTER, self.tr("Gotowy", "Ready"), FontId::new(13.5, bf()), alpha(TEXT, a));
+                    p.text(pos2(inner.left() + 16.0, y), Align2::LEFT_CENTER, tx(self.tr("Gotowy", "Ready")), FontId::new(13.5, bf()), alpha(TEXT, a));
                     p.text(pos2(inner.right(), y), Align2::RIGHT_CENTER, format!("CPU {cpu:.0}%   RAM {ram:.0}%"), FontId::proportional(12.5), alpha(MUTED, a));
                 }
                 // active layer
@@ -1937,7 +1926,7 @@ impl App {
                         p.rect_filled(Rect::from_min_size(bar.min, vec2(bar.width() * shown, 5.0)), cr(2.5), alpha(TEAL, a));
                         right -= 74.0;
                     }
-                    let mut job = LayoutJob::single_section(title.clone(), egui::TextFormat::simple(FontId::new(13.5, bf()), alpha(TEXT, a)));
+                    let mut job = LayoutJob::single_section(tx(&title), egui::TextFormat::simple(FontId::new(13.5, bf()), alpha(TEXT, a)));
                     job.wrap.max_width = (right - inner.left() - 28.0).max(10.0);
                     job.wrap.max_rows = 1;
                     job.wrap.break_anywhere = true;
@@ -2126,7 +2115,7 @@ impl App {
         if self.tray.is_none() && self.agreement_accepted && !ctx.data(|d| d.get_temp::<bool>(tried).unwrap_or(false)) {
             ctx.data_mut(|d| d.insert_temp(tried, true));
             let labels = if en { ["Open NEXUS", "Live monitor", "Performance overlay", "Quit NEXUS"] } else { ["Otwórz NEXUS", "Monitor na żywo", "Overlay wydajności", "Zakończ NEXUS"] };
-            self.tray = tray::Tray::start(ctx, "NEXUS Optimizer", labels);
+            self.tray = tray::Tray::start(ctx, "NEXUS Optimizer", labels.map(tx).each_ref().map(|s| s.as_str()));
             let added = self.tray.as_ref().map(|t| t.icon_added).unwrap_or(false);
             self.log(if added { Level::Ok } else { Level::Warn }, match (added, en) {
                 (true, false) => "Ikona NEXUS dodana do zasobnika (obok zegara, także w ukrytych ikonach)",
@@ -2336,10 +2325,12 @@ impl App {
                 ui.add_space(6.0);
                 ui.label(bold("NEXUS Optimizer", 30.0).color(TEXT));
                 ui.label(RichText::new("Umowa użytkownika · przeczytaj przed pierwszym użyciem").color(MUTED));
+                ui.add_space(6.0);
+                self.language_menu(ui);
                 ui.add_space(14.0);
-                ui.allocate_ui_with_layout(vec2(w, h - 190.0), Layout::top_down(Align::Min), |ui| {
+                ui.allocate_ui_with_layout(vec2(w, h - 230.0), Layout::top_down(Align::Min), |ui| {
                     glass(ui, Id::new("agreement"), 24.0, Margin::same(22), false, None, |ui| {
-                        egui::ScrollArea::vertical().max_height((h - 360.0).max(160.0)).auto_shrink([false, false]).show(ui, |ui| {
+                        egui::ScrollArea::vertical().max_height((h - 400.0).max(160.0)).auto_shrink([false, false]).show(ui, |ui| {
                             for (head, text) in AGREEMENT {
                                 ui.label(bold(head, 15.5).color(TEXT));
                                 ui.add(egui::Label::new(RichText::new(text).color(MUTED).size(14.0)).wrap());
@@ -2367,22 +2358,64 @@ impl App {
         });
     }
 
+    /// Button with the current language; the list shows each one under its own name.
+    fn language_menu(&mut self, ui: &mut Ui) {
+        let key = Id::new("lang_open");
+        let open = ui.ctx().data(|d| d.get_temp::<bool>(key)).unwrap_or_else(|| std::env::var_os("NEXUS_TEST_LANGMENU").is_some());
+        let b = pill_button(ui, &format!("🌐  {}", lang::current().name()));
+        if b.clicked() { ui.ctx().data_mut(|d| d.insert_temp(key, !open)); }
+        if !open { return; }
+        let up = b.rect.top() > 300.0;
+        let at = if up { b.rect.left_top() - vec2(0.0, 8.0) } else { b.rect.left_bottom() + vec2(0.0, 8.0) };
+        let area = egui::Area::new(Id::new("lang_menu")).order(egui::Order::Foreground).pivot(if up { Align2::LEFT_BOTTOM } else { Align2::LEFT_TOP }).fixed_pos(at).show(ui.ctx(), |ui| {
+            Frame::new().fill(Color32::from_rgb(28, 30, 44)).stroke(Stroke::new(1.0_f32, Color32::from_rgb(70, 74, 100))).corner_radius(cr(14.0)).inner_margin(Margin::same(8)).show(ui, |ui| {
+                ui.set_width(170.0);
+                for l in Lang::ALL {
+                    if nav_choice(ui, l.name(), l == lang::current()) {
+                        lang::set(l);
+                        self.lang_en = l != Lang::Pl;
+                        self.sc.forget_view();
+                        if let Err(e) = lang::save(l) { self.notify(Level::Err, "language.txt", &e.to_string()); }
+                        ui.ctx().data_mut(|d| d.insert_temp(key, false));
+                    }
+                }
+            });
+        });
+        if ui.input(|i| i.pointer.any_pressed()) && !area.response.rect.contains(ui.input(|i| i.pointer.interact_pos()).unwrap_or_default()) && !b.hovered() { ui.ctx().data_mut(|d| d.insert_temp(key, false)); }
+    }
+
     fn floating_bars(&mut self, ctx: &egui::Context, area: Rect) {
         let en = self.lang_en;
-        let any_modal = self.apply_selected_dialog || self.catalog_apply_dialog || self.catalog_detail.is_some();
+        let any_modal = self.apply_selected_dialog || self.catalog_apply_dialog || self.script_open() || self.fix_all_open();
         let rec_sel = self.changes.iter().filter(|c| c.selected && SUPPORTED_TWEAKS.contains(&c.name.as_str())).count();
         let text = if en { format!("{rec_sel} change(s) selected") } else { format!("Wybrano zmian: {rec_sel}") };
         if floating_bar(ctx, "fb_rec", area, self.tab == Page::Recommendations && rec_sel > 0 && !any_modal, &text, if en { "Review & apply" } else { "Przejrzyj i zastosuj" }, !self.locked()) {
             self.apply_selected_dialog = true;
         }
         let items = optimization_catalog::catalog();
-        let lib_sel = items.iter().enumerate().filter(|(i, it)| self.catalog_selected.get(*i).copied().unwrap_or(false) && catalog_action(it.title).is_some()).count();
-        let text = if en { format!("{lib_sel} item(s) selected") } else { format!("Wybrano pozycji: {lib_sel}") };
+        let chosen: Vec<&str> = items.iter().enumerate().filter(|(i, it)| self.catalog_selected.get(*i).copied().unwrap_or(false) && can_batch(it.title)).map(|(_, it)| it.title).collect();
+        let lib_sel = chosen.len();
+        let time = crate::scripts::show_time(self.total_time(&chosen), en);
+        let text = if en { format!("{lib_sel} item(s) selected, {time}") } else { format!("Wybrano pozycji: {lib_sel}, {time}") };
         if floating_bar(ctx, "fb_lib", area, self.tab == Page::Library && lib_sel > 0 && !any_modal, &text, if en { "Review & run" } else { "Przejrzyj i uruchom" }, !self.locked()) {
             self.catalog_apply_dialog = true;
         }
     }
 }
+
+/// One line of a small menu.
+fn nav_choice(ui: &mut Ui, text: &str, selected: bool) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
+    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, text));
+    if selected || resp.hovered() { ui.painter().rect_filled(rect, cr(9.0), if selected { alpha(BLUE, 0.45) } else { white(0.08) }); }
+    ui.painter().text(pos2(rect.left() + 12.0, rect.center().y), Align2::LEFT_CENTER, text, FontId::new(14.0, if selected { bf() } else { FontFamily::Proportional }), TEXT);
+    focus_ring(ui, &resp, rect, 9.0);
+    resp.clicked()
+}
+
+/// Can this library item run together with others, without asking anything on the way?
+fn can_batch(title: &str) -> bool { match crate::scripts::target(title) { Some(Target::Script(s)) => s.batch(), Some(Target::Tweak(_)) => true, _ => false } }
 
 // ───────────────────────────── pages ─────────────────────────────
 impl App {
@@ -2530,7 +2563,9 @@ impl App {
         page_header(ui, Page::Recommendations, if en { "Recommendations" } else { "Zalecenia" }, if en { "What NEXUS found on this PC. Switch on what you want to change — nothing happens until you confirm." } else { "To, co NEXUS znalazł na tym komputerze. Włącz to, co chcesz zmienić — nic się nie wydarzy bez Twojego potwierdzenia." });
         Self::status_callout(ui, en, &self.apply_selected_status.clone());
         for s in [self.power_status.clone(), self.startup_status.clone(), self.mouse_status.clone()] { Self::status_callout(ui, en, &s); }
+        self.checkup_card(ui);
         if self.changes.is_empty() {
+            if self.checkup_known() { return; }
             let scanned = !self.system_rows.is_empty() || !self.hardware_rows.is_empty();
             let mut start = false;
             card(ui, Id::new("rec_empty"), |ui| {
@@ -2553,18 +2588,19 @@ impl App {
         let manual = self.changes.len() - auto;
         let selected = self.changes.iter().filter(|c| c.selected && is_auto(c)).count();
         ui.columns(3, |c| {
-            stat_tile(&mut c[0], if en { "Automatic" } else { "Automatyczne" }, &auto.to_string(), BLUE, "⚡");
-            stat_tile(&mut c[1], if en { "Manual" } else { "Ręczne" }, &manual.to_string(), ORANGE, "🔍");
+            stat_tile(&mut c[0], if en { "Quick changes" } else { "Szybkie zmiany" }, &auto.to_string(), BLUE, "⚡");
+            stat_tile(&mut c[1], if en { "With a script" } else { "Ze skryptem" }, &manual.to_string(), ORANGE, "🔍");
             stat_tile(&mut c[2], if en { "Selected" } else { "Zaznaczone" }, &selected.to_string(), GREEN, "✔");
         });
         if auto > 0 {
             ui.add_space(10.0);
             ui.horizontal(|ui| {
-                if selected < auto && button(ui, if en { "Select all automatic" } else { "Zaznacz wszystkie automatyczne" }, Btn::Ghost, true).clicked() { for c in &mut self.changes { c.selected = is_auto(c); } }
+                if selected < auto && button(ui, if en { "Select all quick changes" } else { "Zaznacz wszystkie szybkie zmiany" }, Btn::Ghost, true).clicked() { for c in &mut self.changes { c.selected = is_auto(c); } }
                 if selected > 0 && button(ui, if en { "Clear selection" } else { "Odznacz" }, Btn::Ghost, true).clicked() { for c in &mut self.changes { c.selected = false; } }
             });
         }
-        for (title, automatic) in [(if en { "Automatic" } else { "Automatyczne" }, true), (if en { "Manual" } else { "Ręczne" }, false)] {
+        let mut script = None;
+        for (title, automatic) in [(if en { "Quick changes" } else { "Szybkie zmiany" }, true), (if en { "With a script" } else { "Ze skryptem" }, false)] {
             let n = self.changes.iter().filter(|c| is_auto(c) == automatic).count();
             if n == 0 { continue; }
             ui.add_space(6.0);
@@ -2572,24 +2608,23 @@ impl App {
             group(ui, Id::new(("recgrp", automatic)), |ui| {
                 for (i, c) in self.changes.iter_mut().filter(|c| is_auto(c) == automatic).enumerate() {
                     let (icon, color) = scan_icon(&c.name);
-                    let place = if automatic { None } else { quick_target(&format!("{} {}", c.name, c.description)) };
                     let (tag, tag_color) = rec_tag(&c.name, automatic, en);
                     let (mut sel, mut open) = (c.selected, false);
-                    let r = row_h(ui, 80.0, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i + 1 < n, clickable: automatic || place.is_some() }, |ui| {
+                    let runs = crate::scripts::target(&c.name).is_some();
+                    let r = row_h(ui, 80.0, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i + 1 < n, clickable: automatic || runs }, |ui| {
                         if automatic { toggle(ui, &mut sel, true); }
-                        else if place.is_some() { open = pill_button(ui, if en { "Open  ›" } else { "Otwórz  ›" }).clicked(); }
+                        if runs { open = pill_button(ui, match (automatic, en) { (true, false) => "Skrypt  ›", (true, true) => "Script  ›", (false, false) => "Wykonaj  ›", _ => "Run  ›" }).clicked(); }
                         row_badge(ui, tag, tag_color);
                     });
                     // the row shows two lines; offer the full text only when there is more
-                    let r = if c.description.chars().count() > 160 { r.on_hover_text(&c.description) } else { r };
+                    let r = if c.description.chars().count() > 160 { r.on_hover_text(tx(&c.description)) } else { r };
                     if automatic && r.clicked() { sel = !sel; }
-                    if let Some((label, target)) = place.filter(|_| open || r.clicked()) {
-                        ui.ctx().data_mut(|d| d.insert_temp(Id::new("pending_open"), (c.name.clone(), label.to_string(), target.to_string())));
-                    }
+                    if runs && (open || !automatic && r.clicked()) { script = Some(c.name.clone()); }
                     c.selected = sel;
                 }
             });
         }
+        if let Some(n) = script { self.open_script(&n); }
     }
 
     fn page_activity(&mut self, ui: &mut Ui) {
@@ -2719,29 +2754,29 @@ impl App {
         let en = self.lang_en;
         let items = optimization_catalog::catalog();
         if self.catalog_selected.len() != items.len() { self.catalog_selected.resize(items.len(), false); }
-        let kind_of = |title: &str| -> u8 { match catalog_action(title) { Some(a) if a.starts_with("DIAG: ") => 2, Some(_) => 1, None => 3 } };
+        let kind_of = |title: &str| -> u8 { match crate::scripts::target(title).map(scripts_ui::kind_of) { Some(ScriptKind::Change) => 1, Some(ScriptKind::Check) => 2, _ => 3 } };
         let auto = items.iter().filter(|i| kind_of(i.title) == 1).count();
         let diag = items.iter().filter(|i| kind_of(i.title) == 2).count();
-        let manual = items.len() - auto - diag;
-        page_header(ui, Page::Library, if en { "Tweak library" } else { "Biblioteka" }, if en { "Every optimization NEXUS knows about. Diagnostics only read data; automatic changes are backed up and verified." } else { "Wszystkie optymalizacje znane NEXUS. Diagnostyka tylko czyta dane; zmiany automatyczne mają kopię i weryfikację." });
+        let opens = items.len() - auto - diag;
+        page_header(ui, Page::Library, if en { "Tweak library" } else { "Biblioteka" }, if en { "NEXUS checks and judges the results itself. Every item has a script you can open." } else { "NEXUS sam sprawdza i ocenia wyniki. Każda pozycja ma skrypt, który możesz otworzyć." });
+        self.checkup_card(ui);
         ui.columns(4, |c| {
             stat_tile(&mut c[0], if en { "items" } else { "pozycji" }, &items.len().to_string(), BLUE, "📚");
-            stat_tile(&mut c[1], if en { "automatic" } else { "automatycznych" }, &auto.to_string(), GREEN, "⚡");
-            stat_tile(&mut c[2], if en { "diagnostics" } else { "diagnostyk" }, &diag.to_string(), PURPLE, "🔍");
-            stat_tile(&mut c[3], if en { "manual" } else { "ręcznych" }, &manual.to_string(), ORANGE, "✋");
+            stat_tile(&mut c[1], if en { "make changes" } else { "wykonuje zmiany" }, &auto.to_string(), GREEN, "⚡");
+            stat_tile(&mut c[2], if en { "check" } else { "sprawdza" }, &diag.to_string(), PURPLE, "🔍");
+            stat_tile(&mut c[3], if en { "window or restart" } else { "okno lub restart" }, &opens.to_string(), ORANGE, "↗");
         });
         ui.add_space(10.0);
-        Self::status_callout(ui, en, &self.apply_selected_status.clone());
         // search + filters
         glass(ui, Id::new("lib_filters"), 18.0, Margin::same(16), false, None, |ui| {
             Frame::new().fill(Color32::from_black_alpha(70)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("🔍").size(14.0).color(MUTED));
-                    ui.add(egui::TextEdit::singleline(&mut self.catalog_search).frame(false).hint_text(if en { "Search: RAM, ping, GPU, startup…" } else { "Szukaj: RAM, ping, GPU, autostart…" }).desired_width(f32::INFINITY));
+                    ui.add(egui::TextEdit::singleline(&mut self.catalog_search).frame(false).hint_text(tx(if en { "Search: RAM, ping, GPU, startup…" } else { "Szukaj: RAM, ping, GPU, autostart…" })).desired_width(f32::INFINITY));
                 });
             });
             ui.add_space(8.0);
-            let opts = [if en { "All" } else { "Wszystkie" }, if en { "Automatic" } else { "Automatyczne" }, if en { "Diagnostics" } else { "Diagnostyka" }, if en { "Manual" } else { "Ręczne" }];
+            let opts = [if en { "All" } else { "Wszystkie" }, if en { "Make changes" } else { "Zmieniają" }, if en { "Check" } else { "Sprawdzają" }, if en { "Window or restart" } else { "Okno lub restart" }];
             if let Some(i) = segmented(ui, Id::new("lib_kind"), &opts, self.catalog_kind_filter as usize) { self.catalog_kind_filter = i as u8; }
             ui.add_space(6.0);
             ui.horizontal_wrapped(|ui| {
@@ -2751,19 +2786,24 @@ impl App {
             });
         });
         ui.add_space(8.0);
+        let mut export = false;
         ui.horizontal(|ui| {
-            if button(ui, if en { "Select recommended" } else { "Zaznacz zalecane" }, Btn::Ghost, true).clicked() { for (i, it) in items.iter().enumerate() { self.catalog_selected[i] = kind_of(it.title) == 1; } }
-            if button(ui, if en { "Select all runnable" } else { "Zaznacz wszystkie wykonywalne" }, Btn::Ghost, true).clicked() { for (i, it) in items.iter().enumerate() { self.catalog_selected[i] = kind_of(it.title) != 3; } }
+            if button(ui, if en { "Select all checks" } else { "Zaznacz wszystkie sprawdzenia" }, Btn::Ghost, true).clicked() { for (i, it) in items.iter().enumerate() { self.catalog_selected[i] = kind_of(it.title) == 2 && can_batch(it.title); } }
             if button(ui, if en { "Clear" } else { "Odznacz" }, Btn::Ghost, self.catalog_selected.iter().any(|x| *x)).clicked() { self.catalog_selected.fill(false); }
+            if button(ui, if en { "Save all scripts" } else { "Zapisz wszystkie skrypty" }, Btn::Ghost, true).clicked() { export = true; }
         });
+        if export { self.export_scripts(); }
         let query = self.catalog_search.to_lowercase();
         let filtered: Vec<(usize, optimization_catalog::Optimization)> = items.iter().copied().enumerate().filter(|(_, it)| {
             (self.catalog_category == "Wszystkie" || it.category == self.catalog_category)
                 && (self.catalog_kind_filter == 0 || kind_of(it.title) == self.catalog_kind_filter)
-                && (query.is_empty() || it.title.to_lowercase().contains(&query) || it.category.to_lowercase().contains(&query) || it.detail.to_lowercase().contains(&query))
+                && (query.is_empty() || tx(it.title).to_lowercase().contains(&query) || tx(it.category).to_lowercase().contains(&query))
         }).collect();
         ui.label(RichText::new(if en { format!("{} of {} items", filtered.len(), items.len()) } else { format!("{} z {} pozycji", filtered.len(), items.len()) }).color(DIM).size(12.5));
         let mut detail = None;
+        let judged: Vec<Option<bool>> = items.iter().map(|it| crate::scripts::target(it.title).and_then(|t| self.judged(t))).collect();
+        let done: Vec<Option<(String, bool)>> = items.iter().map(|it| crate::scripts::target(it.title).and_then(|t| self.last_done(t))).collect();
+        let times: Vec<(f32, bool)> = items.iter().map(|it| crate::scripts::target(it.title).map_or((0.0, false), |t| self.time_of(t))).collect();
         for cat in CATEGORIES {
             let in_cat: Vec<&(usize, optimization_catalog::Optimization)> = filtered.iter().filter(|(_, it)| it.category == cat).collect();
             if in_cat.is_empty() { continue; }
@@ -2771,24 +2811,33 @@ impl App {
             let n = in_cat.len();
             group(ui, Id::new(("libgrp", cat)), |ui| {
                 for (i, (idx, it)) in in_cat.into_iter().enumerate() {
-                    let k = kind_of(it.title);
-                    let (icon, color, sub) = match k {
-                        1 => ("⚡", GREEN, if en { "Automatic · backed up and verified" } else { "Automatycznie · z kopią i weryfikacją" }),
-                        2 => ("🔍", PURPLE, if en { "Diagnostic · read-only" } else { "Diagnostyka · tylko odczyt" }),
-                        _ => ("✋", ORANGE, if en { "Manual steps" } else { "Instrukcja ręczna" }),
-                    };
+                    let Some(t) = crate::scripts::target(it.title) else { continue };
+                    let (icon, color, kind) = scripts_ui::kind_look(scripts_ui::kind_of(t), en);
+                    let about = match t { Target::Script(s) => s.about, Target::Tweak(id) => crate::tweaks::defs::find(id).map_or("", |t| t.description(en)), Target::UndoLast => if en { "Undoes the newest tweak made by NEXUS." } else { "Cofa najnowszy tweak wykonany przez NEXUS." } };
                     let mut sel = self.catalog_selected[*idx];
-                    let mut info = false;
-                    let r = row(ui, RowSpec { icon, color, title: it.title, subtitle: sub, sep: i + 1 < n, clickable: true }, |ui| {
-                        if k != 3 { toggle(ui, &mut sel, true); }
-                        if ui.add(egui::Button::new(RichText::new("ⓘ").size(17.0).color(BLUE)).frame(false)).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() { info = true; }
+                    let mut open = false;
+                    let r = row_h(ui, 74.0, RowSpec { icon, color, title: it.title, subtitle: about, sep: i + 1 < n, clickable: true }, |ui| {
+                        if can_batch(it.title) { toggle(ui, &mut sel, true); } else { ui.add_space(46.0); }
+                        open = pill_button(ui, if en { "Script  ›" } else { "Skrypt  ›" }).on_hover_text(tx(kind)).clicked();
+                        if let Some(good) = judged[*idx] { row_badge(ui, match (good, en) { (true, false) => "W porządku", (true, true) => "OK", (false, false) => "Do naprawy", _ => "Needs repair" }, if good { GREEN } else { ORANGE }); }
+                        let (text, color) = match &done[*idx] {
+                            Some((at, true)) => (format!("{} {at}", if en { "Last:" } else { "Ostatnio:" }), MUTED),
+                            Some((at, false)) => (format!("{} {at}", if en { "Failed:" } else { "Nieudane:" }), RED),
+                            None => (if en { "Not yet" } else { "Jeszcze nie" }.to_string(), DIM),
+                        };
+                        ui.allocate_ui_with_layout(vec2(170.0, 38.0), Layout::top_down(Align::Max), |ui| {
+                            ui.spacing_mut().item_spacing.y = 3.0;
+                            let (secs, pick) = times[*idx];
+                            ui.label(RichText::new(format!("{}{}", crate::scripts::show_time(secs, en), match (pick, en) { (false, _) => "", (_, false) => " + Twój wybór", _ => " + your choice" })).size(12.5).color(TEXT));
+                            ui.label(RichText::new(text).size(12.5).color(color));
+                        });
                     });
-                    if r.clicked() || info { detail = Some(*idx); }
+                    if r.clicked() || open { detail = Some(it.title); }
                     self.catalog_selected[*idx] = sel;
                 }
             });
         }
-        if let Some(d) = detail { self.catalog_detail = Some(d); }
+        if let Some(d) = detail { self.open_script(d); }
     }
 
     fn page_gaming(&mut self, ui: &mut Ui) {
@@ -3113,26 +3162,8 @@ impl App {
 // ───────────────────────────── confirmation dialogs ─────────────────────────────
 impl App {
     fn dialogs(&mut self, ctx: &egui::Context) {
-        // manual item clicked: ask before opening the right Windows place / app
-        let pk = Id::new("pending_open");
-        let en = self.lang_en;
-        let tr = |pl: &'static str, e: &'static str| if en { e } else { pl };
-        if let Some((name, label, target)) = ctx.data(|d| d.get_temp::<(String, String, String)>(pk)) {
-            let r = confirm_modal(ctx, ModalSpec { id: "dlg_open", icon: "↗", title: tr("Przejść do ustawień?", "Go to settings?"), accent: BLUE, width: 520.0, confirm: tr("Otwórz", "Open"), cancel: tr("Anuluj", "Cancel"), can_confirm: true, danger: false }, |ui| {
-                body_text(ui, &format!("{} {}", tr("NEXUS otworzy:", "NEXUS will open:"), label));
-                ui.add_space(4.0);
-                body_text(ui, &format!("{} „{}”. {}", tr("Dotyczy:", "For:"), name, tr("Niczego nie zmieniamy — zmianę robisz sam, według opisu zalecenia.", "Nothing is changed — you make the change yourself, following the recommendation.")));
-            });
-            if let Some(ok) = r {
-                ctx.data_mut(|d| d.remove::<(String, String, String)>(pk));
-                if ok {
-                    match open_url(&target) {
-                        Ok(()) => self.log(Level::Info, format!("Otwarto: {label} ({name})")),
-                        Err(e) => self.log(Level::Warn, format!("Nie udało się otworzyć {label}: {e}")),
-                    }
-                }
-            }
-        }
+        self.script_dialog(ctx);
+        self.fix_all_dialog(ctx);
         let en = self.lang_en;
         let tr = move |pl: &'static str, e: &'static str| if en { e } else { pl };
 
@@ -3155,58 +3186,26 @@ impl App {
 
         if self.catalog_apply_dialog {
             let items = optimization_catalog::catalog();
-            let names: Vec<String> = items.iter().enumerate().filter(|(i, _)| self.catalog_selected.get(*i).copied().unwrap_or(false)).filter_map(|(_, it)| catalog_action(it.title).map(str::to_string)).collect();
-            let auto = names.iter().filter(|n| !n.starts_with("DIAG: ")).count();
-            let diag = names.len() - auto;
-            let r = confirm_modal(ctx, ModalSpec { id: "dlg_lib", icon: "📚", title: tr("Uruchomić wybrane pozycje?", "Run selected items?"), accent: BLUE, width: 620.0, confirm: tr("Utwórz kopie i uruchom", "Back up & run"), cancel: tr("Anuluj", "Cancel"), can_confirm: !names.is_empty() && !self.locked(), danger: false }, |ui| {
-                ui.horizontal(|ui| { badge(ui, &format!("{auto} {}", tr("ZMIAN", "CHANGES")), GREEN); badge(ui, &format!("{diag} {}", tr("DIAGNOSTYK", "DIAGNOSTICS")), PURPLE); });
+            let names: Vec<&str> = items.iter().enumerate().filter(|(i, it)| self.catalog_selected.get(*i).copied().unwrap_or(false) && can_batch(it.title)).map(|(_, it)| it.title).collect();
+            let targets: Vec<Target> = names.iter().filter_map(|n| crate::scripts::target(n)).collect();
+            let changes = targets.iter().filter(|t| scripts_ui::kind_of(**t) == ScriptKind::Change).count();
+            let admin = targets.iter().any(|t| matches!(t, Target::Script(s) if s.admin));
+            let mut warnings: Vec<&str> = targets.iter().filter_map(|t| if let Target::Script(s) = t { s.warning } else { None }).collect();
+            warnings.dedup();
+            let time = crate::scripts::show_time(self.total_time(&names), en);
+            let each: Vec<String> = targets.iter().zip(&names).map(|(t, n)| format!("{n}: {}", crate::scripts::show_time(self.time_of(*t).0, en))).collect();
+            let r = confirm_modal(ctx, ModalSpec { id: "dlg_lib", icon: "📚", title: tr("Uruchomić wybrane skrypty?", "Run selected scripts?"), accent: BLUE, width: 620.0, confirm: tr("Uruchom", "Run"), cancel: tr("Anuluj", "Cancel"), can_confirm: !names.is_empty() && !self.locked(), danger: false }, |ui| {
+                ui.horizontal(|ui| { badge(ui, &format!("{}: {changes}", tr("Zmiany", "Changes")), GREEN); badge(ui, &format!("{}: {}", tr("Sprawdzenia", "Checks"), names.len() - changes), PURPLE); badge(ui, &format!("{} {time}", tr("Razem", "Total")), GRAY); });
                 ui.add_space(6.0);
-                body_text(ui, tr("Diagnostyka tylko odczytuje dane. Zmiany systemowe tworzą kopie i są weryfikowane.", "Diagnostics only read data. System changes are backed up and verified."));
                 egui::ScrollArea::vertical().max_height(260.0).show(ui, |ui| {
-                    for n in &names { let d = n.starts_with("DIAG: "); bullet(ui, if d { PURPLE } else { GREEN }, if d { "🔍" } else { "⚡" }, n.trim_start_matches("DIAG: ")); }
+                    for (n, t) in each.iter().zip(&targets) { let (icon, color, _) = scripts_ui::kind_look(scripts_ui::kind_of(*t), en); bullet(ui, color, icon, n); }
                 });
-                if names.iter().any(|n| n == "Zwolnij miejsce na dysku") { callout(ui, ORANGE, "⚠", tr("Usuwa pliki TEMP starsze niż 7 dni i czyści DNS. Usuniętych plików nie da się przywrócić.", "Deletes TEMP files older than 7 days and flushes DNS. Deleted files cannot be restored.")); }
-                if names.iter().any(|n| n == "Utwórz punkt przywracania") { callout(ui, ORANGE, "⚠", tr("Punkt przywracania wymaga potwierdzenia UAC i włączonej Ochrony systemu.", "A restore point needs UAC confirmation and System Protection enabled.")); }
+                for w in &warnings { ui.add_space(4.0); callout(ui, ORANGE, "⚠", w); }
+                if admin { ui.add_space(6.0); body_text(ui, tr("Windows raz zapyta o zgodę administratora.", "Windows will ask once for administrator approval.")); }
             });
             if let Some(ok) = r {
                 self.catalog_apply_dialog = false;
-                if ok {
-                    self.catalog_selected.fill(false);
-                    let n2 = names.clone();
-                    self.spawn_task(tr("Uruchamianie pozycji z biblioteki…", "Running library items…").into(), BgKind::Library, names, move || apply_selected_tweaks(&n2));
-                }
-            }
-        }
-
-        if let Some(index) = self.catalog_detail {
-            let items = optimization_catalog::catalog();
-            if let Some(item) = items.get(index).copied() {
-                let action = catalog_action(item.title);
-                let selectable = action.is_some();
-                let r = confirm_modal(ctx, ModalSpec { id: "dlg_detail", icon: "📄", title: item.title, accent: BLUE, width: 680.0, confirm: if selectable { tr("Zaznacz do uruchomienia", "Select to run") } else { tr("Zamknij", "Close") }, cancel: if selectable { tr("Zamknij", "Close") } else { "" }, can_confirm: true, danger: false }, |ui| {
-                    ui.label(RichText::new(item.category).color(BLUE).size(12.5));
-                    ui.add_space(6.0);
-                    egui::ScrollArea::vertical().max_height(ctx.screen_rect().height() * 0.5).show(ui, |ui| {
-                        match action {
-                            Some(a) if a.starts_with("DIAG: ") => { badge(ui, tr("DIAGNOSTYKA — TYLKO ODCZYT", "DIAGNOSTIC — READ-ONLY"), PURPLE); body_text(ui, tr("NEXUS uruchomi kontrolę systemu i pokaże wynik po zatwierdzeniu. Skrypt nie zmienia ustawień Windows.", "NEXUS runs a system check and shows the result after you approve. The script does not change Windows settings.")); }
-                            Some(_) => { badge(ui, tr("AUTOMATYCZNA ZMIANA", "AUTOMATIC CHANGE"), GREEN); body_text(ui, catalog_auto_description(item.title)); body_text(ui, tr("Przed wykonaniem NEXUS pokaże podsumowanie i poprosi o potwierdzenie.", "NEXUS shows a summary and asks for confirmation before running it.")); }
-                            None => {
-                                badge(ui, tr("INSTRUKCJA RĘCZNA", "MANUAL STEPS"), ORANGE);
-                                body_text(ui, tr("Ta pozycja nie jest wykonywana automatycznie. Wykonaj ją samodzielnie:", "This item is not automated. Do it yourself:"));
-                                for (i, s) in catalog_manual_steps(item.title, item.category).iter().enumerate() { bullet(ui, BLUE, &format!("{}.", i + 1), s); }
-                            }
-                        }
-                        ui.add_space(8.0);
-                        ui.label(bold(tr("Dodatkowe informacje", "More information"), 14.0).color(TEXT));
-                        body_text(ui, item.detail);
-                    });
-                });
-                if let Some(ok) = r {
-                    if ok && selectable { if let Some(s) = self.catalog_selected.get_mut(index) { *s = true; } }
-                    self.catalog_detail = None;
-                }
-            } else {
-                self.catalog_detail = None;
+                if ok { self.catalog_selected.fill(false); self.run_batch(&names); }
             }
         }
 
@@ -3401,18 +3400,5 @@ mod tests {
         assert_eq!((v.headline.as_str(), v.paths.len()), ("Przywrócono poprzedni plan", 1));
         assert_eq!(status_view("Wyczyszczono pamięć DNS.").headline, "Wyczyszczono pamięć DNS");
         assert_eq!(status_view("żółć ąę: ").paths.len(), 0);
-    }
-    /// Every Smart Scan hint opens the place it talks about, or none.
-    #[test]
-    fn hints_open_the_right_place() {
-        let open = |scan: &str, name: &str| {
-            let (n, d) = gaming_hw_advice(scan).into_iter().find(|(n, _)| *n == name).unwrap();
-            quick_target(&format!("{n} {d}")).map(|t| t.1)
-        };
-        let bad = "Hz=60; MaxHz=165; Modules=1; MemType=26; MemMHz=2133; Battery=0; OnAC=1";
-        assert_eq!(open(bad, "Ustaw pełne odświeżanie monitora"), Some("ms-settings:display-advanced"));
-        assert_eq!(open(bad, "Sprawdź profil XMP/EXPO pamięci RAM"), None);
-        assert_eq!(open(bad, "Rozważ drugi moduł RAM (dual-channel)"), None);
-        assert_eq!(open("Battery=1; OnAC=0", "Podłącz laptopa do zasilania przed grą"), Some("ms-settings:powersleep"));
     }
 }

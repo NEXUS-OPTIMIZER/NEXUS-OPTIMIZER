@@ -37,7 +37,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
-- Biblioteka 170 pozycji: 5 uruchamia zmiany automatyczne, 80 to kontrole tylko do odczytu, a 85 to instrukcje.
+- Biblioteka 170 pozycji: 42 wykonują zmiany, 116 sprawdza, a 12 otwiera właściwe okno lub wymaga restartu.
 - Raporty diagnostyczne, testy systemu plików, dysków, sieci, usług, zdarzeń Windows, pamięci, sterowników, zabezpieczeń, audio i monitorów.
 - Diagnostyka nie zmienia ustawień systemu.
 
@@ -47,6 +47,9 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Twoje gry: wyciszenie powiadomień na czas gry i wybór wydajnej karty graficznej dla każdej gry.
 - Czyszczenie cache shaderów, miniatur i Discorda z podglądem rozmiaru.
 - Test łącza: pobieranie, wysyłanie, ping pod obciążeniem oraz 60-sekundowy wykres pingu, wahań i strat z historią i eksportem ([opis](docs/TEST-LACZA.md)).
+- Języki: polski, angielski, niemiecki i hiszpański, do wyboru w instalatorze i w programie. Opis: `docs/JEZYKI.md`.
+- Automatyczna kontrola: NEXUS sam sprawdza i ocenia komputer, pokazuje tylko problemy i naprawia je na kliknięcie.
+- Skrypty: każda pozycja Biblioteki i każde zalecenie ma skrypt PowerShell, który można obejrzeć, uruchomić i zapisać, a program podaje szacowany czas i pamięta datę oraz wynik ostatniego uruchomienia; wiele zmian da się też cofnąć. Opis: `docs/SKRYPTY.md`.
 - Game Ping Test: ping do europejskich serwerów lub miast FACEIT, CS2, Fortnite, Valoranta, LoL-a i innych gier oraz do własnych adresów, z edytowalną listą i oceną połączenia.
 - DNS Switcher: test szybkości serwerów DNS prawdziwymi zapytaniami, zmiana, własne serwery i przywracanie.
 - Szczegóły: [docs/TWEAKI.md](docs/TWEAKI.md).

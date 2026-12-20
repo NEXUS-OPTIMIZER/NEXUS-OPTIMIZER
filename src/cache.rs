@@ -17,6 +17,17 @@ pub struct Cache {
 impl Cache {
     pub fn title(&self, en: bool) -> &'static str { self.title[en as usize] }
     pub fn note(&self, en: bool) -> &'static str { self.note[en as usize] }
+    /// The same cleaning as a script.
+    pub fn script(&self) -> String {
+        let q = |p: &PathBuf| format!("'{}'", p.display().to_string().replace('\'', "''"));
+        let mut o = format!("# {}\n$dirs = {}\n", self.title[0], self.roots.iter().map(q).collect::<Vec<_>>().join(",\n    "));
+        if let Some(a) = self.app { o += &format!("if (Get-Process {a}* -ErrorAction SilentlyContinue) {{ throw '{}: zamknij program.' }}\n", self.title[0]); }
+        match self.prefix {
+            Some(p) => o += &format!("Get-ChildItem $dirs -File -Force -Filter '{p}*.db' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue\n"),
+            None => o += "Get-ChildItem $dirs -File -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue\n",
+        }
+        o
+    }
 }
 
 #[derive(Clone, Copy, Default, PartialEq, Debug)]

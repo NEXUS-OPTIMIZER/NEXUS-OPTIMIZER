@@ -59,6 +59,8 @@ pub struct TweaksUi {
     sizes: Vec<Size>,
     sizing: Option<Receiver<Vec<Size>>>,
     picked: Vec<bool>,
+    /// Tweak whose script was asked for.
+    script: Option<String>,
 }
 
 impl TweaksUi {
@@ -122,6 +124,7 @@ fn category_look(c: &str) -> Color32 { match c { "ai" => PURPLE, "privacy" => IN
 fn title_of(id: &str, en: bool) -> String {
     if let Some(p) = id.strip_prefix("gpu:") { return format!("{} {}", if en { "High-performance GPU:" } else { "Wydajna karta graficzna:" }, p.rsplit('\\').next().unwrap_or(p)); }
     if id == games::SESSION { return if en { "Quiet mode during a game" } else { "Cisza podczas gry" }.into(); }
+    if let Some(s) = id.strip_prefix("script:") { return crate::scripts::find(s).map_or(s, |s| s.title()).into(); }
     if let Some(c) = id.strip_prefix("cache:") { return format!("{} {}", if en { "Cleaned:" } else { "Wyczyszczono:" }, cache::all().iter().find(|x| x.id == c).map_or(c, |x| x.title(en))); }
     match id.strip_prefix("dns:") { Some(a) => format!("DNS: {a}"), None => defs::find(id).map_or(id, |t| t.title(en)).to_string() }
 }
@@ -135,7 +138,7 @@ pub(super) fn local_time(iso: &str) -> String {
 
 pub(super) fn search_box(ui: &mut Ui, text: &mut String, hint: &str) {
     Frame::new().fill(Color32::from_black_alpha(70)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
-        ui.add(egui::TextEdit::singleline(text).frame(false).hint_text(hint).desired_width(f32::INFINITY));
+        ui.add(egui::TextEdit::singleline(text).frame(false).hint_text(tx(hint)).desired_width(f32::INFINITY));
     });
 }
 
@@ -234,8 +237,8 @@ impl App {
         if add {
             let (tx, rx) = mpsc::channel();
             let ctx = ui.ctx().clone();
-            let title = self.tr("Wybierz plik gry", "Choose the game file");
-            thread::spawn(move || { let _ = tx.send(games::pick_exe(title)); ctx.request_repaint(); });
+            let title = crate::lang::tx(self.tr("Wybierz plik gry", "Choose the game file"));
+            thread::spawn(move || { let _ = tx.send(games::pick_exe(&title)); ctx.request_repaint(); });
             self.tw.picking = Some(rx);
         }
         if let Some((i, on)) = gpu {
@@ -282,7 +285,7 @@ impl App {
         if button(ui, if en { "Clean selected" } else { "Wyczyść zaznaczone" }, Btn::Danger, !locked && !chosen.is_empty()).clicked() { tw.confirm = Some(Confirm::Cache(chosen)); }
     }
 
-    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | nettest[:ping|:speed] | gameping[:all|:chart|:<game>]` opens a screen at startup.
+    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | library[:all|:checkup|:fixall|:repairloop|:<script id>[!]] | tweakscript:<id> | nettest[:ping|:speed] | gameping[:all|:chart|:<game>]` opens a screen at startup.
     pub fn open_test_page(&mut self) {
         let Ok(v) = std::env::var("NEXUS_TEST_PAGE") else { return };
         let (page, id) = v.split_once(':').unwrap_or((&v, ""));
@@ -305,6 +308,8 @@ impl App {
                 self.tab = Page::Recommendations;
             }
             "games" => self.tab = Page::Gaming,
+            "library" => { self.tab = Page::Library; if !id.is_empty() { self.open_test_script(id); } }
+            "tweakscript" => { self.tab = Page::Tweaks; if let Some(t) = defs::find(id) { self.open_tweak_script(&t.id); } }
             "cache" => self.tab = Page::Storage,
             "gameping" => { self.tab = Page::Network; self.tw.net_tab = 2; self.start_test_games(id); }
             "nettest" => { self.tab = Page::Network; self.tw.net_tab = 1; if !id.is_empty() { self.start_test_run(id == "speed"); } }
@@ -343,7 +348,7 @@ impl App {
         for (n, (cat, name)) in [("ai", if en { "AI and Recall" } else { "AI i Recall" }), ("privacy", if en { "Privacy" } else { "Prywatność" }), ("gaming", "Gaming"), ("system", "System")].into_iter().enumerate() {
             if self.tw.category != 0 && self.tw.category != n + 1 { continue; }
             let list: Vec<(&Tweak, Live)> = defs::all().iter().zip(self.tw.live.iter().cloned())
-                .filter(|(t, _)| t.category == cat && (query.is_empty() || t.title(en).to_lowercase().contains(&query) || t.description(en).to_lowercase().contains(&query)))
+                .filter(|(t, _)| t.category == cat && (query.is_empty() || tx(t.title(en)).to_lowercase().contains(&query) || tx(t.description(en)).to_lowercase().contains(&query)))
                 .filter(|(t, _)| !self.tw.applied_only || self.tw.state.tweaks.contains_key(&t.id))
                 .collect();
             if list.is_empty() { continue; }
@@ -364,6 +369,7 @@ impl App {
             });
         }
         if shown == 0 { ui.label(RichText::new(if en { "Nothing matches." } else { "Brak pasujących tweaków." }).color(MUTED)); }
+        if let Some(id) = self.tw.script.take().and_then(|id| defs::find(&id)).map(|t| t.id.as_str()) { self.open_tweak_script(id); }
         if let Some(id) = toggle_open {
             self.tw.open = if self.tw.open.as_ref() == Some(&id) { None } else { Some(id) };
             self.tw.load_detail();
@@ -403,7 +409,7 @@ impl App {
                 (e.applied_at.clone(), title_of(id, en), values.join(", "), Confirm::Revert(id.clone()), e.drift_detected)
             }).collect();
             items.extend(tw.state.dns.iter().map(|(g, e)| (e.applied_at.clone(), format!("DNS: {}", e.adapter_name), format!("{} → {}", e.before.show(en), e.after.show(en)), Confirm::DnsRevert(g.clone()), e.drift_detected)));
-            items.retain(|i| q.is_empty() || i.1.to_lowercase().contains(&q) || i.2.to_lowercase().contains(&q));
+            items.retain(|i| q.is_empty() || tx(&i.1).to_lowercase().contains(&q) || i.2.to_lowercase().contains(&q));
             items.sort_by(|a, b| b.0.cmp(&a.0));
             if items.is_empty() { ui.label(RichText::new(if en { "No active NEXUS changes." } else { "Brak aktywnych zmian NEXUS." }).color(MUTED)); }
             else {
@@ -418,7 +424,7 @@ impl App {
                 });
             }
         } else {
-            let items: Vec<_> = tw.state.history.iter().rev().map(|e| (e, title_of(&e.id, en))).filter(|(e, t)| q.is_empty() || t.to_lowercase().contains(&q) || e.detail.to_lowercase().contains(&q)).take(200).collect();
+            let items: Vec<_> = tw.state.history.iter().rev().map(|e| (e, title_of(&e.id, en))).filter(|(e, t)| q.is_empty() || tx(t).to_lowercase().contains(&q) || tx(&e.detail).to_lowercase().contains(&q)).take(200).collect();
             if items.is_empty() { ui.label(RichText::new(if en { "No entries." } else { "Brak wpisów." }).color(MUTED)); }
             else {
                 group(ui, Id::new("hist_all"), |ui| {
@@ -441,6 +447,42 @@ impl App {
             }
         }
         true
+    }
+
+    /// The tweak as a script. The undo side restores the saved values, or today's when NEXUS hasn't changed them yet.
+    pub(super) fn open_tweak_script(&mut self, id: &'static str) {
+        let en = self.lang_en;
+        self.tw.load();
+        let Some(t) = defs::find(id) else { return };
+        let build = self.tw.build;
+        if !t.supports(build) { let text = self.tr("Ta zmiana nie działa na tej wersji Windows.", "This change doesn't work on this version of Windows."); self.notify(Level::Warn, t.title(en), text); return; }
+        let ops: Vec<_> = t.ops(build).map(|o| (o.at.clone(), o.target.clone())).collect();
+        let sys = Windows::default();
+        let before: Result<Vec<_>, String> = match self.tw.state.tweaks.get(id) { Some(e) => Ok(e.changes.iter().map(|c| (c.at.clone(), c.before.clone())).collect()), None => ops.iter().map(|(at, _)| sys.read(at).map(|v| (at.clone(), v))).collect() };
+        let about = t.description(en).to_string();
+        let code = crate::scripts::registry_code(t.title(en), &about, &ops);
+        let undo = before.ok().map(|b| crate::scripts::registry_code(&format!("{} {}", self.tr("Cofnij:", "Undo:"), t.title(en)), self.tr("Przywraca wartości sprzed zmiany.", "Restores the values from before the change."), &b));
+        self.show_tweak_script(id, about, code, undo, t.needs_admin(build));
+    }
+    /// When NEXUS made this tweak, if it is active.
+    pub(super) fn tweak_applied_at(&mut self, id: &str) -> Option<String> {
+        self.tw.load();
+        self.tw.state.tweaks.get(id).map(|e| local_time(&e.applied_at))
+    }
+    /// Asks to apply a tweak, or says that it is already on.
+    pub(super) fn confirm_tweak(&mut self, id: &'static str) {
+        self.tw.load();
+        let on = defs::all().iter().position(|t| t.id == id).and_then(|i| self.tw.live.get(i)).is_some_and(|l| matches!(l, Live::AppliedByNexus | Live::External));
+        if on { let (a, b) = (title_of(id, self.lang_en), self.tr("To ustawienie jest już aktywne.", "This setting is already active.")); self.toast(Level::Ok, a, b); return; }
+        self.tw.confirm = Some(Confirm::Apply(id.into()));
+    }
+    /// Asks to undo the newest tweak.
+    pub(super) fn undo_last_tweak(&mut self) {
+        self.tw.load();
+        match self.tw.state.tweaks.iter().filter(|(id, _)| *id != games::SESSION).max_by(|a, b| a.1.applied_at.cmp(&b.1.applied_at)).map(|(id, _)| id.clone()) {
+            Some(id) => self.tw.confirm = Some(Confirm::Revert(id)),
+            None => { let (a, b) = (self.tr("Nie ma czego cofać", "Nothing to undo"), self.tr("NEXUS nie ma teraz aktywnych zmian.", "NEXUS has no active changes now.")); self.toast(Level::Info, a, b); }
+        }
     }
 
     /// Confirmation for every change made through the engine.
@@ -469,6 +511,7 @@ impl App {
                 let title = title_of(id, en);
                 confirm_modal(ctx, spec(&title, tr("Cofnij", "Undo"), true), |ui| {
                     body_text(ui, tr("NEXUS przywróci wartości sprzed zmiany.", "NEXUS will restore the values from before the change."));
+                    if let Some(e) = self.tw.state.tweaks.get(id) { scripts_ui::code_toggle(ui, "revert", &crate::scripts::registry_code(&title, tr("Przywraca wartości sprzed zmiany.", "Restores the values from before the change."), &e.changes.iter().map(|c| (c.at.clone(), c.before.clone())).collect::<Vec<_>>()), en); }
                     if admin { body_text(ui, uac); }
                 })
             }
@@ -491,6 +534,7 @@ impl App {
                     ui.add_space(6.0);
                     body_text(ui, tr("Sieć firmowa lub VPN może wymagać własnego DNS.", "A company network or VPN may need its own DNS."));
                     body_text(ui, uac);
+                    scripts_ui::code_toggle(ui, "dns", &crate::scripts::dns_code(name, a.map_or("", |a| &a.name), servers), en);
                 })
             }
             Confirm::Cache(v) => {
@@ -501,6 +545,7 @@ impl App {
                     ui.add_space(6.0);
                     body_text(ui, &format!("{} {}", tr("Razem:", "Total:"), cache::show(total)));
                     callout(ui, ORANGE, "⚠", tr("Usuniętych plików nie da się przywrócić. Programy utworzą je ponownie.", "Deleted files can't be restored. The programs will recreate them."));
+                    scripts_ui::code_toggle(ui, "cache", &v.iter().map(|i| list[*i].script()).collect::<Vec<_>>().join("\n"), en);
                 })
             }
             Confirm::DnsRevert(guid) => {
@@ -746,6 +791,7 @@ fn tweak_detail(ui: &mut Ui, tw: &mut TweaksUi, t: &Tweak, l: &Live, en: bool, l
             let offered = *l == Live::Inactive || (drift && t.supports(tw.build));
             if offered && button(ui, label, Btn::Primary, !locked).clicked() { tw.confirm = Some(Confirm::Apply(t.id.clone())); }
             if entry.is_some() && button(ui, if en { "Undo this tweak" } else { "Cofnij ten tweak" }, Btn::Ghost, !locked).clicked() { tw.confirm = Some(Confirm::Revert(t.id.clone())); }
+            if *l != Live::Unsupported && button(ui, if en { "Show script" } else { "Pokaż skrypt" }, Btn::Ghost, true).clicked() { tw.script = Some(t.id.clone()); }
         });
     });
 }

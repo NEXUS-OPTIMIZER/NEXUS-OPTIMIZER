@@ -173,10 +173,12 @@ impl Engine<'_> {
     }
 
     /// Adds a line to the history for something that can't be undone.
-    pub fn note(&self, id: &str, detail: &str) -> Result<(), String> {
+    pub fn note(&self, id: &str, detail: &str) -> Result<(), String> { self.log(Action::Cleaned, id, detail) }
+    /// Adds a line to the saved history.
+    pub fn log(&self, action: Action, id: &str, detail: &str) -> Result<(), String> {
         let _l = state::lock();
         let mut st = state::load(self.path)?;
-        st.record(Action::Cleaned, id, detail);
+        st.record(action, id, detail);
         state::save(self.path, &st)
     }
 
