@@ -39,6 +39,12 @@ jobs:
       - name: Build release
         run: cargo build --release
 
+      - name: Check that the EXE needs nothing extra
+        shell: pwsh
+        run: |
+          $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes((Resolve-Path "target/release/nexus-optimizer.exe").Path))
+          if ($text -match '(?i)(vcruntime|msvcp)\d+\w*\.dll|api-ms-win-crt-') { throw "The EXE depends on $($Matches[0]), which a clean Windows may not have" }
+
       - name: Build installer
         shell: pwsh
         run: |

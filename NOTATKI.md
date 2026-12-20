@@ -402,6 +402,7 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 - Test łącza (`src/nettest.rs`, `src/ui_nettest.rs`, opis: `docs/TEST-LACZA.md`): prędkość z wyborem serwera, ping pod obciążeniem, 60 s pingu, wahań i strat, historia, eksport. Sprawdzone na żywo na małej ilości danych; pełny tryb bez limitu jeszcze nie.
 - Przebudowane Zalecenia: treść do 1360 pt, komunikaty jako jedno zdanie + etykieta + ścieżka do skopiowania + „Szczegóły techniczne” (`status_view`, `status_card` w `ui.rs`, działa na wszystkich ekranach), etykiety wierszy (`rec_tag`), obrys fokusu klawiatury.
 - Gaming Mode, mysz i opóźnienie menu z Zaleceń przechodzą przez nowy silnik i wspólną historię.
+- Wydanie v0.5.1: biblioteka Visual C++ wbudowana w EXE (`.cargo/config.toml`), bo na czystym Windowsie brak `VCRUNTIME140.dll`. CI odrzuca EXE z taką zależnością.
 - Wydanie v0.5.0. Zapis i cofanie przez okno UAC sprawdzone na żywo.
 - Niesprawdzone na żywo: zmiana DNS, wyciszanie powiadomień w grze i samo czyszczenie cache (logika sprawdzona w testach).
 

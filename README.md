@@ -25,6 +25,8 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 2. **Otwórz pobrany plik.** Jeśli Windows pokaże niebieskie okno *„System Windows ochronił ten komputer”*, kliknij **Więcej informacji** → **Uruchom mimo to**. To normalne dla programów bez płatnego podpisu cyfrowego.
 3. **Kliknij „Dalej” → „Zainstaluj”.** Nie trzeba uprawnień administratora.
 
+Nie musisz instalować niczego więcej: ani Rusta, ani Pythona, ani dodatkowych bibliotek. Wszystko jest w programie.
+
 Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomieniu także jako ikonka obok zegara. Kolejne wersje program pobiera sam (SHA-256) — wystarczy potwierdzić albo włączyć *Automatyczne aktualizacje*. Odinstalowanie: *Ustawienia → Aplikacje → NEXUS Optimizer → Odinstaluj*.
 
 > Wolisz bez instalacji? Pobierz [`nexus-optimizer.exe`](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/nexus-optimizer.exe) (wersja przenośna). Wszystkie pliki i sumy kontrolne: [Releases](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest).
