@@ -12,10 +12,17 @@ use eframe::egui::{
 };
 use std::sync::atomic::AtomicI32;
 
+#[path = "ui_tweaks.rs"]
+mod tweaks_ui;
+pub use tweaks_ui::TweaksUi;
+#[path = "ui_nettest.rs"]
+mod nettest_ui;
+pub use nettest_ui::NetUi;
+
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
-pub const MUTED: Color32 = Color32::from_rgb(152, 152, 164);
-pub const DIM: Color32 = Color32::from_rgb(100, 100, 112);
+pub const MUTED: Color32 = Color32::from_rgb(190, 192, 204);
+pub const DIM: Color32 = Color32::from_rgb(150, 152, 166);
 pub const BLUE: Color32 = Color32::from_rgb(10, 132, 255);
 pub const GREEN: Color32 = Color32::from_rgb(48, 209, 88);
 pub const ORANGE: Color32 = Color32::from_rgb(255, 159, 10);
@@ -50,7 +57,7 @@ const CATEGORIES: [&str; 15] = [
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Page {
     Dashboard, Recommendations, Activity, System, Hardware, Drivers, Library, Gaming, Apps, Network, Storage, Monitor,
-    Benchmark, Privacy, Recovery, Updates,
+    Benchmark, Privacy, Recovery, Updates, Tweaks,
 }
 
 impl Page {
@@ -61,7 +68,7 @@ impl Page {
             Page::Library => ("📚", BLUE), Page::Gaming => ("🎮", PINK), Page::Apps => ("📦", YELLOW),
             Page::Network => ("🌐", BLUE), Page::Storage => ("🗑", GREEN), Page::Monitor => ("📈", RED),
             Page::Benchmark => ("⏱", ORANGE), Page::Privacy => ("🔒", INDIGO), Page::Recovery => ("♻", MINT),
-            Page::Updates => ("⬇", GRAY),
+            Page::Updates => ("⬇", GRAY), Page::Tweaks => ("🎚", GREEN),
         }
     }
 }
@@ -74,7 +81,7 @@ impl LogEntry { pub fn at(&self) -> String { clock_at(self.ts) } }
 pub struct Toast { pub level: Level, pub title: String, pub text: String, pub born: Option<f64> }
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum BgKind { Tweaks, Library, Maintenance, Setup }
+pub enum BgKind { Tweaks, Library, Maintenance, Setup, Engine }
 /// A long-running change executed off the UI thread so the window never freezes.
 pub struct BgTask { pub label: String, pub kind: BgKind, pub names: Vec<String>, pub rx: Receiver<Result<String, String>> }
 
@@ -86,7 +93,7 @@ impl Level {
 /// Classifies a free-form result message from the backend.
 pub fn level_of(s: &str) -> Level {
     let l = s.to_lowercase();
-    if l.contains("nie udało") || l.contains("niepowodzenie") || l.contains("błąd") || l.contains("nie powiod") || l.contains("nie można") || l.contains("failed") {
+    if l.contains("nie udało") || l.contains("niepowodzenie") || l.contains("błąd") || l.contains("nie powiod") || l.contains("nie można") || l.contains("nie potwierdził") || l.contains("failed") {
         Level::Err
     } else if l.contains("uwaga") || l.contains("brak") || l.contains("częściowo") {
         Level::Warn
@@ -782,13 +789,17 @@ struct RowSpec<'a> { icon: &'a str, color: Color32, title: &'a str, subtitle: &'
 /// One row of a grouped list: icon · title / subtitle · trailing widgets (right-aligned).
 fn row(ui: &mut Ui, spec: RowSpec, trailing: impl FnOnce(&mut Ui)) -> egui::Response {
     let h = if spec.subtitle.is_empty() { 50.0 } else { 68.0 };
+    row_h(ui, h, spec, trailing)
+}
+fn row_h(ui: &mut Ui, h: f32, spec: RowSpec, trailing: impl FnOnce(&mut Ui)) -> egui::Response {
     let w = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(w, h), if spec.clickable { Sense::click() } else { Sense::hover() });
     let resp = if spec.clickable { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp };
     let hov = smooth(ui.ctx(), resp.id.with("h"), if spec.clickable && resp.hovered() { 1.0 } else { 0.0 }, 16.0);
     let press = smooth(ui.ctx(), resp.id.with("p"), if spec.clickable && resp.is_pointer_button_down_on() { 1.0 } else { 0.0 }, 30.0);
     let p = ui.painter().clone();
-    if hov + press > 0.01 { p.rect_filled(rect.shrink2(vec2(6.0, 2.0)), cr(12.0), white(0.045 * hov + 0.05 * press)); }
+    if hov + press > 0.01 { p.rect_filled(rect.shrink2(vec2(6.0, 2.0)), cr(12.0), Color32::from_white_alpha((5.0 * hov + 6.0 * press) as u8)); }
+    if spec.clickable { focus_ring(ui, &resp, rect.shrink2(vec2(6.0, 2.0)), 12.0); }
     if spec.sep { p.line_segment([pos2(rect.left() + 58.0, rect.bottom() - 0.5), pos2(rect.right() - 16.0, rect.bottom() - 0.5)], Stroke::new(1.0_f32, SEP)); }
     let mut child = ui.new_child(UiBuilder::new().max_rect(rect.shrink2(vec2(16.0, 0.0))).layout(Layout::right_to_left(Align::Center)));
     trailing(&mut child);
@@ -799,6 +810,12 @@ fn row(ui: &mut Ui, spec: RowSpec, trailing: impl FnOnce(&mut Ui)) -> egui::Resp
     left.add_space(10.0);
     left.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
+        // centre the text block next to the icon, whether the subtitle takes one line or two
+        let one = ui.painter().layout_no_wrap(spec.subtitle.to_owned(), FontId::proportional(12.5), MUTED).size();
+        let sub = if spec.subtitle.is_empty() { 0.0 } else { 2.0 + one.y * if one.x > ui.available_width() { 2.0 } else { 1.0 } };
+        let title = ui.painter().layout_no_wrap("A".into(), FontId::proportional(15.0), TEXT).size().y;
+        let top = rect.center().y - (title + sub) / 2.0;
+        ui.add_space((top - ui.cursor().top()).max(0.0));
         ui.add(egui::Label::new(RichText::new(spec.title).size(15.0).color(TEXT)).truncate());
         if !spec.subtitle.is_empty() { two_lines(ui, spec.subtitle, 12.5, MUTED); }
     });
@@ -830,10 +847,10 @@ fn button_w(ui: &mut Ui, text: &str, kind: Btn, enabled: bool, width: Option<f32
         let r = Rect::from_center_size(rect.center(), rect.size() * (1.0 - s));
         let rad = r.height() / 2.0;
         let fill = match (enabled, kind) {
-            (false, _) => white(0.07),
+            (false, _) => Color32::from_black_alpha(70),
             (true, Btn::Primary) => lerp_color(BLUE, Color32::from_rgb(52, 152, 255), hov),
             (true, Btn::Danger) => lerp_color(RED, Color32::from_rgb(255, 99, 88), hov),
-            (true, Btn::Ghost) => white(0.11 + 0.05 * hov),
+            (true, Btn::Ghost) => white(0.05 + 0.06 * hov),
         };
         if enabled && hov > 0.01 {
             // bloom: the button softly lights up its surroundings while hovered
@@ -846,10 +863,41 @@ fn button_w(ui: &mut Ui, text: &str, kind: Btn, enabled: bool, width: Option<f32
                 p.add(glow_mesh(r, rad, pl, (r.width() * 0.6 * light_scale(ui.ctx()).max(0.6)).max(40.0), white(0.05 * hov * a)));
             }
         }
-        if enabled && kind == Btn::Ghost { p.rect_stroke(r, cr(rad), Stroke::new(1.0_f32, white(0.07 + 0.05 * hov)), StrokeKind::Inside); }
+        if enabled && kind == Btn::Ghost { p.rect_stroke(r, cr(rad), Stroke::new(1.0_f32, white(0.22 + 0.22 * hov)), StrokeKind::Inside); }
+        focus_ring(ui, &resp, r, rad);
+        let p = ui.painter();
         p.galley(r.center() - galley.size() / 2.0, galley, text_color);
     }
     if enabled { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp }
+}
+
+/// Outline for keyboard users: Tab moves between controls, Space or Enter activates them.
+fn focus_ring(ui: &Ui, resp: &egui::Response, rect: Rect, radius: f32) {
+    if resp.has_focus() { ui.painter().rect_stroke(rect.expand(2.0), cr(radius + 2.0), Stroke::new(2.0_f32, TEAL), StrokeKind::Outside); }
+}
+
+/// Compact outlined button for rows and messages.
+fn pill_button(ui: &mut Ui, text: &str) -> egui::Response {
+    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::new(13.0, bf()), TEXT);
+    let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 26.0, 30.0), Sense::click());
+    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
+    ui.painter().rect_filled(r, cr(15.0), alpha(BLUE, 0.22 + 0.45 * hov));
+    ui.painter().rect_stroke(r, cr(15.0), Stroke::new(1.0_f32, lerp_color(alpha(BLUE, 0.9), white(0.75), hov)), StrokeKind::Inside);
+    ui.painter().galley(r.center() - g.size() / 2.0, g, Color32::WHITE);
+    focus_ring(ui, &resp, r, 15.0);
+    resp
+}
+
+/// What a recommendation means for the user, in one label.
+fn rec_tag(name: &str, automatic: bool, en: bool) -> (&'static str, Color32) {
+    let urgent = ["Microsoft Defender", "z błędami", "Windows Update", "zapełnia się"].iter().any(|k| name.contains(k));
+    match (automatic, en) {
+        (true, _) if name == "Zwolnij miejsce na dysku" => (if en { "Can't be undone" } else { "Nie do cofnięcia" }, ORANGE),
+        (true, false) => ("Odwracalne", GREEN), (true, true) => ("Reversible", GREEN),
+        (false, _) if urgent => (if en { "Needs attention" } else { "Wymaga uwagi" }, ORANGE),
+        (false, false) => ("Tylko odczyt", GRAY), (false, true) => ("Read-only", GRAY),
+    }
 }
 
 /// iOS-style switch with a springy knob that stretches while pressed.
@@ -869,6 +917,7 @@ fn toggle(ui: &mut Ui, on: &mut bool, enabled: bool) -> egui::Response {
         let knob = Rect::from_min_size(pos2(left, rect.top() + 2.0), vec2(kw, 25.0));
         p.add(Shape::from(Shadow { offset: [0, 2], blur: 6, spread: 0, color: Color32::from_black_alpha(70) }.as_shape(knob, cr(12.5))));
         p.rect_filled(knob, cr(12.5), if enabled { Color32::WHITE } else { GRAY });
+        focus_ring(ui, &resp, rect, 14.5);
     }
     if enabled { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp }
 }
@@ -916,6 +965,86 @@ fn badge(ui: &mut Ui, text: &str, color: Color32) {
         .corner_radius(CornerRadius::same(7))
         .inner_margin(Margin::symmetric(7, 2))
         .show(ui, |ui| { ui.label(RichText::new(text).size(10.5).family(bf()).color(lerp_color(color, Color32::WHITE, 0.2)).extra_letter_spacing(0.4)); });
+}
+
+/// The same label for the trailing side of a row, where a frame would stretch to the row height.
+fn row_badge(ui: &mut Ui, text: &str, color: Color32) {
+    let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::new(11.5, bf()), lerp_color(color, Color32::WHITE, 0.35));
+    let (r, _) = ui.allocate_exact_size(g.size() + vec2(16.0, 8.0), Sense::hover());
+    ui.painter().rect_filled(r, cr(8.0), alpha(color, 0.22));
+    ui.painter().galley(r.center() - g.size() / 2.0, g, TEXT);
+}
+
+/// A backend message split for display: one sentence, saved paths, and the rest behind "Technical details".
+#[derive(PartialEq, Debug)]
+struct StatusView { level: Level, headline: String, paths: Vec<String>, details: Option<String> }
+
+fn status_view(s: &str) -> StatusView {
+    let level = level_of(s);
+    let text = s.trim().strip_prefix("Niepowodzenie: ").unwrap_or(s.trim());
+    // Windows paths: from `X:\` to the end of the sentence, list item or line
+    let (mut paths, mut plain, mut rest) = (vec![], String::new(), text);
+    while let Some(at) = rest.char_indices().find(|(i, c)| c.is_ascii_alphabetic() && rest[*i + 1..].starts_with(":\\") && !rest[..*i].ends_with(|p: char| p.is_alphanumeric())).map(|(i, _)| i) {
+        let tail = &rest[at..];
+        let end = ["\n", "\"", "; ", ". ", ", "].iter().filter_map(|e| tail.find(e)).min().unwrap_or(tail.len());
+        let path = tail[..end].trim_end_matches(['.', ')', ' ']);
+        paths.push(path.to_string());
+        plain += &rest[..at];
+        rest = &tail[path.len()..];
+    }
+    plain += rest;
+    let plain = plain.trim();
+    let mut cut = plain.find(". ").or_else(|| plain.find('\n')).unwrap_or(plain.len());
+    // in an error, everything after the first colon is the system's own wording
+    if level == Level::Err { if let Some(c) = plain.find(": ").filter(|c| *c >= 12) { cut = cut.min(c); } }
+    let headline = truncate(plain[..cut].trim_end_matches([':', '.', ' ']), 110);
+    let left = plain[cut..].chars().filter(|c| c.is_alphanumeric()).count();
+    let details = (left > 30 || headline.ends_with('…')).then(|| text.to_string());
+    StatusView { level, headline, paths, details }
+}
+
+fn status_pill(v: &StatusView, s: &str, en: bool) -> &'static str {
+    let l = s.to_lowercase();
+    match v.level {
+        Level::Err => if en { "Failed" } else { "Nie udało się" },
+        Level::Warn if l.contains("częściow") || l.contains("potwierdz") => if en { "Partly verified" } else { "Weryfikacja częściowa" },
+        Level::Warn => if en { "Check this" } else { "Wymaga uwagi" },
+        _ if !v.paths.is_empty() && l.contains("kopi") && !l.contains("przywrócono") => if en { "Backup saved" } else { "Kopia zapisana" },
+        _ if l.contains("zweryfikowan") || l.contains("sprawdz") => if en { "Verified" } else { "Sprawdzone" },
+        _ => if en { "Done" } else { "Gotowe" },
+    }
+}
+
+fn status_card(ui: &mut Ui, en: bool, s: &str) {
+    let v = status_view(s);
+    let color = match v.level { Level::Err => RED, Level::Warn => ORANGE, _ => GREEN };
+    let id = Id::new(("status_open", s));
+    Frame::new().fill(alpha(color, 0.14)).stroke(Stroke::new(1.0_f32, alpha(color, 0.45))).corner_radius(CornerRadius::same(14)).inner_margin(Margin::symmetric(14, 10)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        let mut open = ui.ctx().data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
+        ui.allocate_ui_with_layout(vec2(ui.available_width(), 30.0), Layout::right_to_left(Align::Center), |ui| {
+            row_badge(ui, status_pill(&v, s, en), color);
+            if v.details.is_some() && pill_button(ui, if open { if en { "Hide details" } else { "Ukryj szczegóły" } } else if en { "Technical details" } else { "Szczegóły techniczne" }).clicked() { open = !open; }
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                ui.label(RichText::new(v.level.icon()).color(color).size(15.0));
+                ui.add(egui::Label::new(RichText::new(&v.headline).color(TEXT).size(14.5)).truncate());
+            });
+        });
+        for p in &v.paths {
+            ui.allocate_ui_with_layout(vec2(ui.available_width(), 30.0), Layout::right_to_left(Align::Center), |ui| {
+                if pill_button(ui, if en { "Copy path" } else { "Kopiuj ścieżkę" }).clicked() { ui.ctx().copy_text(p.clone()); }
+                ui.with_layout(Layout::left_to_right(Align::Center), |ui| { ui.add(egui::Label::new(RichText::new(p).monospace().color(MUTED).size(12.0)).truncate()); });
+            });
+        }
+        if let Some(d) = v.details.as_ref().filter(|_| open) {
+            ui.add_space(4.0);
+            Frame::new().fill(Color32::from_black_alpha(90)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::same(10)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                egui::ScrollArea::vertical().id_salt(id).max_height(180.0).show(ui, |ui| { ui.add(egui::Label::new(RichText::new(d).monospace().color(TEXT).size(12.0)).wrap()); });
+            });
+        }
+        ui.ctx().data_mut(|d| d.insert_temp(id, open));
+    });
 }
 
 /// Apple-style grouped-list section header.
@@ -1176,13 +1305,17 @@ fn stat_tile(ui: &mut Ui, label: &str, value: &str, color: Color32, icon: &str) 
     glass(ui, Id::new(("stat", label)), 18.0, Margin::symmetric(16, 14), true, None, |ui| {
         ui.horizontal(|ui| {
             squircle(ui, icon, color, 36.0);
+            ui.add_space(4.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
+                ui.set_min_height(44.0);
                 ui.label(heavy(value, 24.0).color(TEXT));
-                ui.label(RichText::new(label).size(12.0).color(MUTED));
+                ui.add(egui::Label::new(RichText::new(label).size(13.0).color(MUTED)).truncate());
             });
         });
     });
+    // a hint of the tile's colour on its edge
+    ui.painter().rect_stroke(ui.min_rect(), cr(18.0), Stroke::new(1.0_f32, alpha(color, 0.55)), StrokeKind::Inside);
 }
 
 struct ModalSpec<'a> { id: &'a str, icon: &'a str, title: &'a str, accent: Color32, width: f32, confirm: &'a str, cancel: &'a str, can_confirm: bool, danger: bool }
@@ -1192,8 +1325,10 @@ struct ModalSpec<'a> { id: &'a str, icon: &'a str, title: &'a str, accent: Color
 fn quick_target(text: &str) -> Option<(&'static str, &'static str)> {
     let t = text.to_lowercase();
     let has = |ks: &[&str]| ks.iter().any(|k| t.contains(k));
+    if has(&["xmp", "bios"]) { return None; } // only reachable in the firmware
     Some(if has(&["odświeżani", "refresh", " hz"]) { ("Ustawienia → Ekran → Zaawansowane", "ms-settings:display-advanced") }
     else if has(&["hags", "grafik", "gpu scheduling"]) { ("Ustawienia → Ekran → Grafika", "ms-settings:display-advancedgraphics") }
+    else if has(&["na baterii", "zasilacz"]) { ("Ustawienia → Zasilanie", "ms-settings:powersleep") }
     else if has(&["defender", "antywirus"]) { ("Zabezpieczenia Windows", "windowsdefender:") }
     else if has(&["windows update"]) { ("Ustawienia → Windows Update", "ms-settings:windowsupdate") }
     else if has(&["sterownik", "urządzeni", "driver"]) { ("Menedżer urządzeń", "devmgmt.msc") }
@@ -1288,14 +1423,17 @@ fn nav_item(ui: &mut Ui, page: Page, label: &str, selected: bool, badge: Option<
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() && !selected { 1.0 } else { 0.0 }, 16.0);
     let p = ui.painter();
-    if hov > 0.01 { p.rect_filled(rect, cr(10.0), white(0.06 * hov)); }
+    if hov > 0.01 { p.rect_filled(rect, cr(10.0), white(0.045 * hov)); }
+    focus_ring(ui, &resp, rect.shrink(2.0), 8.0);
     let (icon, color) = page.icon();
     paint_squircle(p, Rect::from_center_size(pos2(rect.left() + 20.0, rect.center().y), vec2(24.0, 24.0)), icon, color);
     p.text(pos2(rect.left() + 42.0, rect.center().y), Align2::LEFT_CENTER, label, FontId::new(14.0, if selected { bf() } else { FontFamily::Proportional }), if selected { Color32::WHITE } else { TEXT });
     if let Some((b, c)) = badge {
         let g = p.layout_no_wrap(b, FontId::new(11.0, bf()), Color32::WHITE);
-        let br = Rect::from_center_size(pos2(rect.right() - 12.0 - g.size().x / 2.0, rect.center().y), vec2(g.size().x + 12.0, 19.0));
-        p.rect_filled(br, cr(9.5), if selected { white(0.28) } else { c });
+        // same right edge and minimum width for one and two digits
+        let bw = (g.size().x + 12.0).max(22.0);
+        let br = Rect::from_center_size(pos2(rect.right() - 10.0 - bw / 2.0, rect.center().y), vec2(bw, 20.0));
+        p.rect_filled(br, cr(10.0), if selected { Color32::from_black_alpha(130) } else { c });
         p.galley(br.center() - g.size() / 2.0, g, Color32::WHITE);
     }
     (rect, resp.clicked())
@@ -1479,6 +1617,7 @@ impl App {
             (Ok(msg), BgKind::Maintenance) => { self.maintenance_status = msg.clone(); }
             (Err(e), BgKind::Maintenance) => { self.maintenance_status = e.clone(); }
             (Ok(msg), BgKind::Setup) => { self.setup_status = msg.clone(); }
+            (_, BgKind::Engine) => self.tw.refresh(),
             (Err(e), BgKind::Setup) => { self.setup_status = format!("Nie udało się: {e}"); }
             (Err(e), _) => { self.apply_selected_status = format!("Niepowodzenie: {e}"); }
         }
@@ -1502,10 +1641,9 @@ impl App {
         Some((100 - auto * 7 - manual * 5).clamp(35, 100) as u32)
     }
 
-    fn status_callout(ui: &mut Ui, s: &str) {
+    fn status_callout(ui: &mut Ui, en: bool, s: &str) {
         if s.is_empty() { return; }
-        let lvl = level_of(s);
-        callout(ui, if lvl == Level::Err { RED } else if lvl == Level::Warn { ORANGE } else { GREEN }, lvl.icon(), &truncate(s, 600));
+        status_card(ui, en, s);
         ui.add_space(8.0);
     }
 }
@@ -1517,6 +1655,7 @@ impl eframe::App for App {
 
     /// Automatic updates: a verified download is installed right after NEXUS closes (no restart).
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        self.stop_games();
         if self.settings.auto_update {
             if let Some(path) = &self.downloaded_update { let _ = schedule_self_update_with(path, None); }
         }
@@ -1527,6 +1666,8 @@ impl eframe::App for App {
         self.poll();
         self.poll_overlay();
         self.poll_task();
+        self.poll_games();
+        self.poll_nettests();
         self.desktop_integration(ctx);
         if self.in_tray {
             // hidden in the tray: draw only the overlay / tray popup and otherwise sleep
@@ -1572,7 +1713,7 @@ impl eframe::App for App {
                 if t < 1.0 { ctx.request_repaint(); }
                 egui::ScrollArea::vertical().id_salt(("page", self.tab)).auto_shrink([false, false]).show(ui, |ui| {
                     let full = ui.available_width() - 18.0;
-                    let width = full.min(1040.0);
+                    let width = full.min(1360.0);
                     let pad = ((full - width) / 2.0).max(0.0);
                     ui.horizontal(|ui| {
                         ui.add_space(pad);
@@ -1590,7 +1731,8 @@ impl eframe::App for App {
                                 Page::Library => self.page_library(ui),
                                 Page::Gaming => self.page_gaming(ui),
                                 Page::Apps => self.page_apps(ui),
-                                Page::Network => self.page_simple_scan(ui, Kind::Network),
+                                Page::Network => self.page_network(ui),
+                                Page::Tweaks => self.page_tweaks(ui),
                                 Page::Storage => self.page_storage(ui),
                                 Page::Monitor => self.page_monitor(ui),
                                 Page::Benchmark => self.page_simple_scan(ui, Kind::Benchmark),
@@ -1606,6 +1748,7 @@ impl eframe::App for App {
         self.island(ctx, area);
         self.floating_bars(ctx, area);
         self.dialogs(ctx);
+        self.tweak_dialogs(ctx);
         self.draw_toasts(ctx);
     }
 }
@@ -1664,10 +1807,11 @@ impl App {
                             (Page::Drivers, if en { "Drivers" } else { "Sterowniki" }, if self.driver_update_count > 0 { Some((self.driver_update_count.to_string(), ORANGE)) } else { None }),
                         ]),
                         (if en { "Optimize" } else { "Optymalizacja" }, vec![
+                            (Page::Tweaks, if en { "Tweaks" } else { "Tweaki" }, None),
                             (Page::Library, if en { "Tweak library" } else { "Biblioteka" }, None),
                             (Page::Gaming, "Gaming", None),
                             (Page::Apps, if en { "Apps & startup" } else { "Aplikacje i autostart" }, None),
-                            (Page::Network, if en { "Network" } else { "Sieć" }, None),
+                            (Page::Network, if en { "Network and DNS" } else { "Sieć i DNS" }, None),
                             (Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, None),
                         ]),
                         (if en { "Tools" } else { "Narzędzia" }, vec![
@@ -1702,7 +1846,8 @@ impl App {
                             let y = spring(ui.ctx(), Id::new("nav_hl"), r.top() - origin, 0.05);
                             let hr = Rect::from_min_size(pos2(r.left(), origin + y), r.size());
                             ui.painter().set(hl, Shape::Vec(vec![
-                                Shape::rect_filled(hr, cr(10.0), white(0.09)),
+                                Shape::from(Shadow { offset: [0, 2], blur: 14, spread: 0, color: alpha(BLUE, 0.35) }.as_shape(hr, cr(10.0))),
+                                Shape::rect_filled(hr, cr(10.0), lerp_color(Color32::from_rgb(24, 34, 60), BLUE, 0.55)),
                                 Shape::closed_line(rounded_points(hr.shrink(0.5), 10.0), PathStroke::new_uv(1.0_f32, move |_r, p| {
                                     let d = (hr.center().y - p.y) / (hr.height() / 2.0);
                                     white(0.04 + 0.14 * d.max(0.0))
@@ -1753,7 +1898,7 @@ impl App {
         egui::Area::new(Id::new("island_area"))
             .order(egui::Order::Foreground)
             .pivot(Align2::CENTER_TOP)
-            .fixed_pos(pos2(area.center().x, area.top() + 12.0))
+            .fixed_pos(pos2(area.center().x, area.top() + 13.0))
             .show(ctx, |ui| {
                 let (rect, resp) = ui.allocate_exact_size(vec2(w, 40.0), Sense::click());
                 let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -2381,8 +2526,8 @@ impl App {
     fn page_recommendations(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
         page_header(ui, Page::Recommendations, if en { "Recommendations" } else { "Zalecenia" }, if en { "What NEXUS found on this PC. Switch on what you want to change — nothing happens until you confirm." } else { "To, co NEXUS znalazł na tym komputerze. Włącz to, co chcesz zmienić — nic się nie wydarzy bez Twojego potwierdzenia." });
-        Self::status_callout(ui, &self.apply_selected_status.clone());
-        for s in [self.power_status.clone(), self.startup_status.clone(), self.mouse_status.clone()] { Self::status_callout(ui, &s); }
+        Self::status_callout(ui, en, &self.apply_selected_status.clone());
+        for s in [self.power_status.clone(), self.startup_status.clone(), self.mouse_status.clone()] { Self::status_callout(ui, en, &s); }
         if self.changes.is_empty() {
             let scanned = !self.system_rows.is_empty() || !self.hardware_rows.is_empty();
             let mut start = false;
@@ -2401,40 +2546,43 @@ impl App {
             if start { self.start_smart_scan(); self.tab = Page::Dashboard; }
             return;
         }
-        let auto = self.changes.iter().filter(|c| SUPPORTED_TWEAKS.contains(&c.name.as_str())).count();
+        let is_auto = |c: &Change| SUPPORTED_TWEAKS.contains(&c.name.as_str());
+        let auto = self.changes.iter().filter(|c| is_auto(c)).count();
         let manual = self.changes.len() - auto;
-        let selected = self.changes.iter().filter(|c| c.selected && SUPPORTED_TWEAKS.contains(&c.name.as_str())).count();
+        let selected = self.changes.iter().filter(|c| c.selected && is_auto(c)).count();
         ui.columns(3, |c| {
-            stat_tile(&mut c[0], if en { "automatic, reversible" } else { "automatycznych, odwracalnych" }, &auto.to_string(), BLUE, "⚡");
-            stat_tile(&mut c[1], if en { "to check manually" } else { "do ręcznego sprawdzenia" }, &manual.to_string(), ORANGE, "🔍");
-            stat_tile(&mut c[2], if en { "selected" } else { "zaznaczonych" }, &selected.to_string(), GREEN, "✔");
+            stat_tile(&mut c[0], if en { "Automatic" } else { "Automatyczne" }, &auto.to_string(), BLUE, "⚡");
+            stat_tile(&mut c[1], if en { "Manual" } else { "Ręczne" }, &manual.to_string(), ORANGE, "🔍");
+            stat_tile(&mut c[2], if en { "Selected" } else { "Zaznaczone" }, &selected.to_string(), GREEN, "✔");
         });
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            if button(ui, if en { "Select all automatic" } else { "Zaznacz wszystkie automatyczne" }, Btn::Ghost, auto > 0).clicked() { for c in &mut self.changes { c.selected = SUPPORTED_TWEAKS.contains(&c.name.as_str()); } }
-            if button(ui, if en { "Clear" } else { "Odznacz" }, Btn::Ghost, selected > 0).clicked() { for c in &mut self.changes { c.selected = false; } }
-        });
-        for (title, is_auto) in [(if en { "Automatic — with backup and undo" } else { "Automatyczne — z kopią i możliwością cofnięcia" }, true), (if en { "Manual — guidance only" } else { "Ręczne — tylko wskazówki" }, false)] {
-            let n = self.changes.iter().filter(|c| SUPPORTED_TWEAKS.contains(&c.name.as_str()) == is_auto).count();
+        if auto > 0 {
+            ui.add_space(10.0);
+            ui.horizontal(|ui| {
+                if selected < auto && button(ui, if en { "Select all automatic" } else { "Zaznacz wszystkie automatyczne" }, Btn::Ghost, true).clicked() { for c in &mut self.changes { c.selected = is_auto(c); } }
+                if selected > 0 && button(ui, if en { "Clear selection" } else { "Odznacz" }, Btn::Ghost, true).clicked() { for c in &mut self.changes { c.selected = false; } }
+            });
+        }
+        for (title, automatic) in [(if en { "Automatic" } else { "Automatyczne" }, true), (if en { "Manual" } else { "Ręczne" }, false)] {
+            let n = self.changes.iter().filter(|c| is_auto(c) == automatic).count();
             if n == 0 { continue; }
+            ui.add_space(6.0);
             section(ui, title);
-            group(ui, Id::new(("recgrp", is_auto)), |ui| {
-                let mut i = 0;
-                for c in self.changes.iter_mut().filter(|c| SUPPORTED_TWEAKS.contains(&c.name.as_str()) == is_auto) {
-                    i += 1;
+            group(ui, Id::new(("recgrp", automatic)), |ui| {
+                for (i, c) in self.changes.iter_mut().filter(|c| is_auto(c) == automatic).enumerate() {
                     let (icon, color) = scan_icon(&c.name);
-                    let mut sel = c.selected;
-                    let r = row(ui, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i < n, clickable: true }, |ui| {
-                        if is_auto { toggle(ui, &mut sel, true); }
-                        else if quick_target(&format!("{} {}", c.name, c.description)).is_some() { ui.label(RichText::new(if en { "Open ›" } else { "Otwórz ›" }).color(BLUE).size(13.0)); }
-                        else { ui.label(RichText::new(if en { "Manual" } else { "Ręcznie" }).color(MUTED).size(13.0)); }
+                    let place = if automatic { None } else { quick_target(&format!("{} {}", c.name, c.description)) };
+                    let (tag, tag_color) = rec_tag(&c.name, automatic, en);
+                    let (mut sel, mut open) = (c.selected, false);
+                    let r = row_h(ui, 80.0, RowSpec { icon, color, title: &c.name, subtitle: &c.description, sep: i + 1 < n, clickable: automatic || place.is_some() }, |ui| {
+                        if automatic { toggle(ui, &mut sel, true); }
+                        else if place.is_some() { open = pill_button(ui, if en { "Open  ›" } else { "Otwórz  ›" }).clicked(); }
+                        row_badge(ui, tag, tag_color);
                     });
-                    let r = r.on_hover_text(&c.description);
-                    if is_auto && r.clicked() { sel = !sel; }
-                    if !is_auto && r.clicked() {
-                        if let Some((label, target)) = quick_target(&format!("{} {}", c.name, c.description)) {
-                            ui.ctx().data_mut(|d| d.insert_temp(Id::new("pending_open"), (c.name.clone(), label.to_string(), target.to_string())));
-                        }
+                    // the row shows two lines; offer the full text only when there is more
+                    let r = if c.description.chars().count() > 160 { r.on_hover_text(&c.description) } else { r };
+                    if automatic && r.clicked() { sel = !sel; }
+                    if let Some((label, target)) = place.filter(|_| open || r.clicked()) {
+                        ui.ctx().data_mut(|d| d.insert_temp(Id::new("pending_open"), (c.name.clone(), label.to_string(), target.to_string())));
                     }
                     c.selected = sel;
                 }
@@ -2445,6 +2593,7 @@ impl App {
     fn page_activity(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
         page_header(ui, Page::Activity, if en { "Activity log" } else { "Dziennik zdarzeń" }, if en { "Everything NEXUS does on this PC — every check, change, backup and error — in real time." } else { "Wszystko, co NEXUS robi na tym komputerze — każde sprawdzenie, zmiana, kopia i błąd — na bieżąco." });
+        if self.history_view(ui) { return; }
         ui.horizontal(|ui| {
             badge(ui, &format!("{} {}", self.log.len(), if en { "EVENTS" } else { "ZDARZEŃ" }), BLUE);
             ui.allocate_ui_with_layout(vec2(ui.available_width(), 36.0), Layout::right_to_left(Align::Center), |ui| {
@@ -2558,7 +2707,7 @@ impl App {
             ui.add_space(10.0);
         }
         if self.installing { ui.horizontal(|ui| { spinner(ui, 20.0, ORANGE); ui.label(RichText::new(if en { "Preparing backups and installing drivers…" } else { "Przygotowanie kopii i instalacja sterowników…" }).color(TEXT)); }); }
-        Self::status_callout(ui, &self.install_status.clone());
+        Self::status_callout(ui, en, &self.install_status.clone());
         let rows: Vec<(String, String)> = self.driver_update_rows.iter().chain(self.driver_rows.iter()).cloned().collect();
         if !rows.is_empty() { section(ui, if en { "Results" } else { "Wyniki" }); }
         for (n, d) in &rows { result_card(ui, Id::new(("drv", n)), n, d, false); }
@@ -2580,7 +2729,7 @@ impl App {
             stat_tile(&mut c[3], if en { "manual" } else { "ręcznych" }, &manual.to_string(), ORANGE, "✋");
         });
         ui.add_space(10.0);
-        Self::status_callout(ui, &self.apply_selected_status.clone());
+        Self::status_callout(ui, en, &self.apply_selected_status.clone());
         // search + filters
         glass(ui, Id::new("lib_filters"), 18.0, Margin::same(16), false, None, |ui| {
             Frame::new().fill(Color32::from_black_alpha(70)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
@@ -2662,7 +2811,7 @@ impl App {
         match choose {
             Some("Gaming") => self.gaming_dialog = true,
             Some("Balanced") => {
-                if latest_gaming_backup().is_some() { self.restore_gaming_only = true; self.restore_dialog = true; } else {
+                if gaming_undo_available() { self.restore_gaming_only = true; self.restore_dialog = true; } else {
                     self.profile = "Balanced".into();
                     let _ = save_profile(&self.profile);
                     self.rollback_note = "Brak kopii Gaming Mode — nie było zmian do cofnięcia.".into();
@@ -2672,8 +2821,9 @@ impl App {
             }
             _ => {}
         }
-        if self.rollback_note != "Brak zapisanych kopii ustawień." { ui.add_space(8.0); Self::status_callout(ui, &self.rollback_note.clone()); }
+        if self.rollback_note != "Brak zapisanych kopii ustawień." { ui.add_space(8.0); Self::status_callout(ui, en, &self.rollback_note.clone()); }
         ui.add_space(8.0);
+        self.games_section(ui);
         section(ui, if en { "Game detection" } else { "Wykrywanie gier" });
         if self.scan_hero(ui, Kind::Gaming, "🕹", PINK, if en { "Detect running games" } else { "Wykryj uruchomione gry" }, if en { "Looks for known game processes. Never closes anything." } else { "Szuka znanych procesów gier. Niczego nie zamyka." }, if en { "Detect" } else { "Wykryj" }) { self.start_scan(Kind::Gaming); }
         for (n, d) in &self.gaming_rows { result_card(ui, Id::new(("game", n)), n, d, true); }
@@ -2688,7 +2838,7 @@ impl App {
         });
         if open { self.open_startup(); }
         ui.add_space(8.0);
-        Self::status_callout(ui, &self.startup_status.clone());
+        Self::status_callout(ui, en, &self.startup_status.clone());
         if self.scan_hero(ui, Kind::Apps, "📦", YELLOW, if en { "Installed apps" } else { "Zainstalowane aplikacje" }, if en { "Lists up to 100 installed desktop apps." } else { "Pokazuje do 100 zainstalowanych programów." }, if en { "Scan apps" } else { "Skanuj aplikacje" }) { self.start_scan(Kind::Apps); }
         for (n, d) in &self.app_rows { result_card(ui, Id::new(("app", n)), n, d, true); }
     }
@@ -2707,7 +2857,7 @@ impl App {
 
     fn page_storage(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        page_header(ui, Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, if en { "Safe maintenance: only user TEMP files older than 7 days plus the DNS cache." } else { "Bezpieczna konserwacja: tylko pliki TEMP użytkownika starsze niż 7 dni oraz pamięć DNS." });
+        page_header(ui, Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, if en { "Old temporary files, and caches that programs rebuild by themselves." } else { "Stare pliki tymczasowe i pamięć podręczna, którą programy tworzą ponownie." });
         let mut open = false;
         let locked = self.locked();
         let running = self.bg_task.as_ref().map(|t| t.kind == BgKind::Maintenance).unwrap_or(false);
@@ -2721,7 +2871,8 @@ impl App {
         });
         if open { self.open_maintenance(); }
         ui.add_space(8.0);
-        Self::status_callout(ui, &self.maintenance_status.clone());
+        Self::status_callout(ui, en, &self.maintenance_status.clone());
+        self.cache_section(ui);
     }
 
     fn page_monitor(&mut self, ui: &mut Ui) {
@@ -2808,8 +2959,8 @@ impl App {
     fn page_recovery(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
         page_header(ui, Page::Recovery, if en { "Backups & restore" } else { "Kopie i przywracanie" }, if en { "Every change NEXUS makes is backed up first. Restore any of them here. A registry backup is not a full system image." } else { "Każda zmiana NEXUS ma najpierw kopię. Tutaj możesz ją cofnąć. Kopia rejestru nie jest pełnym obrazem systemu." });
-        if self.rollback_note != "Brak zapisanych kopii ustawień." { Self::status_callout(ui, &self.rollback_note.clone()); }
-        Self::status_callout(ui, &self.startup_status.clone());
+        if self.rollback_note != "Brak zapisanych kopii ustawień." { Self::status_callout(ui, en, &self.rollback_note.clone()); }
+        Self::status_callout(ui, en, &self.startup_status.clone());
         let reg = latest_backup().is_some();
         let gaming = latest_gaming_backup().is_some();
         let power = latest_power_backup().is_some();
@@ -2902,7 +3053,7 @@ impl App {
         let st = st.unwrap_or_default();
         let busy = self.bg_task.is_some();
         section(ui, if en { "Install & shortcuts" } else { "Instalacja i skróty" });
-        Self::status_callout(ui, &self.setup_status.clone());
+        Self::status_callout(ui, en, &self.setup_status.clone());
         let mut act: Option<u8> = None;
         let mut autostart = st.autostart;
         let mut close_tray = self.settings.close_to_tray;
@@ -3062,7 +3213,7 @@ impl App {
                 body_text(ui, tr("NEXUS utworzy kopię rejestru, a następnie zmieni trzy wartości w HKCU:", "NEXUS backs up the registry, then changes three HKCU values:"));
                 bullet(ui, GREEN, "✔", tr("Włączy Windows Game Mode", "Turns on Windows Game Mode"));
                 bullet(ui, GREEN, "✔", tr("Wyłączy nagrywanie w tle Game DVR", "Turns off Game DVR background recording"));
-                bullet(ui, BLUE, "↶", tr("Możesz to cofnąć w „Kopie i przywracanie”", "You can undo it in “Backups & restore”"));
+                bullet(ui, BLUE, "↶", tr("Możesz to cofnąć w zakładce Tweaki", "You can undo it in Tweaks"));
             });
             if let Some(ok) = r {
                 self.gaming_dialog = false;
@@ -3232,5 +3383,34 @@ impl App {
                 if ok { self.rollback_note = if self.backup_choice { "Kopia zapasowa NIE została utworzona. Silnik backupu i zmian nie jest jeszcze gotowy — żadna zmiana nie została zastosowana.".into() } else { "Anulowano: bez kopii zapasowej zmiany rejestru i Wi-Fi nie mogą być zastosowane.".into() }; }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn messages_become_one_sentence() {
+        let v = status_view("Niepowodzenie: Windows Defender nie potwierdził aktualizacji: Update-MpSignature : update was completed with errors. At line:1 char:33");
+        assert_eq!((v.level, v.headline.as_str(), v.paths.len(), v.details.is_some()), (Level::Err, "Windows Defender nie potwierdził aktualizacji", 0, true));
+        let v = status_view("Plan Wysoka wydajność aktywny i zweryfikowany. Kopia poprzedniego planu: C:\\Users\\Żółw A\\AppData\\Roaming\\NEXUS\\power.txt");
+        assert_eq!((v.headline.as_str(), v.paths[0].as_str(), v.details), ("Plan Wysoka wydajność aktywny i zweryfikowany", "C:\\Users\\Żółw A\\AppData\\Roaming\\NEXUS\\power.txt", None));
+        let v = status_view("Przywrócono poprzedni plan: D:\\x\\y.txt");
+        assert_eq!((v.headline.as_str(), v.paths.len()), ("Przywrócono poprzedni plan", 1));
+        assert_eq!(status_view("Wyczyszczono pamięć DNS.").headline, "Wyczyszczono pamięć DNS");
+        assert_eq!(status_view("żółć ąę: ").paths.len(), 0);
+    }
+    /// Every Smart Scan hint opens the place it talks about, or none.
+    #[test]
+    fn hints_open_the_right_place() {
+        let open = |scan: &str, name: &str| {
+            let (n, d) = gaming_hw_advice(scan).into_iter().find(|(n, _)| *n == name).unwrap();
+            quick_target(&format!("{n} {d}")).map(|t| t.1)
+        };
+        let bad = "Hz=60; MaxHz=165; Modules=1; MemType=26; MemMHz=2133; Battery=0; OnAC=1";
+        assert_eq!(open(bad, "Ustaw pełne odświeżanie monitora"), Some("ms-settings:display-advanced"));
+        assert_eq!(open(bad, "Sprawdź profil XMP/EXPO pamięci RAM"), None);
+        assert_eq!(open(bad, "Rozważ drugi moduł RAM (dual-channel)"), None);
+        assert_eq!(open("Battery=1; OnAC=0", "Podłącz laptopa do zasilania przed grą"), Some("ms-settings:powersleep"));
     }
 }

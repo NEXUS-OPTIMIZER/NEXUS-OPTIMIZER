@@ -35,9 +35,18 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
-- Biblioteka 170 pozycji: 35 obsługiwanych zmian automatycznych, 50 pozycji diagnostycznych w bibliotece oraz pozycje wymagające ręcznej decyzji. Osobny zestaw diagnostyczny zawiera 80 kontroli tylko do odczytu.
+- Biblioteka 170 pozycji: 5 uruchamia zmiany automatyczne, 80 to kontrole tylko do odczytu, a 85 to instrukcje.
 - Raporty diagnostyczne, testy systemu plików, dysków, sieci, usług, zdarzeń Windows, pamięci, sterowników, zabezpieczeń, audio i monitorów.
 - Diagnostyka nie zmienia ustawień systemu.
+
+### Tweaki i DNS
+- Zakładka Tweaki: odwracalne zmiany prywatności, AI, gier i systemu. Każda zapisuje poprzednią wartość, jest sprawdzana po zapisie i da się ją cofnąć osobno albo razem z innymi.
+- Historia zmian z wyszukiwaniem, filtrem i eksportem CSV. Przy starcie NEXUS sprawdza, czy ustawienia nie zmieniły się poza programem.
+- Twoje gry: wyciszenie powiadomień na czas gry i wybór wydajnej karty graficznej dla każdej gry.
+- Czyszczenie cache shaderów, miniatur i Discorda z podglądem rozmiaru.
+- Test łącza: pobieranie, wysyłanie, ping pod obciążeniem oraz 60-sekundowy wykres pingu, wahań i strat z historią i eksportem ([opis](docs/TEST-LACZA.md)).
+- DNS Switcher: test szybkości serwerów DNS prawdziwymi zapytaniami, zmiana, własne serwery i przywracanie.
+- Szczegóły: [docs/TWEAKI.md](docs/TWEAKI.md).
 
 ### Istniejące automatyczne działania
 - Windows Game Mode — kopia rejestru, zmiana ustawień bieżącego użytkownika i weryfikacja.

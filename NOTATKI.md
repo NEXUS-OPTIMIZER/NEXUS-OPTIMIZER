@@ -393,6 +393,18 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 # DZIENNIK ZMIAN
 
+### 20.12.2026: Claude (Opus 5.5), silnik tweaków i DNS
+- Nowy silnik odwracalnych zmian (`src/tweaks/`), `state.json`, historia, 25 tweaków, DNS Switcher (`src/dns.rs`), ekrany (`src/ui_tweaks.rs`). Opis i lista braków: `docs/TWEAKI.md`.
+- Smart Scan: nowa kontrola dysku systemowego, hibernacji, wirtualizacji, VBS i Resizable BAR (tylko odczyt).
+- Naprawione „Otwórz ›”: XMP/EXPO nie otwiera już Menedżera zadań, a laptop na baterii otwiera ustawienia zasilania.
+- README: poprawione liczby Biblioteki (5 automatycznych, 80 diagnostycznych, 85 ręcznych).
+- Tryb gry (`src/games.rs`): wyciszenie powiadomień odporne na crash, wydajna karta graficzna dla gry. Czyszczenie cache (`src/cache.rs`).
+- Test łącza (`src/nettest.rs`, `src/ui_nettest.rs`, opis: `docs/TEST-LACZA.md`): prędkość z wyborem serwera, ping pod obciążeniem, 60 s pingu, wahań i strat, historia, eksport. Sprawdzone na żywo na małej ilości danych; pełny tryb bez limitu jeszcze nie.
+- Przebudowane Zalecenia: treść do 1360 pt, komunikaty jako jedno zdanie + etykieta + ścieżka do skopiowania + „Szczegóły techniczne” (`status_view`, `status_card` w `ui.rs`, działa na wszystkich ekranach), etykiety wierszy (`rec_tag`), obrys fokusu klawiatury.
+- Gaming Mode, mysz i opóźnienie menu z Zaleceń przechodzą przez nowy silnik i wspólną historię.
+- Wydanie v0.5.0. Zapis i cofanie przez okno UAC sprawdzone na żywo.
+- Niesprawdzone na żywo: zmiana DNS, wyciszanie powiadomień w grze i samo czyszczenie cache (logika sprawdzona w testach).
+
 ### 19.12.2026 — Claude (Opus 5.5), sesja UI
 - Nowy moduł `src/ui.rs`; `main.rs` ograniczony do logiki (usunięty stary `impl eframe::App`).
 - Nawigacja po lewej (16 stron / 5 grup), Pulpit, Smart Scan (System → Sprzęt → Sterowniki), strona Zalecenia z przełącznikami i wysuwanym paskiem „Przejrzyj i zastosuj”.

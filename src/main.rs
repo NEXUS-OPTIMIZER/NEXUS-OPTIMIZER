@@ -3,6 +3,11 @@ mod optimization_catalog;
 mod glass;
 mod install;
 mod tray;
+mod tweaks;
+mod dns;
+mod games;
+mod nettest;
+mod cache;
 mod ui;
 use eframe::egui;
 use std::{process::Command,sync::{Arc,atomic::{AtomicBool,Ordering},mpsc::{self,Receiver,Sender}},thread};
@@ -17,8 +22,8 @@ enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
 struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:ui::Page,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,catalog_detail:Option<usize>,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>,
  // --- UI state (see ui.rs) ---
- overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new()}}}
+ overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String,tw:ui::TweaksUi,net:ui::NetUi}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:load_language(),rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,catalog_detail:None,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new(),tw:ui::TweaksUi::default(),net:ui::NetUi::default()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -33,6 +38,7 @@ Kind::System=>vec![
 ("Defender i Windows Update",r#"$p=Get-MpComputerStatus -ErrorAction SilentlyContinue; if($p){"Defender: $($p.AntivirusEnabled); realtime: $($p.RealTimeProtectionEnabled)"}else{'Status Defendera niedostępny'}; (Get-Service wuauserv -ErrorAction SilentlyContinue).Status"#),
 ("Game Mode i Game DVR",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\GameBar' -ErrorAction SilentlyContinue; $b=Get-ItemProperty 'HKCU:\System\GameConfigStore' -ErrorAction SilentlyContinue; "AutoGameModeEnabled=$($a.AutoGameModeEnabled); AllowAutoGameMode=$($a.AllowAutoGameMode); GameDVR_Enabled=$($b.GameDVR_Enabled)""#),
 (GAMING_HW_CHECK,r#"$v=Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue|?{$_.CurrentRefreshRate -gt 0}|select -First 1; $m=@(Get-CimInstance Win32_PhysicalMemory -ErrorAction SilentlyContinue); $b=@(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue); "Hz=$($v.CurrentRefreshRate); MaxHz=$($v.MaxRefreshRate); Modules=$($m.Count); MemType=$(($m|select -First 1).SMBIOSMemoryType); MemMHz=$(($m|Measure-Object ConfiguredClockSpeed -Minimum).Minimum); Battery=$($b.Count); OnAC=$(if($b.Count){[int]($b[0].BatteryStatus -ne 1)}else{1})""#),
+(SYSTEM_EXTRA_CHECK,r#"$c=$env:SystemDrive; $d=Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$c'"; $h=Get-Item "$c\hiberfil.sys" -Force -ErrorAction SilentlyContinue; "Dysk systemowy: wolne $([math]::Round(100*$d.FreeSpace/$d.Size)) % ($([math]::Round($d.FreeSpace/1GB)) GB)"; "Hibernacja: $([math]::Round($h.Length/1GB,1)) GB na dysku"; $f=@(Get-CimInstance Win32_OptionalFeature -ErrorAction SilentlyContinue | ?{$_.InstallState -eq 1 -and $_.Name -in 'Microsoft-Hyper-V','VirtualMachinePlatform','Microsoft-Windows-Subsystem-Linux','Containers-DisposableClientVM'}).Name; $w=(Get-Process vmmem*,vmwp -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum; "Wirtualizacja: $(if($f){$f -join ', '}else{'brak włączonych funkcji'}); maszyny wirtualne używają $([math]::Round($w/1GB,1)) GB RAM"; $g=Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard -ErrorAction SilentlyContinue; "Integralność pamięci (VBS): $(if(!$g){'brak odczytu'}elseif($g.SecurityServicesRunning -contains 2){'włączona'}else{'wyłączona'})"; $b='brak odczytu dla tej karty'; try{$q=(nvidia-smi -q -d MEMORY 2>$null) -join ' '; if($q -match 'BAR1 Memory Usage\s+Total\s+:\s+(\d+) MiB'){$b=if([int]$Matches[1] -gt 256){'włączony'}else{'wyłączony'}}}catch{}; "Resizable BAR: $b""#),
 ],
 Kind::Drivers=>vec![
 ("Wszystkie wykryte sterowniki PnP",r#"$d=Get-CimInstance Win32_PnPSignedDriver -ErrorAction SilentlyContinue | Sort-Object DeviceName; if($d){$d|%{$date=if($_.DriverDate){try{([Management.ManagementDateTimeConverter]::ToDateTime($_.DriverDate)).ToString('yyyy-MM-dd')}catch{'nieznana'}}else{'nieznana'}; "Urządzenie: $($_.DeviceName); producent: $($_.Manufacturer); wersja: $($_.DriverVersion); data: $date; INF: $($_.InfName); podpis: $($_.IsSigned)"}}}else{'Brak danych o sterownikach PnP'}"#),
@@ -363,6 +369,14 @@ mod tests{
   assert!(super::recommendations_from_scan(&rows).iter().any(|c|c.name=="Ustaw pełne odświeżanie monitora"));
  }
  #[test]
+ fn system_extra_advice_reads_the_scan(){
+  let names=|d:&str|super::system_extra_advice(d).into_iter().map(|(n,_)|n).collect::<Vec<_>>();
+  let bad="Dysk systemowy: wolne 12 % (60 GB)\nHibernacja: 12,7 GB na dysku\nWirtualizacja: VirtualMachinePlatform; maszyny wirtualne używają 3,5 GB RAM\nIntegralność pamięci (VBS): włączona\nResizable BAR: wyłączony";
+  assert_eq!(names(bad),["Dysk systemowy zapełnia się","Hibernacja zajmuje miejsce na dysku","Maszyna wirtualna używa RAM-u","Włącz Resizable BAR"]);
+  let good="Dysk systemowy: wolne 45 % (400 GB)\nHibernacja: 0 GB na dysku\nWirtualizacja: brak włączonych funkcji; maszyny wirtualne używają 0 GB RAM\nIntegralność pamięci (VBS): włączona\nResizable BAR: włączony";
+  assert!(names(good).is_empty());
+ }
+ #[test]
  fn app_icon_ico_is_well_formed(){
   let ico=crate::ui::icon_ico();
   assert_eq!(&ico[0..4],&[0,0,1,0]);
@@ -387,11 +401,14 @@ mod tests{
 }
 
 fn main()->eframe::Result<()>{
+ // started by NEXUS itself through UAC for one change: do it and exit, no window
+ if let Some(code)=tweaks::elevate::run_if_helper(){std::process::exit(code);}
  // a second launch (desktop shortcut, Start menu…) just brings the running NEXUS to the front
- if tray::signal_running_instance(){return Ok(());}
+ // (test hook: NEXUS_TEST_INSTANCE allows a second copy, used with its own APPDATA)
+ if std::env::var_os("NEXUS_TEST_INSTANCE").is_none()&&tray::signal_running_instance(){return Ok(());}
  let start_in_tray=std::env::args().any(|a|a=="--tray");
  let o=eframe::NativeOptions{viewport:egui::ViewportBuilder::default().with_title("NEXUS OPTIMIZER").with_inner_size([1280.0,820.0]).with_min_inner_size([1000.0,660.0]).with_icon(Arc::new(ui::app_icon())),..Default::default()};
- eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|cc|{ui::setup(&cc.egui_ctx);let mut a=App::default();a.settings=install::Settings::load();a.overlay_tint=a.settings.overlay_tint;a.overlay_refract=a.settings.overlay_refract;a.start_in_tray=start_in_tray;a.log(ui::Level::Info,format!("NEXUS OPTIMIZER v{VERSION} uruchomiony"));if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))
+ eframe::run_native("NEXUS OPTIMIZER",o,Box::new(|cc|{ui::setup(&cc.egui_ctx);let mut a=App::default();a.settings=install::Settings::load();a.overlay_tint=a.settings.overlay_tint;a.overlay_refract=a.settings.overlay_refract;a.start_in_tray=start_in_tray;a.log(ui::Level::Info,format!("NEXUS OPTIMIZER v{VERSION} uruchomiony"));a.verify_tweaks_at_startup();a.open_test_page();if a.agreement_accepted{a.updates();}Ok(Box::new(a))}))
 }
 
 fn install_windows_update_drivers()->String{
@@ -670,24 +687,6 @@ fn registry_key_exists(key:&str)->Result<bool,String>{
  let message=format!("{} {}",String::from_utf8_lossy(&out.stdout),String::from_utf8_lossy(&out.stderr)).to_lowercase();
  if out.status.code()==Some(1)&&(message.contains("unable to find")||message.contains("cannot find")||message.contains("nie można odnaleźć")||message.contains("nie znaleziono")){Ok(false)}
  else{Err(format!("Nie można bezpiecznie odczytać klucza {key}: {}",message.trim()))}
-}
-fn create_gaming_backup()->Result<std::path::PathBuf,String>{
- let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
- let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
- let dir=root.join(format!("gaming-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
- let keys=[("HKCU\\Software\\Microsoft\\GameBar","GameBar.reg"),("HKCU\\System\\GameConfigStore","GameConfigStore.reg")];
- let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
- for (key,file) in keys{
-  let present=registry_key_exists(key)?;
-  if present{
-   let path=dir.join(file);let path_string=path.to_string_lossy().to_string();
-   reg_command(&["export",key,&path_string,"/y"])?;
-   if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err(format!("Nie udało się zweryfikować kopii {key}"));}
-   manifest.push_str(&format!("EXISTS|{key}|{file}\n"));
-  }else{manifest.push_str(&format!("ABSENT|{key}|-\n"));}
- }
- std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;
- Ok(dir)
 }
 fn backup_manifest_entry_allowed(kind:&str,key:&str,file:&str)->bool{
  matches!((kind,key,file),
@@ -1027,7 +1026,7 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
     Ok(report)=>{restore_point_created=true;non_reversible.push(format!("Punkt przywracania: {report}"));continue;}
     Err(e)=>{
      let mut rollback_errors=Vec::new();
-     for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+     for (kind,path) in backups.iter().rev(){let r=undo_change(kind,path);if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
      return Err(if rollback_errors.is_empty(){format!("Nie udało się utworzyć punktu przywracania: {e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("Nie udało się utworzyć punktu przywracania: {e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
     }
    }
@@ -1037,16 +1036,16 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
     Ok(report)=>{non_reversible.push(format!("Defender: {report}"));continue;}
     Err(e)=>{
      let mut rollback_errors=Vec::new();
-     for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+     for (kind,path) in backups.iter().rev(){let r=undo_change(kind,path);if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
      return Err(if rollback_errors.is_empty(){format!("{e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("{e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
     }
    }
   }
   let result=match name.as_str(){
-   "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("registry".to_string(),p)),
+   "Włącz Gaming Mode"=>apply_gaming_mode().map(|p|("game_mode_on".to_string(),p)),
    "Włącz plan wysokiej wydajności"=>apply_high_performance().map(|p|("power".to_string(),p)),
-   "Wyłącz akcelerację myszy"=>apply_mouse_precision().map(|p|("registry".to_string(),p)),
-   "Skróć opóźnienie menu Windows"=>apply_menu_delay().map(|p|("registry".to_string(),p)),
+   "Wyłącz akcelerację myszy"=>apply_mouse_precision().map(|p|("mouse_accel_off".to_string(),p)),
+   "Skróć opóźnienie menu Windows"=>apply_menu_delay().map(|p|("menu_delay_short".to_string(),p)),
    "Zwolnij miejsce na dysku"=>continue,
    _=>continue
   };
@@ -1054,7 +1053,7 @@ fn apply_selected_tweaks(names:&[String])->Result<String,String>{
    Ok((kind,path))=>backups.push((kind,path)),
    Err(e)=>{
     let mut rollback_errors=Vec::new();
-    for (kind,path) in backups.iter().rev(){let r=if kind=="power"{restore_power_backup(path)}else{restore_backup(path)};if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
+    for (kind,path) in backups.iter().rev(){let r=undo_change(kind,path);if let Err(re)=r{rollback_errors.push(format!("{}: {re}",path.display()));}}
     return Err(if rollback_errors.is_empty(){format!("Nie udało się zastosować {name}: {e}. Wcześniejsze zmiany cofnięto i zweryfikowano.")}else{format!("Nie udało się zastosować {name}: {e}. BŁĄD cofania: {}",rollback_errors.join("; "))});
    }
   }
@@ -1110,70 +1109,24 @@ fn run_safe_maintenance()->String{
  format!("Konserwacja zakończona. Usunięte stare pliki TEMP: {removed}; pominięte/zablokowane: {skipped}; błędy odczytu TEMP: {errors}. {dns_note}.")
 }
 
-fn verify_reg_dword(key:&str,name:&str,value:u32)->Result<(),String>{
- let out=hidden_command("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|format!("Nie można zweryfikować {name}: {e}"))?;
- if !out.status.success(){return Err(format!("Brak wartości {name} po zmianie"));}
- let text=String::from_utf8_lossy(&out.stdout).to_lowercase();
- let expected=format!("0x{value:x}");
- if text.contains("reg_dword")&&text.split_whitespace().last()==Some(expected.as_str()){Ok(())}else{Err(format!("Wartość {name} ma nieoczekiwany stan: {}",text.trim()))}
+/// Runs one step of the tweak engine right here. Only for tweaks that need no administrator.
+fn with_engine(f:impl FnOnce(&tweaks::engine::Engine)->Result<String,String>)->Result<String,String>{
+ let path=tweaks::state::default_path();
+ f(&tweaks::engine::Engine{sys:&tweaks::system::Windows::default(),dns:&dns::WindowsDns,admin:&tweaks::elevate::Uac,path:&path,build:tweaks::system::os_build(),sid:tweaks::elevate::current_sid().unwrap_or_default()})
 }
-fn create_mouse_backup()->Result<std::path::PathBuf,String>{
- let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
- let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
- let dir=root.join(format!("mouse-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
- let key="HKCU\\Control Panel\\Mouse";let file="Mouse.reg";let mut manifest=String::from("NEXUS_REGISTRY_BACKUP_V1\n");
- if registry_key_exists(key)?{let path=dir.join(file);let p=path.to_string_lossy().to_string();reg_command(&["export",key,&p,"/y"])?;if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err("Nie udało się zweryfikować kopii ustawień myszy".into());}manifest.push_str(&format!("EXISTS|{key}|{file}\n"));}else{return Err("Klucz ustawień myszy nie istnieje — przerwano bez zmian".into());}
- std::fs::write(dir.join("manifest.txt"),manifest).map_err(|e|e.to_string())?;Ok(dir)
+/// Applies a built-in tweak and returns the file holding its backup.
+fn engine_apply(id:&str)->Result<std::path::PathBuf,String>{with_engine(|e|e.apply(&[id.to_string()]))?;Ok(tweaks::state::default_path())}
+fn apply_gaming_mode()->Result<std::path::PathBuf,String>{engine_apply("game_mode_on")}
+fn apply_mouse_precision()->Result<std::path::PathBuf,String>{engine_apply("mouse_accel_off")}
+fn apply_menu_delay()->Result<std::path::PathBuf,String>{engine_apply("menu_delay_short")}
+/// Undoes one step of a batch: the power plan has its own backup file, everything else an entry in state.json.
+fn undo_change(kind:&str,path:&std::path::Path)->Result<(),String>{
+ if kind=="power"{restore_power_backup(path).map(|_|())}else{with_engine(|e|e.revert(&[kind.to_string()])).map(|_|())}
 }
-fn verify_reg_string(key:&str,name:&str,value:&str)->Result<(),String>{
- let out=hidden_command("reg.exe").args(["query",key,"/v",name]).output().map_err(|e|e.to_string())?;
- if !out.status.success(){return Err(format!("Nie można odczytać wartości {name}"));}
- let text=String::from_utf8_lossy(&out.stdout);
- let line=text.lines().find(|line|line.contains(name)).ok_or_else(||format!("Brak wartości {name}"))?;
- if line.split_whitespace().last()==Some(value){Ok(())}else{Err(format!("Wartość {name} nie ma oczekiwanej wartości {value}: {}",line.trim()))}
-}
-fn create_menu_delay_backup()->Result<std::path::PathBuf,String>{
- let root=backup_root();std::fs::create_dir_all(&root).map_err(|e|e.to_string())?;
- let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();let dir=root.join(format!("menu-{stamp}"));std::fs::create_dir(&dir).map_err(|e|e.to_string())?;
- let key="HKCU\\Control Panel\\Desktop";let file="Desktop.reg";let path=dir.join(file);let p=path.to_string_lossy().to_string();reg_command(&["export",key,&p,"/y"])?;
- if !path.exists()||std::fs::metadata(&path).map(|m|m.len()).unwrap_or(0)<20{return Err("Nie udało się zweryfikować kopii ustawień pulpitu".into());}
- std::fs::write(dir.join("manifest.txt"),format!("NEXUS_REGISTRY_BACKUP_V1\nEXISTS|{key}|{file}\n")).map_err(|e|e.to_string())?;Ok(dir)
-}
-fn apply_menu_delay()->Result<std::path::PathBuf,String>{
- let backup=create_menu_delay_backup()?;let key="HKCU\\Control Panel\\Desktop";
- let result=(||->Result<(),String>{reg_command(&["add",key,"/v","MenuShowDelay","/t","REG_SZ","/d","100","/f"])?;verify_reg_string(key,"MenuShowDelay","100")})();
- if let Err(e)=result{let rollback=restore_backup(&backup);return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"potwierdzone".to_string()}else{format!("NIEPOTWIERDZONE: {}",rollback.err().unwrap_or_default())}));}Ok(backup)
-}
-fn apply_mouse_precision()->Result<std::path::PathBuf,String>{
- let backup=create_mouse_backup()?;let key="HKCU\\Control Panel\\Mouse";
- let result=(||->Result<(),String>{
-  for name in ["MouseSpeed","MouseThreshold1","MouseThreshold2"]{reg_command(&["add",key,"/v",name,"/t","REG_SZ","/d","0","/f"])?;verify_reg_string(key,name,"0")?;}
-  Ok(())
- })();
- if let Err(e)=result{let rollback=restore_backup(&backup);return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"potwierdzone".to_string()}else{format!("NIEPOTWIERDZONE ({})",rollback.err().unwrap_or_else(||"błąd".into()))}));}
- Ok(backup)
-}
-fn apply_gaming_mode()->Result<std::path::PathBuf,String>{
- let backup=create_gaming_backup()?;
- let changes=[
-  ["add","HKCU\\Software\\Microsoft\\GameBar","/v","AutoGameModeEnabled","/t","REG_DWORD","/d","1","/f"],
-  ["add","HKCU\\Software\\Microsoft\\GameBar","/v","AllowAutoGameMode","/t","REG_DWORD","/d","1","/f"],
-  ["add","HKCU\\System\\GameConfigStore","/v","GameDVR_Enabled","/t","REG_DWORD","/d","0","/f"]
- ];
- let result=(||->Result<(),String>{
-  for args in changes{reg_command(&args)?;}
-  verify_reg_dword("HKCU\\Software\\Microsoft\\GameBar","AutoGameModeEnabled",1)?;
-  verify_reg_dword("HKCU\\Software\\Microsoft\\GameBar","AllowAutoGameMode",1)?;
-  verify_reg_dword("HKCU\\System\\GameConfigStore","GameDVR_Enabled",0)?;
-  Ok(())
- })();
- if let Err(e)=result{
-  let rollback=restore_backup(&backup);
-  return Err(format!("{e}. Automatyczne cofnięcie: {}",if rollback.is_ok(){"przywrócenie wykonane i sprawdzone".to_string()}else{format!("NIEPOTWIERDZONE ({}) — użyj zakładki Rollback",rollback.err().unwrap_or_else(||"błąd".into()))}));
- }
- Ok(backup)
-}
+fn gaming_mode_tracked()->bool{tweaks::state::load(&tweaks::state::default_path()).is_ok_and(|s|s.tweaks.contains_key("game_mode_on"))}
+fn gaming_undo_available()->bool{gaming_mode_tracked()||latest_gaming_backup().is_some()}
 fn restore_latest_gaming_backup()->Result<std::path::PathBuf,String>{
+ if gaming_mode_tracked(){with_engine(|e|e.revert(&["game_mode_on".to_string()]))?;return Ok(tweaks::state::default_path());}
  let dir=latest_gaming_backup().ok_or("Nie znaleziono kopii Gaming Mode")?;restore_backup(&dir)?;Ok(dir)
 }
 fn restore_latest_backup()->Result<std::path::PathBuf,String>{
@@ -1262,6 +1215,26 @@ fn gaming_hw_advice(detail:&str)->Vec<(&'static str,String)>{
  out
 }
 
+const SYSTEM_EXTRA_CHECK:&str="Dysk systemowy, hibernacja i wirtualizacja";
+
+/// Hints from the read-only system check. Memory Integrity is only reported in the scan result, never as a hint to turn it off.
+fn system_extra_advice(detail:&str)->Vec<(&'static str,String)>{
+ let line=|p:&str|detail.lines().find_map(|l|l.trim().strip_prefix(p)).unwrap_or("").to_string();
+ let num=|s:&str|s.split(|c:char|!c.is_ascii_digit()&&c!='.'&&c!=',').find(|x|x.starts_with(|c:char|c.is_ascii_digit())).and_then(|x|x.replace(',',".").parse::<f64>().ok());
+ let mut out=Vec::new();
+ if let Some(p)=num(&line("Dysk systemowy:")){
+  if (10.0..15.0).contains(&p){out.push(("Dysk systemowy zapełnia się",format!("Wolne jest {p:.0}% dysku systemowego. Poniżej 15% SSD może zwalniać, a Windows może nie mieć miejsca na aktualizacje. Zwolnij miejsce na dysku.")));}
+ }
+ if let Some(gb)=num(&line("Hibernacja:")){
+  if gb>=8.0{out.push(("Hibernacja zajmuje miejsce na dysku",format!("Plik hibernacji zajmuje {gb:.1} GB. Na komputerze stacjonarnym możesz ją wyłączyć w zakładce Tweaki. Na laptopie ją zostaw.")));}
+ }
+ if let Some(gb)=line("Wirtualizacja:").rsplit("używają").next().and_then(num){
+  if gb>=1.0{out.push(("Maszyna wirtualna używa RAM-u",format!("Hyper-V, WSL lub Sandbox zajmuje teraz {gb:.1} GB pamięci. Jeśli z tego nie korzystasz, zamknij ją przed grą.")));}
+ }
+ if line("Resizable BAR:").contains("wyłączony"){out.push(("Włącz Resizable BAR","Karta NVIDIA działa bez Resizable BAR. W części gier daje kilka procent FPS. Włącza się go w BIOS/UEFI, jeśli obsługują go karta, procesor i płyta główna.".to_string()));}
+ out
+}
+
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
  let mut should_add_gaming_mode=false;
@@ -1285,7 +1258,7 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
    for line in detail.lines(){
     let vals:Vec<f64>=line.split_whitespace().filter_map(|x|x.parse::<f64>().ok()).collect();
     if vals.len()>=2 && (vals[0]<15.0 || (vals[1]>0.0 && vals[0]/vals[1]<0.10)){
-     add("Zwolnij miejsce na dysku","Co najmniej jeden dysk ma mniej niż 15 GB lub 10% wolnego miejsca. Przejrzyj pliki tymczasowe, kosz i duże pliki; nie usuwaj ręcznie plików systemowych.");
+     add("Zwolnij miejsce na dysku","Na dysku jest mniej niż 15 GB lub 10% wolnego miejsca. NEXUS usunie pliki tymczasowe starsze niż 7 dni.");
      break;
     }
    }
@@ -1327,20 +1300,23 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
   if name==GAMING_HW_CHECK{
    for (n,d) in gaming_hw_advice(detail){add(n,&d);}
   }
+  if name==SYSTEM_EXTRA_CHECK{
+   for (n,d) in system_extra_advice(detail){add(n,&d);}
+  }
   if name=="Defender i Windows Update" && detail.to_lowercase().contains("stopped"){
    add("Sprawdź usługę Windows Update","Usługa Windows Update wygląda na zatrzymaną. Sprawdź, czy aktualizacje systemu działają prawidłowo; nie wyłączaj tej usługi na stałe.");
   }
  }
  drop(add);
- if should_add_menu_delay && !out.iter().any(|c|c.name=="Skróć opóźnienie menu Windows"){out.push(Change{name:"Skróć opóźnienie menu Windows".into(),description:"Ustawia MenuShowDelay na 100 ms dla bieżącego konta. To kosmetyczna zmiana responsywności interfejsu, nie zwiększa FPS. NEXUS zapisze kopię rejestru i zweryfikuje wartość; można ją cofnąć.".into(),kind:ChangeKind::Registry,selected:false});}
+ if should_add_menu_delay && !out.iter().any(|c|c.name=="Skróć opóźnienie menu Windows"){out.push(Change{name:"Skróć opóźnienie menu Windows".into(),description:"Menu otwierają się po 100 ms. Zmienia odczucie szybkości Windows, nie FPS.".into(),kind:ChangeKind::Registry,selected:false});}
  if should_add_mouse && !out.iter().any(|c|c.name=="Wyłącz akcelerację myszy"){
-  out.push(Change{name:"Wyłącz akcelerację myszy".into(),description:"Wyłącza systemową akcelerację wskaźnika dla bieżącego konta. Może zmienić odczucie sterowania myszą; nie zwiększa FPS. Zapisuje kopię rejestru i weryfikuje wartości.".into(),kind:ChangeKind::Standard,selected:false});
+  out.push(Change{name:"Wyłącz akcelerację myszy".into(),description:"Kursor porusza się zawsze proporcjonalnie do ruchu ręki. Nie zwiększa FPS.".into(),kind:ChangeKind::Standard,selected:false});
  }
  if should_add_power_plan && !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){
-  out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Automatyczna, odwracalna akcja: zapisze GUID aktualnego planu, przełączy Windows na Wysoka wydajność i sprawdzi aktywny GUID. Może zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.".into(),kind:ChangeKind::Standard,selected:false});
+  out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Procesor szybciej wchodzi na pełne obroty. Zużywa więcej prądu i może podnieść temperatury.".into(),kind:ChangeKind::Standard,selected:false});
  }
  if should_add_gaming_mode && !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
-  out.push(Change{name:"Włącz Gaming Mode".into(),description:"Automatyczna akcja: włączy Windows Game Mode i wyłączy Game DVR dla bieżącego konta. NEXUS zapisze kopię rejestru, zastosuje zmiany i odczyta każdą wartość kontrolnie. Game DVR może odpowiadać za nagrywanie w tle.".into(),kind:ChangeKind::Registry,selected:false});
+  out.push(Change{name:"Włącz Gaming Mode".into(),description:"Windows daje grze pierwszeństwo i nie nagrywa rozgrywki w tle.".into(),kind:ChangeKind::Registry,selected:false});
  }
  out
 }

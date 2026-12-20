@@ -7,7 +7,7 @@ use std::path::PathBuf;
 const RUN_VALUE: &str = "NEXUS Optimizer";
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
 
-fn app_data_dir() -> PathBuf {
+pub fn app_data_dir() -> PathBuf {
     let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
     base.join("NEXUS-OPTIMIZER")
 }

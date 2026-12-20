@@ -1,0 +1,901 @@
+{
+  "schemaVersion": 1,
+  "tweaks": [
+    {
+      "id": "recall_off",
+      "category": "ai",
+      "icon": "👁",
+      "title": "Wyłącz Windows Recall",
+      "titleEn": "Turn off Windows Recall",
+      "description": "Blokuje zapisywanie zrzutów ekranu przez Recall i usuwa sam składnik z systemu. Dotyczy komputerów Copilot+.",
+      "descriptionEn": "Stops Recall from saving screen snapshots and removes the component. Relevant to Copilot+ PCs.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 26100,
+      "tags": [
+        "restart"
+      ],
+      "warning": "Windows skasuje zapisane dotąd migawki Recall. Cofnięcie przywróci ustawienia, ale nie migawki.",
+      "warningEn": "Windows deletes the Recall snapshots saved so far. Undo restores the settings, not the snapshots.",
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "click_to_do_off",
+      "category": "ai",
+      "icon": "👆",
+      "title": "Wyłącz Click to Do",
+      "titleEn": "Turn off Click to Do",
+      "description": "Blokuje analizę zawartości ekranu przez funkcję Click to Do.",
+      "descriptionEn": "Blocks Click to Do from analysing on-screen content.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 26100,
+      "tags": [
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableClickToDo",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "copilot_off",
+      "category": "ai",
+      "icon": "🤖",
+      "title": "Wyłącz Windows Copilot",
+      "titleEn": "Turn off Windows Copilot",
+      "description": "Wyłącza panel Copilota i jego przycisk na pasku zadań. Nowszy Copilot to zwykła aplikacja: tę odinstalujesz w Ustawienia → Aplikacje.",
+      "descriptionEn": "Turns off the Copilot pane and its taskbar button. The newer Copilot is a regular app: uninstall it in Settings → Apps.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19045,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCopilotButton",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          },
+          "maxOsBuild": 22631
+        }
+      ]
+    },
+    {
+      "id": "notepad_ai_off",
+      "category": "ai",
+      "icon": "📝",
+      "title": "Wyłącz AI w Notatniku",
+      "titleEn": "Turn off AI in Notepad",
+      "description": "Ukrywa funkcje AI w Notatniku.",
+      "descriptionEn": "Hides AI features in Notepad.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\WindowsNotepad",
+          "name": "DisableAIFeatures",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "paint_ai_off",
+      "category": "ai",
+      "icon": "🎨",
+      "title": "Wyłącz AI w Paint",
+      "titleEn": "Turn off AI in Paint",
+      "description": "Wyłącza Image Creator, Cocreator i wypełnianie generatywne.",
+      "descriptionEn": "Turns off Image Creator, Cocreator and generative fill.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableImageCreator",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableCocreator",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableGenerativeFill",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "telemetry_min",
+      "category": "privacy",
+      "icon": "📡",
+      "title": "Ogranicz telemetrię",
+      "titleEn": "Limit telemetry",
+      "description": "Ustawia najniższy poziom danych diagnostycznych. Na Home i Pro Windows nadal wysyła dane wymagane.",
+      "descriptionEn": "Sets the lowest diagnostic data level. On Home and Pro, Windows still sends required data.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "advertising_id_off",
+      "category": "privacy",
+      "icon": "🎯",
+      "title": "Wyłącz identyfikator reklamowy",
+      "titleEn": "Turn off advertising ID",
+      "description": "Aplikacje nie mogą używać identyfikatora do dopasowywania reklam.",
+      "descriptionEn": "Apps can no longer use the ID to tailor ads.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "activity_history_off",
+      "category": "privacy",
+      "icon": "🕘",
+      "title": "Wyłącz historię aktywności",
+      "titleEn": "Turn off activity history",
+      "description": "Windows nie zapisuje ani nie wysyła listy otwieranych aplikacji i plików.",
+      "descriptionEn": "Windows stops recording and uploading the apps and files you open.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableActivityFeed",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bing_search_off",
+      "category": "privacy",
+      "icon": "🔍",
+      "title": "Wyłącz Bing w menu Start",
+      "titleEn": "Turn off Bing in Start",
+      "description": "Wyszukiwanie w menu Start pokazuje tylko wyniki z komputera.",
+      "descriptionEn": "Start search shows only results from this PC.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "suggestions_off",
+      "category": "privacy",
+      "icon": "💬",
+      "title": "Wyłącz sugestie i reklamy Windows",
+      "titleEn": "Turn off Windows tips and ads",
+      "description": "Wyłącza porady, sugestie i polecane aplikacje w menu Start, Ustawieniach i na ekranie blokady.",
+      "descriptionEn": "Turns off tips, suggestions and promoted apps in Start, Settings and on the lock screen.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "delivery_p2p_off",
+      "category": "privacy",
+      "icon": "📦",
+      "title": "Nie wysyłaj aktualizacji innym komputerom",
+      "titleEn": "Don't share updates with other PCs",
+      "description": "Windows pobiera aktualizacje tylko z serwerów Microsoftu. Windows Update działa dalej.",
+      "descriptionEn": "Windows downloads updates only from Microsoft servers. Windows Update keeps working.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DODownloadMode",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "game_mode_on",
+      "category": "gaming",
+      "icon": "🎮",
+      "title": "Włącz tryb gry Windows",
+      "titleEn": "Turn on Windows Game Mode",
+      "description": "Windows daje grze pierwszeństwo i wstrzymuje część prac w tle. Wyłącza też Game DVR.",
+      "descriptionEn": "Windows prioritises the game and holds some background work. Also turns off Game DVR.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\GameBar",
+          "name": "AutoGameModeEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\GameBar",
+          "name": "AllowAutoGameMode",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "windowed_games",
+      "category": "gaming",
+      "icon": "🖼",
+      "title": "Optymalizacje gier w oknie",
+      "titleEn": "Optimizations for windowed games",
+      "description": "Zmniejsza opóźnienie w grach DirectX 10 i 11 w oknie i bez ramki.",
+      "descriptionEn": "Lowers latency in DirectX 10 and 11 games running windowed or borderless.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\DirectX\\UserGpuPreferences",
+          "name": "DirectXUserGlobalSettings",
+          "target": {
+            "kind": "string",
+            "value": "1"
+          },
+          "flag": "SwapEffectUpgradeEnable"
+        }
+      ]
+    },
+    {
+      "id": "vrr_on",
+      "category": "gaming",
+      "icon": "🔄",
+      "title": "Zmienne odświeżanie (VRR)",
+      "titleEn": "Variable refresh rate (VRR)",
+      "description": "Włącza VRR w grach, które same go nie obsługują. Potrzebny monitor G-Sync lub FreeSync.",
+      "descriptionEn": "Enables VRR for games without native support. Needs a G-Sync or FreeSync display.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [
+        "test"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\DirectX\\UserGpuPreferences",
+          "name": "DirectXUserGlobalSettings",
+          "target": {
+            "kind": "string",
+            "value": "1"
+          },
+          "flag": "VRROptimizeEnable"
+        }
+      ]
+    },
+    {
+      "id": "hags_on",
+      "category": "gaming",
+      "icon": "🎛",
+      "title": "Planowanie GPU (HAGS)",
+      "titleEn": "GPU scheduling (HAGS)",
+      "description": "Wymagane do DLSS Frame Generation. W części gier powoduje przycięcia, więc porównaj przed i po.",
+      "descriptionEn": "Required for DLSS Frame Generation. Some games stutter with it, so compare before and after.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "test",
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "target": {
+            "kind": "dword",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "gamebar_capture_off",
+      "category": "gaming",
+      "icon": "🎥",
+      "title": "Wyłącz nagrywanie w tle Game Bar",
+      "titleEn": "Turn off Game Bar background capture",
+      "description": "Xbox Game Bar nie nagrywa rozgrywki w tle.",
+      "descriptionEn": "Xbox Game Bar stops recording gameplay in the background.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AppCaptureEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "network_throttling_off",
+      "category": "gaming",
+      "icon": "🌐",
+      "title": "Wyłącz ograniczanie sieci przy multimediach",
+      "titleEn": "Turn off multimedia network throttling",
+      "description": "Windows przestaje ograniczać ruch sieciowy podczas odtwarzania dźwięku i wideo. Zysk w grach nie jest potwierdzony.",
+      "descriptionEn": "Windows stops limiting network traffic during audio and video playback. A benefit in games is unproven.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "test",
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "name": "NetworkThrottlingIndex",
+          "target": {
+            "kind": "dword",
+            "value": 4294967295
+          }
+        }
+      ]
+    },
+    {
+      "id": "update_bandwidth",
+      "category": "gaming",
+      "icon": "📉",
+      "title": "Ogranicz pobieranie aktualizacji w tle",
+      "titleEn": "Limit background update downloads",
+      "description": "Aktualizacje Windows i Sklepu używają w tle najwyżej 10% łącza. Windows Update działa dalej.",
+      "descriptionEn": "Windows and Store updates use at most 10% of your connection in the background. Windows Update keeps working.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DOPercentageMaxBackgroundBandwidth",
+          "target": {
+            "kind": "dword",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "update_active_hours",
+      "category": "gaming",
+      "icon": "🕗",
+      "title": "Bez restartów po aktualizacji od 8 do 2 w nocy",
+      "titleEn": "No update restarts from 8 AM to 2 AM",
+      "description": "Windows nie uruchomi komputera ponownie w tych godzinach. To najdłuższy zakres, na jaki pozwala.",
+      "descriptionEn": "Windows will not restart the PC during these hours. This is the longest range it allows.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "SetActiveHours",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ActiveHoursStart",
+          "target": {
+            "kind": "dword",
+            "value": 8
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ActiveHoursEnd",
+          "target": {
+            "kind": "dword",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup_delay_off",
+      "category": "system",
+      "icon": "🚀",
+      "title": "Wyłącz opóźnienie autostartu",
+      "titleEn": "Remove the startup app delay",
+      "description": "Programy z autostartu ruszają od razu po zalogowaniu. Na wolnym dysku start może być mniej płynny.",
+      "descriptionEn": "Startup apps launch right after sign-in. On a slow drive sign-in may feel less smooth.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "name": "StartupDelayInMSec",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "browsers_background_off",
+      "category": "system",
+      "icon": "🧭",
+      "title": "Nie trzymaj przeglądarek w tle",
+      "titleEn": "Keep browsers out of the background",
+      "description": "Edge i Chrome kończą pracę po zamknięciu okna. Przeglądarki pokażą napis „Zarządzana przez organizację”.",
+      "descriptionEn": "Edge and Chrome quit when you close the window. They will show “Managed by your organization”.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "BackgroundModeEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "mouse_accel_off",
+      "category": "system",
+      "icon": "🖱",
+      "title": "Wyłącz akcelerację myszy",
+      "titleEn": "Turn off mouse acceleration",
+      "description": "Kursor porusza się zawsze proporcjonalnie do ruchu ręki. Nie zwiększa FPS.",
+      "descriptionEn": "The pointer always moves in proportion to your hand. Does not raise FPS.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "target": {
+            "kind": "string",
+            "value": "0"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "target": {
+            "kind": "string",
+            "value": "0"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "target": {
+            "kind": "string",
+            "value": "0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "menu_delay_short",
+      "category": "system",
+      "icon": "⏱",
+      "title": "Szybsze menu Windows",
+      "titleEn": "Faster Windows menus",
+      "description": "Menu otwierają się po 100 ms zamiast po 400 ms.",
+      "descriptionEn": "Menus open after 100 ms instead of 400 ms.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "target": {
+            "kind": "string",
+            "value": "100"
+          }
+        }
+      ]
+    },
+    {
+      "id": "animations_off",
+      "category": "system",
+      "icon": "✨",
+      "title": "Wyłącz animacje okien",
+      "titleEn": "Turn off window animations",
+      "description": "Okna i pasek zadań reagują bez animacji. Nie zwiększa FPS.",
+      "descriptionEn": "Windows and the taskbar respond without animation. Does not raise FPS.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Desktop\\WindowMetrics",
+          "name": "MinAnimate",
+          "target": {
+            "kind": "string",
+            "value": "0"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAnimations",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "hibernation_off",
+      "category": "system",
+      "icon": "💤",
+      "title": "Wyłącz hibernację",
+      "titleEn": "Turn off hibernation",
+      "description": "Usuwa plik hiberfil.sys i odzyskuje miejsce. Wyłącza też szybkie uruchamianie.",
+      "descriptionEn": "Removes hiberfil.sys and frees space. Also turns off Fast Startup.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "warning": "Na laptopie zostaw hibernację włączoną: chroni niezapisaną pracę przy rozładowanej baterii.",
+      "warningEn": "Keep hibernation on for laptops: it protects unsaved work when the battery runs out.",
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SYSTEM\\CurrentControlSet\\Control\\Power",
+          "name": "HibernateEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          },
+          "via": "powercfg"
+        }
+      ]
+    }
+  ]
+}
