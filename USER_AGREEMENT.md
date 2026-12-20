@@ -28,6 +28,8 @@ Funkcja Rollback może przywracać wyłącznie te wartości, które aplikacja rz
 
 Modyfikacja rejestru, usług, zadań, ustawień sieci, sterowników lub planów zasilania może spowodować problemy z łącznością, utratę funkcji, niestabilność albo konieczność ręcznej naprawy systemu. Nie należy stosować ustawień, których przeznaczenia i skutków użytkownik nie rozumie.
 
+Podkręcanie i undervolting karty graficznej uruchamiasz na własną odpowiedzialność. Mogą zawiesić komputer i zwiększyć jego temperaturę. NEXUS sprawdza ustawienia testem, a po restarcie karta wraca do ustawień fabrycznych, ale nie gwarantuje to stabilności w każdej grze.
+
 ## 6. Uprawnienia i kompatybilność
 
 Użytkownik odpowiada za legalne korzystanie z programu oraz posiadanie uprawnień do zarządzania urządzeniem. Dostępność funkcji zależy od wersji Windows, sterowników, sprzętu i konfiguracji. Aplikacja nie powinna wymagać uprawnień administratora, jeżeli dana operacja ich nie potrzebuje.

@@ -48,6 +48,9 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Czyszczenie cache shaderów, miniatur i Discorda z podglądem rozmiaru.
 - Test łącza: pobieranie, wysyłanie, ping pod obciążeniem oraz 60-sekundowy wykres pingu, wahań i strat z historią i eksportem ([opis](docs/TEST-LACZA.md)).
 - Języki: polski, angielski, niemiecki i hiszpański, do wyboru w instalatorze i w programie. Opis: `docs/JEZYKI.md`.
+- Gaming: licznik FPS z pomiarem przed i po, undervolting, podkręcanie i krzywa wentylatorów kart NVIDIA, temperatura procesora i obroty wentylatorów płyty, profile gier, ustawienia NVIDIA dla gry i konfigi graczy CS2. Opis: `docs/GAMING.md`.
+- Wyjaśnianie niebieskich ekranów oraz poradnik dla procesora i RAM.
+- Testy sprzętu: obciążenie procesora, RAM, karty i jej pamięci z wykrywaniem błędów, wykresy na żywo oraz benchmark. Opis: `docs/TESTY-SPRZETU.md`.
 - Automatyczna kontrola: NEXUS sam sprawdza i ocenia komputer, pokazuje tylko problemy i naprawia je na kliknięcie.
 - Skrypty: każda pozycja Biblioteki i każde zalecenie ma skrypt PowerShell, który można obejrzeć, uruchomić i zapisać, a program podaje szacowany czas i pamięta datę oraz wynik ostatniego uruchomienia; wiele zmian da się też cofnąć. Opis: `docs/SKRYPTY.md`.
 - Game Ping Test: ping do europejskich serwerów lub miast FACEIT, CS2, Fortnite, Valoranta, LoL-a i innych gier oraz do własnych adresów, z edytowalną listą i oceną połączenia.
@@ -77,7 +80,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Narzędzia konsolowe uruchamiane przez aplikację nie powinny otwierać dodatkowych okien konsoli.
 
 ### Pozostałe moduły i interfejs
-- Hardware Intelligence, Smart Gaming, Privacy Center, App Manager, Network Optimizer, Storage Cleaner, Benchmark Center i Recovery Center.
+- Hardware Intelligence, Smart Gaming, Privacy Center, App Manager, Network Optimizer, Storage Cleaner i Recovery Center.
 - Interfejs w stylu Apple Liquid Glass z nawigacją po lewej stronie, „wyspą” statusu, dziennikiem zdarzeń i przełącznikiem Polski/English. Szklany overlay załamuje obraz pod sobą (widoczny w OBS/Discordzie). Ikona w zasobniku obok zegara z mini monitorem. Tłumaczenie angielskie jest częściowe; część starszych widoków i komunikatów nadal może być po polsku.
 - Live Monitor odświeża dostępne odczyty systemu.
 - Automatyczne sprawdzanie wydań GitHub, pobieranie EXE, weryfikacja SHA-256, instalacja po potwierdzeniu oraz kopia poprzedniej wersji i rollback.

@@ -89,7 +89,17 @@ impl System for Windows {
                 Err(e) if e.kind() == ErrorKind::NotFound => return Ok(()),
                 Err(e) => return Err(err(e)),
             };
-            return match k.delete_value(name) { Err(e) if e.kind() != ErrorKind::NotFound => Err(err(e)), _ => Ok(()) };
+            let r = match k.delete_value(name) { Err(e) if e.kind() != ErrorKind::NotFound => Err(err(e)), _ => Ok(()) };
+            // an empty class key still overrides the one of Windows, so it goes away with its value
+            if name.is_empty() && key.starts_with("Software\\Classes\\CLSID\\{") {
+                let mut at = path.as_str();
+                for _ in 0..2 {
+                    let empty = root.open_subkey_with_flags(at, KEY_READ | KEY_WOW64_64KEY).is_ok_and(|k| k.enum_values().next().is_none() && k.enum_keys().next().is_none());
+                    if !empty || root.delete_subkey_with_flags(at, KEY_WOW64_64KEY).is_err() { break; }
+                    at = at.rsplit_once('\\').map_or(at, |(a, _)| a);
+                }
+            }
+            return r;
         }
         let (k, _) = root.create_subkey_with_flags(&path, KEY_SET_VALUE | KEY_WOW64_64KEY).map_err(err)?;
         match v {
@@ -148,6 +158,16 @@ mod tests {
         assert_eq!(flag_set("VRROptimizeEnable=1;", "VRROptimizeEnable", None), "");
     }
     /// Round trip through the real registry, inside a throw-away key.
+    #[test]
+    fn empty_class_keys_go_away() {
+        let key = format!("Software\\Classes\\CLSID\\{{nexus-test-{}}}\\InprocServer32", std::process::id());
+        let w = Windows::default();
+        w.write_raw(Hive::Hkcu, &key, "", &RegValue::String { value: String::new() }).unwrap();
+        assert_eq!(w.read_raw(Hive::Hkcu, &key, "").unwrap(), RegValue::String { value: String::new() });
+        w.write_raw(Hive::Hkcu, &key, "", &RegValue::Absent).unwrap();
+        assert!(RegKey::predef(HKEY_CURRENT_USER).open_subkey(key.rsplit_once('\\').unwrap().0).is_err());
+    }
+
     #[test]
     fn real_registry_round_trip() {
         let key = format!("Software\\NEXUS-OPTIMIZER-Test-{}", std::process::id());

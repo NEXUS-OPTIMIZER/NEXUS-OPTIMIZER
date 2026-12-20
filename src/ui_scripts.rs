@@ -101,12 +101,25 @@ impl App {
         let Some(t) = scripts::target(name) else { return };
         match t {
             Target::Script(s) => self.show_script(View {
-                title: name.into(), about: s.about.into(), warning: s.warning.map(Into::into),
+                title: if name == s.id { s.title().into() } else { name.into() }, about: s.about.into(), warning: s.warning.map(Into::into),
                 code: s.code(false), undo_code: s.has_undo().then(|| s.code(true)), admin: s.admin, file: s.id.into(), runs: Runs::Script(s),
             }),
             Target::Tweak(id) => self.open_tweak_script(id),
             Target::UndoLast => self.undo_last_tweak(),
         }
+    }
+    /// A list of scripts by id, each with its description, last run and a button.
+    pub(super) fn script_rows(&mut self, ui: &mut Ui, id: &str, list: &[(&'static str, &'static str, Color32)]) {
+        let en = self.lang_en;
+        let rows: Vec<_> = list.iter().filter_map(|(icon, s, color)| scripts::find(s).map(|s| (*icon, s, *color))).map(|(i, s, c)| (i, s, c, self.last_done(Target::Script(s)))).collect();
+        let mut open = None;
+        group(ui, Id::new(id), |ui| for (i, (icon, s, color, last)) in rows.iter().enumerate() {
+            let when = last.as_ref().map(|(at, _)| format!("{at} · ")).unwrap_or_default();
+            row(ui, RowSpec { icon, color: *color, title: s.title(), subtitle: &format!("{when}{}", tx(s.about)), sep: i + 1 < rows.len(), clickable: false }, |ui| {
+                if button(ui, if s.kind == ScriptKind::Check { if en { "Check" } else { "Sprawdź" } } else if en { "Open" } else { "Otwórz" }, if s.kind == ScriptKind::Check { Btn::Primary } else { Btn::Ghost }, true).clicked() { open = Some(s.id); }
+            });
+        });
+        if let Some(id) = open { self.open_script(id); }
     }
     fn runs(&mut self) -> &scripts::Runs { self.sc.runs.get_or_insert_with(|| scripts::load_runs(&scripts::runs_file())) }
     /// When a library item was last done: date and whether it worked.

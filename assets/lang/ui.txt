@@ -664,3 +664,371 @@ Keep hibernation on for laptops: it protects unsaved work when the battery runs 
 Backup before change|Sicherung vor der Änderung|Copia antes del cambio
 A registry or Wi-Fi change was selected. Save current settings before continuing?|Eine Registry- oder WLAN-Änderung wurde gewählt. Jetzige Einstellungen vorher sichern?|Se eligió un cambio del registro o Wi-Fi. ¿Guardar antes los ajustes actuales?
 Save a copy of current settings|Jetzige Einstellungen sichern|Guardar una copia de los ajustes
+Hardware tests|Hardwaretests|Pruebas de hardware
+Hardware test|Hardwaretest|Prueba de hardware
+Stability|Stabilität|Estabilidad
+Stability test|Stabilitätstest|Prueba de estabilidad
+Loads the hardware and checks every result. One wrong bit means unstable hardware.|Belastet die Hardware und prüft jedes Ergebnis. Ein falsches Bit bedeutet instabile Hardware.|Carga el hardware y comprueba cada resultado. Un bit erróneo significa hardware inestable.
+No limit|Ohne Limit|Sin límite
+Most heat|Meiste Wärme|Más calor
+With memory|Mit Speicher|Con memoria
+Changing|Wechselnd|Variable
+One by one|Einzeln|Uno a uno
+Checks the cooling and stability at full load.|Prüft Kühlung und Stabilität unter Volllast.|Comprueba la refrigeración y la estabilidad a plena carga.
+Large data: the memory controller works too.|Große Daten: Auch der Speichercontroller arbeitet.|Datos grandes: también trabaja el controlador de memoria.
+The load jumps and shakes the voltage. Finds errors a steady load won't.|Die Last springt und lässt die Spannung schwanken. Findet Fehler, die konstante Last nicht zeigt.|La carga salta y agita el voltaje. Encuentra errores que una carga constante no muestra.
+Each core in turn at its highest clock, 20 s each. Best for Curve Optimizer.|Jeder Kern nacheinander mit höchstem Takt, je 20 s. Ideal für Curve Optimizer.|Cada núcleo por turnos a su frecuencia máxima, 20 s cada uno. Lo mejor para Curve Optimizer.
+Processor|Prozessor|Procesador
+Memory|Arbeitsspeicher|Memoria RAM
+Graphics card|Grafikkarte|Tarjeta gráfica
+Video memory|Grafikspeicher|Memoria de la tarjeta
+Power supply|Netzteil|Fuente de alimentación
+Calculates on every core and compares each result with the known answer. Shows which core is wrong.|Rechnet auf allen Kernen und vergleicht jedes Ergebnis mit der bekannten Lösung. Zeigt, welcher Kern sich verrechnet.|Calcula en todos los núcleos y compara cada resultado con la respuesta conocida. Muestra qué núcleo falla.
+Fills almost all free memory and checks that the same comes back. Memory used by Windows can't be tested.|Füllt fast den ganzen freien Speicher und prüft, ob dasselbe zurückkommt. Von Windows belegter Speicher lässt sich nicht testen.|Llena casi toda la memoria libre y comprueba que vuelve lo mismo. La memoria que usa Windows no se puede probar.
+Draws the same 3D scenes and compares them bit by bit. Heats the card more than most games.|Zeichnet dieselben 3D-Szenen und vergleicht sie Bit für Bit. Erwärmt die Karte stärker als die meisten Spiele.|Dibuja las mismas escenas 3D y las compara bit a bit. Calienta la tarjeta más que la mayoría de los juegos.
+Fills the card's free memory and checks that the same comes back.|Füllt den freien Grafikspeicher und prüft, ob dasselbe zurückkommt.|Llena la memoria libre de la tarjeta y comprueba que vuelve lo mismo.
+Processor and graphics card at once, for the highest power draw. A weak power supply will shut down or restart the PC.|Prozessor und Grafikkarte zugleich, für den höchsten Verbrauch. Ein schwaches Netzteil schaltet den PC ab oder startet ihn neu.|Procesador y tarjeta gráfica a la vez, para el máximo consumo. Una fuente débil apagará o reiniciará el PC.
+One core|Ein Kern|Un núcleo
+All cores|Alle Kerne|Todos los núcleos
+Sorting numbers, millions per second|Zahlen sortieren, Millionen pro Sekunde|Ordenar números, millones por segundo
+One core, calculations|Ein Kern, Berechnungen|Un núcleo, cálculos
+All cores, calculations|Alle Kerne, Berechnungen|Todos los núcleos, cálculos
+Double precision|Doppelte Genauigkeit|Doble precisión
+Single precision|Einfache Genauigkeit|Precisión simple
+Read|Lesen|Lectura
+Write|Schreiben|Escritura
+Copying|Kopieren|Copiado
+All cores at once|Alle Kerne zugleich|Todos los núcleos a la vez
+Latency|Latenz|Latencia
+Random places in 256 MB, lower is better|Zufällige Stellen in 256 MB, weniger ist besser|Lugares al azar en 256 MB, menos es mejor
+Computing power|Rechenleistung|Potencia de cálculo
+3D scene|3D-Szene|Escena 3D
+A fractal at 1920×1080|Ein Fraktal in 1920×1080|Un fractal a 1920×1080
+Unstable|Instabil|Inestable
+Too hot|Zu heiß|Demasiado caliente
+No errors, but it slows down|Fehlerfrei, aber langsamer werdend|Sin errores, pero se ralentiza
+No errors|Keine Fehler|Sin errores
+Interrupted|Abgebrochen|Interrumpida
+The usual causes are overclocking, undervolting, overheating or the power supply.|Übliche Ursachen sind Übertaktung, Undervolting, Überhitzung oder das Netzteil.|Las causas habituales son overclock, undervolt, sobrecalentamiento o la fuente.
+Turn off XMP/EXPO and repeat the test. If errors stay, test the sticks one at a time.|XMP/EXPO ausschalten und Test wiederholen. Bleiben Fehler, die Riegel einzeln testen.|Desactiva XMP/EXPO y repite la prueba. Si siguen los errores, prueba los módulos uno a uno.
+Undo the card's overclock and repeat the test. If errors stay, the card may be faulty.|Übertaktung der Karte zurücknehmen und Test wiederholen. Bleiben Fehler, ist die Karte vielleicht defekt.|Quita el overclock de la tarjeta y repite la prueba. Si siguen los errores, puede estar dañada.
+Undo the processor's overclock or undervolt (PBO, Curve Optimizer) and repeat the test.|Übertaktung oder Undervolting des Prozessors (PBO, Curve Optimizer) zurücknehmen und Test wiederholen.|Quita el overclock o undervolt del procesador (PBO, Curve Optimizer) y repite la prueba.
+Core {}: errors {}, the first after {}|Kern {}: Fehler {}, der erste nach {}|Núcleo {}: errores {}, el primero a los {}
+Memory: errors {}, the first after {}|Arbeitsspeicher: Fehler {}, der erste nach {}|Memoria RAM: errores {}, el primero a los {}
+Graphics card: errors {}, the first after {}|Grafikkarte: Fehler {}, der erste nach {}|Tarjeta gráfica: errores {}, el primero a los {}
+Video memory: errors {}, the first after {}|Grafikspeicher: Fehler {}, der erste nach {}|Memoria de la tarjeta: errores {}, el primero a los {}
+Hardware errors logged by Windows: {}|Von Windows protokollierte Hardwarefehler: {}|Errores de hardware registrados por Windows: {}
+Graphics driver restarts: {}|Neustarts des Grafiktreibers: {}|Reinicios del controlador gráfico: {}
+The card reached {}°C. Check the fans and dust.|Die Karte erreichte {}°C. Lüfter und Staub prüfen.|La tarjeta llegó a {}°C. Revisa los ventiladores y el polvo.
+Not enough free memory. Close some programs and try again.|Zu wenig freier Speicher. Programme schließen und erneut versuchen.|No hay suficiente memoria libre. Cierra programas e inténtalo de nuevo.
+The card didn't start the test: {}|Die Karte hat den Test nicht gestartet: {}|La tarjeta no inició la prueba: {}
+The card stopped responding: {}|Die Karte antwortet nicht mehr: {}|La tarjeta dejó de responder: {}
+The PC shut down or restarted during the test.|Der PC ging während des Tests aus oder startete neu.|El PC se apagó o reinició durante la prueba.
+NEXUS was closed during the test.|NEXUS wurde während des Tests geschlossen.|NEXUS se cerró durante la prueba.
+No errors up to that point.|Bis dahin keine Fehler.|Sin errores hasta ese momento.
+To be sure, also run a test of 30 minutes or more.|Zur Sicherheit auch einen Test von 30 Minuten oder mehr machen.|Para estar seguro, haz también una prueba de 30 minutos o más.
+Slower at the end by {}%. Check the cooling and power limits.|Am Ende um {}% langsamer. Kühlung und Leistungslimits prüfen.|Al final un {}% más lento. Revisa la refrigeración y los límites de potencia.
+max.|max.|máx.
+max. {}|max. {}|máx. {}
+max. {}°C|max. {}°C|máx. {}°C
+Time|Dauer|Tiempo
+Load|Last|Carga
+Instructions|Befehle|Instrucciones
+Card|Karte|Tarjeta
+Stop the test at|Test stoppen bei|Parar la prueba a
+Save your work first: unstable hardware may restart the PC. Fans will get loud.|Vorher Arbeit speichern: Instabile Hardware kann den PC neu starten. Es wird laut.|Guarda antes tu trabajo: el hardware inestable puede reiniciar el PC. Habrá ruido.
+Running on battery. Plug in the charger, or the result will be lower.|Akkubetrieb. Netzteil anschließen, sonst fällt das Ergebnis niedriger aus.|Funciona con batería. Conecta el cargador o el resultado será más bajo.
+Errors: {}|Fehler: {}|Errores: {}
+No errors so far|Bisher keine Fehler|Sin errores por ahora
+Core {}/{}|Kern {}/{}|Núcleo {}/{}
+Memory under test: {} GB|Getesteter Speicher: {} GB|Memoria en prueba: {} GB
+Results checked: {}|Geprüfte Ergebnisse: {}|Resultados comprobados: {}
+Stopping…|Wird gestoppt…|Deteniendo…
+Processor temperature|Prozessortemperatur|Temperatura del procesador
+Processor clock|Prozessortakt|Frecuencia del procesador
+Processor speed|Prozessorleistung|Velocidad del procesador
+Card temperature|Kartentemperatur|Temperatura de la tarjeta
+Card power|Verbrauch der Karte|Consumo de la tarjeta
+Card clock|Kartentakt|Frecuencia de la tarjeta
+Card speed|Kartenleistung|Velocidad de la tarjeta
+Memory speed|Speichertempo|Velocidad de la memoria
+Windows doesn't share the processor temperature. Open HWiNFO or Core Temp and it will appear here.|Windows gibt die Prozessortemperatur nicht weiter. HWiNFO oder Core Temp öffnen, dann erscheint sie hier.|Windows no comparte la temperatura del procesador. Abre HWiNFO o Core Temp y aparecerá aquí.
+The card is slowing down because of heat.|Die Karte wird wegen Hitze langsamer.|La tarjeta se ralentiza por el calor.
+Measures the speed of the processor, memory and graphics card. Close games and other programs first.|Misst das Tempo von Prozessor, Speicher und Grafikkarte. Vorher Spiele und andere Programme schließen.|Mide la velocidad del procesador, la memoria y la tarjeta gráfica. Cierra antes juegos y otros programas.
+Measure this PC|Diesen PC messen|Medir este PC
+Measure · about 30 s|Messen · etwa 30 s|Medir · unos 30 s
+Percentages compare with your previous measurement.|Prozente vergleichen mit deiner vorherigen Messung.|Los porcentajes comparan con tu medición anterior.
+Start|Starten|Iniciar
+"End task" on the taskbar|„Task beenden“ in der Taskleiste|«Finalizar tarea» en la barra de tareas
+4:3. Set stretching in the NVIDIA panel|4:3. Strecken im NVIDIA-Panel einstellen|4:3. Ajusta el estirado en el panel de NVIDIA
+A driver asked for memory in the wrong way.|Ein Treiber hat Speicher falsch angefordert.|Un controlador pidió memoria de forma incorrecta.
+A driver crashed. Update it, or go back to the previous version.|Ein Treiber ist abgestürzt. Aktualisieren oder zur vorigen Version zurück.|Un controlador falló. Actualízalo o vuelve a la versión anterior.
+A driver damaged system memory.|Ein Treiber hat den Systemspeicher beschädigt.|Un controlador dañó la memoria del sistema.
+A driver did something it must not do.|Ein Treiber hat etwas Unerlaubtes getan.|Un controlador hizo algo no permitido.
+A driver error, most often the network or graphics driver.|Treiberfehler, meist Netzwerk oder Grafik.|Error de un controlador, casi siempre el de red o el gráfico.
+A driver failed during sleep or wake-up. Often network, Bluetooth or USB.|Ein Treiber versagte beim Schlafen oder Aufwachen. Oft Netzwerk, Bluetooth oder USB.|Un controlador falló al suspender o reanudar. A menudo red, Bluetooth o USB.
+A driver kept the processor busy for too long. Often storage or network.|Ein Treiber hat den Prozessor zu lange belegt. Oft Laufwerk oder Netzwerk.|Un controlador ocupó el procesador demasiado tiempo. A menudo disco o red.
+A driver made a mistake with memory. Update the drivers.|Ein Treiber hat einen Speicherfehler gemacht. Treiber aktualisieren.|Un controlador se equivocó con la memoria. Actualiza los controladores.
+A driver touched the wrong memory. Usually a bad driver, sometimes unstable memory.|Ein Treiber griff auf falschen Speicher zu. Meist ein schlechter Treiber, manchmal instabiler RAM.|Un controlador accedió a memoria incorrecta. Suele ser un mal controlador, a veces RAM inestable.
+A driver tried to write to protected memory.|Ein Treiber wollte in geschützten Speicher schreiben.|Un controlador intentó escribir en memoria protegida.
+A driver wrote past its memory. Update the drivers and scan the computer.|Ein Treiber schrieb über seinen Speicher hinaus. Treiber aktualisieren und PC scannen.|Un controlador escribió fuera de su memoria. Actualiza los controladores y analiza el PC.
+A file system error. Check the drive and its cables.|Dateisystemfehler. Laufwerk und Kabel prüfen.|Error del sistema de archivos. Revisa el disco y sus cables.
+A graphics error. Reinstall the graphics driver.|Grafikfehler. Grafiktreiber neu installieren.|Error gráfico. Reinstala el controlador gráfico.
+A held key starts repeating sooner and faster.|Eine gehaltene Taste wiederholt früher und schneller.|Una tecla mantenida se repite antes y más rápido.
+A lower power limit is always safe. After changing the clocks run the stability test.|Ein niedrigeres Leistungslimit ist immer sicher. Nach Taktänderungen den Stabilitätstest machen.|Un límite de potencia más bajo siempre es seguro. Tras cambiar las frecuencias, haz la prueba de estabilidad.
+A memory management error. Most often unstable memory or an XMP/EXPO profile.|Fehler der Speicherverwaltung. Meist instabiler RAM oder ein XMP/EXPO-Profil.|Error de gestión de memoria. Casi siempre RAM inestable o un perfil XMP/EXPO.
+A power management error, usually around sleep or hibernation.|Fehler der Energieverwaltung, meist beim Schlafen oder Ruhezustand.|Error de gestión de energía, normalmente al suspender o hibernar.
+A processor core stopped responding. Undo the processor's overclock and undervolt.|Ein Prozessorkern antwortete nicht mehr. Übertaktung und Undervolting zurücknehmen.|Un núcleo dejó de responder. Quita el overclock y el undervolt del procesador.
+A rare code. Start with the drivers, then check the memory.|Ein seltener Code. Mit den Treibern beginnen, dann den RAM prüfen.|Un código raro. Empieza por los controladores y luego revisa la RAM.
+Active|Aktiv|Activo
+After|Nachher|Después
+Allowed|Erlaubt|Permitido
+An error in a system service, often caused by the graphics driver.|Fehler in einem Systemdienst, oft durch den Grafiktreiber.|Error en un servicio del sistema, a menudo por el controlador gráfico.
+An error, a restart or a WHEA blue screen means too much: go back by 5 to 10.|Fehler, Neustart oder WHEA-Bluescreen heißt zu viel: um 5 bis 10 zurück.|Un error, un reinicio o una pantalla azul WHEA significa demasiado: retrocede de 5 a 10.
+An essential Windows process stopped. Repair the system files and check the drive.|Ein wichtiger Windows-Prozess wurde beendet. Systemdateien reparieren und Laufwerk prüfen.|Un proceso esencial de Windows se detuvo. Repara los archivos del sistema y revisa el disco.
+An older processor reaches full speed sooner on High performance. It uses more power.|Ein älterer Prozessor erreicht mit Höchstleistung schneller den vollen Takt. Er braucht mehr Strom.|Un procesador antiguo llega antes a la máxima velocidad con Alto rendimiento. Consume más.
+Apply again after every restart. Check your games: if one crashes, restore factory settings.|Nach jedem Neustart erneut anwenden. In Spielen prüfen: Bei Abstürzen Werkseinstellungen laden.|Aplícalo de nuevo tras cada reinicio. Pruébalo en tus juegos: si alguno falla, restaura los valores de fábrica.
+As in the driver|Wie im Treiber|Como en el controlador
+Automatic disk cleanup|Automatische Datenträgerbereinigung|Limpieza automática del disco
+Average FPS|Durchschnittliche FPS|FPS medios
+Balanced|Ausbalanciert|Equilibrado
+Before|Vorher|Antes
+Before and after|Vorher und nachher|Antes y después
+Blue screens and sudden restarts from the Windows log, in plain words.|Bluescreens und plötzliche Neustarts aus dem Windows-Protokoll, einfach erklärt.|Pantallas azules y reinicios repentinos del registro de Windows, explicados con sencillez.
+Changed|Geändert|Modificada
+Check the drive|Laufwerk prüfen|Revisar el disco
+Check the drivers|Treiber prüfen|Revisar controladores
+Checked so far|Bisher geprüft|Comprobado hasta ahora
+Choose Intel Default Settings as the starting point.|Als Ausgangspunkt Intel Default Settings wählen.|Elige Intel Default Settings como punto de partida.
+Classic right-click menu|Klassisches Rechtsklickmenü|Menú contextual clásico
+Clipboard history|Zwischenablageverlauf|Historial del portapapeles
+Clock|Takt|Frecuencia
+Close CS2 first. Your settings are saved and can be restored. If Steam Cloud brings the old ones back, type exec nexus in the console.|Zuerst CS2 schließen. Deine Einstellungen werden gesichert und lassen sich zurückholen. Bringt die Steam Cloud die alten zurück, in der Konsole exec nexus eingeben.|Cierra antes CS2. Tus ajustes se guardan y se pueden restaurar. Si Steam Cloud recupera los antiguos, escribe exec nexus en la consola.
+Close a frozen program with a right-click on the taskbar, without Task Manager.|Ein hängendes Programm per Rechtsklick in der Taskleiste beenden, ohne Task-Manager.|Cierra un programa bloqueado con clic derecho en la barra de tareas, sin el Administrador de tareas.
+Compact list in File Explorer|Kompakte Liste im Explorer|Lista compacta en el Explorador
+Convenience|Komfort|Comodidad
+Copy for the console|Für die Konsole kopieren|Copiar para la consola
+Core|Kern|Núcleo
+Crashes|Abstürze|Fallos
+Crashes of this kind: {}|Abstürze dieser Art: {}|Fallos de este tipo: {}
+Crashes of this kind:|Abstürze dieser Art:|Fallos de este tipo:
+Crosshair|Fadenkreuz|Mira
+Damaged data in system memory. Check the memory, then the drivers.|Beschädigte Daten im Systemspeicher. RAM prüfen, dann die Treiber.|Datos dañados en la memoria del sistema. Revisa la RAM y luego los controladores.
+Dark Windows and the programs that support it.|Dunkles Windows und Programme, die es unterstützen.|Windows oscuro y los programas que lo admiten.
+Dark mode|Dunkler Modus|Modo oscuro
+Data could not be read from the drive. Back up your files and check the drive.|Daten konnten nicht vom Laufwerk gelesen werden. Dateien sichern und Laufwerk prüfen.|No se pudieron leer datos del disco. Haz copia de tus archivos y revisa el disco.
+Detail levels, not the resolution|Detailstufen, nicht die Auflösung|Nivel de detalle, no la resolución
+Don't raise voltages above the profile. If the PC doesn't start, clear the BIOS settings as the motherboard manual says.|Spannungen nicht über das Profil erhöhen. Startet der PC nicht, BIOS laut Handbuch zurücksetzen.|No subas los voltajes por encima del perfil. Si el PC no arranca, borra los ajustes de la BIOS según el manual.
+Don't show recent files|Zuletzt verwendete Dateien ausblenden|No mostrar archivos recientes
+Errors|Fehler|Errores
+Errors? Update the BIOS. If that doesn't help, choose the same profile and lower the speed by one step, for example from 6400 to 6000.|Fehler? BIOS aktualisieren. Hilft das nicht, Profil behalten und eine Stufe senken, etwa von 6400 auf 6000.|¿Errores? Actualiza la BIOS. Si no ayuda, deja el perfil y baja un paso, por ejemplo de 6400 a 6000.
+FPS counter|FPS-Zähler|Contador de FPS
+FPS limit|FPS-Limit|Límite de FPS
+FPS measured|FPS gemessen|FPS medidos
+FPS measurement|FPS-Messung|Medición de FPS
+Factory settings|Werkseinstellungen|Valores de fábrica
+Fastest key repeat|Schnellste Tastenwiederholung|Repetición de teclas más rápida
+File Explorer no longer lists recently opened files and folders.|Der Explorer zeigt zuletzt geöffnete Dateien und Ordner nicht mehr an.|El Explorador ya no muestra archivos y carpetas abiertos recientemente.
+File Explorer opens This PC|Explorer öffnet „Dieser PC“|El Explorador abre «Este equipo»
+File copy details|Details beim Kopieren|Detalles al copiar archivos
+Find the best settings|Beste Einstellungen finden|Buscar los mejores ajustes
+Found for your card|Für deine Karte gefunden|Encontrado para tu tarjeta
+Frame|Frame|Fotograma
+Frame rate of any game|Bildrate in jedem Spiel|Fotogramas en cualquier juego
+Frame time|Framezeit|Tiempo de fotograma
+G-SYNC in this game|G-SYNC in diesem Spiel|G-SYNC en este juego
+Game decides|Spiel entscheidet|Decide el juego
+Gamepad button doesn't open Game Bar|Gamepad-Taste öffnet Game Bar nicht|El botón del mando no abre Game Bar
+Games|Spiele|Juegos
+Go to the game. The measurement starts by itself.|Wechsle ins Spiel. Die Messung startet von selbst.|Ve al juego. La medición empieza sola.
+Graphics and FPS limit|Grafik und FPS-Limit|Gráficos y límite de FPS
+Hide search on the taskbar|Suche in der Taskleiste ausblenden|Ocultar la búsqueda en la barra
+Hide the Task view button|Taskansicht ausblenden|Ocultar el botón Vista de tareas
+High performance|Höchstleistung|Alto rendimiento
+High quality|Hohe Qualität|Alta calidad
+Hold back programs|Programme bremsen|Frenar programas
+Hovering over the maximise button no longer shows layouts.|Beim Zeigen auf Maximieren erscheinen keine Layouts mehr.|Al pasar sobre maximizar ya no aparecen diseños.
+If the BIOS allows it, set Core Voltage Offset to minus 0.030 V. Many processors without the letter K have this locked.|Wenn das BIOS es erlaubt, Core Voltage Offset auf minus 0,030 V. Bei vielen Prozessoren ohne K gesperrt.|Si la BIOS lo permite, pon Core Voltage Offset en menos 0,030 V. Muchos procesadores sin la letra K lo tienen bloqueado.
+In front|Im Vordergrund|En primer plano
+In the BIOS find Precision Boost Overdrive, choose Advanced, then Curve Optimizer. The name may differ a little.|Im BIOS Precision Boost Overdrive suchen, Advanced wählen, dann Curve Optimizer. Der Name kann leicht abweichen.|En la BIOS busca Precision Boost Overdrive, elige Advanced y luego Curve Optimizer. El nombre puede variar un poco.
+In the BIOS turn on the memory profile: EXPO, DOCP or XMP. Without it memory runs slower than you paid for.|Im BIOS das Speicherprofil einschalten: EXPO, DOCP oder XMP. Ohne läuft der RAM langsamer als bezahlt.|Activa en la BIOS el perfil de memoria: EXPO, DOCP o XMP. Sin él, la RAM va más lenta de lo que pagaste.
+In the background|Im Hintergrund|En segundo plano
+In your game: {}|In deinem Spiel: {}|En tu juego: {}
+In your game:|In deinem Spiel:|En tu juego:
+It got worse|Es wurde schlechter|Ha empeorado
+It helped|Es hat geholfen|Ha ayudado
+Less spacing, more files on the screen.|Weniger Abstand, mehr Dateien auf dem Bildschirm.|Menos espacio, más archivos en pantalla.
+Long file paths|Lange Dateipfade|Rutas de archivo largas
+Long final test|Langer Abschlusstest|Prueba final larga
+Longest frame|Längster Frame|Fotograma más largo
+Looking for the limit of the core|Suche die Grenze des Kerns|Buscando el límite del núcleo
+Looking for the limit of the memory|Suche die Grenze des Speichers|Buscando el límite de la memoria
+Low latency|Niedrige Latenz|Baja latencia
+MSI Afterburner is running and may overwrite these settings. Use only one of the two.|MSI Afterburner läuft und kann diese Einstellungen überschreiben. Nur eines von beiden nutzen.|MSI Afterburner está abierto y puede sobrescribir estos ajustes. Usa solo uno de los dos.
+Manually|Manuell|Manual
+Maximum performance|Maximale Leistung|Máximo rendimiento
+Maximum performance keeps the clock high in light games too. Uses more power.|Maximale Leistung hält den Takt auch in leichten Spielen hoch. Braucht mehr Strom.|El máximo rendimiento mantiene alta la frecuencia también en juegos ligeros. Consume más.
+Measure a game before and after a change, and see whether it really helped.|Miss ein Spiel vor und nach einer Änderung und sieh, ob sie wirklich geholfen hat.|Mide un juego antes y después de un cambio y comprueba si ayudó de verdad.
+Measure after|Nachher messen|Medir después
+Measure before|Vorher messen|Medir antes
+Measure, make one change, then measure again in the same place of the game. Each takes 70 seconds, and a sound tells you when it ends.|Messen, eine Sache ändern, an derselben Stelle im Spiel erneut messen. Jede Messung dauert 70 Sekunden, ein Ton meldet das Ende.|Mide, haz un solo cambio y mide otra vez en el mismo lugar del juego. Cada medición dura 70 segundos y un sonido avisa del final.
+Measurements|Messungen|Mediciones
+Measuring the card at factory settings|Messe die Karte mit Werkseinstellungen|Midiendo la tarjeta con valores de fábrica
+Measuring, left {} s|Messung läuft, noch {} s|Midiendo, quedan {} s
+Memory: its full speed|RAM: volle Geschwindigkeit|RAM: toda su velocidad
+More FPS|Mehr FPS|Más FPS
+Most laptops lock these settings. Clean the fans first: it helps more.|Die meisten Laptops sperren diese Einstellungen. Zuerst die Lüfter reinigen, das bringt mehr.|La mayoría de los portátiles bloquean estos ajustes. Limpia antes los ventiladores: ayuda más.
+Moving a window quickly won't minimise the others.|Schnelles Bewegen eines Fensters minimiert die anderen nicht mehr.|Mover rápido una ventana ya no minimiza las demás.
+NEXUS raises the clock step by step and checks every calculation. After an error it steps back and repeats a longer test. The PC may freeze once, so save your work. After a restart the card is normal again.|NEXUS erhöht den Takt schrittweise und prüft jede Berechnung. Nach einem Fehler geht es zurück und testet länger. Der PC kann einmal einfrieren, also Arbeit speichern. Nach einem Neustart ist die Karte wieder normal.|NEXUS sube la frecuencia paso a paso y comprueba cada cálculo. Tras un error retrocede y repite una prueba más larga. El PC puede bloquearse una vez, así que guarda tu trabajo. Tras reiniciar, la tarjeta vuelve a la normalidad.
+NEXUS reads times that Windows records itself. Nothing is loaded into the game.|NEXUS liest Zeiten, die Windows selbst aufzeichnet. Ins Spiel wird nichts geladen.|NEXUS lee los tiempos que registra el propio Windows. No se carga nada en el juego.
+NVIDIA settings for this game|NVIDIA-Einstellungen für dieses Spiel|Ajustes de NVIDIA para este juego
+No NVIDIA card found.|Keine NVIDIA-Karte gefunden.|No se encontró ninguna tarjeta NVIDIA.
+No change|Keine Änderung|Sin cambios
+No errors? Go to 15, then 20. Most processors stop somewhere between 10 and 30.|Keine Fehler? Auf 15, dann 20. Die meisten Prozessoren landen zwischen 10 und 30.|¿Sin errores? Pasa a 15 y luego a 20. La mayoría de los procesadores se quedan entre 10 y 30.
+No real difference|Kein echter Unterschied|Sin diferencia real
+No startup sound|Kein Startton|Sin sonido de inicio
+No window layout pop-up|Keine Layout-Vorschläge|Sin sugerencias de diseño
+None|Keins|Ninguno
+Normal|Normal|Normal
+Num Lock at startup|Num-Taste beim Start|Bloq Num al iniciar
+Off|Aus|Desactivado
+On|Ein|Activado
+On a laptop the High performance plan mostly adds heat and drains the battery. Stay on Balanced.|Auf dem Laptop bringt Höchstleistung vor allem Hitze und leert den Akku. Bei Ausbalanciert bleiben.|En un portátil, Alto rendimiento sobre todo calienta y gasta batería. Quédate en Equilibrado.
+One cause keeps coming back|Eine Ursache wiederholt sich|Una causa se repite
+One frame in the queue. Reflex inside the game is better and takes priority.|Ein Frame in der Warteschlange. Reflex im Spiel ist besser und hat Vorrang.|Un fotograma en cola. Reflex dentro del juego es mejor y tiene prioridad.
+Only if the picture flickers or stutters on two monitors. Leave it alone otherwise.|Nur wenn das Bild bei zwei Monitoren flackert oder ruckelt. Sonst nicht ändern.|Solo si la imagen parpadea o va a tirones con dos monitores. Si no, déjalo.
+Overclocks the core and memory at the highest power limit. Usually a few percent more FPS, but hotter and louder.|Übertaktet Kern und Speicher mit höchstem Leistungslimit. Meist ein paar Prozent mehr FPS, aber heißer und lauter.|Sube núcleo y memoria con el límite de potencia máximo. Suele dar un pequeño porcentaje más de FPS, con más calor y ruido.
+Paste it into the CS2 console.|In die CS2-Konsole einfügen.|Pégalo en la consola de CS2.
+Performance|Leistung|Rendimiento
+Performance looks slightly worse. On new cards the gain is close to zero.|Leistung sieht etwas schlechter aus. Auf neuen Karten bringt es fast nichts.|Rendimiento se ve algo peor. En tarjetas nuevas la ganancia es casi nula.
+Power button held|Netzschalter gehalten|Botón de encendido mantenido
+Power limit|Leistungslimit|Límite de potencia
+Power plan|Energieplan|Plan de energía
+Pressing Shift five times won't throw you out of a game any more.|Fünfmal Umschalt wirft dich nicht mehr aus dem Spiel.|Pulsar Mayús cinco veces ya no te sacará del juego.
+Processor and memory|Prozessor und RAM|Procesador y RAM
+Processor: lower voltage|Prozessor: niedrigere Spannung|Procesador: menos voltaje
+Quality|Qualität|Calidad
+Quieter and cooler|Leiser und kühler|Más silencio y menos calor
+Reading the log…|Lese das Protokoll…|Leyendo el registro…
+Removes the 260-character limit in programs that support it. Useful for mods and developers.|Hebt die 260-Zeichen-Grenze in Programmen auf, die es unterstützen. Nützlich für Mods und Entwickler.|Quita el límite de 260 caracteres en los programas que lo admiten. Útil para mods y programadores.
+Removes the weather and news panel together with its processes.|Entfernt das Wetter- und Nachrichtenfeld samt Prozessen.|Quita el panel del tiempo y noticias junto con sus procesos.
+Repair Windows|Windows reparieren|Reparar Windows
+Resolution|Auflösung|Resolución
+Restart to the BIOS…|Ins BIOS neu starten…|Reiniciar a la BIOS…
+Restore factory settings|Werkseinstellungen laden|Restaurar valores de fábrica
+Restore mine|Meine wiederherstellen|Restaurar los míos
+Run the memory test for at least 30 minutes.|Den RAM-Test mindestens 30 Minuten laufen lassen.|Haz la prueba de memoria durante al menos 30 minutos.
+Run the processor test for 15 minutes. It must pass before you change anything.|Den Prozessortest 15 Minuten laufen lassen. Er muss bestehen, bevor du etwas änderst.|Haz la prueba del procesador durante 15 minutos. Debe pasar antes de cambiar nada.
+Save, start Windows and run the test in One by one mode for at least 30 minutes.|Speichern, Windows starten und im Modus Einzeln mindestens 30 Minuten testen.|Guarda, inicia Windows y haz la prueba en modo Uno a uno durante al menos 30 minutos.
+Search still works: press Start and type.|Die Suche geht weiterhin: Start drücken und tippen.|La búsqueda sigue funcionando: pulsa Inicio y escribe.
+Search · about 10 min|Suchen · etwa 10 min|Buscar · unos 10 min
+Seconds in the clock|Sekunden in der Uhr|Segundos en el reloj
+Sensitivity|Empfindlichkeit|Sensibilidad
+Set All Cores, Negative, 10. Change nothing else.|All Cores, Negative, 10 einstellen. Sonst nichts ändern.|Pon All Cores, Negative, 10. No cambies nada más.
+Settings of the ten best players of 2025 by HLTV, put straight into your game.|Einstellungen der zehn besten Spieler 2025 laut HLTV, direkt in dein Spiel.|Ajustes de los diez mejores jugadores de 2025 según HLTV, directos a tu juego.
+Show file extensions|Dateiendungen anzeigen|Mostrar extensiones de archivo
+Show hidden files|Versteckte Dateien anzeigen|Mostrar archivos ocultos
+Show in the overlay|Im Overlay anzeigen|Mostrar en el overlay
+Shows whether a file is a .pdf or an .exe in disguise.|Zeigt, ob eine Datei ein .pdf oder ein getarntes .exe ist.|Muestra si un archivo es un .pdf o un .exe disfrazado.
+Shows your drives right away instead of the home page.|Zeigt sofort deine Laufwerke statt der Startseite.|Muestra tus discos al momento en vez de la página de inicio.
+Start a game|Starte ein Spiel|Abre un juego
+Start and the icons go back to the left.|Start und Symbole wandern zurück nach links.|Inicio y los iconos vuelven a la izquierda.
+Starting…|Startet…|Iniciando…
+Starts in {} s|Start in {} s|Empieza en {} s
+Stop and restore|Stoppen und zurücksetzen|Parar y restaurar
+Stutters: {}|Ruckler: {}|Tirones: {}
+Stutters|Ruckler|Tirones
+Sudden restart|Plötzlicher Neustart|Reinicio repentino
+Taskbar and Start without blur. A small relief for weak graphics.|Taskleiste und Start ohne Unschärfe. Kleine Entlastung für schwache Grafik.|Barra de tareas e Inicio sin desenfoque. Un pequeño alivio para gráficas débiles.
+Taskbar on the left|Taskleiste links|Barra de tareas a la izquierda
+Temperature|Temperatur|Temperatura
+Test for 30 minutes, then lower by another 0.010 V. After an error go back by 0.020 V.|30 Minuten testen, dann um weitere 0,010 V senken. Nach einem Fehler um 0,020 V zurück.|Prueba 30 minutos y baja otros 0,010 V. Tras un error, vuelve 0,020 V.
+Test the card|Karte testen|Probar la tarjeta
+Test the memory|RAM testen|Probar la memoria
+Test the power supply|Netzteil testen|Probar la fuente
+Test the processor|Prozessor testen|Probar el procesador
+Texture filtering|Texturfilterung|Filtrado de texturas
+The PC froze while testing|Der PC ist beim Test eingefroren|El PC se bloqueó durante la prueba
+The PC froze while testing {} MHz. The setting was gone after the restart, and the next search will stop lower.|Der PC ist beim Test von {} MHz eingefroren. Nach dem Neustart war die Einstellung weg, die nächste Suche endet niedriger.|El PC se bloqueó al probar {} MHz. Tras reiniciar el ajuste desapareció y la próxima búsqueda parará antes.
+The PC turned off or restarted without a blue screen: a power cut, the power supply, overheating, the Reset button or a complete freeze.|Der PC ging ohne Bluescreen aus oder startete neu: Stromausfall, Netzteil, Überhitzung, Reset-Taste oder kompletter Stillstand.|El PC se apagó o reinició sin pantalla azul: corte de luz, fuente, sobrecalentamiento, botón Reset o bloqueo total.
+The PC was turned off by holding the power button, usually after a freeze.|Der PC wurde über den gehaltenen Netzschalter ausgeschaltet, meist nach einem Einfrieren.|El PC se apagó manteniendo el botón de encendido, normalmente tras un bloqueo.
+The Win+Tab shortcut still works.|Die Tastenkombination Win+Tab geht weiterhin.|El atajo Win+Tab sigue funcionando.
+The copy window shows the speed chart right away.|Das Kopierfenster zeigt sofort das Tempo-Diagramm.|La ventana de copia muestra el gráfico de velocidad al momento.
+The counter finds it by itself.|Der Zähler findet es von selbst.|El contador lo encuentra solo.
+The first start may take a few minutes. A black screen during this time is normal.|Der erste Start kann einige Minuten dauern. Ein schwarzer Bildschirm ist dabei normal.|El primer arranque puede tardar unos minutos. Una pantalla negra en ese tiempo es normal.
+The full menu at once, without "Show more options".|Sofort das volle Menü, ohne „Weitere Optionen anzeigen“.|El menú completo de una vez, sin «Mostrar más opciones».
+The game left the foreground. Measurement cancelled.|Das Spiel ist nicht mehr im Vordergrund. Messung abgebrochen.|El juego dejó el primer plano. Medición cancelada.
+The graphics card didn't answer in time. Its driver, overclock, temperature or the power supply.|Die Grafikkarte antwortete nicht rechtzeitig. Treiber, Übertaktung, Temperatur oder Netzteil.|La tarjeta gráfica no respondió a tiempo. Su controlador, overclock, temperatura o la fuente.
+The graphics card reported an error. Undo its overclock and reinstall the driver.|Die Grafikkarte meldete einen Fehler. Übertaktung zurücknehmen und Treiber neu installieren.|La tarjeta gráfica informó de un error. Quita su overclock y reinstala el controlador.
+The hardware reported an error it can't correct. Usually the processor's voltage or overclock, overheating, less often the memory.|Die Hardware meldete einen nicht korrigierbaren Fehler. Meist Spannung oder Übertaktung des Prozessors, Überhitzung, seltener der RAM.|El hardware informó de un error que no puede corregir. Suele ser el voltaje u overclock del procesador, el calor y, menos veces, la RAM.
+The log holds no crashes.|Im Protokoll stehen keine Abstürze.|No hay fallos en el registro.
+The middle gamepad button won't interrupt the game.|Die mittlere Gamepad-Taste unterbricht das Spiel nicht mehr.|El botón central del mando no interrumpirá el juego.
+The number pad works right after signing in.|Der Ziffernblock geht direkt nach der Anmeldung.|El teclado numérico funciona al iniciar sesión.
+The processor stopped answering in time. Undo overclocking and undervolting.|Der Prozessor antwortete nicht rechtzeitig. Übertaktung und Undervolting zurücknehmen.|El procesador dejó de responder a tiempo. Quita overclock y undervolt.
+The setting was gone after the restart, and the next search will stop lower.|Nach dem Neustart war die Einstellung weg, die nächste Suche endet niedriger.|Tras reiniciar el ajuste desapareció y la próxima búsqueda parará antes.
+The taskbar clock shows seconds.|Die Uhr in der Taskleiste zeigt Sekunden.|El reloj de la barra de tareas muestra los segundos.
+These settings live in the BIOS. NEXUS shows the steps and checks the result.|Diese Einstellungen liegen im BIOS. NEXUS zeigt die Schritte und prüft das Ergebnis.|Estos ajustes están en la BIOS. NEXUS muestra los pasos y comprueba el resultado.
+They keep working, but at lower clocks|Sie laufen weiter, aber mit niedrigerem Takt|Siguen funcionando, pero a menor frecuencia
+This works only with NVIDIA cards.|Das geht nur mit NVIDIA-Karten.|Solo funciona con tarjetas NVIDIA.
+Trouble reading data from the drive or memory. Start with the drive.|Probleme beim Lesen von Laufwerk oder Speicher. Mit dem Laufwerk beginnen.|Problemas al leer datos del disco o la memoria. Empieza por el disco.
+Turn it on together with G-SYNC. Without G-SYNC it adds delay.|Zusammen mit G-SYNC einschalten. Ohne G-SYNC entsteht Verzögerung.|Actívalo junto con G-SYNC. Sin G-SYNC añade retraso.
+Turn off|Ausschalten|Desactivar
+Turn off MPO overlays|MPO-Overlays ausschalten|Desactivar las capas MPO
+Turn off Sticky Keys|Einrastfunktion ausschalten|Desactivar las teclas especiales
+Turn off Windows transparency|Windows-Transparenz ausschalten|Desactivar la transparencia de Windows
+Turn off only if the picture flickers in this game.|Nur ausschalten, wenn das Bild in diesem Spiel flackert.|Desactívalo solo si la imagen parpadea en este juego.
+Turn off widgets|Widgets ausschalten|Desactivar los widgets
+Turn off window shake|Fensterschütteln ausschalten|Desactivar sacudir ventanas
+Turn on (administrator)|Einschalten (Administrator)|Activar (administrador)
+Turns on Storage Sense: Windows removes temporary files by itself.|Schaltet die Speicheroptimierung ein: Windows löscht temporäre Dateien selbst.|Activa el Sensor de almacenamiento: Windows borra solo los archivos temporales.
+Undervolting and light overclocking. Everything goes back to factory settings after a restart.|Undervolting und leichte Übertaktung. Nach einem Neustart gelten wieder die Werkseinstellungen.|Undervolt y overclock ligero. Todo vuelve a los valores de fábrica tras reiniciar.
+Undervolting: almost the same speed at a lower voltage. Less heat and noise.|Undervolting: fast gleiches Tempo bei weniger Spannung. Weniger Hitze und Lärm.|Undervolt: casi la misma velocidad con menos voltaje. Menos calor y ruido.
+Undo NVIDIA changes|NVIDIA-Änderungen zurücknehmen|Deshacer cambios de NVIDIA
+Update the BIOS first. For 13th and 14th generation Core this also fixes voltages that damaged some processors.|Zuerst das BIOS aktualisieren. Bei Core der 13. und 14. Generation behebt das auch Spannungen, die manche Prozessoren beschädigt haben.|Actualiza antes la BIOS. En Core de 13.ª y 14.ª generación también corrige voltajes que dañaban algunos procesadores.
+Use settings of {}|Einstellungen von {}|Usar ajustes de {}
+Use settings of|Einstellungen von|Usar ajustes de
+Useful when looking for game files, for example in AppData.|Hilft beim Suchen von Spieldateien, etwa in AppData.|Útil para buscar archivos de juegos, por ejemplo en AppData.
+Wallpaper without compression|Hintergrundbild ohne Komprimierung|Fondo de pantalla sin compresión
+Weapon position|Waffenposition|Posición del arma
+While the game is running|Während das Spiel läuft|Mientras el juego está abierto
+Win+V shows what you copied recently.|Win+V zeigt zuletzt Kopiertes.|Win+V muestra lo último que copiaste.
+Windows didn't find data in memory. Check the memory and recently added drivers.|Windows fand Daten nicht im Speicher. RAM und neue Treiber prüfen.|Windows no encontró datos en la memoria. Revisa la RAM y los controladores recientes.
+Windows found damaged data. Check the memory, then the drivers.|Windows fand beschädigte Daten. RAM prüfen, dann die Treiber.|Windows encontró datos dañados. Revisa la RAM y luego los controladores.
+Windows lowers the quality of JPG wallpapers. Set the wallpaper again after the change.|Windows verschlechtert JPG-Hintergründe. Nach der Änderung das Bild neu setzen.|Windows baja la calidad de los fondos JPG. Vuelve a poner el fondo tras el cambio.
+Windows starts silently.|Windows startet lautlos.|Windows arranca en silencio.
+With G-SYNC set it a little below the monitor's refresh rate.|Mit G-SYNC etwas unter die Bildwiederholrate des Monitors setzen.|Con G-SYNC ponlo algo por debajo de la frecuencia del monitor.
+Your mouse DPI|DPI deiner Maus|DPI de tu ratón
+Your processor has the extra cache on only some cores. AMD recommends the Balanced plan, so that games run on those.|Nur ein Teil der Kerne deines Prozessors hat den Zusatzcache. AMD empfiehlt Ausbalanciert, damit Spiele dort laufen.|Tu procesador tiene la caché extra solo en algunos núcleos. AMD recomienda Equilibrado para que los juegos usen esos.
+Your processor raises its clocks by itself, on Balanced too. High performance would mostly add heat.|Dein Prozessor taktet von selbst hoch, auch mit Ausbalanciert. Höchstleistung brächte vor allem Hitze.|Tu procesador sube solo la frecuencia, también en Equilibrado. Alto rendimiento daría sobre todo más calor.
+clock up to|Takt bis|frecuencia hasta
+core|Kern|núcleo
+memory|Speicher|memoria
+Fans|Lüfter|Ventiladores
+NEXUS controls the fans|NEXUS steuert die Lüfter|NEXUS controla los ventiladores
+Quiet|Leise|Silencio
+Cool|Kühl|Fresco
+My own|Eigene|Propia
+Let them stop below 50°C|Unter 50°C anhalten lassen|Dejar que se paren por debajo de 50°C
+Drag the points. From 85°C the fans always run at full speed. When NEXUS closes, the driver takes over again.|Punkte ziehen. Ab 85°C laufen die Lüfter immer mit 100%. Wird NEXUS geschlossen, übernimmt wieder der Treiber.|Arrastra los puntos. Desde 85°C los ventiladores van siempre al 100%. Al cerrar NEXUS, vuelve a mandar el controlador.
+FanControl is running. Two programs would fight over the fans, so use only one.|FanControl läuft. Zwei Programme würden um die Lüfter kämpfen, also nur eines nutzen.|FanControl está abierto. Dos programas se pelearían por los ventiladores: usa solo uno.
+driver|Treiber|controlador
+Bigger cleanup|Größere Reinigung|Limpieza a fondo
+Health|Zustand|Estado
+Windows start|Windows-Start|Inicio de Windows
+Restart now|Jetzt neu starten|Reiniciar ahora
+Changed switches may need the taskbar to restart.|Geänderte Schalter brauchen evtl. einen Neustart der Taskleiste.|Los cambios pueden requerir reiniciar la barra de tareas.
+Your own curve for the fans of the graphics card.|Eigene Kurve für die Lüfter der Grafikkarte.|Tu propia curva para los ventiladores de la tarjeta gráfica.
+Turn on the sensors in Gaming → Fans to see the processor temperature here.|Sensoren unter Gaming → Lüfter einschalten, dann steht hier die Prozessortemperatur.|Activa los sensores en Juegos → Ventiladores para ver aquí la temperatura del procesador.
+Your own curve for the graphics card, and the speed of every fan in the PC.|Eigene Kurve für die Grafikkarte und die Drehzahl aller Lüfter im PC.|Tu propia curva para la tarjeta gráfica y la velocidad de todos los ventiladores del PC.
+Processor and motherboard|Prozessor und Mainboard|Procesador y placa base
+The PawnIO driver is needed|Der Treiber PawnIO wird gebraucht|Hace falta el controlador PawnIO
+Windows doesn't let normal programs read these sensors. PawnIO is an open, signed driver that FanControl uses too. Install it and come back here.|Windows lässt normale Programme diese Sensoren nicht lesen. PawnIO ist ein offener, signierter Treiber, den auch FanControl nutzt. Installieren und hierher zurückkommen.|Windows no deja que los programas normales lean estos sensores. PawnIO es un controlador abierto y firmado que también usa FanControl. Instálalo y vuelve aquí.
+Open pawnio.eu|pawnio.eu öffnen|Abrir pawnio.eu
+Read the sensors|Sensoren lesen|Leer los sensores
+This motherboard shows no fans. Its chip is not supported yet.|Dieses Mainboard zeigt keine Lüfter. Sein Chip wird noch nicht unterstützt.|Esta placa no muestra ventiladores. Su chip aún no es compatible.
+Click a fan to name it. For now NEXUS only reads them; the BIOS controls the speed.|Lüfter anklicken, um ihn zu benennen. Vorerst liest NEXUS nur, die Drehzahl steuert das BIOS.|Haz clic en un ventilador para ponerle nombre. Por ahora NEXUS solo los lee; la velocidad la controla la BIOS.
+Looking for sensors…|Suche Sensoren…|Buscando sensores…
+The real processor temperature and the speed of the case fans and the pump. Needs administrator rights.|Die echte Prozessortemperatur und die Drehzahl von Gehäuselüftern und Pumpe. Braucht Administratorrechte.|La temperatura real del procesador y la velocidad de los ventiladores de la caja y la bomba. Requiere permisos de administrador.
+Save|Speichern|Guardar
+Fan|Lüfter|Ventilador
+Your PawnIO is old and FACEIT may block it. Update it from pawnio.eu.|Dein PawnIO ist alt und FACEIT könnte es blockieren. Auf pawnio.eu aktualisieren.|Tu PawnIO es antiguo y FACEIT puede bloquearlo. Actualízalo desde pawnio.eu.

@@ -1,3 +1,5 @@
 # compiled into the EXE and read line by line: the same bytes on every machine
 assets/library.ps1 text eol=lf
 assets/lang/*.txt text eol=lf
+src/stress/gpu.hlsl text eol=lf
+sensors/lib/*.dll binary

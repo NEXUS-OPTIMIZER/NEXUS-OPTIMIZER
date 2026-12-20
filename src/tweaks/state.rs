@@ -60,7 +60,16 @@ pub struct DnsEntry {
 pub struct CustomDns { pub name: String, #[serde(flatten)] pub servers: DnsServers }
 
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
-pub struct Game { pub name: String, pub path: String }
+pub struct Game {
+    pub name: String,
+    pub path: String,
+    /// Power plan for the time of the game; `None` leaves it alone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan: Option<crate::power::Plan>,
+    /// Hold back the programs from `State::eco_apps` while it runs.
+    #[serde(default)]
+    pub eco: bool,
+}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -85,11 +94,14 @@ pub struct State {
     /// Silence notifications while one of `games` is running.
     #[serde(default)]
     pub quiet_games: bool,
+    /// Programs that use less of the processor while a game with `eco` is running (EXE names, lower case).
+    #[serde(default)]
+    pub eco_apps: Vec<String>,
     #[serde(default)]
     pub history: Vec<Event>,
 }
 impl Default for State {
-    fn default() -> Self { State { schema_version: 1, tweaks: BTreeMap::new(), dns: BTreeMap::new(), custom_dns: vec![], games: vec![], quiet_games: false, history: vec![] } }
+    fn default() -> Self { State { schema_version: 1, tweaks: BTreeMap::new(), dns: BTreeMap::new(), custom_dns: vec![], games: vec![], quiet_games: false, eco_apps: vec![], history: vec![] } }
 }
 impl State {
     pub fn record(&mut self, action: Action, id: &str, detail: impl Into<String>) {

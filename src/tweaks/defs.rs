@@ -124,7 +124,7 @@ mod tests {
             assert!(ids.insert(&t.id), "duplicate id {}", t.id);
             assert!(!t.ops.is_empty());
             assert_eq!(t.warning.is_some(), t.warning_en.is_some());
-            assert!(["ai", "privacy", "gaming", "system"].contains(&t.category.as_str()));
+            assert!(["ai", "privacy", "gaming", "comfort", "system"].contains(&t.category.as_str()));
             assert!(t.tags.iter().all(|x| ["test", "restart", "signout", "power"].contains(&x.as_str())));
             for o in &t.ops { assert_ne!(o.target, RegValue::Absent); }
         }

@@ -2,7 +2,7 @@
 //!
 //! Quiet mode is an ordinary entry in `state.json` (id [`SESSION`]). If NEXUS or the PC goes down mid-game, the entry
 //! is still there at the next start and is undone then.
-use crate::tweaks::{defs::{Hive, Location, RegValue}, engine::Engine, state::State};
+use crate::{power::Plan, tweaks::{defs::{Hive, Location, RegValue}, engine::Engine, state::State}};
 use std::{
     path::PathBuf,
     sync::{atomic::{AtomicBool, Ordering}, mpsc::{self, Receiver}, Arc, Mutex},
@@ -12,12 +12,52 @@ use std::{
 pub const SESSION: &str = "session";
 const POLL: Duration = Duration::from_secs(4);
 
-/// File names to watch for, lower case. Empty = quiet mode is off.
-static WATCHED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+/// One game and what to do while it runs.
+#[derive(Clone, PartialEq, Debug)]
+struct Watched { exe: String, quiet: bool, plan: Option<Plan>, eco: Vec<String> }
+/// Only games that have something to do. Empty = the feature is off.
+static WATCHED: Mutex<Vec<Watched>> = Mutex::new(Vec::new());
 
-pub fn configure(s: &State) {
-    let names = if s.quiet_games { s.games.iter().map(|g| exe_name(&g.path)).collect() } else { vec![] };
-    *WATCHED.lock().unwrap_or_else(|e| e.into_inner()) = names;
+fn watched(s: &State) -> Vec<Watched> {
+    s.games.iter().map(|g| Watched { exe: exe_name(&g.path), quiet: s.quiet_games, plan: g.plan, eco: if g.eco { s.eco_apps.clone() } else { vec![] } })
+        .filter(|w| w.quiet || w.plan.is_some() || !w.eco.is_empty()).collect()
+}
+pub fn configure(s: &State) { *WATCHED.lock().unwrap_or_else(|e| e.into_inner()) = watched(s); }
+
+/// Programs that are safe to hold back: nothing in a game waits for them.
+pub const ECO_CHOICES: [(&str, &str); 14] = [("chrome.exe", "Chrome"), ("msedge.exe", "Edge"), ("firefox.exe", "Firefox"), ("opera.exe", "Opera"), ("brave.exe", "Brave"), ("steamwebhelper.exe", "Steam"), ("epicgameslauncher.exe", "Epic Games"), ("battle.net.exe", "Battle.net"),
+    ("eadesktop.exe", "EA"), ("spotify.exe", "Spotify"), ("onedrive.exe", "OneDrive"), ("creative cloud.exe", "Creative Cloud"), ("wallpaper64.exe", "Wallpaper Engine"), ("teams.exe", "Teams")];
+/// Asks Windows to run these programs at efficient clocks (Task Manager shows it as Efficiency mode), or lets go.
+fn hold_back(names: &[String], on: bool) {
+    use windows_sys::Win32::{Foundation::CloseHandle, System::Threading::*};
+    if names.is_empty() { return; }
+    for (pid, name) in process_list() {
+        if !names.contains(&name) || !ECO_CHOICES.iter().any(|(n, _)| *n == name) { continue; }
+        let mask = if on { PROCESS_POWER_THROTTLING_EXECUTION_SPEED } else { 0 };
+        let state = PROCESS_POWER_THROTTLING_STATE { Version: PROCESS_POWER_THROTTLING_CURRENT_VERSION, ControlMask: mask, StateMask: mask };
+        // SAFETY: the handle is checked and closed; the structure and its size match the request.
+        unsafe {
+            let h = OpenProcess(PROCESS_SET_INFORMATION, 0, pid);
+            if h.is_null() { continue; }
+            SetProcessInformation(h, ProcessPowerThrottling, (&state as *const PROCESS_POWER_THROTTLING_STATE).cast(), std::mem::size_of_val(&state) as u32);
+            CloseHandle(h);
+        }
+    }
+}
+
+/// Does everything a game's profile asks for. The plan and the notifications are written down first, so both come
+/// back after a crash; the programs held back are free again when they restart.
+fn begin(w: &Watched, run: Runner) -> Result<String, String> {
+    hold_back(&w.eco, true);
+    let plan = w.plan.map_or(Ok(()), crate::power::start_game);
+    let quiet = if w.quiet { run(start_session).map(|_| ()) } else { Ok(()) };
+    plan.and(quiet).map(|_| w.exe.clone())
+}
+fn finish(w: &Watched, run: Runner) -> Result<String, String> {
+    hold_back(&w.eco, false);
+    let plan = crate::power::end_game();
+    let quiet = if w.quiet { run(end_session).map(|_| ()) } else { Ok(()) };
+    plan.and(quiet).map(|_| w.exe.clone())
 }
 
 pub fn exe_name(path: &str) -> String { path.rsplit(['\\', '/']).next().unwrap_or(path).to_lowercase() }
@@ -72,14 +112,24 @@ impl Watcher {
         let stop = Arc::new(AtomicBool::new(false));
         let stopped = stop.clone();
         std::thread::spawn(move || {
+            // left over from a crash in the middle of a game
+            let _ = crate::power::end_game();
             let mut t = Tracker::default();
+            let mut playing: Option<Watched> = None;
             while !stopped.load(Ordering::Relaxed) {
-                let names = WATCHED.lock().unwrap_or_else(|e| e.into_inner()).clone();
-                let running = !names.is_empty() && processes().iter().any(|p| names.contains(p));
-                let sent = match t.step(running, !names.is_empty()) {
-                    Step::Start => tx.send(Event::Started(run(start_session))),
-                    Step::End => tx.send(Event::Ended(run(end_session))),
-                    Step::Nothing => Ok(()),
+                let list = WATCHED.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                let running = if list.is_empty() { vec![] } else { processes() };
+                let game = list.iter().find(|w| running.contains(&w.exe));
+                // a changed profile of the running game ends the session, and the next check starts the new one
+                let enabled = playing.as_ref().is_none_or(|p| list.contains(p)) && !list.is_empty();
+                let sent = match (t.step(game.is_some(), enabled), game) {
+                    (Step::Start, Some(g)) => { playing = Some(g.clone()); tx.send(Event::Started(begin(g, run))) }
+                    (Step::End, _) => playing.take().map_or(Ok(()), |p| tx.send(Event::Ended(finish(&p, run)))),
+                    _ => {
+                        // programs opened during the game
+                        if let Some(p) = &playing { hold_back(&p.eco, true); }
+                        Ok(())
+                    }
                 };
                 if sent.is_err() { break; }
                 std::thread::sleep(POLL);
@@ -91,7 +141,8 @@ impl Watcher {
 }
 
 /// File names of all running processes, lower case.
-pub fn processes() -> Vec<String> {
+pub fn processes() -> Vec<String> { process_list().into_iter().map(|(_, n)| n).collect() }
+fn process_list() -> Vec<(u32, String)> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
         System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS},
@@ -107,7 +158,7 @@ pub fn processes() -> Vec<String> {
         let mut more = Process32FirstW(snap, &mut e) != 0;
         while more {
             let n = e.szExeFile.iter().position(|c| *c == 0).unwrap_or(e.szExeFile.len());
-            out.push(String::from_utf16_lossy(&e.szExeFile[..n]).to_lowercase());
+            out.push((e.th32ProcessID, String::from_utf16_lossy(&e.szExeFile[..n]).to_lowercase()));
             more = Process32NextW(snap, &mut e) != 0;
         }
         CloseHandle(snap);
@@ -152,6 +203,19 @@ mod tests {
         // switching the feature off ends a running session right away
         t.step(true, true);
         assert_eq!(t.step(true, false), Step::End);
+    }
+    #[test]
+    fn only_games_with_something_to_do_are_watched() {
+        use crate::tweaks::state::Game;
+        let game = |n: &str, plan, eco| Game { name: n.into(), path: format!("C:\\{n}.exe"), plan, eco };
+        let mut s = State { games: vec![game("A", None, false), game("B", Some(Plan::Balanced), false), game("C", None, true)], ..Default::default() };
+        assert_eq!(watched(&s).iter().map(|w| w.exe.as_str()).collect::<Vec<_>>(), ["b.exe"]);
+        s.eco_apps = vec!["chrome.exe".into()];
+        assert_eq!(watched(&s).len(), 2);
+        s.quiet_games = true;
+        assert_eq!(watched(&s).len(), 3);
+        // profiles saved by older versions still load
+        assert_eq!(serde_json::from_str::<Game>(r#"{"name":"A","path":"C:\\A.exe"}"#).unwrap(), game("A", None, false));
     }
     #[test]
     fn own_process_is_listed() {

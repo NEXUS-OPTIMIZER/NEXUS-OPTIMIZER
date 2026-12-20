@@ -28,6 +28,8 @@ Rollback can restore only the values the app actually saved and knows how to res
 
 Changing the registry, services, tasks, network settings, drivers or power plans can cause connection problems, lost features, instability or the need to repair the system by hand. Do not use settings whose purpose and effects you do not understand.
 
+You overclock or undervolt the graphics card at your own risk. This may freeze the computer and raise its temperature. NEXUS checks the settings with a test and the card returns to factory settings after a restart, but this does not guarantee stability in every game.
+
 ## 6. Permissions and compatibility
 
 You are responsible for using the program legally and for having the right to manage the device. Features depend on the Windows version, drivers, hardware and configuration. The app should not require administrator rights for an operation that does not need them.

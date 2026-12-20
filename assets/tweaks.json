@@ -896,6 +896,774 @@
           "via": "powercfg"
         }
       ]
+    },
+    {
+      "id": "classic_menu",
+      "category": "comfort",
+      "icon": "📋",
+      "title": "Klasyczne menu pod prawym przyciskiem",
+      "titleEn": "Classic right-click menu",
+      "description": "Od razu pełne menu, bez „Pokaż więcej opcji”.",
+      "descriptionEn": "The full menu at once, without \"Show more options\".",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "",
+          "target": {
+            "kind": "string",
+            "value": ""
+          }
+        }
+      ]
+    },
+    {
+      "id": "taskbar_end_task",
+      "category": "comfort",
+      "icon": "✖",
+      "title": "„Zakończ zadanie” na pasku zadań",
+      "titleEn": "\"End task\" on the taskbar",
+      "description": "Zawieszony program zamkniesz prawym przyciskiem na pasku, bez Menedżera zadań.",
+      "descriptionEn": "Close a frozen program with a right-click on the taskbar, without Task Manager.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22631,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "name": "TaskbarEndTask",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "file_extensions",
+      "category": "comfort",
+      "icon": "📄",
+      "title": "Pokaż rozszerzenia plików",
+      "titleEn": "Show file extensions",
+      "description": "Widać, czy plik to .pdf, czy podszywający się .exe.",
+      "descriptionEn": "Shows whether a file is a .pdf or an .exe in disguise.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "hidden_files",
+      "category": "comfort",
+      "icon": "👁",
+      "title": "Pokaż ukryte pliki",
+      "titleEn": "Show hidden files",
+      "description": "Przydaje się przy szukaniu plików gier, na przykład w AppData.",
+      "descriptionEn": "Useful when looking for game files, for example in AppData.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Hidden",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "explorer_this_pc",
+      "category": "comfort",
+      "icon": "💻",
+      "title": "Eksplorator otwiera „Ten komputer”",
+      "titleEn": "File Explorer opens This PC",
+      "description": "Zamiast strony głównej od razu widać dyski.",
+      "descriptionEn": "Shows your drives right away instead of the home page.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "explorer_compact",
+      "category": "comfort",
+      "icon": "📏",
+      "title": "Ciaśniejsza lista w Eksploratorze",
+      "titleEn": "Compact list in File Explorer",
+      "description": "Mniejsze odstępy, więcej plików na ekranie.",
+      "descriptionEn": "Less spacing, more files on the screen.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "UseCompactMode",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "recent_files_off",
+      "category": "comfort",
+      "icon": "🕘",
+      "title": "Nie pokazuj ostatnich plików",
+      "titleEn": "Don't show recent files",
+      "description": "Eksplorator nie wyświetla ostatnio otwieranych plików i folderów.",
+      "descriptionEn": "File Explorer no longer lists recently opened files and folders.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowRecent",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowFrequent",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy_details",
+      "category": "comfort",
+      "icon": "📊",
+      "title": "Szczegóły kopiowania plików",
+      "titleEn": "File copy details",
+      "description": "Okno kopiowania od razu pokazuje wykres prędkości.",
+      "descriptionEn": "The copy window shows the speed chart right away.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\OperationStatusManager",
+          "name": "EnthusiastMode",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "taskbar_left",
+      "category": "comfort",
+      "icon": "⬅",
+      "title": "Pasek zadań po lewej",
+      "titleEn": "Taskbar on the left",
+      "description": "Start i ikony wracają na lewą stronę.",
+      "descriptionEn": "Start and the icons go back to the left.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "taskbar_search_off",
+      "category": "comfort",
+      "icon": "🔍",
+      "title": "Ukryj wyszukiwanie na pasku",
+      "titleEn": "Hide search on the taskbar",
+      "description": "Wyszukiwanie dalej działa po wciśnięciu Start i pisaniu.",
+      "descriptionEn": "Search still works: press Start and type.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "task_view_off",
+      "category": "comfort",
+      "icon": "🗂",
+      "title": "Ukryj przycisk Widok zadań",
+      "titleEn": "Hide the Task view button",
+      "description": "Skrót Win+Tab dalej działa.",
+      "descriptionEn": "The Win+Tab shortcut still works.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "widgets_off",
+      "category": "comfort",
+      "icon": "📰",
+      "title": "Wyłącz widżety",
+      "titleEn": "Turn off widgets",
+      "description": "Znika panel z pogodą i wiadomościami razem z jego procesami.",
+      "descriptionEn": "Removes the weather and news panel together with its processes.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "clock_seconds",
+      "category": "comfort",
+      "icon": "🕐",
+      "title": "Sekundy w zegarze",
+      "titleEn": "Seconds in the clock",
+      "description": "Zegar na pasku pokazuje sekundy.",
+      "descriptionEn": "The taskbar clock shows seconds.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSecondsInSystemClock",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "sticky_keys_off",
+      "category": "comfort",
+      "icon": "⌨",
+      "title": "Wyłącz klawisze trwałe",
+      "titleEn": "Turn off Sticky Keys",
+      "description": "Pięć Shiftów pod rząd nie wyrzuci Cię już z gry.",
+      "descriptionEn": "Pressing Shift five times won't throw you out of a game any more.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "target": {
+            "kind": "string",
+            "value": "506"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Accessibility\\Keyboard Response",
+          "name": "Flags",
+          "target": {
+            "kind": "string",
+            "value": "122"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Accessibility\\ToggleKeys",
+          "name": "Flags",
+          "target": {
+            "kind": "string",
+            "value": "58"
+          }
+        }
+      ]
+    },
+    {
+      "id": "key_repeat_fast",
+      "category": "comfort",
+      "icon": "⏩",
+      "title": "Najszybsze powtarzanie klawiszy",
+      "titleEn": "Fastest key repeat",
+      "description": "Przytrzymany klawisz zaczyna się powtarzać wcześniej i szybciej.",
+      "descriptionEn": "A held key starts repeating sooner and faster.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Keyboard",
+          "name": "KeyboardDelay",
+          "target": {
+            "kind": "string",
+            "value": "0"
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Keyboard",
+          "name": "KeyboardSpeed",
+          "target": {
+            "kind": "string",
+            "value": "31"
+          }
+        }
+      ]
+    },
+    {
+      "id": "numlock_on",
+      "category": "comfort",
+      "icon": "🔢",
+      "title": "Num Lock po starcie",
+      "titleEn": "Num Lock at startup",
+      "description": "Klawiatura numeryczna działa od razu po zalogowaniu.",
+      "descriptionEn": "The number pad works right after signing in.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Keyboard",
+          "name": "InitialKeyboardIndicators",
+          "target": {
+            "kind": "string",
+            "value": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clipboard_history",
+      "category": "comfort",
+      "icon": "📎",
+      "title": "Historia schowka",
+      "titleEn": "Clipboard history",
+      "description": "Win+V pokazuje ostatnio kopiowane rzeczy.",
+      "descriptionEn": "Win+V shows what you copied recently.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Clipboard",
+          "name": "EnableClipboardHistory",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "window_shake_off",
+      "category": "comfort",
+      "icon": "🪟",
+      "title": "Wyłącz potrząsanie oknem",
+      "titleEn": "Turn off window shake",
+      "description": "Szybki ruch oknem nie zminimalizuje pozostałych.",
+      "descriptionEn": "Moving a window quickly won't minimise the others.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "DisallowShaking",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "snap_flyout_off",
+      "category": "comfort",
+      "icon": "🔲",
+      "title": "Bez podpowiedzi układu okien",
+      "titleEn": "No window layout pop-up",
+      "description": "Po najechaniu na przycisk maksymalizacji nie wyskakuje wybór układu.",
+      "descriptionEn": "Hovering over the maximise button no longer shows layouts.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "EnableSnapAssistFlyout",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "dark_mode",
+      "category": "comfort",
+      "icon": "🌙",
+      "title": "Tryb ciemny",
+      "titleEn": "Dark mode",
+      "description": "Ciemny Windows i programy, które to obsługują.",
+      "descriptionEn": "Dark Windows and the programs that support it.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "transparency_off",
+      "category": "comfort",
+      "icon": "💧",
+      "title": "Wyłącz przezroczystość Windows",
+      "titleEn": "Turn off Windows transparency",
+      "description": "Pasek zadań i Start bez rozmycia. Drobna ulga dla słabej grafiki.",
+      "descriptionEn": "Taskbar and Start without blur. A small relief for weak graphics.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "wallpaper_quality",
+      "category": "comfort",
+      "icon": "🖼",
+      "title": "Tapeta bez kompresji",
+      "titleEn": "Wallpaper without compression",
+      "description": "Windows domyślnie pogarsza jakość tapety JPG. Ustaw tapetę ponownie po zmianie.",
+      "descriptionEn": "Windows lowers the quality of JPG wallpapers. Set the wallpaper again after the change.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "signout"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\Desktop",
+          "name": "JPEGImportQuality",
+          "target": {
+            "kind": "dword",
+            "value": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "startup_sound_off",
+      "category": "comfort",
+      "icon": "🔇",
+      "title": "Bez dźwięku startowego",
+      "titleEn": "No startup sound",
+      "description": "Windows włącza się po cichu.",
+      "descriptionEn": "Windows starts silently.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation",
+          "name": "DisableStartupSound",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "storage_sense_on",
+      "category": "comfort",
+      "icon": "🧹",
+      "title": "Automatyczne czyszczenie dysku",
+      "titleEn": "Automatic disk cleanup",
+      "description": "Włącza Czujnik pamięci: Windows sam usuwa pliki tymczasowe.",
+      "descriptionEn": "Turns on Storage Sense: Windows removes temporary files by itself.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+          "name": "01",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_paths",
+      "category": "comfort",
+      "icon": "🛤",
+      "title": "Długie ścieżki plików",
+      "titleEn": "Long file paths",
+      "description": "Usuwa limit 260 znaków w programach, które to obsługują. Przydatne dla modów i programistów.",
+      "descriptionEn": "Removes the 260-character limit in programs that support it. Useful for mods and developers.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "gamepad_bar_off",
+      "category": "gaming",
+      "icon": "🎮",
+      "title": "Przycisk pada nie otwiera Game Bara",
+      "titleEn": "Gamepad button doesn't open Game Bar",
+      "description": "Środkowy przycisk pada nie przerwie gry.",
+      "descriptionEn": "The middle gamepad button won't interrupt the game.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\GameBar",
+          "name": "UseNexusForGameBarEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "mpo_off",
+      "category": "gaming",
+      "icon": "📺",
+      "title": "Wyłącz nakładki MPO",
+      "titleEn": "Turn off MPO overlays",
+      "description": "Tylko gdy obraz miga albo przycina się na dwóch monitorach. Bez takich problemów zostaw.",
+      "descriptionEn": "Only if the picture flickers or stutters on two monitors. Leave it alone otherwise.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [
+        "test",
+        "restart"
+      ],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Microsoft\\Windows\\Dwm",
+          "name": "OverlayTestMode",
+          "target": {
+            "kind": "dword",
+            "value": 5
+          }
+        }
+      ]
     }
   ]
 }

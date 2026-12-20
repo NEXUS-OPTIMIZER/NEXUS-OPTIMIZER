@@ -590,22 +590,27 @@ Restore-Reg
 
 #@ power_high change
 #s 2
-#n Włącz plan wysokiej wydajności
+#n Dobierz plan zasilania do procesora
 #t Dobierz plan zasilania do sposobu użycia
 #r Podłącz laptopa do zasilania przed grą
 #r Włącz plan wysokiej wydajności
-#d Włącza plan Wysoka wydajność. Na baterii niczego nie zmienia.
-#w Większe zużycie prądu i wyższe temperatury.
+#r Włącz plan Zrównoważony
+#d Starszym procesorom włącza plan Wysoka wydajność. Nowym, laptopom i Ryzenom X3D z dwoma układami włącza Zrównoważony, bo tak działają lepiej.
 #include undo
 $b = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($b -and $b.BatteryStatus -eq 1) { throw "Laptop działa na baterii ($($b.EstimatedChargeRemaining) %). Podłącz zasilacz i uruchom skrypt ponownie." }
+$cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name
+"Procesor: $cpu"
+$new = $cpu -match 'X3D|Ultra|Ryzen AI|Ryzen \d [5-9]\d{3}|i\d-1[2-9]\d{3}'
 $high = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+$balanced = '381b4222-f694-41f0-9685-ff5bb260df2e'
+$want = if ($b -or $new) { $balanced } else { $high }
 $now = [regex]::Match((powercfg /getactivescheme), '[0-9a-f-]{36}').Value
-if ($now -eq $high) { 'Plan Wysoka wydajność już działa.'; exit }
-powercfg /setactive $high
-if ((powercfg /getactivescheme) -notmatch $high) { throw 'Windows nie ma planu Wysoka wydajność.' }
+if ($now -eq $want) { 'Najlepszy plan dla tego procesora już działa.'; exit }
+powercfg /setactive $want
+if ((powercfg /getactivescheme) -notmatch $want) { throw 'Windows nie przyjął planu zasilania.' }
 Add-Undo @{ key = 'plan'; value = $now }
-'Włączono plan Wysoka wydajność.'
+if ($want -eq $high) { 'Włączono plan Wysoka wydajność.' } else { 'Włączono plan Zrównoważony.' }
 #undo
 #include undo
 foreach ($i in (Read-Undo)) { powercfg /setactive $i.value; if ((powercfg /getactivescheme) -notmatch $i.value) { throw 'Windows nie przywrócił planu.' }; 'Przywrócono poprzedni plan zasilania.' }
@@ -1806,3 +1811,87 @@ Start-Process 'ms-settings:backup'
 #d Otwiera listę programów do odinstalowania.
 Start-Process 'ms-settings:appsfeatures'
 'Otwarto Ustawienia > Aplikacje.'
+
+#@ big_clean change admin
+#s 240
+#n Posprzątaj po aktualizacjach Windows
+#d Usuwa Windows.old, resztki aktualizacji, stare sterowniki i duże zrzuty pamięci narzędziem Oczyszczanie dysku, które jest częścią Windows.
+#w Po usunięciu Windows.old nie wrócisz do poprzedniej wersji Windows.
+$tool = "$env:SystemRoot\System32\cleanmgr.exe"
+if (-not (Test-Path $tool)) { throw 'Ten Windows nie ma narzędzia Oczyszczanie dysku.' }
+$root = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'
+$flag = 'StateFlags0707'
+$names = 'Previous Installations', 'Update Cleanup', 'Windows Upgrade Log Files', 'Temporary Setup Files', 'Delivery Optimization Files', 'Device Driver Packages', 'System error memory dump files'
+$before = (Get-PSDrive $env:SystemDrive.TrimEnd(':')).Free
+try {
+    foreach ($n in $names) { if (Test-Path "$root\$n") { New-ItemProperty "$root\$n" -Name $flag -Value 2 -PropertyType DWord -Force | Out-Null } }
+    Start-Process $tool -ArgumentList '/sagerun:707' -Wait
+} finally {
+    Get-ChildItem $root | ForEach-Object { Remove-ItemProperty $_.PSPath -Name $flag -ErrorAction SilentlyContinue }
+}
+$gb = [math]::Round(((Get-PSDrive $env:SystemDrive.TrimEnd(':')).Free - $before) / 1GB, 1)
+if ($gb -ge 0.1) { "Zwolniono $gb GB." } else { 'Nie było czego sprzątać.' }
+
+#@ big_check check
+#s 8
+#n Sprawdź, co Windows zostawił na dysku
+#d Mierzy Windows.old, resztki aktualizacji i zrzuty pamięci. Niczego nie usuwa.
+$total = 0
+$places = [ordered]@{ 'Windows.old' = "$env:SystemDrive\Windows.old"; 'Pobrane aktualizacje' = "$env:SystemRoot\SoftwareDistribution\Download"; 'Zrzut pamięci' = "$env:SystemRoot\MEMORY.DMP"; 'Resztki instalacji' = "$env:SystemDrive\`$WINDOWS.~BT" }
+foreach ($p in $places.GetEnumerator()) {
+    if (-not (Test-Path -LiteralPath $p.Value)) { continue }
+    $size = (Get-ChildItem -LiteralPath $p.Value -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+    $total += $size
+    "$($p.Key): $([math]::Round($size / 1GB, 1)) GB"
+}
+$gb = [math]::Round($total / 1GB, 1)
+if ($gb -ge 3) { Bad "Windows zostawił na dysku $gb GB, których nie potrzebuje." 'big_clean' } else { Ok "Windows nie zostawił na dysku dużych resztek ($gb GB)." }
+
+#@ boot_check check admin
+#s 4
+#n Sprawdź, co spowalnia start Windows
+#d Czyta z dziennika Windows, ile trwały ostatnie starty i które programy je wydłużały.
+$log = 'Microsoft-Windows-Diagnostics-Performance/Operational'
+function Get-Data($e) { $h = @{}; ([xml]$e.ToXml()).Event.EventData.Data | ForEach-Object { $h[$_.Name] = $_.'#text' }; $h }
+$boots = @(Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 100 } -MaxEvents 5 -ErrorAction SilentlyContinue | ForEach-Object { [math]::Round([double](Get-Data $_).BootTime / 1000) })
+if (-not $boots.Count) { 'Windows nie zapisał czasu żadnego startu.'; exit }
+$avg = [math]::Round(($boots | Measure-Object -Average).Average)
+"Ostatnie starty: $($boots -join ', ') s"
+Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 101, 102, 103 } -MaxEvents 60 -ErrorAction SilentlyContinue | ForEach-Object { $d = Get-Data $_; [pscustomobject]@{ Name = $(if ($d.FriendlyName) { $d.FriendlyName } else { $d.Name }); Ms = [double]$d.DegradationTime } } |
+    Group-Object Name | ForEach-Object { [pscustomobject]@{ Name = $_.Name; S = [math]::Round(($_.Group | Measure-Object Ms -Maximum).Maximum / 1000, 1) } } | Sort-Object S -Descending | Select-Object -First 6 | ForEach-Object { "   $($_.Name): +$($_.S) s" }
+if ($avg -gt 60) { Bad "Windows startuje średnio $avg s." 'startup_pick' } else { Ok "Windows startuje średnio $avg s." }
+
+#@ ssd_check check admin
+#s 3
+#n Sprawdź zużycie dysków SSD
+#d Pokazuje zużycie, temperaturę i przepracowane godziny, które podaje sam dysk.
+foreach ($d in Get-PhysicalDisk) {
+    $c = $d | Get-StorageReliabilityCounter -ErrorAction SilentlyContinue
+    if (-not $c -or ($null -eq $c.Wear -and $null -eq $c.PowerOnHours)) { "$($d.FriendlyName): brak odczytu."; continue }
+    if ($c.Temperature) { "$($d.FriendlyName): $($c.Temperature) C" }
+    if ($c.PowerOnHours) { "   Godzin pracy: $($c.PowerOnHours)" }
+    if ($d.MediaType -ne 'SSD') { continue }
+    if ($c.Wear -ge 80) { Bad "$($d.FriendlyName): zużycie $($c.Wear) %. Zrób kopię plików i zaplanuj wymianę." 'backup_open' } else { Ok "$($d.FriendlyName): zużycie $($c.Wear) %." }
+}
+
+#@ battery_check check
+#s 4
+#n Sprawdź stan baterii
+#d Porównuje obecną pojemność baterii z fabryczną.
+if (-not (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue)) { Ok 'Ten komputer nie ma baterii.'; exit }
+$file = Join-Path $env:TEMP "nexus-battery-$PID.xml"
+powercfg.exe /batteryreport /xml /output $file | Out-Null
+$b = ([xml](Get-Content $file -Raw)).BatteryReport.Batteries.Battery | Select-Object -First 1
+Remove-Item $file -ErrorAction SilentlyContinue
+$p = [math]::Round(100 * [double]$b.FullChargeCapacity / [double]$b.DesignCapacity)
+"Cykle ładowania: $($b.CycleCount)"
+if ($p -lt 60) { Bad "Bateria ma już tylko $p % fabrycznej pojemności." 'power_high' } else { Ok "Bateria ma $p % fabrycznej pojemności." }
+
+#@ explorer_restart change
+#s 3
+#n Uruchom ponownie pasek zadań i Eksplorator
+#d Wiele przełączników działa od razu po tym, bez wylogowania. Otwarte okna folderów się zamkną.
+Get-Process explorer -ErrorAction SilentlyContinue | Where-Object SessionId -eq (Get-Process -Id $PID).SessionId | Stop-Process -Force
+Start-Sleep -Seconds 2
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+'Pasek zadań i Eksplorator działają od nowa.'

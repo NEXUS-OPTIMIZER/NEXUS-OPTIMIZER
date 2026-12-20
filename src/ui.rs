@@ -28,6 +28,15 @@ pub use nettest_ui::NetUi;
 #[path = "ui_scripts.rs"]
 mod scripts_ui;
 pub use scripts_ui::ScriptsUi;
+#[path = "ui_stress.rs"]
+mod stress_ui;
+pub use stress_ui::StressUi;
+#[path = "ui_gaming.rs"]
+mod gaming_ui;
+pub use gaming_ui::GamesUi;
+#[path = "ui_crashes.rs"]
+mod crashes_ui;
+pub use crashes_ui::CrashUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
@@ -1231,6 +1240,11 @@ fn plot_series(p: &Painter, inner: Rect, left_edge: f32, history: &[OverlayMetri
     }
     if pts.len() < 2 { return; }
     let dense: Vec<Pos2> = catmull(&pts, 8).into_iter().map(|q| pos2(q.x, q.y.clamp(inner.top(), inner.bottom()))).collect();
+    paint_area(p, inner, left_edge, dense, color, Some(pulse));
+}
+
+/// A line that fades in from the left over a soft fill; `pulse` adds the live dot at its end.
+fn paint_area(p: &Painter, inner: Rect, left_edge: f32, dense: Vec<Pos2>, color: Color32, pulse: Option<f32>) {
     let fade = |x: f32| ((x - left_edge) / 90.0).clamp(0.0, 1.0);
     let mut mesh = egui::Mesh::default();
     for wnd in dense.windows(2) {
@@ -1247,6 +1261,7 @@ fn plot_series(p: &Painter, inner: Rect, left_edge: f32, history: &[OverlayMetri
     let stroke = PathStroke::new_uv(2.2_f32, move |_r, q| alpha(color, ((q.x - left_edge) / 90.0).clamp(0.0, 1.0)));
     if let Some(last) = dense.last().copied() {
         p.add(Shape::line(dense, stroke));
+        let Some(pulse) = pulse else { return };
         p.circle_filled(last, 3.5 + 6.0 * pulse, alpha(color, 0.3 * (1.0 - pulse)));
         p.circle_filled(last, 3.5, color);
     }
@@ -1475,7 +1490,6 @@ fn scan_name(k: Kind, en: bool) -> &'static str {
         (Kind::Privacy, false) => "Audyt prywatności", (Kind::Privacy, true) => "Privacy audit",
         (Kind::Apps, false) => "Skan aplikacji", (Kind::Apps, true) => "App scan",
         (Kind::Network, false) => "Testy sieci", (Kind::Network, true) => "Network checks",
-        (Kind::Benchmark, false) => "Test CPU", (Kind::Benchmark, true) => "CPU test",
     }
 }
 
@@ -1544,7 +1558,7 @@ impl App {
         let count = match k {
             Kind::System => self.system_rows.len(), Kind::Hardware => self.hardware_rows.len(), Kind::Drivers => self.driver_rows.len(),
             Kind::DriverUpdates => self.driver_update_count, Kind::Gaming => self.gaming_rows.len(), Kind::Privacy => self.privacy_rows.len(),
-            Kind::Apps => self.app_rows.len(), Kind::Network => self.network_rows.len(), Kind::Benchmark => self.benchmark_rows.len(), Kind::Monitor => 0,
+            Kind::Apps => self.app_rows.len(), Kind::Network => self.network_rows.len(), Kind::Monitor => 0,
         };
         if matches!(k, Kind::System | Kind::Hardware | Kind::Drivers) { self.refresh_recommendations(); }
         self.log(Level::Ok, format!("{} — {} ({count})", scan_name(k, en), if en { "finished" } else { "zakończono" }));
@@ -1650,18 +1664,22 @@ impl eframe::App for App {
     /// Automatic updates: a verified download is installed right after NEXUS closes (no restart).
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.stop_games();
+        self.st.quit();
         if self.settings.auto_update {
             if let Some(path) = &self.downloaded_update { let _ = schedule_self_update_with(path, None); }
         }
     }
 
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.limit_frames(ctx);
         self.ensure_metrics();
         self.poll();
         self.poll_overlay();
         self.poll_task();
         self.poll_games();
         self.poll_nettests(ctx);
+        self.poll_stress();
+        self.poll_gaming();
         self.desktop_integration(ctx);
         if self.in_tray {
             // hidden in the tray: draw only the overlay / tray popup and otherwise sleep
@@ -1729,7 +1747,7 @@ impl eframe::App for App {
                                 Page::Tweaks => self.page_tweaks(ui),
                                 Page::Storage => self.page_storage(ui),
                                 Page::Monitor => self.page_monitor(ui),
-                                Page::Benchmark => self.page_simple_scan(ui, Kind::Benchmark),
+                                Page::Benchmark => self.page_stress(ui),
                                 Page::Privacy => self.page_privacy(ui),
                                 Page::Recovery => self.page_recovery(ui),
                                 Page::Updates => self.page_updates(ui),
@@ -1749,6 +1767,17 @@ impl eframe::App for App {
 
 // ───────────────────────────── chrome: sidebar, status bar, toasts, overlay ─────────────────────────────
 impl App {
+    /// Waits when pictures come too fast. Windows stops pacing a window that another one covers, and NEXUS would
+    /// then draw over a thousand times a second and take power from the game.
+    fn limit_frames(&self, ctx: &egui::Context) {
+        let focused = ctx.input(|i| i.viewport().focused).unwrap_or(true);
+        // a running test shows gliding charts, often on a second monitor
+        let least = std::time::Duration::from_micros(if focused { 3_000 } else if self.overlay_enabled || self.st.busy() || self.gaming_busy() { 15_000 } else { 33_000 });
+        let last = ctx.data(|d| d.get_temp::<std::time::Instant>(Id::new("last_frame")));
+        if let Some(left) = last.and_then(|t| least.checked_sub(t.elapsed())) { std::thread::sleep(left); }
+        ctx.data_mut(|d| d.insert_temp(Id::new("last_frame"), std::time::Instant::now()));
+    }
+
     fn sidebar(&mut self, ctx: &egui::Context) {
         let en = self.lang_en;
         egui::SidePanel::left("nexus_nav")
@@ -1810,7 +1839,7 @@ impl App {
                         ]),
                         (if en { "Tools" } else { "Narzędzia" }, vec![
                             (Page::Monitor, if en { "Live monitor" } else { "Monitor na żywo" }, None),
-                            (Page::Benchmark, "Benchmark", None),
+                            (Page::Benchmark, if en { "Hardware tests" } else { "Testy sprzętu" }, None),
                             (Page::Privacy, if en { "Privacy" } else { "Prywatność" }, None),
                         ]),
                         (if en { "Safety" } else { "Bezpieczeństwo" }, vec![
@@ -1866,7 +1895,7 @@ impl App {
     fn island(&mut self, ctx: &egui::Context, area: Rect) {
         let en = self.lang_en;
         let scanning = self.scanning();
-        let active = scanning || self.bg_task.is_some() || self.installing;
+        let active = scanning || self.bg_task.is_some() || self.installing || self.st.busy() || self.gaming_busy();
         let t = spring(ctx, Id::new("island"), if active { 1.0 } else { 0.0 }, 0.002);
         let ta = t.clamp(0.0, 1.0);
         let w = (230.0 + 250.0 * t).min(area.width() - 40.0);
@@ -1882,6 +1911,8 @@ impl App {
             (task.label.clone(), None)
         } else if self.installing {
             (self.install_status.clone(), None)
+        } else if let Some(s) = self.stress_status().or_else(|| self.gaming_status()) {
+            s
         } else {
             (String::new(), None)
         };
@@ -1936,7 +1967,7 @@ impl App {
                     ui.ctx().request_repaint();
                 }
             });
-        if open_log { self.tab = Page::Activity; }
+        if open_log { self.tab = if self.st.busy() && !scanning && self.bg_task.is_none() { Page::Benchmark } else if self.gaming_busy() { Page::Gaming } else { Page::Activity }; }
     }
 
     fn draw_toasts(&mut self, ctx: &egui::Context) {
@@ -2012,6 +2043,7 @@ impl App {
         let close = self.overlay_close.clone();
         let frac = self.metrics_frac();
         let tint = self.overlay_tint;
+        let rate = self.overlay_fps();
         const TITLE: &str = "NEXUS Performance Overlay";
         // start position; `NEXUS_OVERLAY_POS=x,y` overrides it (used for testing)
         let start = std::env::var("NEXUS_OVERLAY_POS").ok().and_then(|v| {
@@ -2020,7 +2052,7 @@ impl App {
         }).unwrap_or([24.0, 24.0]);
         ctx.show_viewport_immediate(
             egui::ViewportId::from_hash_of("nexus_performance_overlay"),
-            egui::ViewportBuilder::default().with_title(TITLE).with_inner_size([300.0, 340.0]).with_position(start).with_decorations(false).with_transparent(true).with_always_on_top().with_resizable(false),
+            egui::ViewportBuilder::default().with_title(TITLE).with_inner_size([300.0, if rate.is_some() { 382.0 } else { 340.0 }]).with_position(start).with_decorations(false).with_transparent(true).with_always_on_top().with_resizable(false),
             |ctx, _class| {
                 // strip the native caption once the window exists (it would show through the clear glass)
                 if hwnd.is_none() {
@@ -2092,7 +2124,18 @@ impl App {
                         }
                         ui.add_space(3.0);
                     };
-                    metric(ui, "CPU", Some(m.cpu), opt(m.cpu_clock_mhz.map(|v| format!("{:.2} GHz", v as f32 / 1000.0))), TEAL);
+                    if let Some(s) = rate {
+                        let halo = ui.painter().add(Shape::Noop);
+                        let r = ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.0;
+                            ui.add_sized(vec2(38.0, 26.0), egui::Label::new(RichText::new("FPS").family(bf()).size(11.5).color(lerp_color(YELLOW, Color32::WHITE, 0.25))));
+                            ui.label(heavy(format!("{:.0}", s.avg), 25.0).color(TEXT));
+                            ui.allocate_ui_with_layout(vec2(ui.available_width(), 26.0), Layout::right_to_left(Align::Center), |ui| { ui.label(RichText::new(format!("1% low {:.0} · {:.1} ms", s.low, 1000.0 / s.avg.max(0.1))).size(11.0).color(Color32::from_gray(225))); });
+                        }).response;
+                        ui.painter().set(halo, text_halo(r.rect));
+                        ui.add_space(4.0);
+                    }
+                    metric(ui, "CPU", Some(m.cpu), match (crate::board::cpu_temp(), m.cpu_clock_mhz) { (Some(t), Some(v)) => format!("{t:.0}°C · {:.2} GHz", v as f32 / 1000.0), (_, v) => opt(v.map(|v| format!("{:.2} GHz", v as f32 / 1000.0))) }, TEAL);
                     metric(ui, "RAM", ram_pct(&m), format!("{:.1} / {:.0} GB", m.ram_used_gb, m.ram_total_gb), PURPLE);
                     metric(ui, "GPU", m.gpu, if m.gpu.is_some() { format!("{} · {} MHz", opt(m.gpu_temp.map(|v| format!("{v:.0}°C"))), opt(m.gpu_clock.map(|v| v.to_string()))) } else { (if en { "no NVIDIA telemetry" } else { "brak danych NVIDIA" }).to_string() }, GREEN);
                     if let (Some(u), Some(t)) = (m.vram_used_gb, m.vram_total_gb) { metric(ui, "VRAM", Some(if t > 0.0 { u / t * 100.0 } else { 0.0 }), format!("{u:.1} / {t:.0} GB"), PINK); }
@@ -2709,6 +2752,9 @@ impl App {
         page_header(ui, Page::Hardware, if en { "Hardware" } else { "Sprzęt" }, if en { "CPU, GPU, motherboard, RAM, drives, network and devices reporting errors." } else { "Procesor, karta graficzna, płyta główna, RAM, dyski, sieć i urządzenia z błędami." });
         if self.scan_hero(ui, Kind::Hardware, "🔩", TEAL, "Hardware Intelligence", if en { "Detects every component and its state. Read-only." } else { "Wykrywa każdy podzespół i jego stan. Tylko odczyt." }, if en { "Scan hardware" } else { "Skanuj sprzęt" }) { self.start_scan(Kind::Hardware); }
         self.export_row(ui, false);
+        section(ui, if en { "Health" } else { "Stan" });
+        self.script_rows(ui, "hw_health", &[("💾", "ssd_check", TEAL), ("🔋", "battery_check", GREEN)]);
+        ui.add_space(6.0);
         if self.hardware_rows.is_empty() { return; }
         section(ui, if en { "Components" } else { "Podzespoły" });
         let rows = self.hardware_rows.clone();
@@ -2840,7 +2886,7 @@ impl App {
         if let Some(d) = detail { self.open_script(d); }
     }
 
-    fn page_gaming(&mut self, ui: &mut Ui) {
+    fn games_page(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
         page_header(ui, Page::Gaming, "Gaming", if en { "Profiles, Windows Game Mode and running-game detection. No guaranteed FPS gain — every change is reversible." } else { "Profile, Windows Game Mode i wykrywanie gier. Bez gwarancji wzrostu FPS — każda zmiana jest odwracalna." });
         section(ui, if en { "Profile" } else { "Profil" });
@@ -2889,6 +2935,9 @@ impl App {
         });
         if open { self.open_startup(); }
         ui.add_space(8.0);
+        section(ui, if en { "Windows start" } else { "Start Windows" });
+        self.script_rows(ui, "boot", &[("🚀", "boot_check", ORANGE)]);
+        ui.add_space(8.0);
         Self::status_callout(ui, en, &self.startup_status.clone());
         if self.scan_hero(ui, Kind::Apps, "📦", YELLOW, if en { "Installed apps" } else { "Zainstalowane aplikacje" }, if en { "Lists up to 100 installed desktop apps." } else { "Pokazuje do 100 zainstalowanych programów." }, if en { "Scan apps" } else { "Skanuj aplikacje" }) { self.start_scan(Kind::Apps); }
         for (n, d) in &self.app_rows { result_card(ui, Id::new(("app", n)), n, d, true); }
@@ -2896,14 +2945,11 @@ impl App {
 
     fn page_simple_scan(&mut self, ui: &mut Ui, kind: Kind) {
         let en = self.lang_en;
-        let (page, icon, color, title, sub, hero, desc, cta) = match kind {
-            Kind::Network => (Page::Network, "🌐", BLUE, if en { "Network" } else { "Sieć" }, if en { "Adapter status, latency and packet loss. Results depend on router load and Wi-Fi quality." } else { "Stan kart sieciowych, opóźnienia i utrata pakietów. Wyniki zależą od obciążenia routera i jakości Wi-Fi." }, if en { "Network checks" } else { "Testy sieci" }, if en { "Pings your router and 1.1.1.1. Read-only." } else { "Ping do routera i 1.1.1.1. Tylko odczyt." }, if en { "Run checks" } else { "Uruchom testy" }),
-            _ => (Page::Benchmark, "⏱", ORANGE, "Benchmark", if en { "A short CPU micro-test — not an in-game FPS benchmark. Compare results only on the same PC and power plan." } else { "Krótki test CPU — nie benchmark FPS w grze. Porównuj wyniki tylko na tym samym komputerze i planie zasilania." }, if en { "CPU micro-test" } else { "Test CPU" }, if en { "Single-threaded math loop, a few seconds." } else { "Jednowątkowa pętla obliczeń, kilka sekund." }, if en { "Run test" } else { "Uruchom test" }),
-        };
+        let (page, icon, color, title, sub, hero, desc, cta) =
+            (Page::Network, "🌐", BLUE, if en { "Network" } else { "Sieć" }, if en { "Adapter status, latency and packet loss. Results depend on router load and Wi-Fi quality." } else { "Stan kart sieciowych, opóźnienia i utrata pakietów. Wyniki zależą od obciążenia routera i jakości Wi-Fi." }, if en { "Network checks" } else { "Testy sieci" }, if en { "Pings your router and 1.1.1.1. Read-only." } else { "Ping do routera i 1.1.1.1. Tylko odczyt." }, if en { "Run checks" } else { "Uruchom testy" });
         page_header(ui, page, title, sub);
         if self.scan_hero(ui, kind, icon, color, hero, desc, cta) { self.start_scan(kind); }
-        let rows = if kind == Kind::Network { &self.network_rows } else { &self.benchmark_rows };
-        for (n, d) in rows { result_card(ui, Id::new(("simple", n)), n, d, true); }
+        for (n, d) in &self.network_rows { result_card(ui, Id::new(("simple", n)), n, d, true); }
     }
 
     fn page_storage(&mut self, ui: &mut Ui) {
@@ -2924,6 +2970,9 @@ impl App {
         ui.add_space(8.0);
         Self::status_callout(ui, en, &self.maintenance_status.clone());
         self.cache_section(ui);
+        ui.add_space(8.0);
+        section(ui, if en { "Bigger cleanup" } else { "Większe sprzątanie" });
+        self.script_rows(ui, "big_clean", &[("🔍", "big_check", BLUE), ("🧹", "big_clean", GREEN)]);
     }
 
     fn page_monitor(&mut self, ui: &mut Ui) {
@@ -3323,6 +3372,7 @@ impl App {
 
         if self.power_dialog {
             let r = confirm_modal(ctx, ModalSpec { id: "dlg_power", icon: "⚡", title: tr("Włączyć plan wysokiej wydajności?", "Enable High performance plan?"), accent: ORANGE, width: 520.0, confirm: tr("Zapisz kopię i zastosuj", "Back up & apply"), cancel: tr("Anuluj", "Cancel"), can_confirm: true, danger: false }, |ui| {
+                if crate::power::here().best() != crate::power::Plan::High { callout(ui, ORANGE, "⚠", crate::power::here().text(self.lang_en)); ui.add_space(6.0); }
                 body_text(ui, tr("NEXUS zapisze GUID obecnego planu, przełączy Windows na Wysoka wydajność i sprawdzi wynik. Może to zwiększyć pobór energii i temperatury; nie gwarantuje wzrostu FPS.", "NEXUS saves the current plan GUID, switches to High performance and verifies it. May increase power draw and temperatures; no guaranteed FPS gain."));
             });
             if let Some(ok) = r {

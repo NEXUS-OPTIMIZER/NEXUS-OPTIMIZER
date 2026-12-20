@@ -364,3 +364,41 @@ Tweaki|Tweaks|Tweaks|Ajustes
 Skrypty|Scripts|Skripte|Scripts
 Windows Defender nie potwierdził aktualizacji: {}|Windows Defender did not confirm the update: {}|Windows Defender hat das Update nicht bestätigt: {}|Windows Defender no confirmó la actualización: {}
 Windows Defender nie potwierdził aktualizacji|Windows Defender did not confirm the update|Windows Defender hat das Update nicht bestätigt|Windows Defender no confirmó la actualización
+Najwięcej ciepła|Most heat|Meiste Wärme|Más calor
+Z pamięcią|With memory|Mit Speicher|Con memoria
+Zmienne|Changing|Wechselnd|Variable
+Po rdzeniu|One by one|Einzeln|Uno a uno
+Do NEXUSA zgłosił się obcy program.|Another program connected to NEXUS.
+Pomocnik administratora nie działa.|The administrator helper isn't running.|Der Administrator-Helfer läuft nicht.|El ayudante de administrador no funciona.
+Pomocnik administratora nie odpowiada.|The administrator helper doesn't answer.|Der Administrator-Helfer antwortet nicht.|El ayudante de administrador no responde.
+Pomocnik administratora nie uruchomił się.|The administrator helper didn't start.|Der Administrator-Helfer ist nicht gestartet.|El ayudante de administrador no se inició.
+Nie znaleziono sterownika NVIDIA.|No NVIDIA driver found.|Kein NVIDIA-Treiber gefunden.|No se encontró el controlador de NVIDIA.
+Ten sterownik NVIDIA jest za stary. Zaktualizuj go.|This NVIDIA driver is too old. Update it.|Dieser NVIDIA-Treiber ist zu alt. Bitte aktualisieren.|Este controlador de NVIDIA es demasiado antiguo. Actualízalo.
+Ta karta nie pozwala na tę zmianę.|This card doesn't allow this change.|Diese Karte erlaubt die Änderung nicht.|Esta tarjeta no permite este cambio.
+Zmiana wymaga uprawnień administratora.|This change needs administrator rights.|Die Änderung braucht Administratorrechte.|El cambio requiere permisos de administrador.
+Wartość poza zakresem tej karty.|Value outside this card's range.|Wert außerhalb des Bereichs dieser Karte.|Valor fuera del rango de esta tarjeta.
+Karta nie potwierdziła zmiany.|The card didn't confirm the change.|Die Karte hat die Änderung nicht bestätigt.|La tarjeta no confirmó el cambio.
+Karta nie podaje limitu mocy.|The card doesn't report a power limit.|Die Karte meldet kein Leistungslimit.|La tarjeta no indica un límite de potencia.
+Karta nie podała taktowania pod obciążeniem.|The card reported no clock under load.|Die Karte meldete unter Last keinen Takt.|La tarjeta no indicó la frecuencia bajo carga.
+Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.|The card makes errors at factory settings. Run the stability test.|Die Karte macht schon mit Werkseinstellungen Fehler. Stabilitätstest machen.|La tarjeta comete errores ya con valores de fábrica. Haz la prueba de estabilidad.
+Karta doszła do {}°C. Sprawdź chłodzenie i spróbuj ponownie.|The card reached {}°C. Check the cooling and try again.|Die Karte erreichte {}°C. Kühlung prüfen und erneut versuchen.|La tarjeta llegó a {}°C. Revisa la refrigeración e inténtalo de nuevo.
+Nie znaleziono stabilnego ustawienia.|No stable setting was found.|Keine stabile Einstellung gefunden.|No se encontró un ajuste estable.
+Przerwano. Przywrócono poprzednie ustawienia karty.|Stopped. The card's previous settings are back.|Gestoppt. Die vorigen Einstellungen der Karte sind zurück.|Detenido. Se restauraron los ajustes anteriores de la tarjeta.
+Ustawienia karty zapisane i sprawdzone.|Card settings saved and checked.|Karteneinstellungen gespeichert und geprüft.|Ajustes de la tarjeta guardados y comprobados.
+Ustawienia gracza zapisane w CS2.|The player's settings are in CS2.|Die Einstellungen des Spielers sind in CS2.|Los ajustes del jugador están en CS2.
+Przywrócono Twoje ustawienia CS2.|Your CS2 settings are back.|Deine CS2-Einstellungen sind zurück.|Tus ajustes de CS2 están de vuelta.
+Ustawienie NVIDIA zapisane.|NVIDIA setting saved.|NVIDIA-Einstellung gespeichert.|Ajuste de NVIDIA guardado.
+Przywrócono ustawienia NVIDIA tej gry.|This game's NVIDIA settings are back.|Die NVIDIA-Einstellungen dieses Spiels sind zurück.|Se restauraron los ajustes de NVIDIA de este juego.
+Nieprawidłowe ustawienie NVIDIA.|Invalid NVIDIA setting.|Ungültige NVIDIA-Einstellung.|Ajuste de NVIDIA no válido.
+Sterownik nie potwierdził zmiany.|The driver didn't confirm the change.|Der Treiber hat die Änderung nicht bestätigt.|El controlador no confirmó el cambio.
+CS2 działa. Zamknij grę i spróbuj ponownie.|CS2 is running. Close the game and try again.|CS2 läuft. Spiel schließen und erneut versuchen.|CS2 está abierto. Cierra el juego e inténtalo de nuevo.
+Nie znaleziono ustawień CS2 na tym komputerze. Uruchom grę chociaż raz.|No CS2 settings found on this PC. Start the game at least once.|Keine CS2-Einstellungen auf diesem PC. Spiel mindestens einmal starten.|No hay ajustes de CS2 en este PC. Abre el juego al menos una vez.
+Nie można zapisać {} w pliku {}.|Can't save {} in the file {}.
+Windows nie podał planu zasilania.|Windows didn't report the power plan.
+Windows nie zmienił planu zasilania.|Windows didn't change the power plan.|Windows hat den Energieplan nicht geändert.|Windows no cambió el plan de energía.
+Twój procesor ma dodatkową pamięć tylko przy części rdzeni. AMD zaleca plan Zrównoważony, żeby gry trafiały właśnie na nie.|Your processor has the extra cache on only some cores. AMD recommends the Balanced plan, so that games run on those.|Nur ein Teil der Kerne deines Prozessors hat den Zusatzcache. AMD empfiehlt Ausbalanciert, damit Spiele dort laufen.|Tu procesador tiene la caché extra solo en algunos núcleos. AMD recomienda Equilibrado para que los juegos usen esos.
+Starszy procesor szybciej wchodzi na pełne obroty na planie Wysoka wydajność. Zużywa więcej prądu.|An older processor reaches full speed sooner on High performance. It uses more power.|Ein älterer Prozessor erreicht mit Höchstleistung schneller den vollen Takt. Er braucht mehr Strom.|Un procesador antiguo llega antes a la máxima velocidad con Alto rendimiento. Consume más.
+Ta karta nie pozwala sterować wentylatorami.|This card doesn't allow fan control.|Diese Karte erlaubt keine Lüftersteuerung.|Esta tarjeta no permite controlar los ventiladores.
+Nieprawidłowa krzywa wentylatora.|Invalid fan curve.
+Karta nie odpowiada.|The card doesn't answer.|Die Karte antwortet nicht.|La tarjeta no responde.
+Brak sterownika PawnIO.|The PawnIO driver is missing.|Der Treiber PawnIO fehlt.|Falta el controlador PawnIO.

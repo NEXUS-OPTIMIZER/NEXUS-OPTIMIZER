@@ -3,6 +3,21 @@
 //! result is compiled from OUT_DIR, so neither MSVC rc.exe nor MinGW windres needs quoted macro arguments.
 use std::path::PathBuf;
 
+/// Compiles `sensors/Sensors.cs` with the C# compiler of Windows and puts its libraries inside.
+fn sensors(manifest: &std::path::Path, out: &std::path::Path) {
+    let dir = manifest.join("sensors");
+    println!("cargo:rerun-if-changed=sensors");
+    let csc = PathBuf::from(std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".into())).join("Microsoft.NET\\Framework64\\v4.0.30319\\csc.exe");
+    let mut c = std::process::Command::new(&csc);
+    c.current_dir(&dir).args(["-nologo", "-optimize", "-platform:x64", "-target:exe", "-r:lib\\LibreHardwareMonitorLib.dll"]);
+    for lib in std::fs::read_dir(dir.join("lib")).expect("sensors/lib").flatten().filter(|f| f.path().extension().is_some_and(|e| e == "dll")) {
+        let name = lib.file_name().to_string_lossy().into_owned();
+        c.arg(format!("-resource:lib\\{name},{name}"));
+    }
+    let r = c.arg(format!("-out:{}", out.join("nexus-sensors.exe").display())).arg("Sensors.cs").output().unwrap_or_else(|e| panic!("{}: {e}", csc.display()));
+    assert!(r.status.success(), "Sensors.cs: {}", String::from_utf8_lossy(&r.stdout));
+}
+
 fn main() {
     println!("cargo:rerun-if-changed=assets/nexus.rc");
     println!("cargo:rerun-if-changed=assets/nexus.ico");
@@ -11,6 +26,7 @@ fn main() {
     }
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
+    sensors(&manifest, &out);
     let version = env!("CARGO_PKG_VERSION");
     let mut parts = version.split('.').map(|p| p.parse::<u16>().unwrap_or(0));
     let (major, minor, patch) = (parts.next().unwrap_or(0), parts.next().unwrap_or(0), parts.next().unwrap_or(0));

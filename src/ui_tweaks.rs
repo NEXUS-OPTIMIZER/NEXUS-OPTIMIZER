@@ -119,7 +119,7 @@ fn tag_badges(ui: &mut Ui, t: &Tweak, build: u32, en: bool) {
     });
 }
 
-fn category_look(c: &str) -> Color32 { match c { "ai" => PURPLE, "privacy" => INDIGO, "gaming" => PINK, _ => BLUE } }
+fn category_look(c: &str) -> Color32 { match c { "ai" => PURPLE, "privacy" => INDIGO, "gaming" => PINK, "comfort" => TEAL, _ => BLUE } }
 
 fn title_of(id: &str, en: bool) -> String {
     if let Some(p) = id.strip_prefix("gpu:") { return format!("{} {}", if en { "High-performance GPU:" } else { "Wydajna karta graficzna:" }, p.rsplit('\\').next().unwrap_or(p)); }
@@ -188,7 +188,7 @@ impl App {
         if state::load(&state::default_path()).is_ok_and(|s| s.tweaks.contains_key(games::SESSION)) { let _ = with_engine(games::end_session); }
     }
 
-    fn change_state(&mut self, f: impl FnOnce(&mut State)) -> Result<(), String> {
+    pub(super) fn change_state(&mut self, f: impl FnOnce(&mut State)) -> Result<(), String> {
         let _l = state::lock();
         let path = state::default_path();
         let mut s = state::load(&path)?;
@@ -207,7 +207,7 @@ impl App {
             if let Some(p) = r {
                 let path = p.display().to_string();
                 let name = p.file_stem().map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
-                let r = self.change_state(|s| if !s.games.iter().any(|g| g.path.eq_ignore_ascii_case(&path)) { s.games.push(Game { name, path }); });
+                let r = self.change_state(|s| if !s.games.iter().any(|g| g.path.eq_ignore_ascii_case(&path)) { s.games.push(Game { name, path, plan: None, eco: false }); });
                 if let Err(e) = r { self.notify(Level::Err, "state.json", &e); }
                 self.tw.load();
             }
@@ -217,21 +217,34 @@ impl App {
         let mut quiet = self.tw.state.quiet_games;
         let (mut add, mut remove, mut gpu) = (false, None, None);
         let list = self.tw.state.games.clone();
-        let tw = &self.tw;
+        let (mut open, mut edited) = (None, None);
+        let eco_apps = self.tw.state.eco_apps.clone();
+        let applied: Vec<bool> = list.iter().map(|g| self.tw.state.tweaks.contains_key(&games::gpu_id(&g.path))).collect();
+        let picking = self.tw.picking.is_some();
         group(ui, Id::new("games"), |ui| {
             row(ui, RowSpec { icon: "🔕", color: INDIGO, title: if en { "Silence notifications while playing" } else { "Wycisz powiadomienia podczas gry" }, subtitle: if en { "Works while a game from this list is running and NEXUS is open, also next to the clock. Everything returns when the game closes." } else { "Działa, gdy włączona jest gra z tej listy i NEXUS, także schowany przy zegarze. Po zamknięciu gry wszystko wraca." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut quiet, !locked); });
             for (i, g) in list.iter().enumerate() {
-                let mut on = tw.state.tweaks.contains_key(&games::gpu_id(&g.path));
+                let mut on = applied[i];
+                let shown = self.gm.open.as_deref() == Some(&g.path);
                 row(ui, RowSpec { icon: "🎮", color: PINK, title: &g.name, subtitle: &g.path, sep: true, clickable: false }, |ui| {
                     if button(ui, if en { "Remove" } else { "Usuń" }, Btn::Ghost, !locked).clicked() { remove = Some(i); }
+                    if button(ui, if shown { if en { "Close" } else { "Zwiń" } } else if en { "Profile" } else { "Profil" }, if shown { Btn::Ghost } else { Btn::Primary }, true).clicked() { open = Some(if shown { None } else { Some(g.path.clone()) }); }
                     if toggle(ui, &mut on, !locked).clicked() { gpu = Some((i, on)); }
                     ui.label(RichText::new(if en { "High-performance GPU" } else { "Wydajna karta" }).size(12.5).color(MUTED));
                 });
+                if shown {
+                    let (game, apps) = Frame::new().inner_margin(Margin { left: 18, right: 14, top: 4, bottom: 8 }).show(ui, |ui| { ui.set_width(ui.available_width()); self.game_profile(ui, g, &eco_apps, locked) }).inner;
+                    if game.is_some() || apps.is_some() { edited = Some((i, game, apps)); }
+                }
             }
             row(ui, RowSpec { icon: "➕", color: BLUE, title: if en { "Add a game" } else { "Dodaj grę" }, subtitle: if en { "Choose the game's EXE file. The high-performance GPU matters on PCs with two graphics cards." } else { "Wskaż plik EXE gry. Wydajna karta ma znaczenie na komputerach z dwiema kartami graficznymi." }, sep: false, clickable: false }, |ui| {
-                if button(ui, if en { "Choose…" } else { "Wybierz…" }, Btn::Primary, !locked && tw.picking.is_none()).clicked() { add = true; }
+                if button(ui, if en { "Choose…" } else { "Wybierz…" }, Btn::Primary, !locked && !picking).clicked() { add = true; }
             });
         });
+        if let Some(o) = open { self.gm.open = o; }
+        if let Some((i, game, apps)) = edited {
+            if let Err(e) = self.change_state(|s| { if let (Some(g), Some(at)) = (game, s.games.get_mut(i)) { *at = g; } if let Some(a) = apps { s.eco_apps = a; } }) { self.notify(Level::Err, "state.json", &e); }
+        }
         ui.add_space(8.0);
         if quiet != self.tw.state.quiet_games { if let Err(e) = self.change_state(|s| s.quiet_games = quiet) { self.notify(Level::Err, "state.json", &e); } }
         if add {
@@ -285,7 +298,7 @@ impl App {
         if button(ui, if en { "Clean selected" } else { "Wyczyść zaznaczone" }, Btn::Danger, !locked && !chosen.is_empty()).clicked() { tw.confirm = Some(Confirm::Cache(chosen)); }
     }
 
-    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | library[:all|:checkup|:fixall|:repairloop|:<script id>[!]] | tweakscript:<id> | nettest[:ping|:speed] | gameping[:all|:chart|:<game>]` opens a screen at startup.
+    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | library[:all|:checkup|:fixall|:repairloop|:<script id>[!]] | tweakscript:<id> | nettest[:ping|:speed] | gameping[:all|:chart|:<game>] | stress[:cpu|:ram|:gpu|:vram|:power|:bench]` opens a screen at startup.
     pub fn open_test_page(&mut self) {
         let Ok(v) = std::env::var("NEXUS_TEST_PAGE") else { return };
         let (page, id) = v.split_once(':').unwrap_or((&v, ""));
@@ -313,6 +326,8 @@ impl App {
             "cache" => self.tab = Page::Storage,
             "gameping" => { self.tab = Page::Network; self.tw.net_tab = 2; self.start_test_games(id); }
             "nettest" => { self.tab = Page::Network; self.tw.net_tab = 1; if !id.is_empty() { self.start_test_run(id == "speed"); } }
+            "gaming" => { self.tab = Page::Gaming; self.open_test_gaming(id); }
+            "stress" => { self.tab = Page::Benchmark; self.start_test_stress(id); }
             "dns" => { self.tab = Page::Network; self.tw.dns.start = true; }
             _ => {
                 self.tab = Page::Tweaks;
@@ -333,7 +348,7 @@ impl App {
 
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            for (i, name) in [if en { "All" } else { "Wszystkie" }, "AI", if en { "Privacy" } else { "Prywatność" }, "Gaming", "System"].into_iter().enumerate() {
+            for (i, name) in [if en { "All" } else { "Wszystkie" }, "AI", if en { "Privacy" } else { "Prywatność" }, "Gaming", if en { "Convenience" } else { "Wygoda" }, "System"].into_iter().enumerate() {
                 if chip(ui, name, self.tw.category == i) { self.tw.category = i; }
             }
             if chip(ui, if en { "Only applied" } else { "Tylko zastosowane" }, self.tw.applied_only) { self.tw.applied_only ^= true; }
@@ -345,7 +360,7 @@ impl App {
         let query = self.tw.search.to_lowercase();
         let mut toggle_open: Option<String> = None;
         let mut shown = 0;
-        for (n, (cat, name)) in [("ai", if en { "AI and Recall" } else { "AI i Recall" }), ("privacy", if en { "Privacy" } else { "Prywatność" }), ("gaming", "Gaming"), ("system", "System")].into_iter().enumerate() {
+        for (n, (cat, name)) in [("ai", if en { "AI and Recall" } else { "AI i Recall" }), ("privacy", if en { "Privacy" } else { "Prywatność" }), ("gaming", "Gaming"), ("comfort", if en { "Convenience" } else { "Wygoda" }), ("system", "System")].into_iter().enumerate() {
             if self.tw.category != 0 && self.tw.category != n + 1 { continue; }
             let list: Vec<(&Tweak, Live)> = defs::all().iter().zip(self.tw.live.iter().cloned())
                 .filter(|(t, _)| t.category == cat && (query.is_empty() || tx(t.title(en)).to_lowercase().contains(&query) || tx(t.description(en)).to_lowercase().contains(&query)))
@@ -374,6 +389,7 @@ impl App {
             self.tw.open = if self.tw.open.as_ref() == Some(&id) { None } else { Some(id) };
             self.tw.load_detail();
         }
+        if self.tw.category == 4 { ui.add_space(10.0); self.script_rows(ui, "explorer", &[("🔄", "explorer_restart", TEAL)]); }
         ui.add_space(12.0);
         ui.horizontal(|ui| {
             if button(ui, if en { "Undo all NEXUS changes" } else { "Cofnij wszystkie zmiany NEXUS" }, Btn::Danger, !locked && active > 0).clicked() { self.tw.confirm = Some(Confirm::RevertAll); }

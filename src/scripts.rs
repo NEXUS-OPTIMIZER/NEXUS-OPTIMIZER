@@ -166,7 +166,7 @@ pub fn target(name: &str) -> Option<Target> {
         "Skróć opóźnienie menu Windows" => Target::Tweak("menu_delay_short"),
         "Hibernacja zajmuje miejsce na dysku" => Target::Tweak("hibernation_off"),
         "Cofnij ostatnią zmianę po pogorszeniu stabilności" => Target::UndoLast,
-        _ => Target::Script(all().iter().find(|s| s.titles.contains(&name) || s.hints.contains(&name))?),
+        _ => Target::Script(all().iter().find(|s| s.titles.contains(&name) || s.hints.contains(&name) || s.id == name)?),
     })
 }
 
@@ -329,6 +329,8 @@ pub fn registry_code(title: &str, about: &str, ops: &[(Location, RegValue)]) -> 
             continue;
         }
         let (value, kind) = match v {
+            RegValue::Absent if at.name.is_empty() => { o += "Remove-Item $key -Recurse -ErrorAction SilentlyContinue\n"; continue; }
+            RegValue::String { value } if at.name.is_empty() => { o += &format!("if (-not (Test-Path $key)) {{ New-Item $key -Force | Out-Null }}\nSet-Item $key -Value {}\n", quote(value)); continue; }
             RegValue::Absent => { o += &format!("Remove-ItemProperty $key -Name {name} -ErrorAction SilentlyContinue\n"); continue; }
             RegValue::Dword { value } => (value.to_string(), "DWord"),
             RegValue::String { value } => (quote(value), "String"),

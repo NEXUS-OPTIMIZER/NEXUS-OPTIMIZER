@@ -241,7 +241,6 @@ Otwiera listę kont używanych przez aplikacje. Usunięcie konta Windows pozwala
 Pokazuje aplikacje ze Sklepu z dostępem do Twoich plików i odbiera go tym, które zaznaczysz.|Lists Store apps with access to your files and revokes it for the ones you tick.|Zeigt Store-Apps mit Zugriff auf deine Dateien und entzieht ihn den markierten.|Muestra las apps de la Tienda con acceso a tus archivos y se lo quita a las que marques.
 Włącz plan wysokiej wydajności|Turn on the High performance plan|Plan „Höchstleistung“ einschalten|Activar el plan Alto rendimiento
 Podłącz laptopa do zasilania przed grą|Plug the laptop in before gaming|Laptop vor dem Spielen ans Netz anschließen|Enchufa el portátil antes de jugar
-Włącza plan Wysoka wydajność. Na baterii niczego nie zmienia.|Turns on the High performance plan. Changes nothing on battery.|Schaltet den Plan Höchstleistung ein. Im Akkubetrieb ändert es nichts.|Activa el plan Alto rendimiento. Con batería no cambia nada.
 Większe zużycie prądu i wyższe temperatury.|More power use and higher temperatures.|Mehr Stromverbrauch und höhere Temperaturen.|Más consumo y temperaturas más altas.
 Otwórz program do wentylatorów|Open the fan program|Lüfterprogramm öffnen|Abrir el programa de ventiladores
 Szuka programu do wentylatorów i go uruchamia. Krzywe da się ustawić tylko w nim albo w BIOS-ie.|Finds a fan program and starts it. Curves can be set only there or in BIOS.|Sucht ein Lüfterprogramm und startet es. Kurven lassen sich nur dort oder im BIOS einstellen.|Busca un programa de ventiladores y lo abre. Las curvas solo se ajustan ahí o en la BIOS.
@@ -515,8 +514,6 @@ Otwarto Ustawienia > Konta > Poczta e-mail i konta.|Opened Settings > Accounts >
 komu odebrać dostęp do plików|whose file access to revoke|wem der Dateizugriff entzogen wird|a quién quitar el acceso a archivos
 Odebrano {}: {}|Revoked {}: {}|Entzogen {}: {}|Quitado {}: {}
 Laptop działa na baterii ({} %). Podłącz zasilacz i uruchom skrypt ponownie.|The laptop is on battery ({} %). Plug it in and run the script again.|Der Laptop läuft auf Akku ({} %). Schließe ihn an und starte das Skript erneut.|El portátil usa batería ({} %). Enchúfalo y ejecuta el script otra vez.
-Plan Wysoka wydajność już działa.|The High performance plan is already on.|Der Plan Höchstleistung ist schon aktiv.|El plan Alto rendimiento ya está activo.
-Windows nie ma planu Wysoka wydajność.|Windows has no High performance plan.|Windows hat keinen Plan Höchstleistung.|Windows no tiene el plan Alto rendimiento.
 Włączono plan Wysoka wydajność.|High performance plan turned on.|Plan Höchstleistung eingeschaltet.|Plan Alto rendimiento activado.
 Windows nie przywrócił planu.|Windows didn't restore the plan.|Windows hat den Plan nicht wiederhergestellt.|Windows no restauró el plan.
 Przywrócono poprzedni plan zasilania.|Previous power plan restored.|Vorheriger Energieplan wiederhergestellt.|Plan de energía anterior restaurado.
@@ -788,3 +785,43 @@ Wyłączono proxy.|Proxy turned off.|Proxy ausgeschaltet.|Proxy desactivado.
 Otwarto ustawienia kopii zapasowej.|Backup settings opened.|Sicherungseinstellungen geöffnet.|Ajustes de copia abiertos.
 Otwarto Ustawienia > Aplikacje.|Opened Settings > Apps.|Geöffnet: Einstellungen > Apps.|Abierto Configuración > Aplicaciones.
 Przywraca wartości sprzed zmiany.|Restores the values from before the change.|Stellt die Werte von vor der Änderung wieder her.|Restaura los valores anteriores al cambio.
+Dobierz plan zasilania do procesora|Choose the power plan for this processor|Energieplan für den Prozessor wählen|Elegir el plan de energía para el procesador
+Włącz plan Zrównoważony|Turn on the Balanced plan|Plan „Ausbalanciert“ einschalten|Activar el plan Equilibrado
+Starszym procesorom włącza plan Wysoka wydajność. Nowym, laptopom i Ryzenom X3D z dwoma układami włącza Zrównoważony, bo tak działają lepiej.|Turns on High performance for older processors. New ones, laptops and dual-chiplet Ryzen X3D get Balanced, because they work better that way.|Schaltet bei älteren Prozessoren Höchstleistung ein. Neue, Laptops und Ryzen X3D mit zwei Chiplets bekommen Ausbalanciert, weil sie so besser laufen.|Activa Alto rendimiento en procesadores antiguos. Los nuevos, los portátiles y los Ryzen X3D de dos chiplets reciben Equilibrado, porque así funcionan mejor.
+Procesor: {}|Processor: {}|Prozessor: {}|Procesador: {}
+Najlepszy plan dla tego procesora już działa.|The best plan for this processor is already on.|Der beste Plan für diesen Prozessor ist schon aktiv.|El mejor plan para este procesador ya está activo.
+Windows nie przyjął planu zasilania.|Windows didn't accept the power plan.|Windows hat den Energieplan nicht angenommen.|Windows no aceptó el plan de energía.
+Włączono plan Zrównoważony.|Balanced plan turned on.|Plan Ausbalanciert eingeschaltet.|Plan Equilibrado activado.
+Posprzątaj po aktualizacjach Windows|Clean up after Windows updates|Nach Windows-Updates aufräumen|Limpiar tras las actualizaciones de Windows
+Usuwa Windows.old, resztki aktualizacji, stare sterowniki i duże zrzuty pamięci narzędziem Oczyszczanie dysku, które jest częścią Windows.|Removes Windows.old, update leftovers, old drivers and large memory dumps with Disk Cleanup, a part of Windows.|Entfernt Windows.old, Update-Reste, alte Treiber und große Speicherabbilder mit der Datenträgerbereinigung von Windows.|Borra Windows.old, restos de actualizaciones, controladores viejos y volcados grandes con el Liberador de espacio de Windows.
+Po usunięciu Windows.old nie wrócisz do poprzedniej wersji Windows.|Without Windows.old you can't go back to the previous version of Windows.|Ohne Windows.old gibt es kein Zurück zur vorigen Windows-Version.|Sin Windows.old no podrás volver a la versión anterior de Windows.
+Ten Windows nie ma narzędzia Oczyszczanie dysku.|This Windows has no Disk Cleanup tool.|Dieses Windows hat keine Datenträgerbereinigung.|Este Windows no tiene el Liberador de espacio.
+Zwolniono {} GB.|Freed {} GB.|{} GB freigegeben.|Liberados {} GB.
+Nie było czego sprzątać.|There was nothing to clean.|Es gab nichts aufzuräumen.|No había nada que limpiar.
+Sprawdź, co Windows zostawił na dysku|Check what Windows left on the drive|Prüfen, was Windows zurückgelassen hat|Comprobar qué dejó Windows en el disco
+Mierzy Windows.old, resztki aktualizacji i zrzuty pamięci. Niczego nie usuwa.|Measures Windows.old, update leftovers and memory dumps. Deletes nothing.|Misst Windows.old, Update-Reste und Speicherabbilder. Löscht nichts.|Mide Windows.old, restos de actualizaciones y volcados. No borra nada.
+Pobrane aktualizacje|Downloaded updates|Heruntergeladene Updates|Actualizaciones descargadas
+Zrzut pamięci|Memory dump|Speicherabbild|Volcado de memoria
+Resztki instalacji|Setup leftovers|Installationsreste|Restos de instalación
+Windows zostawił na dysku {} GB, których nie potrzebuje.|Windows left {} GB on the drive that it doesn't need.|Windows hat {} GB zurückgelassen, die es nicht braucht.|Windows dejó {} GB en el disco que no necesita.
+Windows nie zostawił na dysku dużych resztek ({} GB).|Windows left nothing big on the drive ({} GB).|Windows hat nichts Großes zurückgelassen ({} GB).|Windows no dejó nada grande en el disco ({} GB).
+Sprawdź, co spowalnia start Windows|Check what slows down the Windows start|Prüfen, was den Windows-Start bremst|Comprobar qué ralentiza el inicio de Windows
+Czyta z dziennika Windows, ile trwały ostatnie starty i które programy je wydłużały.|Reads from the Windows log how long the last starts took and which programs made them longer.|Liest aus dem Windows-Protokoll, wie lange die letzten Starts dauerten und welche Programme sie verlängerten.|Lee en el registro de Windows cuánto tardaron los últimos inicios y qué programas los alargaron.
+Windows nie zapisał czasu żadnego startu.|Windows recorded no start times.|Windows hat keine Startzeiten aufgezeichnet.|Windows no registró ningún tiempo de inicio.
+Ostatnie starty: {} s|Last starts: {} s|Letzte Starts: {} s|Últimos inicios: {} s
+Windows startuje średnio {} s.|Windows takes {} s to start on average.|Windows startet im Schnitt in {} s.|Windows tarda de media {} s en iniciar.
+Sprawdź zużycie dysków SSD|Check the wear of SSD drives|Abnutzung der SSDs prüfen|Comprobar el desgaste de los SSD
+Pokazuje zużycie, temperaturę i przepracowane godziny, które podaje sam dysk.|Shows wear, temperature and hours of use reported by the drive itself.|Zeigt Abnutzung, Temperatur und Betriebsstunden, die das Laufwerk selbst meldet.|Muestra el desgaste, la temperatura y las horas de uso que indica el propio disco.
+{}: brak odczytu.|{}: no reading.|{}: keine Werte.|{}: sin lectura.
+   Godzin pracy: {}|   Hours of use: {}|   Betriebsstunden: {}|   Horas de uso: {}
+{}: zużycie {} %. Zrób kopię plików i zaplanuj wymianę.|{}: {} % worn. Back up your files and plan a replacement.|{}: {} % abgenutzt. Dateien sichern und Austausch planen.|{}: desgaste {} %. Haz copia de tus archivos y prevé cambiarlo.
+{}: zużycie {} %.|{}: {} % worn.|{}: {} % abgenutzt.|{}: desgaste {} %.
+Sprawdź stan baterii|Check the battery|Akku prüfen|Comprobar la batería
+Porównuje obecną pojemność baterii z fabryczną.|Compares the battery's capacity now with the factory one.|Vergleicht die heutige Akkukapazität mit der ab Werk.|Compara la capacidad actual de la batería con la de fábrica.
+Ten komputer nie ma baterii.|This PC has no battery.|Dieser PC hat keinen Akku.|Este PC no tiene batería.
+Cykle ładowania: {}|Charge cycles: {}|Ladezyklen: {}|Ciclos de carga: {}
+Bateria ma już tylko {} % fabrycznej pojemności.|The battery holds only {} % of its factory capacity.|Der Akku hat nur noch {} % der ursprünglichen Kapazität.|La batería conserva solo el {} % de su capacidad de fábrica.
+Bateria ma {} % fabrycznej pojemności.|The battery holds {} % of its factory capacity.|Der Akku hat {} % der ursprünglichen Kapazität.|La batería conserva el {} % de su capacidad de fábrica.
+Uruchom ponownie pasek zadań i Eksplorator|Restart the taskbar and File Explorer|Taskleiste und Explorer neu starten|Reiniciar la barra de tareas y el Explorador
+Wiele przełączników działa od razu po tym, bez wylogowania. Otwarte okna folderów się zamkną.|Many switches take effect right after this, without signing out. Open folder windows will close.|Viele Schalter wirken danach sofort, ohne Abmelden. Offene Ordnerfenster werden geschlossen.|Muchos interruptores funcionan justo después, sin cerrar sesión. Se cerrarán las carpetas abiertas.
+Pasek zadań i Eksplorator działają od nowa.|The taskbar and File Explorer have restarted.|Taskleiste und Explorer wurden neu gestartet.|La barra de tareas y el Explorador se han reiniciado.

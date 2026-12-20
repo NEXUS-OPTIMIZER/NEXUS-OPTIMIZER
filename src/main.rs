@@ -7,6 +7,17 @@ mod tweaks;
 mod dns;
 mod games;
 mod nettest;
+mod agent;
+mod board;
+mod crashes;
+mod cs2;
+mod etw;
+mod fans;
+mod fps;
+mod gputune;
+mod nvidia;
+mod power;
+mod stress;
 mod gameping;
 mod scripts;
 mod lang;
@@ -17,16 +28,16 @@ use std::{process::Command,sync::{Arc,atomic::{AtomicBool,Ordering},mpsc::{self,
 use sysinfo::System;
 const VERSION:&str=env!("CARGO_PKG_VERSION");
 const RELEASES:&str="https://api.github.com/repos/jakiszjeb/NEXUS-OPTIMIZER/releases/latest";
-#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network,Benchmark}
+#[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network}
 #[derive(Clone,Default)] struct OverlayMetrics{cpu:f32,cpu_clock_mhz:Option<u64>,ram_used_gb:f32,ram_total_gb:f32,gpu:Option<f32>,gpu_temp:Option<f32>,gpu_clock:Option<u32>,vram_used_gb:Option<f32>,vram_total_gb:Option<f32>}
 struct Check{name:&'static str,cmd:&'static str}
 enum Event{Progress(f32,String,String),Done(Vec<(String,String)>)}
 #[derive(Clone,Copy,PartialEq)] enum ChangeKind{Standard,Registry,Wifi}
 struct Change{name:String,description:String,kind:ChangeKind,selected:bool}
-struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,benchmark_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:ui::Page,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>,
+struct App{busy:bool,expanded:bool,p:f32,now:String,next:String,rows:Vec<(String,String)>,system_rows:Vec<(String,String)>,hardware_rows:Vec<(String,String)>,driver_rows:Vec<(String,String)>,driver_update_rows:Vec<(String,String)>,monitor_rows:Vec<(String,String)>,gaming_rows:Vec<(String,String)>,privacy_rows:Vec<(String,String)>,app_rows:Vec<(String,String)>,network_rows:Vec<(String,String)>,lang_en:bool,rx:Option<Receiver<Event>>,update:String,urx:Option<Receiver<String>>,url:Option<String>,update_asset:Option<String>,update_checksum:Option<String>,download_rx:Option<Receiver<Result<std::path::PathBuf,String>>>,downloading_update:bool,downloaded_update:Option<std::path::PathBuf>,update_status:String,update_install_dialog:bool,update_rollback_dialog:bool,previous_update:Option<std::path::PathBuf>,changes:Vec<Change>,tab:ui::Page,backup_dialog:bool,backup_choice:bool,rollback_note:String,agreement_accepted:bool,agreement_checked:bool,active_kind:Option<Kind>,monitor_started:bool,last_monitor_refresh:std::time::Instant,export_note:String,gaming_dialog:bool,restore_dialog:bool,restore_gaming_only:bool,install_dialog:bool,driver_restore_dialog:bool,installing:bool,install_rx:Option<Receiver<String>>,install_status:String,driver_updates_checked:bool,driver_update_count:usize,profile:String,catalog_search:String,catalog_category:String,maintenance_dialog:bool,maintenance_status:String,maintenance_preview:String,power_dialog:bool,power_rollback_dialog:bool,power_status:String,mouse_dialog:bool,mouse_status:String,startup_dialog:bool,startup_status:String,startup_entries:Vec<(String,String,String,String)>,startup_selected:Vec<bool>,apply_selected_dialog:bool,apply_selected_status:String,catalog_selected:Vec<bool>,catalog_apply_dialog:bool,overlay_enabled:bool,overlay_metrics:OverlayMetrics,overlay_history:Vec<OverlayMetrics>,overlay_rx:Option<Receiver<OverlayMetrics>>,overlay_stop:Option<Arc<AtomicBool>>,
  // --- UI state (see ui.rs) ---
- overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String,tw:ui::TweaksUi,net:ui::NetUi,sc:ui::ScriptsUi}
-impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],benchmark_rows:vec![],lang_en:{let l=lang::load();lang::set(l);l!=lang::Lang::Pl},rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new(),tw:ui::TweaksUi::default(),net:ui::NetUi::default(),sc:ui::ScriptsUi::default()}}}
+ overlay_close:Arc<AtomicBool>,smart_stage:u8,smart_done:bool,log:Vec<ui::LogEntry>,toasts:Vec<ui::Toast>,unread_log:usize,last_tab:ui::Page,page_since:f64,catalog_kind_filter:u8,bg_task:Option<ui::BgTask>,nav_search:String,metrics_at:Option<std::time::Instant>,metrics_period:f32,overlay_tint:f32,overlay_glass:Option<glass::GlassState>,overlay_refract:bool,settings:install::Settings,tray:Option<tray::Tray>,in_tray:bool,start_in_tray:bool,tray_popup:Option<[f32;2]>,tray_glass:Option<glass::GlassState>,metrics_paused:Arc<AtomicBool>,setup_status:String,tw:ui::TweaksUi,net:ui::NetUi,sc:ui::ScriptsUi,st:ui::StressUi,gm:ui::GamesUi,cr:ui::CrashUi}
+impl Default for App{fn default()->Self{Self{busy:false,expanded:true,p:0.0,now:String::new(),next:String::new(),rows:vec![],system_rows:vec![],hardware_rows:vec![],driver_rows:vec![],driver_update_rows:vec![],monitor_rows:vec![],gaming_rows:vec![],privacy_rows:vec![],app_rows:vec![],network_rows:vec![],lang_en:{let l=lang::load();lang::set(l);l!=lang::Lang::Pl},rx:None,update:String::new(),urx:None,url:None,update_asset:None,update_checksum:None,download_rx:None,downloading_update:false,downloaded_update:None,update_status:String::new(),update_install_dialog:false,update_rollback_dialog:false,previous_update:load_previous_update(),changes:vec![],tab:ui::Page::Dashboard,backup_dialog:false,backup_choice:true,rollback_note:String::from("Brak zapisanych kopii ustawień."),agreement_accepted:agreement_was_accepted(),agreement_checked:false,active_kind:None,monitor_started:false,last_monitor_refresh:std::time::Instant::now(),export_note:String::new(),gaming_dialog:false,restore_dialog:false,restore_gaming_only:false,install_dialog:false,driver_restore_dialog:false,installing:false,install_rx:None,install_status:String::new(),driver_updates_checked:false,driver_update_count:0,profile:load_profile(),catalog_search:String::new(),catalog_category:"Wszystkie".into(),maintenance_dialog:false,maintenance_status:String::new(),maintenance_preview:String::new(),power_dialog:false,power_rollback_dialog:false,power_status:String::new(),mouse_dialog:false,mouse_status:String::new(),startup_dialog:false,startup_status:String::new(),startup_entries:vec![],startup_selected:vec![],apply_selected_dialog:false,apply_selected_status:String::new(),catalog_selected:vec![],catalog_apply_dialog:false,overlay_enabled:false,overlay_metrics:OverlayMetrics::default(),overlay_history:Vec::new(),overlay_rx:None,overlay_stop:None,overlay_close:Arc::new(AtomicBool::new(false)),smart_stage:0,smart_done:false,log:Vec::new(),toasts:Vec::new(),unread_log:0,last_tab:ui::Page::Dashboard,page_since:0.0,catalog_kind_filter:0,bg_task:None,nav_search:String::new(),metrics_at:None,metrics_period:1.0,overlay_tint:0.12,overlay_glass:None,overlay_refract:true,settings:install::Settings::default(),tray:None,in_tray:false,start_in_tray:false,tray_popup:None,tray_glass:None,metrics_paused:Arc::new(AtomicBool::new(false)),setup_status:String::new(),tw:ui::TweaksUi::default(),net:ui::NetUi::default(),sc:ui::ScriptsUi::default(),st:ui::StressUi::default(),gm:ui::GamesUi::default(),cr:ui::CrashUi::default()}}}
 fn checks(k:Kind)->Vec<Check>{
 let raw:Vec<(&'static str,&'static str)>=match k{
 Kind::System=>vec![
@@ -57,7 +68,6 @@ Kind::Gaming=>vec![("Uruchomione gry",r#"$names=@('cs2','csgo','valorant','Fortn
 Kind::Privacy=>vec![("Ustawienia prywatności",r#"$a=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo' -ErrorAction SilentlyContinue; $d=Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack' -ErrorAction SilentlyContinue; "AdvertisingIdEnabled=$($a.Enabled); AllowTelemetry=$($d.AllowTelemetry)"; Get-Service DiagTrack -ErrorAction SilentlyContinue|%{"DiagTrack service: $($_.Status); start type: $($_.StartType)"}"#),("Uprawnienia aplikacji",r#"$base='HKCU:\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore'; foreach($name in 'location','microphone','webcam'){ $p=Join-Path $base $name; if(Test-Path $p){$v=Get-ItemProperty $p -ErrorAction SilentlyContinue; "$name default: $($v.Value)"}}"#)],
 Kind::Apps=>vec![("Zainstalowane aplikacje",r#"$paths=@('HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'); Get-ItemProperty $paths -ErrorAction SilentlyContinue|Where-Object DisplayName|Sort-Object DisplayName|Select-Object -First 100 DisplayName,DisplayVersion,Publisher|Format-Table -AutoSize|Out-String -Width 220"#),("Autostart użytkownika",r#"$p=@('HKCU:\Software\Microsoft\Windows\CurrentVersion\Run','HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce'); foreach($k in $p){if(Test-Path $k){Get-ItemProperty $k|Format-List|Out-String}}"#)],
 Kind::Network=>vec![("Stan kart sieciowych",r#"Get-NetAdapter -Physical -ErrorAction SilentlyContinue|Select-Object Name,Status,LinkSpeed,InterfaceDescription|Format-Table -AutoSize|Out-String"#),("Opóźnienie i utrata pakietów",r#"$g=(Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue|Sort-Object RouteMetric|Select-Object -First 1).NextHop; if($g){"Brama: $g"; Test-Connection -ComputerName $g -Count 5 -ErrorAction SilentlyContinue|Measure-Object -Property ResponseTime -Average|%{"Średni ping do routera: $([math]::Round($_.Average,1)) ms"}}else{'Brama domyślna niedostępna'}; Test-Connection -ComputerName '1.1.1.1' -Count 5 -ErrorAction SilentlyContinue|Measure-Object -Property ResponseTime -Average|%{"Średni ping do internetu: $([math]::Round($_.Average,1)) ms"}"#)],
-Kind::Benchmark=>vec![("Test CPU jednowątkowy",r#"$sw=[Diagnostics.Stopwatch]::StartNew(); $x=0.0; for($i=1;$i -le 350000;$i++){$x += [math]::Sqrt($i)}; $sw.Stop(); "PowerShell CPU micro-test: $([math]::Round($sw.Elapsed.TotalMilliseconds,1)) ms; checksum=$([math]::Round($x,2)); porównuj tylko na tej samej wersji systemu i zasilania.""#)],
 Kind::Monitor=>vec![
 ("CPU load",r#"$c=Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction SilentlyContinue; if($c){"Obciążenie CPU: $([math]::Round($c.PercentProcessorTime,1))%"}else{'Brak odczytu obciążenia CPU'}"#),
 ("RAM",r#"$o=Get-CimInstance Win32_OperatingSystem; $total=$o.TotalVisibleMemorySize; $free=$o.FreePhysicalMemory; $used=$total-$free; "RAM użyta: $([math]::Round($used/1MB,2)) GB / $([math]::Round($total/1MB,2)) GB ($([math]::Round(100*$used/$total,1))%); wolna: $([math]::Round($free/1MB,2)) GB""#),
@@ -117,7 +127,6 @@ fn poll(&mut self){
       Some(Kind::Privacy)=>self.privacy_rows=r,
       Some(Kind::Apps)=>self.app_rows=r,
       Some(Kind::Network)=>self.network_rows=r,
-      Some(Kind::Benchmark)=>self.benchmark_rows=r,
       Some(Kind::System)=>{self.system_rows=r.clone();self.rows=r;},
       Some(Kind::Hardware)=>{self.hardware_rows=r.clone();self.rows=r;},
       Some(Kind::Drivers)=>{self.driver_rows=r.clone();self.rows=r;},
@@ -308,7 +317,8 @@ mod tests{
 
 fn main()->eframe::Result<()>{
  // started by NEXUS itself through UAC for one change: do it and exit, no window
- if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper){std::process::exit(code);}
+ if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper).or_else(agent::run_if_helper){std::process::exit(code);}
+ if std::env::args().nth(1).as_deref()==Some("--agent-test"){agent::self_test();return Ok(());}
  // a second launch (desktop shortcut, Start menu…) just brings the running NEXUS to the front
  // (test hook: NEXUS_TEST_INSTANCE allows a second copy, used with its own APPDATA)
  if std::env::var_os("NEXUS_TEST_INSTANCE").is_none()&&tray::signal_running_instance(){return Ok(());}
@@ -856,7 +866,8 @@ fn system_extra_advice(detail:&str)->Vec<(&'static str,String)>{
 fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  let mut out:Vec<Change>=Vec::new();
  let mut should_add_gaming_mode=false;
- let mut should_add_power_plan=false;
+ // whether the Balanced plan is on, once the scan has told
+ let mut power_plan:Option<bool>=None;
  let mut should_add_mouse=false;
  let mut should_add_menu_delay=false;
  let mut add=|name:&str,description:&str|{
@@ -898,8 +909,8 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
     add("Przejrzyj programy uruchamiane z systemem","Wykryto co najmniej 8 wpisów autostartu. Sprawdź, które aplikacje naprawdę muszą uruchamiać się razem z Windowsem. Nie wyłączaj składników sterowników, zabezpieczeń ani kopii zapasowych.");
    }
   }
-  if name=="Plan zasilania" && (lower.contains("balanced")||lower.contains("zrównoważony")){
-   should_add_power_plan=true;
+  if name=="Plan zasilania" {
+   power_plan=Some(lower.contains("balanced")||lower.contains("zrównoważony")||lower.contains("381b4222"));
   }
   if name=="Game Mode i Game DVR" && (detail.contains("GameDVR_Enabled=1")||detail.contains("AutoGameModeEnabled=0")||detail.contains("AllowAutoGameMode=0")){
    should_add_gaming_mode=true;
@@ -930,8 +941,13 @@ fn recommendations_from_scan(rows:&[(String,String)])->Vec<Change>{
  if should_add_mouse && !out.iter().any(|c|c.name=="Wyłącz akcelerację myszy"){
   out.push(Change{name:"Wyłącz akcelerację myszy".into(),description:"Kursor porusza się zawsze proporcjonalnie do ruchu ręki. Nie zwiększa FPS.".into(),kind:ChangeKind::Standard,selected:false});
  }
- if should_add_power_plan && !out.iter().any(|c|c.name=="Włącz plan wysokiej wydajności"){
-  out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:"Procesor szybciej wchodzi na pełne obroty. Zużywa więcej prądu i może podnieść temperatury.".into(),kind:ChangeKind::Standard,selected:false});
+ // High performance helps only some processors (see power.rs)
+ let cpu=power::here();
+ if power_plan==Some(true) && cpu.best()==power::Plan::High{
+  out.push(Change{name:"Włącz plan wysokiej wydajności".into(),description:cpu.text(false).into(),kind:ChangeKind::Standard,selected:false});
+ }
+ if power_plan==Some(false) && cpu==power::Why::SplitCache{
+  out.push(Change{name:"Włącz plan Zrównoważony".into(),description:cpu.text(false).into(),kind:ChangeKind::Standard,selected:false});
  }
  if should_add_gaming_mode && !out.iter().any(|c|c.name=="Włącz Gaming Mode"){
   out.push(Change{name:"Włącz Gaming Mode".into(),description:"Windows daje grze pierwszeństwo i nie nagrywa rozgrywki w tle.".into(),kind:ChangeKind::Registry,selected:false});
