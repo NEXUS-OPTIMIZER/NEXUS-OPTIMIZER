@@ -1,7 +1,8 @@
 //! Screen for the connection tests: speed, and the 60-second ping run with its chart.
 use super::*;
+use crate::gameping::{self, Basis, Game, GameResult, Method, Progress, Rating, RegionResult};
 use crate::nettest::{self, Cancel, Phase, Probe, Record, Speed, SpeedResult, Stability, StabilityResult, Verdict, SERVERS};
-use std::{net::Ipv4Addr, sync::Mutex};
+use std::{collections::HashMap, net::Ipv4Addr, sync::Mutex};
 
 /// A running or finished test and the token that stops it.
 struct Run<T> { data: Arc<Mutex<T>>, cancel: Cancel, recorded: bool, label: String }
@@ -21,6 +22,20 @@ pub struct NetUi {
     resolving: Option<Receiver<Option<Ipv4Addr>>>,
     stability: Option<Run<Stability>>,
     history: Option<Vec<Record>>,
+    /// Bring the 60-second chart into view (set when another tab starts it).
+    show_chart: bool,
+    games: Option<(Vec<Game>, Option<String>)>,
+    /// The user's own server addresses.
+    own: Option<Vec<String>>,
+    /// Id of the chosen game; empty means the first one.
+    game: String,
+    game_run: Option<Run<Progress>>,
+    /// Which rows of the run belong to which game (id, name, first row, count).
+    plan: Vec<(String, String, usize, usize)>,
+    /// Last finished results of each game.
+    results: HashMap<String, Vec<gameping::Row>>,
+    own_server: String,
+    own_error: bool,
 }
 
 const TARGETS: [(&str, Ipv4Addr); 2] = [("Cloudflare 1.1.1.1", Ipv4Addr::new(1, 1, 1, 1)), ("Google 8.8.8.8", Ipv4Addr::new(8, 8, 8, 8))];
@@ -122,17 +137,54 @@ fn error_text(e: &str, en: bool) -> String {
     }
 }
 
+/// Neutral symbols: the games' logos are trademarks.
+fn game_icon(id: &str) -> (&'static str, Color32) {
+    match id { "faceit" => ("🎯", ORANGE), "cs2" => ("💣", YELLOW), "fortnite" => ("🔨", PURPLE), "valorant" => ("◆", RED), "lol" => ("⚔", TEAL), gameping::CUSTOM => ("➕", GRAY), _ => ("🎮", BLUE) }
+}
+fn ping_color(ms: f32) -> Color32 { if ms < 30.0 { GREEN } else if ms <= 55.0 { YELLOW } else { RED } }
+
+/// A card that picks a game: symbol, name and the best ping so far.
+fn game_card(ui: &mut Ui, size: egui::Vec2, game: &Game, en: bool, best: Option<f32>, selected: bool, running: bool) -> bool {
+    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+    let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, game.title(en)));
+    let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
+    let sel = smooth(ui.ctx(), resp.id.with("s"), if selected { 1.0 } else { 0.0 }, 14.0);
+    let (icon, color) = game_icon(&game.game_id);
+    let p = ui.painter();
+    p.rect_filled(rect, cr(16.0), Color32::from_black_alpha((80.0 - 25.0 * hov) as u8));
+    p.rect_filled(rect, cr(16.0), alpha(BLUE, 0.38 * sel));
+    p.rect_stroke(rect, cr(16.0), Stroke::new(1.0_f32, white(0.03 + 0.04 * hov)), StrokeKind::Inside);
+    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(BLUE, 0.95 * sel)), StrokeKind::Inside);
+    paint_squircle(p, Rect::from_min_size(rect.min + vec2(12.0, 12.0), vec2(28.0, 28.0)), icon, color);
+    let name = ui.painter().layout(game.title(en).to_owned(), FontId::new(13.5, bf()), TEXT, size.x - 20.0);
+    p.with_clip_rect(rect.intersect(ui.clip_rect())).galley(pos2(rect.left() + 12.0, rect.bottom() - 12.0 - name.size().y), name, TEXT);
+    let right = pos2(rect.right() - 12.0, rect.top() + 26.0);
+    match best {
+        Some(ms) => { p.text(right, Align2::RIGHT_CENTER, format!("{ms:.0} ms"), FontId::new(14.0, bf()), ping_color(ms.round())); }
+        None => { p.text(right, Align2::RIGHT_CENTER, if running { "…" } else { "" }, FontId::proportional(14.0), MUTED); }
+    }
+    focus_ring(ui, &resp, rect, 16.0);
+    resp.clicked()
+}
+
 fn verdict_color(v: Verdict) -> Color32 { match v { Verdict::Stable => GREEN, Verdict::HighPing | Verdict::Unsteady => ORANGE, Verdict::Loss => RED, Verdict::NoReply | Verdict::TooShort => GRAY } }
 
 impl App {
     /// Stores finished tests. Called every frame, so a result is kept even if another page is open.
-    pub(super) fn poll_nettests(&mut self) {
+    pub(super) fn poll_nettests(&mut self, ctx: &egui::Context) {
+        let n = &self.net;
+        let waiting = n.speed.as_ref().is_some_and(|r| !r.recorded) || n.stability.as_ref().is_some_and(|r| !r.recorded) || n.game_run.as_ref().is_some_and(|r| !r.recorded);
+        if !waiting { return; }
+        // a result is saved with its adapter and DNS, so it waits until those are known
+        self.poll_dns(ctx);
+        if self.dns_loading() { return; }
         let mut new = vec![];
         if let Some(r) = self.net.speed.as_mut().filter(|r| !r.recorded) {
             let s = r.get();
             if s.phase == Phase::Finished {
                 r.recorded = true;
-                if s.down_mbps.is_some() { new.push((None, Some(SpeedResult { server: r.label.clone(), saving_mode: self.net.saving == Some(true), down_mbps: s.down_mbps, up_mbps: s.up_mbps, idle_ms: s.idle_ms, down_ms: s.down_ms, up_ms: s.up_ms }))); }
+                if s.down_mbps.is_some() { new.push((None, None, Some(SpeedResult { server: r.label.clone(), saving_mode: self.net.saving == Some(true), down_mbps: s.down_mbps, up_mbps: s.up_mbps, idle_ms: s.idle_ms, down_ms: s.down_ms, up_ms: s.up_ms }))); }
             }
         }
         if let Some(r) = self.net.stability.as_mut().filter(|r| !r.recorded) {
@@ -143,7 +195,24 @@ impl App {
                 if stats.sent > 0 {
                     let router = nettest::stats(&s.router);
                     let samples = s.samples.iter().filter(|p| **p != Probe::Waiting).map(|p| if let Probe::Reply(v) = p { Some(*v) } else { None }).collect();
-                    new.push((Some(StabilityResult { target: r.label.clone(), interval_ms: nettest::INTERVAL.as_millis() as u32, stats, router: (router.received > 0).then_some(router), samples }), None));
+                    new.push((None, Some(StabilityResult { target: r.label.clone(), interval_ms: nettest::INTERVAL.as_millis() as u32, stats, router: (router.received > 0).then_some(router), samples }), None));
+                }
+            }
+        }
+        let en = self.lang_en;
+        if let Some(r) = self.net.game_run.as_mut().filter(|r| !r.recorded) {
+            let p = r.get();
+            if p.done {
+                r.recorded = true;
+                // a cancelled run is incomplete and would look like bad places
+                if !r.cancel.is_cancelled() {
+                    // reversed, so the first game ends up on top of the history
+                    for (id, game, first, count) in self.net.plan.iter().rev() {
+                        let rows = p.rows[*first..first + count].to_vec();
+                        let all: Vec<RegionResult> = rows.iter().map(|x| gameping::result(x, en)).collect();
+                        self.net.results.insert(id.clone(), rows);
+                        if all.iter().any(|x| x.median_ms.is_some()) { new.push((Some(GameResult { game_id: id.clone(), game: game.clone(), regions: gameping::order(&all).into_iter().map(|i| all[i].clone()).collect() }), None, None)); }
+                    }
                 }
             }
         }
@@ -151,7 +220,7 @@ impl App {
         let link = self.current_link();
         let path = nettest::history_path();
         let list = self.net.history.get_or_insert_with(|| nettest::load_history(&path));
-        for (stability, speed) in new { list.insert(0, Record { at: crate::tweaks::state::now(), adapter: link.name.clone(), dns: link.dns.clone(), stability, speed }); }
+        for (game, stability, speed) in new { list.insert(0, Record { at: crate::tweaks::state::now(), adapter: link.name.clone(), dns: link.dns.clone(), stability, speed, game, ..Default::default() }); }
         if let Err(e) = nettest::save_history(&path, list) { self.notify(Level::Err, self.tr("Historia", "History"), &e); }
     }
 
@@ -260,6 +329,7 @@ impl App {
         let (mut start, mut stop) = (false, false);
         let options: Vec<(String, Option<Ipv4Addr>)> = TARGETS.iter().map(|t| (t.0.to_string(), Some(t.1))).chain(router.map(|r| ("Router".to_string(), Some(r)))).chain([((if en { "Own address" } else { "Własny adres" }).to_string(), None)]).collect();
         self.net.target = self.net.target.min(options.len() - 1);
+        if std::mem::take(&mut self.net.show_chart) { ui.scroll_to_cursor(Some(Align::Min)); }
         section(ui, if en { "60-second stability" } else { "Stabilność przez 60 s" });
         glass(ui, Id::new("net_stab"), 20.0, Margin::same(18), false, None, |ui| {
             ui.horizontal_wrapped(|ui| {
@@ -329,11 +399,12 @@ impl App {
             let shown = list.len().min(15);
             for (i, r) in list.iter().take(15).enumerate() {
                 let (icon, color, title) = match (&r.stability, &r.speed) {
+                    _ if r.game.as_ref().is_some_and(|g| !g.regions.is_empty()) => { let g = r.game.as_ref().expect("checked"); let (icon, color) = game_icon(&g.game_id); (icon, color, format!("{}: {} {} ms", g.game, g.regions[0].name, num(g.regions[0].median_ms, 0))) }
                     (Some(s), _) => { let v = nettest::verdict(&s.stats); ("📈", verdict_color(v), format!("{}: {} ms, jitter {} ms, {} {:.1}%", v.title(en), num(s.stats.avg_ms, 0), num(s.stats.jitter_ms, 1), if en { "loss" } else { "straty" }, s.stats.loss_percent)) }
                     (_, Some(s)) => ("⚡", TEAL, format!("↓ {}  ↑ {} Mb/s, ping {} ms", mbps(s.down_mbps), mbps(s.up_mbps), num(s.idle_ms, 0))),
                     _ => continue,
                 };
-                let what = r.stability.as_ref().map(|s| s.target.clone()).or(r.speed.as_ref().map(|s| s.server.clone())).unwrap_or_default();
+                let what = r.stability.as_ref().map(|s| s.target.clone()).or(r.speed.as_ref().map(|s| s.server.clone())).unwrap_or_else(|| format!("{} {}", r.game.as_ref().map_or(0, |g| g.regions.len()), if en { "places" } else { "miejsc" }));
                 row(ui, RowSpec { icon, color, title: &title, subtitle: &format!("{} · {what} · {} · DNS: {}", tweaks_ui::local_time(&r.at), r.adapter, r.dns), sep: i + 1 < shown, clickable: false }, |ui| {
                     if pill_button(ui, "CSV").clicked() { csv = Some(i); }
                     if pill_button(ui, "JSON").clicked() { json = Some(i); }
@@ -357,6 +428,203 @@ impl App {
         if clear {
             self.net.history = Some(vec![]);
             if let Err(e) = nettest::save_history(&nettest::history_path(), &mut vec![]) { self.notify(Level::Err, self.tr("Historia", "History"), &e); }
+        }
+    }
+
+    /// Every profile, with the user's own addresses last, and what is wrong with the user's list if anything.
+    fn all_games(&mut self) -> (Vec<Game>, Option<String>) {
+        let (mut list, problem) = self.net.games.get_or_insert_with(|| gameping::load(&gameping::user_file())).clone();
+        list.push(gameping::own_game(self.net.own.get_or_insert_with(|| gameping::load_own(&gameping::own_file()))));
+        (list, problem)
+    }
+
+    fn begin_games(&mut self, games: &[Game]) {
+        let (mut regions, mut plan) = (vec![], vec![]);
+        for g in games.iter().filter(|g| !g.regions.is_empty()) {
+            plan.push((g.game_id.clone(), g.title(self.lang_en).to_string(), regions.len(), g.regions.len()));
+            regions.extend(g.regions.iter().cloned());
+        }
+        if regions.is_empty() { return; }
+        let cancel = Cancel::default();
+        self.net.plan = plan;
+        self.net.game_run = Some(Run { data: gameping::start(regions, cancel.clone()), cancel, recorded: false, label: String::new() });
+    }
+
+    pub(super) fn page_games_ping(&mut self, ui: &mut Ui) {
+        let en = self.lang_en;
+        page_header(ui, Page::Network, "Game Ping Test", if en { "Check your ping to the places where your games have servers." } else { "Sprawdź ping do miejsc, w których stoją serwery Twoich gier." });
+        self.poll_dns(ui.ctx());
+        self.net.history.get_or_insert_with(|| nettest::load_history(&nettest::history_path()));
+        let (games, problem) = self.all_games();
+        let game = games.iter().find(|g| g.game_id == self.net.game).unwrap_or(&games[0]).clone();
+        let own = game.game_id == gameping::CUSTOM;
+
+        // rows of the current run where it covers a game, else the last finished ones
+        let run = self.net.game_run.as_ref().map(|r| r.get());
+        let running = run.as_ref().is_some_and(|p| !p.done);
+        let stopped = !running && self.net.game_run.as_ref().is_some_and(|r| r.cancel.is_cancelled());
+        // a finished run counts until its results are stored
+        let current = running || self.net.game_run.as_ref().is_some_and(|r| !r.recorded && !r.cancel.is_cancelled());
+        let rows_of = |g: &Game| -> (Vec<gameping::Row>, bool) {
+            if let (true, Some(p), Some((_, _, first, count))) = (current, &run, self.net.plan.iter().find(|x| x.0 == g.game_id)) { return (p.rows[*first..first + count].to_vec(), running); }
+            (self.net.results.get(&g.game_id).cloned().unwrap_or_else(|| g.regions.iter().map(|r| gameping::Row { region: Some(r.clone()), ..Default::default() }).collect()), false)
+        };
+        let cards: Vec<(Option<f32>, bool)> = games.iter().map(|g| {
+            let (rows, live) = rows_of(g);
+            (rows.iter().filter(|r| r.finished).filter_map(|r| gameping::result(r, en).median_ms).reduce(f32::min), live)
+        }).collect();
+        let (rows, live) = rows_of(&game);
+        let results: Vec<RegionResult> = rows.iter().map(|r| gameping::result(r, en)).collect();
+        let busy = self.net.speed.as_ref().is_some_and(|r| r.get().phase != Phase::Finished) || self.net.stability.as_ref().is_some_and(|r| !r.get().done);
+
+        if let Some(e) = problem { callout(ui, ORANGE, "⚠", &format!("{} {e}", if en { "Your server list has a mistake, so the built-in one is used." } else { "Twoja lista serwerów ma błąd, więc działa wbudowana." })); ui.add_space(8.0); }
+        // one row of cards, or two when the window is narrow
+        let (gap, wide) = (10.0, ui.available_width());
+        let columns = if wide >= 120.0 * games.len() as f32 { games.len() } else { games.len().div_ceil(2) };
+        let size = vec2(((wide - gap * (columns - 1) as f32) / columns as f32).floor(), 80.0);
+        let mut pick = None;
+        for (line, chunk) in games.chunks(columns).enumerate() {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for (i, g) in chunk.iter().enumerate() {
+                    let (best, live) = cards[line * columns + i];
+                    if game_card(ui, size, g, en, best, g.game_id == game.game_id, live) { pick = Some(g.game_id.clone()); }
+                }
+            });
+            ui.add_space(4.0);
+        }
+        ui.add_space(8.0);
+
+        let (mut one, mut all, mut stop, mut add, mut remove, mut edit, mut reload, mut reset, mut chart) = (false, false, false, false, None, false, false, false, None);
+        ui.horizontal(|ui| {
+            if running {
+                if button(ui, if en { "Cancel" } else { "Anuluj" }, Btn::Danger, true).clicked() { stop = true; }
+                if let Some(p) = &run { ui.label(RichText::new(format!("{} / {}", p.rows.iter().filter(|r| r.finished).count(), p.rows.len())).color(MUTED)); }
+            } else {
+                if button(ui, match (own, en) { (true, true) => "Test my servers", (true, false) => "Testuj moje serwery", (_, true) => "Test this game", _ => "Testuj wybraną grę" }, Btn::Primary, !busy && !game.regions.is_empty()).clicked() { one = true; }
+                if button(ui, if en { "Test everything" } else { "Przetestuj wszystko" }, Btn::Ghost, !busy).clicked() { all = true; }
+                if stopped { ui.label(RichText::new(if en { "Test cancelled." } else { "Test anulowany." }).color(MUTED)); }
+            }
+        });
+        if !running {
+            let answered: Vec<&RegionResult> = gameping::order(&results).into_iter().map(|i| &results[i]).filter(|r| r.median_ms.is_some()).collect();
+            if let (false, Some(best), Some(worst)) = (own || answered.len() < 2, answered.first(), answered.iter().min_by_key(|r| r.connection_score)) {
+                ui.add_space(10.0);
+                let same = best.id == worst.id;
+                callout(ui, GREEN, "●", &format!("{}: {}, {} ms.{}", if en { "Lowest ping" } else { "Najniższy ping" }, best.name, num(best.median_ms, 0), if same { String::new() } else { format!(" {}: {}.", if en { "Weakest connection" } else { "Najsłabsze połączenie" }, worst.name) }));
+            }
+        }
+
+        if own {
+            section(ui, if en { "Add a server" } else { "Dodaj serwer" });
+            glass(ui, Id::new("own_server"), 18.0, Margin::same(16), false, None, |ui| {
+                tweaks_ui::search_box(ui, &mut self.net.own_server, if en { "Address from the game's console, e.g. 203.0.113.5:27015" } else { "Adres z konsoli gry, np. 203.0.113.5:27015" });
+                if self.net.own_error { ui.label(RichText::new(if en { "This address is not valid or is already on the list." } else { "Ten adres jest nieprawidłowy albo już jest na liście." }).color(RED)); }
+                ui.add_space(8.0);
+                if button(ui, if en { "Add" } else { "Dodaj" }, Btn::Ghost, !running && game.regions.len() < gameping::MAX_OWN && !self.net.own_server.trim().is_empty()).clicked() { add = true; }
+            });
+        }
+        if !rows.is_empty() {
+            section(ui, if own { if en { "Your servers" } else { "Twoje serwery" } } else if en { "Servers" } else { "Serwery" });
+            let (icon, color) = game_icon(&game.game_id);
+            // rows keep their order while the test runs and sort once it is finished
+            let order = if live { (0..rows.len()).collect() } else { gameping::order(&results) };
+            group(ui, Id::new("game_regions"), |ui| {
+                for (n, i) in order.iter().enumerate() {
+                    let (data, r) = (&rows[*i], &results[*i]);
+                    let Some(region) = &data.region else { continue };
+                    let mut sub = match r.median_ms {
+                        Some(_) => format!("min {} / max {} ms · jitter {} ms · {} {:.0}%{}", num(r.min_ms, 0), num(r.max_ms, 0), num(r.jitter_ms, 1), if en { "loss" } else { "straty" }, r.loss_percent, data.used.as_ref().map_or(String::new(), |u| match u.0.method { Method::Icmp => " · ICMP".to_string(), Method::Tcp => format!(" · TCP {}", u.0.port), Method::Http => " · HTTP".to_string() })),
+                        None if data.finished => if en { "No answer. This doesn't mean the server is down." } else { "Brak odpowiedzi. To nie znaczy, że serwer nie działa." }.into(),
+                        None => region.main.endpoint.clone(),
+                    };
+                    if !region.games.is_empty() { sub = format!("{}\n{sub}", region.games); }
+                    let mut pin = false;
+                    let resp = row_h(ui, if region.games.is_empty() { 68.0 } else { 80.0 }, RowSpec { icon, color, title: region.title(en), subtitle: &sub, sep: n + 1 < order.len(), clickable: !running && !busy }, |ui| {
+                        if !running {
+                            if pill_button(ui, if en { "60 s chart" } else { "Wykres 60 s" }).clicked() { pin = true; }
+                            if own && pill_button(ui, if en { "Remove" } else { "Usuń" }).clicked() { remove = Some(region.id.clone()); }
+                        }
+                        if data.finished { if let Some(s) = r.connection_score {
+                            let (t, c) = match gameping::rating(s) { Rating::Excellent => (if en { "Excellent" } else { "Świetne" }, GREEN), Rating::Good => (if en { "Good" } else { "Dobre" }, TEAL), Rating::Fair => (if en { "Fair" } else { "Średnie" }, ORANGE), Rating::Bad => (if en { "Bad" } else { "Złe" }, RED) };
+                            row_badge(ui, &format!("{t} {s}"), c);
+                        } }
+                        if let Some(ms) = r.median_ms.map(f32::round) { ui.label(heavy(format!("{ms:.0} ms"), 18.0).color(ping_color(ms))); }
+                        else if live && !data.finished { spinner(ui, 18.0, TEXT); }
+                        if region.is_new { row_badge(ui, "NEW", BLUE); }
+                    });
+                    if (pin || resp.clicked()) && !busy { chart = Some((format!("{}: {}", game.title(en), region.title(en)), data.used.as_ref().filter(|_| r.median_ms.is_some()).map_or_else(|| gameping::ping_to(region), |u| u.1.clone()))); }
+                }
+            });
+            ui.add_space(8.0);
+        }
+        let basis = match (own, game.basis) {
+            (true, _) => "",
+            (_, Basis::Publisher) => if en { "Measured to addresses of the game's publisher." } else { "Pomiar do adresów wydawcy gry." },
+            _ => if en { "Measured to other servers in the same cities, not to the game's own." } else { "Pomiar do innych serwerów w tych samych miastach, nie do serwerów gry." },
+        };
+        let rest = if en { "Ping in a match can differ by a few ms. The rating is a NEXUS estimate from 5 tries." } else { "Ping w meczu może różnić się o kilka ms. Ocena to szacunek NEXUS z 5 prób." };
+        ui.add(egui::Label::new(RichText::new(format!("{} {basis}{}{rest}", game.note(en), if basis.is_empty() { "" } else { " " })).size(12.5).color(MUTED)).wrap());
+
+        if !own {
+            ui.add_space(12.0);
+            ui.horizontal(|ui| {
+                if button(ui, if en { "Edit list (JSON)" } else { "Edytuj listę (JSON)" }, Btn::Ghost, !running).clicked() { edit = true; }
+                if button(ui, if en { "Reload" } else { "Wczytaj ponownie" }, Btn::Ghost, !running).clicked() { reload = true; }
+                if gameping::user_file().exists() && button(ui, if en { "Built-in list" } else { "Wbudowana lista" }, Btn::Ghost, !running).clicked() { reset = true; }
+            });
+        }
+        self.test_history(ui, en);
+
+        if running { ui.ctx().request_repaint(); }
+        if let Some(id) = pick { self.net.game = id; self.net.own_error = false; }
+        if one { self.begin_games(std::slice::from_ref(&game)); }
+        if all { self.begin_games(&games); }
+        if stop { if let Some(r) = &self.net.game_run { r.cancel.cancel(); } }
+        if add {
+            let list = self.net.own.get_or_insert_default();
+            match gameping::clean_address(&self.net.own_server).filter(|a| !list.contains(a)) {
+                Some(a) => { list.push(a); self.net.own_server.clear(); self.net.own_error = false; self.save_own_servers(); }
+                None => self.net.own_error = true,
+            }
+        }
+        if let Some(a) = remove { self.net.own.get_or_insert_default().retain(|x| *x != a); self.save_own_servers(); }
+        if edit {
+            let path = gameping::user_file();
+            match gameping::create_user_file(&path) { Ok(()) => { let _ = hidden_command("notepad.exe").arg(&path).spawn(); } Err(e) => self.notify(Level::Err, "Game Ping Test", &e) }
+        }
+        if reset {
+            // the edited list is kept next to it, not deleted
+            let path = gameping::user_file();
+            if let Err(e) = std::fs::rename(&path, path.with_extension("old.json")) { self.notify(Level::Err, "Game Ping Test", &e.to_string()); }
+        }
+        if reload || reset { self.net.games = None; self.net.results.clear(); self.net.game_run = None; }
+        if let Some((label, ping)) = chart { self.begin_region_chart(label, ping); }
+    }
+
+    fn save_own_servers(&mut self) {
+        self.net.results.remove(gameping::CUSTOM);
+        let list = self.net.own.clone().unwrap_or_default();
+        if let Err(e) = gameping::save_own(&gameping::own_file(), &list) { self.notify(Level::Err, "Game Ping Test", &e); }
+    }
+
+    /// The 60-second chart, measured the same way as the region was.
+    fn begin_region_chart(&mut self, label: String, ping: nettest::Ping) {
+        let cancel = Cancel::default();
+        let router = self.current_link().router;
+        self.net.stability = Some(Run { data: nettest::start_stability_with(ping, router, cancel.clone()), cancel, recorded: false, label });
+        self.tw.net_tab = 1;
+        self.net.show_chart = true;
+    }
+
+    /// Test hook: `all`, `chart` (the first CS2 region) or the id of a game to open and test.
+    pub(super) fn start_test_games(&mut self, what: &str) {
+        let games = self.all_games().0;
+        match what {
+            "" => {}
+            "all" => self.begin_games(&games),
+            "chart" => { let g = &games[1]; self.begin_region_chart(format!("{}: {}", g.title(self.lang_en), g.regions[0].title(self.lang_en)), gameping::ping_to(&g.regions[0])); }
+            id => { self.net.game = id.into(); if let Some(g) = games.iter().find(|g| g.game_id == id) { self.begin_games(std::slice::from_ref(g)); } }
         }
     }
 }

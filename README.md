@@ -47,6 +47,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Twoje gry: wyciszenie powiadomień na czas gry i wybór wydajnej karty graficznej dla każdej gry.
 - Czyszczenie cache shaderów, miniatur i Discorda z podglądem rozmiaru.
 - Test łącza: pobieranie, wysyłanie, ping pod obciążeniem oraz 60-sekundowy wykres pingu, wahań i strat z historią i eksportem ([opis](docs/TEST-LACZA.md)).
+- Game Ping Test: ping do europejskich serwerów lub miast FACEIT, CS2, Fortnite, Valoranta, LoL-a i innych gier oraz do własnych adresów, z edytowalną listą i oceną połączenia.
 - DNS Switcher: test szybkości serwerów DNS prawdziwymi zapytaniami, zmiana, własne serwery i przywracanie.
 - Szczegóły: [docs/TWEAKI.md](docs/TWEAKI.md).
 

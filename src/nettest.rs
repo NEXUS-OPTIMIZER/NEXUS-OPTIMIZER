@@ -2,6 +2,7 @@
 //!
 //! Measuring runs on its own threads and publishes into a shared struct that the screen reads every frame. A
 //! [`Cancel`] token stops either test within a fraction of a second.
+use crate::gameping::GameResult;
 use serde::{Deserialize, Serialize};
 use std::{
     io::Read,
@@ -18,7 +19,7 @@ impl Cancel {
     pub fn cancel(&self) { self.0.store(true, Ordering::Relaxed); }
     pub fn is_cancelled(&self) -> bool { self.0.load(Ordering::Relaxed) }
     /// Sleeps until `at`; returns false as soon as the token is cancelled.
-    fn wait_until(&self, at: Instant) -> bool {
+    pub fn wait_until(&self, at: Instant) -> bool {
         loop {
             if self.is_cancelled() { return false; }
             let left = at.saturating_duration_since(Instant::now());
@@ -30,7 +31,7 @@ impl Cancel {
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
 
-fn median(v: &[f32]) -> Option<f32> {
+pub fn median(v: &[f32]) -> Option<f32> {
     let mut v = v.to_vec();
     v.sort_by(f32::total_cmp);
     (!v.is_empty()).then(|| if v.len() % 2 == 1 { v[v.len() / 2] } else { (v[v.len() / 2 - 1] + v[v.len() / 2]) / 2.0 })
@@ -81,7 +82,7 @@ pub struct Stability {
     pub done: bool,
 }
 
-type Ping = Arc<dyn Fn(Duration) -> Option<f32> + Send + Sync>;
+pub type Ping = Arc<dyn Fn(Duration) -> Option<f32> + Send + Sync>;
 
 /// Sends a probe every `interval`, whether or not earlier ones came back, so lost packets don't slow the run down
 /// and skew the percentage.
@@ -114,11 +115,15 @@ fn probe_loop(target: Ping, router: Option<Ping>, probes: usize, interval: Durat
 }
 
 pub fn start_stability(target: Ipv4Addr, router: Option<Ipv4Addr>, cancel: Cancel) -> Arc<Mutex<Stability>> {
+    start_stability_with(Arc::new(move |t| icmp(target, t)), router.filter(|r| *r != target), cancel)
+}
+/// The same run with another way of measuring, e.g. TCP for hosts that ignore echo.
+pub fn start_stability_with(ping: Ping, router: Option<Ipv4Addr>, cancel: Cancel) -> Arc<Mutex<Stability>> {
     let out = Arc::new(Mutex::new(Stability::default()));
     let shared = out.clone();
     std::thread::spawn(move || {
-        let ping = |a: Ipv4Addr| -> Ping { Arc::new(move |t| icmp(a, t)) };
-        probe_loop(ping(target), router.filter(|r| *r != target).map(ping), PROBES, INTERVAL, TIMEOUT, &cancel, &shared);
+        let router = router.map(|a| -> Ping { Arc::new(move |t| icmp(a, t)) });
+        probe_loop(ping, router, PROBES, INTERVAL, TIMEOUT, &cancel, &shared);
     });
     out
 }
@@ -393,7 +398,7 @@ pub struct SpeedResult {
     pub down_ms: Option<f32>,
     pub up_ms: Option<f32>,
 }
-#[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
+#[derive(Clone, Default, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Record {
     pub at: String,
@@ -403,15 +408,23 @@ pub struct Record {
     pub stability: Option<StabilityResult>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub speed: Option<SpeedResult>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub game: Option<GameResult>,
+    /// Results of the test build that only knew FACEIT; `load_history` turns them into `game`.
+    #[serde(default, skip_serializing, rename = "faceit")]
+    pub old_faceit: Option<Vec<crate::gameping::RegionResult>>,
 }
 
-const KEEP: usize = 50;
+// "test everything" adds one entry per game
+const KEEP: usize = 100;
 pub fn history_path() -> PathBuf { crate::install::app_data_dir().join("nettests.json") }
 
 /// Newest first. A damaged file is set aside, not overwritten.
 pub fn load_history(path: &Path) -> Vec<Record> {
     let Ok(text) = std::fs::read_to_string(path) else { return vec![] };
-    serde_json::from_str(&text).unwrap_or_else(|_| { let _ = std::fs::rename(path, path.with_extension("bad.json")); vec![] })
+    let mut list: Vec<Record> = serde_json::from_str(&text).unwrap_or_else(|_| { let _ = std::fs::rename(path, path.with_extension("bad.json")); vec![] });
+    for r in &mut list { if let Some(regions) = r.old_faceit.take() { r.game = Some(GameResult { game_id: "faceit".into(), game: "FACEIT".into(), regions }); } }
+    list
 }
 pub fn save_history(path: &Path, list: &mut Vec<Record>) -> Result<(), String> {
     list.truncate(KEEP);
@@ -431,6 +444,10 @@ pub fn summary(r: &Record, en: bool) -> String {
     if let Some(s) = &r.speed {
         o += &format!("{}: {}\n{}: {} Mb/s\n{}: {} Mb/s\nPing: {} ms, {}: {} / {} ms\n", t("Serwer", "Server"), s.server, t("Pobieranie", "Download"), ms(s.down_mbps), t("Wysyłanie", "Upload"), ms(s.up_mbps), ms(s.idle_ms), t("pod obciążeniem", "under load"), ms(s.down_ms), ms(s.up_ms));
     }
+    if let Some(g) = &r.game {
+        o += &format!("{} ({})\n", g.game, t("ping orientacyjny", "approximate ping"));
+        for x in &g.regions { o += &format!("{}: {} ms, jitter {} ms, {} {:.0}%\n", x.name, ms(x.median_ms), ms(x.jitter_ms), t("straty", "loss"), x.loss_percent); }
+    }
     o
 }
 
@@ -441,6 +458,11 @@ pub fn csv(r: &Record) -> String {
     let mut o = format!("\u{feff}time_utc;{}\r\nadapter;{}\r\ndns;{}\r\n", r.at, cell(&r.adapter), cell(&r.dns));
     if let Some(s) = &r.speed {
         o += &format!("server;{}\r\ndownload_mbps;{}\r\nupload_mbps;{}\r\nping_idle_ms;{}\r\nping_download_ms;{}\r\nping_upload_ms;{}\r\n", cell(&s.server), num(s.down_mbps), num(s.up_mbps), num(s.idle_ms), num(s.down_ms), num(s.up_ms));
+    }
+    if let Some(g) = &r.game {
+        o += &format!("game;{}\r\n", cell(&g.game));
+        o += "\r\nregion;median_ms;min_ms;max_ms;jitter_ms;loss_percent;connection_score;method\r\n";
+        for x in &g.regions { o += &format!("{};{};{};{};{};{:.0};{};{}\r\n", cell(&x.name), num(x.median_ms), num(x.min_ms), num(x.max_ms), num(x.jitter_ms), x.loss_percent, x.connection_score.map_or(String::new(), |s| s.to_string()), x.method.map_or(String::new(), |m| format!("{m:?}").to_lowercase())); }
     }
     if let Some(s) = &r.stability {
         let x = &s.stats;
@@ -454,6 +476,20 @@ pub fn csv(r: &Record) -> String {
 mod tests {
     use super::*;
     use Probe::{Lost, Reply, Waiting};
+
+    #[test]
+    fn game_results_in_history() {
+        let p = std::env::temp_dir().join(format!("nexus-hist-{}.json", std::process::id()));
+        let region = r#"{"id":"warsaw","name":"Polska (Warszawa)","medianMs":35.0,"minMs":30.0,"maxMs":40.0,"jitterMs":2.0,"lossPercent":0.0,"connectionScore":88,"method":"tcp"}"#;
+        std::fs::write(&p, format!(r#"[{{"at":"2026-12-20T01:42:23Z","adapter":"E","dns":"D","faceit":[{region}]}}]"#)).unwrap();
+        let mut list = load_history(&p);
+        assert_eq!(list[0].game.as_ref().map(|g| (g.game.as_str(), g.regions.len())), Some(("FACEIT", 1)));
+        save_history(&p, &mut list).unwrap();
+        assert!(!std::fs::read_to_string(&p).unwrap().contains("\"faceit\":["));
+        assert_eq!(load_history(&p), list);
+        assert!(csv(&list[0]).contains("game;\"FACEIT\"") && csv(&list[0]).contains("\"Polska (Warszawa)\";35.00") && summary(&list[0], false).contains("FACEIT (ping"));
+        std::fs::remove_file(&p).unwrap();
+    }
 
     #[test]
     fn statistics() {
@@ -568,12 +604,12 @@ mod tests {
     #[test]
     fn history_and_export() {
         let samples = [Reply(10.0), Lost, Reply(12.5)];
-        let r = Record { at: "2026-12-20T10:00:00Z".into(), adapter: "Ethernet; \"2\"".into(), dns: "Quad9".into(), speed: None, stability: Some(StabilityResult { target: "1.1.1.1".into(), interval_ms: 500, stats: stats(&samples), router: None, samples: vec![Some(10.0), None, Some(12.5)] }) };
+        let r = Record { at: "2026-12-20T10:00:00Z".into(), adapter: "Ethernet; \"2\"".into(), dns: "Quad9".into(), speed: None, game: None, old_faceit: None, stability: Some(StabilityResult { target: "1.1.1.1".into(), interval_ms: 500, stats: stats(&samples), router: None, samples: vec![Some(10.0), None, Some(12.5)] }) };
         let c = csv(&r);
         assert!(c.contains("adapter;\"Ethernet; \"\"2\"\"\"") && c.ends_with("second;ping_ms;lost\r\n0.0;10.00;0\r\n0.5;;1\r\n1.0;12.50;0\r\n"));
         assert!(summary(&r, false).contains("Straty: 33.3% (1/3)"));
         let p = std::env::temp_dir().join(format!("nexus-net-{}.json", std::process::id()));
-        let mut l = vec![r.clone(); 60];
+        let mut l = vec![r.clone(); KEEP + 10];
         save_history(&p, &mut l).unwrap();
         assert_eq!(load_history(&p), vec![r; KEEP]);
         std::fs::write(&p, "broken").unwrap();

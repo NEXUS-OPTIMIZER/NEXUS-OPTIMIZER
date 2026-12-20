@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS Optimizer: game_servers.json",
+  "type": "object",
+  "required": [
+    "games"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "updated": {
+      "type": "string"
+    },
+    "games": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": [
+          "gameId",
+          "displayName",
+          "regions"
+        ],
+        "properties": {
+          "gameId": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "const": "custom"
+            },
+            "description": "Unique; \"custom\" is reserved"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displayNameEn": {
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "publisher",
+              "city",
+              "unconfirmed"
+            ],
+            "default": "city",
+            "description": "publisher: the hosts belong to the game's publisher; city: other hosts in cities the publisher names; unconfirmed: the cities are not confirmed by the publisher"
+          },
+          "note": {
+            "type": "string"
+          },
+          "noteEn": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "regions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "endpoint",
+                "method"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "isNew": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "games": {
+                  "type": "string",
+                  "description": "Games that use this place, for shared profiles"
+                },
+                "endpoint": {
+                  "type": "string",
+                  "description": "Host name or IPv4 address, without http:// and port"
+                },
+                "port": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535,
+                  "default": 443,
+                  "description": "Used by tcp and http; icmp ignores it"
+                },
+                "method": {
+                  "enum": [
+                    "icmp",
+                    "tcp",
+                    "http"
+                  ]
+                },
+                "fallback": {
+                  "type": "array",
+                  "maxItems": 4,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "endpoint",
+                      "method"
+                    ],
+                    "properties": {
+                      "endpoint": {
+                        "type": "string",
+                        "description": "Host name or IPv4 address, without http:// and port"
+                      },
+                      "port": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535,
+                        "default": 443,
+                        "description": "Used by tcp and http; icmp ignores it"
+                      },
+                      "method": {
+                        "enum": [
+                          "icmp",
+                          "tcp",
+                          "http"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

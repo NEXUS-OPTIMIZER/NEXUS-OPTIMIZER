@@ -838,6 +838,7 @@ fn button_w(ui: &mut Ui, text: &str, kind: Btn, enabled: bool, width: Option<f32
     let galley = ui.painter().layout_no_wrap(text.to_string(), FontId::new(14.0, bf()), text_color);
     let w = width.unwrap_or(galley.size().x + 36.0).max(galley.size().x + 24.0);
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 36.0), if enabled { Sense::click() } else { Sense::hover() });
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, enabled, text));
     let hov = smooth(ui.ctx(), resp.id.with("hov"), if enabled && resp.hovered() { 1.0 } else { 0.0 }, 14.0);
     let press = spring(ui.ctx(), resp.id.with("press"), if enabled && resp.is_pointer_button_down_on() { 1.0 } else { 0.0 }, 0.002);
     if ui.is_rect_visible(rect) {
@@ -881,6 +882,7 @@ fn pill_button(ui: &mut Ui, text: &str) -> egui::Response {
     let g = ui.painter().layout_no_wrap(text.to_owned(), FontId::new(13.0, bf()), TEXT);
     let (r, resp) = ui.allocate_exact_size(vec2(g.size().x + 26.0, 30.0), Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, text));
     let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
     ui.painter().rect_filled(r, cr(15.0), alpha(BLUE, 0.22 + 0.45 * hov));
     ui.painter().rect_stroke(r, cr(15.0), Stroke::new(1.0_f32, lerp_color(alpha(BLUE, 0.9), white(0.75), hov)), StrokeKind::Inside);
@@ -1667,7 +1669,7 @@ impl eframe::App for App {
         self.poll_overlay();
         self.poll_task();
         self.poll_games();
-        self.poll_nettests();
+        self.poll_nettests(ctx);
         self.desktop_integration(ctx);
         if self.in_tray {
             // hidden in the tray: draw only the overlay / tray popup and otherwise sleep

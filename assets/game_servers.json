@@ -1,0 +1,97 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jakiszjeb/NEXUS-OPTIMIZER/main/docs/game_servers.schema.json",
+  "version": 1,
+  "updated": "2026-12-20",
+  "games": [
+    {
+      "gameId": "faceit", "displayName": "FACEIT", "basis": "city",
+      "note": "FACEIT sam wybiera serwer, a drużyna może wykluczyć jedno miejsce.",
+      "noteEn": "FACEIT picks the server itself; your party can rule out one place.",
+      "source": "https://support.faceit.com/hc/en-us/articles/31749422924444-Season-10-Servers-FAQ-Warsaw",
+      "regions": [
+        {"id": "warsaw", "name": "Polska (Warszawa)", "nameEn": "Poland (Warsaw)", "isNew": true, "endpoint": "waw-pl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "war.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "frankfurt", "name": "Niemcy (Frankfurt)", "nameEn": "Germany (Frankfurt)", "endpoint": "fra-de-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "fra.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "amsterdam", "name": "Holandia (Amsterdam)", "nameEn": "Netherlands (Amsterdam)", "endpoint": "ams-nl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "ams.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "stockholm", "name": "Szwecja (Sztokholm)", "nameEn": "Sweden (Stockholm)", "endpoint": "sto-se-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "sto.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "paris", "name": "Francja (Paryż)", "nameEn": "France (Paris)", "endpoint": "par-fr-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "par.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "london", "name": "Wielka Brytania (Londyn)", "nameEn": "United Kingdom (London)", "endpoint": "lon-gb-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "lon.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "helsinki", "name": "Finlandia (Helsinki)", "nameEn": "Finland (Helsinki)", "endpoint": "hel1-speed.hetzner.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "hel.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "bucharest", "name": "Rumunia (Bukareszt)", "nameEn": "Romania (Bucharest)", "isNew": true, "endpoint": "buc.download.datapacket.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "ftp.roedu.net", "port": 443, "method": "tcp"}]},
+        {"id": "madrid", "name": "Hiszpania (Madryt)", "nameEn": "Spain (Madrid)", "isNew": true, "endpoint": "mad-es-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "mad.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "istanbul", "name": "Turcja (Stambuł)", "nameEn": "Türkiye (Istanbul)", "isNew": true, "endpoint": "ist.download.datapacket.com", "port": 443, "method": "tcp"}
+      ]
+    },
+    {
+      "gameId": "cs2", "displayName": "CS2 (Valve)", "basis": "publisher",
+      "note": "Węzły sieci Valve z oficjalnej listy Steam. Ruch meczu idzie przez taki węzeł do serwera gry.",
+      "noteEn": "Valve's network relays from the official Steam list. Match traffic goes through a relay to the game server.",
+      "source": "https://api.steampowered.com/ISteamApps/GetSDRConfig/v1/?appid=730",
+      "regions": [
+        {"id": "warsaw", "name": "Polska (Warszawa)", "nameEn": "Poland (Warsaw)", "endpoint": "155.133.230.100", "port": 443, "method": "icmp", "fallback": [{"endpoint": "155.133.230.101", "port": 443, "method": "icmp"}, {"endpoint": "155.133.230.117", "port": 443, "method": "icmp"}]},
+        {"id": "frankfurt", "name": "Niemcy (Frankfurt)", "nameEn": "Germany (Frankfurt)", "endpoint": "155.133.226.68", "port": 443, "method": "icmp", "fallback": [{"endpoint": "162.254.197.36", "port": 443, "method": "icmp"}, {"endpoint": "155.133.226.77", "port": 443, "method": "icmp"}]},
+        {"id": "amsterdam", "name": "Holandia (Amsterdam)", "nameEn": "Netherlands (Amsterdam)", "endpoint": "155.133.248.36", "port": 443, "method": "icmp", "fallback": [{"endpoint": "155.133.248.37", "port": 443, "method": "icmp"}, {"endpoint": "155.133.248.40", "port": 443, "method": "icmp"}]},
+        {"id": "stockholm", "name": "Szwecja (Sztokholm)", "nameEn": "Sweden (Stockholm)", "endpoint": "162.254.198.41", "port": 443, "method": "icmp", "fallback": [{"endpoint": "155.133.252.37", "port": 443, "method": "icmp"}, {"endpoint": "162.254.198.101", "port": 443, "method": "icmp"}]},
+        {"id": "paris", "name": "Francja (Paryż)", "nameEn": "France (Paris)", "endpoint": "185.25.182.18", "port": 443, "method": "icmp", "fallback": [{"endpoint": "185.25.182.19", "port": 443, "method": "icmp"}, {"endpoint": "185.25.182.50", "port": 443, "method": "icmp"}]},
+        {"id": "london", "name": "Wielka Brytania (Londyn)", "nameEn": "United Kingdom (London)", "endpoint": "162.254.196.66", "port": 443, "method": "icmp", "fallback": [{"endpoint": "162.254.196.70", "port": 443, "method": "icmp"}, {"endpoint": "162.254.196.82", "port": 443, "method": "icmp"}]},
+        {"id": "helsinki", "name": "Finlandia (Helsinki)", "nameEn": "Finland (Helsinki)", "endpoint": "83.94.71.26", "port": 443, "method": "icmp", "fallback": [{"endpoint": "83.94.71.27", "port": 443, "method": "icmp"}]},
+        {"id": "madrid", "name": "Hiszpania (Madryt)", "nameEn": "Spain (Madrid)", "endpoint": "155.133.246.34", "port": 443, "method": "icmp", "fallback": [{"endpoint": "155.133.246.39", "port": 443, "method": "icmp"}, {"endpoint": "155.133.246.40", "port": 443, "method": "icmp"}]},
+        {"id": "vienna", "name": "Austria (Wiedeń)", "nameEn": "Austria (Vienna)", "endpoint": "146.66.155.66", "port": 443, "method": "icmp", "fallback": [{"endpoint": "146.66.155.67", "port": 443, "method": "icmp"}, {"endpoint": "146.66.155.68", "port": 443, "method": "icmp"}]}
+      ]
+    },
+    {
+      "gameId": "fortnite", "displayName": "Fortnite", "basis": "publisher",
+      "note": "Adresy testowe Epic Games.",
+      "noteEn": "Epic Games' own ping hosts.",
+      "source": "https://www.epicgames.com/help/c-202300000001636/a202300000010042",
+      "regions": [
+        {"id": "de", "name": "Niemcy", "nameEn": "Germany", "endpoint": "ping-de.ds.on.epicgames.com", "port": 443, "method": "icmp"},
+        {"id": "fr", "name": "Francja", "nameEn": "France", "endpoint": "ping-fr.ds.on.epicgames.com", "port": 443, "method": "icmp"},
+        {"id": "gb", "name": "Wielka Brytania", "nameEn": "United Kingdom", "endpoint": "ping-gb.ds.on.epicgames.com", "port": 443, "method": "icmp"}
+      ]
+    },
+    {
+      "gameId": "valorant", "displayName": "Valorant", "basis": "city",
+      "note": "Miasta z listy serwerów Riot Games.",
+      "noteEn": "Cities from Riot Games' server list.",
+      "source": "https://support.riotgames.com/en-us/valorant/support-tools/server-select",
+      "regions": [
+        {"id": "warsaw", "name": "Polska (Warszawa)", "nameEn": "Poland (Warsaw)", "endpoint": "waw-pl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "war.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "frankfurt", "name": "Niemcy (Frankfurt)", "nameEn": "Germany (Frankfurt)", "endpoint": "fra-de-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "fra.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "paris", "name": "Francja (Paryż)", "nameEn": "France (Paris)", "endpoint": "par-fr-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "par.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "stockholm", "name": "Szwecja (Sztokholm)", "nameEn": "Sweden (Stockholm)", "endpoint": "sto-se-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "sto.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "london", "name": "Wielka Brytania (Londyn)", "nameEn": "United Kingdom (London)", "endpoint": "lon-gb-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "lon.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "madrid", "name": "Hiszpania (Madryt)", "nameEn": "Spain (Madrid)", "endpoint": "mad-es-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "mad.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "istanbul", "name": "Turcja (Stambuł)", "nameEn": "Türkiye (Istanbul)", "endpoint": "ist.download.datapacket.com", "port": 443, "method": "tcp"},
+        {"id": "bahrain", "name": "Bahrajn", "nameEn": "Bahrain", "endpoint": "speedtest.infonas.com", "port": 443, "method": "icmp"}
+      ]
+    },
+    {
+      "gameId": "lol", "displayName": "LoL", "basis": "unconfirmed",
+      "note": "Riot nie podaje miast serwerów LoL; te pochodzą z poradników graczy. Serwer zależy od regionu konta.",
+      "noteEn": "Riot doesn't state the cities of LoL servers; these come from player guides. The server depends on your account's region.",
+      "source": "https://wecoach.gg/blog/article/all-server-locations-for-league-of-legends-and-how-to-change-them",
+      "regions": [
+        {"id": "eune", "name": "EUNE (Frankfurt)", "nameEn": "EUNE (Frankfurt)", "endpoint": "fra-de-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "fra.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "euw", "name": "EUW (Amsterdam)", "nameEn": "EUW (Amsterdam)", "endpoint": "ams-nl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "ams.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "tr", "name": "TR (Stambuł)", "nameEn": "TR (Istanbul)", "endpoint": "ist.download.datapacket.com", "port": 443, "method": "tcp"},
+        {"id": "ru", "name": "RU (Monachium)", "nameEn": "RU (Munich)", "endpoint": "speedtest.m-net.de", "port": 443, "method": "tcp"}
+      ]
+    },
+    {
+      "gameId": "other", "displayName": "Apex / inne", "displayNameEn": "Apex / other", "basis": "unconfirmed",
+      "note": "Typowe miasta serwerów w Europie. Pewne są tylko regiony R6 Siege; reszta to informacje od graczy albo przypuszczenie (Apex, PUBG).",
+      "noteEn": "Typical European server cities. Only the R6 Siege regions are certain; the rest comes from players or is a guess (Apex, PUBG).",
+      "source": "https://www.ubisoft.com/en-us/help/rainbow-six-siege/purchases-and-rewards/article/changing-your-data-centre-manually-in-rainbow-six-siege-pc/000060594",
+      "regions": [
+        {"id": "amsterdam", "name": "Holandia (Amsterdam)", "nameEn": "Netherlands (Amsterdam)", "games": "R6 Siege, Overwatch 2, Warzone, Apex", "endpoint": "ams-nl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "ams.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "frankfurt", "name": "Niemcy (Frankfurt)", "nameEn": "Germany (Frankfurt)", "games": "Warzone, Apex, PUBG", "endpoint": "fra-de-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "fra.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "dublin", "name": "Irlandia (Dublin)", "nameEn": "Ireland (Dublin)", "games": "R6 Siege", "endpoint": "dub.download.datapacket.com", "port": 443, "method": "tcp"},
+        {"id": "paris", "name": "Francja (Paryż)", "nameEn": "France (Paris)", "games": "Overwatch 2, Warzone", "endpoint": "par-fr-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "par.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "london", "name": "Wielka Brytania (Londyn)", "nameEn": "United Kingdom (London)", "games": "Warzone, Apex", "endpoint": "lon-gb-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "lon.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "warsaw", "name": "Polska (Warszawa)", "nameEn": "Poland (Warsaw)", "games": "Warzone", "endpoint": "waw-pl-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "war.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "madrid", "name": "Hiszpania (Madryt)", "nameEn": "Spain (Madrid)", "games": "Warzone", "endpoint": "mad-es-ping.vultr.com", "port": 443, "method": "tcp", "fallback": [{"endpoint": "mad.download.datapacket.com", "port": 443, "method": "tcp"}]},
+        {"id": "milan", "name": "Włochy (Mediolan)", "nameEn": "Italy (Milan)", "games": "Warzone", "endpoint": "mil.download.datapacket.com", "port": 443, "method": "tcp"}
+      ]
+    }
+  ]
+}

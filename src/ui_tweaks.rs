@@ -52,7 +52,7 @@ pub struct TweaksUi {
     history: bool,
     history_search: String,
     history_applied: bool,
-    net_tab: usize,
+    pub(super) net_tab: usize,
     dns: DnsUi,
     watcher: Option<Watcher>,
     picking: Option<Receiver<Option<std::path::PathBuf>>>,
@@ -282,7 +282,7 @@ impl App {
         if button(ui, if en { "Clean selected" } else { "Wyczyść zaznaczone" }, Btn::Danger, !locked && !chosen.is_empty()).clicked() { tw.confirm = Some(Confirm::Cache(chosen)); }
     }
 
-    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | nettest[:ping|:speed]` opens a screen at startup.
+    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | nettest[:ping|:speed] | gameping[:all|:chart|:<game>]` opens a screen at startup.
     pub fn open_test_page(&mut self) {
         let Ok(v) = std::env::var("NEXUS_TEST_PAGE") else { return };
         let (page, id) = v.split_once(':').unwrap_or((&v, ""));
@@ -306,6 +306,7 @@ impl App {
             }
             "games" => self.tab = Page::Gaming,
             "cache" => self.tab = Page::Storage,
+            "gameping" => { self.tab = Page::Network; self.tw.net_tab = 2; self.start_test_games(id); }
             "nettest" => { self.tab = Page::Network; self.tw.net_tab = 1; if !id.is_empty() { self.start_test_run(id == "speed"); } }
             "dns" => { self.tab = Page::Network; self.tw.dns.start = true; }
             _ => {
@@ -547,10 +548,10 @@ impl App {
 
     pub(super) fn page_network(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        let opts = ["DNS", if en { "Connection test" } else { "Test łącza" }, if en { "Diagnostics" } else { "Diagnostyka" }];
+        let opts = ["DNS", if en { "Connection test" } else { "Test łącza" }, if en { "Game ping" } else { "Ping w grach" }, if en { "Diagnostics" } else { "Diagnostyka" }];
         if let Some(i) = segmented(ui, Id::new("net_kind"), &opts, self.tw.net_tab) { self.tw.net_tab = i; }
         ui.add_space(8.0);
-        match self.tw.net_tab { 1 => return self.page_nettest(ui), 2 => return self.page_simple_scan(ui, Kind::Network), _ => {} }
+        match self.tw.net_tab { 1 => return self.page_nettest(ui), 2 => return self.page_games_ping(ui), 3 => return self.page_simple_scan(ui, Kind::Network), _ => {} }
         page_header(ui, Page::Network, "DNS", if en { "DNS turns site names into addresses. A faster one opens pages sooner; it does not lower ping in games." } else { "DNS zamienia nazwy stron na adresy. Szybszy przyspiesza otwieranie stron, nie obniża pingu w grach." });
         self.tw.load();
         self.poll_dns(ui.ctx());
@@ -675,6 +676,8 @@ impl App {
         let dns = match self.tw.state.dns.get(&a.guid) { Some(e) if !e.drift_detected => e.preset.clone(), _ => dns::presets().iter().find(|p| !manual.ipv4.is_empty() && p.servers.ipv4 == manual.ipv4).map_or_else(|| manual.show(en), |p| p.name.clone()) };
         Link { name: a.name.clone(), dns, router: a.router.filter(|r| !r.is_unspecified()), phone: a.description.contains("Remote NDIS") || a.description.contains("Mobile") }
     }
+
+    pub(super) fn dns_loading(&self) -> bool { self.tw.dns.loading.is_some() }
 
     pub(super) fn poll_dns(&mut self, ctx: &egui::Context) {
         let d = &mut self.tw.dns;

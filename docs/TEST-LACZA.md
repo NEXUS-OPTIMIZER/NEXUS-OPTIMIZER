@@ -52,10 +52,74 @@ Tryb „Oszczędzaj dane” kończy fazę po 25 MB. Włącza się sam, gdy inter
 
 Serwery: „Auto” to Cloudflare, które samo kieruje do najbliższego węzła. Pozostałe to publiczne serwery LibreSpeed: Poznań, Praga, Frankfurt, Amsterdam, Londyn i Nowy Jork. Prowadzą je inne organizacje, więc mogą czasem nie działać. Serwer testowy widzi adres IP, jak każda odwiedzana strona.
 
+## Game Ping Test
+
+Zakładka: Sieć i DNS → Ping w grach. Kod: `src/gameping.rs`, ekran: `page_games_ping` w `src/ui_nettest.rs`, lista: `assets/game_servers.json`, schemat: `docs/game_servers.schema.json`.
+
+### Co jest mierzone
+
+| Gra | Cel pomiaru (`basis`) | Skąd lista |
+|---|---|---|
+| CS2 (Valve) | węzły sieciowe Valve (`publisher`) | [lista Steam](https://api.steampowered.com/ISteamApps/GetSDRConfig/v1/?appid=730) |
+| Fortnite | hosty testowe Epic Games (`publisher`) | [pomoc Epic](https://www.epicgames.com/help/c-202300000001636/a202300000010042) |
+| FACEIT | inne serwery w tych samych miastach (`city`) | [FAQ FACEIT](https://support.faceit.com/hc/en-us/articles/31749422924444-Season-10-Servers-FAQ-Warsaw) |
+| Valorant | inne serwery w tych samych miastach (`city`) | [lista Riot](https://support.riotgames.com/en-us/valorant/support-tools/server-select) |
+| LoL | miasta według graczy (`unconfirmed`) | poradniki graczy |
+| Apex / inne | miasta według graczy (`unconfirmed`), pewne tylko R6 Siege | [Ubisoft](https://www.ubisoft.com/en-us/help/rainbow-six-siege/purchases-and-rewards/article/changing-your-data-centre-manually-in-rainbow-six-siege-pc/000060594) i gracze |
+
+20.12.2026 lista Valve nie miała Stambułu, Kopenhagi, Pragi, Mediolanu, Bukaresztu, Dublina ani Oslo, więc nie ma ich w profilu CS2. Adresy węzłów mogą się zmienić: każde miasto ma 2-3, a przy aktualizacji programu trzeba sprawdzić listę Steam.
+
+### Plik game_servers.json
+
+„Edytuj listę (JSON)” tworzy kopię `%APPDATA%\NEXUS-OPTIMIZER\game_servers.json`, która ma pierwszeństwo i nie wymaga przebudowy programu. Gdy plik ma błąd, program mówi jaki i używa listy wbudowanej.
+
+```json
+{
+  "games": [
+    {
+      "gameId": "valorant",
+      "displayName": "Valorant",
+      "basis": "city",
+      "note": "Miasta z listy serwerów Riot Games.",
+      "regions": [
+        {
+          "id": "warsaw",
+          "name": "Polska (Warszawa)",
+          "nameEn": "Poland (Warsaw)",
+          "isNew": false,
+          "endpoint": "waw-pl-ping.vultr.com",
+          "port": 443,
+          "method": "tcp",
+          "fallback": [{ "endpoint": "war.download.datapacket.com", "port": 443, "method": "tcp" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Wymagane: `gameId` (bez powtórzeń, `custom` jest zajęte), `displayName`, `regions`, a w regionie `id`, `name`, `endpoint`, `method` (`icmp`, `tcp` albo `http`). Własne adresy z karty „Własne IP” są osobno, w `own_servers.json`.
+
+### Pomiar
+
+- Do 8 miejsc naraz, po 5 prób, limit 1,5 s na próbę. Nazwa hosta jest zamieniana na adres przed pomiarem.
+- Miejsce wspólne dla kilku gier jest mierzone raz.
+- Gdy dwie pierwsze próby zawiodą, program przechodzi do hostów z `fallback`, a potem do innej metody: z ICMP na TCP 443 i 80, z TCP i HTTP na ICMP.
+- Wynik: mediana, min, max, średnia różnica sąsiednich prób i procent strat. Anulowany test nie trafia do historii.
+- Historia: jeden wpis na grę, z kartą sieciową i DNS. Trzymane jest 100 ostatnich wpisów.
+
+### Ocena
+
+Szacunek NEXUS od 0 do 100, nie wzór żadnej z gier:
+
+`100 − (ping − 20) × 0,6 [maks. 60] − jitter × 1,5 [maks. 25] − straty% × 1,5 [maks. 60]`
+
+Od 80: Świetne, od 60: Dobre, od 40: Średnie, niżej: Złe. Kolor pingu: poniżej 30 ms zielony, do 55 ms żółty, wyżej czerwony.
+
 ## Eksport
 
 JSON (pełny wynik z próbkami), CSV (średniki, UTF-8 z BOM dla Excela) i krótkie podsumowanie do schowka. Każdy wpis ma datę, kartę sieciową i DNS.
 
 ## Testy
 
-`cargo test nettest` używa tylko komputera lokalnego. `NEXUS_TEST_PAGE=nettest:ping` albo `nettest:speed` uruchamia pomiar od razu po starcie, a `NEXUS_TEST_SPEED_BYTES` ogranicza ilość danych.
+`cargo test nettest` używa tylko komputera lokalnego. `NEXUS_TEST_PAGE=nettest:ping` `nettest:speed` albo `gameping:all` uruchamia pomiar od razu po starcie, a `NEXUS_TEST_SPEED_BYTES` ogranicza ilość danych.

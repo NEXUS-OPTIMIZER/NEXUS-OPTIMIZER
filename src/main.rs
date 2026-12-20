@@ -7,6 +7,7 @@ mod tweaks;
 mod dns;
 mod games;
 mod nettest;
+mod gameping;
 mod cache;
 mod ui;
 use eframe::egui;
