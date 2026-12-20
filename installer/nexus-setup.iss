@@ -10,6 +10,10 @@
   #define MyExe "..\target\release\nexus-optimizer.exe"
 #endif
 
+#ifndef MySensors
+  #define MySensors "..\target\release\nexus-sensors.exe"
+#endif
+
 #define MyAppName "NEXUS Optimizer"
 #define MyAppExeName "nexus-optimizer.exe"
 #define MyAppURL "https://github.com/jakiszjeb/NEXUS-OPTIMIZER"
@@ -72,6 +76,9 @@ Name: "autostart"; Description: "{cm:Autostart}"; Flags: unchecked
 
 [Files]
 Source: "{#MyExe}"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
+Source: "{#MySensors}"; DestDir: "{app}"; DestName: "nexus-sensors.exe"; Flags: ignoreversion
+Source: "..\sensors\lib\LICENSE"; DestDir: "{app}"; DestName: "LibreHardwareMonitor-LICENSE.txt"; Flags: ignoreversion
+Source: "..\sensors\lib\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

@@ -31,9 +31,10 @@ Licznik FPS i ustawianie karty wymagają uprawnień administratora. NEXUS urucha
 ## Procesor i płyta główna (`src/board.rs`, `sensors/`)
 
 - Tylko odczyt: temperatura procesora i obroty wentylatorów płyty. Obrotami dalej steruje BIOS.
-- `sensors/Sensors.cs` to mały program z biblioteką LibreHardwareMonitor. `build.rs` kompiluje go kompilatorem C# z Windows i wkłada do EXE.
+- `sensors/Sensors.cs` to mały program z biblioteką LibreHardwareMonitor. `build.rs` kompiluje go kompilatorem C# z Windows do `nexus-sensors.exe`.
 - Potrzebny jest sterownik PawnIO, który instaluje użytkownik. Starsze niż 2.2 blokuje FACEIT.
-- Pomocnik zapisuje czytnik w `Program Files\NEXUS Sensors`, bo tam zwykły program go nie podmieni, i usuwa go po zakończeniu.
+- Instalator kładzie go obok NEXUSA, a wersja przenośna pobiera go z tego samego wydania. Używany jest tylko plik ze zgodną sumą kontrolną.
+- Pomocnik trzyma kopię w `Program Files\NEXUS Sensors`, bo tam zwykły program jej nie podmieni. Ten folder zostaje po odinstalowaniu i można go usunąć.
 - Gdy inny program czyta ten sam czujnik przy starcie, biblioteka pomija procesor. Czytnik zauważa to i zaczyna od nowa.
 - Wentylatory podłączone do hubów USB (np. Lian Li) nie są widoczne.
 - Temperatura trafia też do overlaya i testów sprzętu.

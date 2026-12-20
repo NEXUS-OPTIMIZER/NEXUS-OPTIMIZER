@@ -19,6 +19,15 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 </div>
 
+## Windows ostrzega albo Defender usuwa plik?
+
+NEXUS jest nowy i nie ma jeszcze podpisu cyfrowego, dlatego Windows bywa ostrożny. Kod jest otwarty, a pliki buduje GitHub, więc każdy może to sprawdzić.
+
+- Pobieraj tylko z tej strony wydań i porównaj sumę z `SHA256SUMS.txt`.
+- Nie wyłączaj Defendera. Jeśli usunął plik, podaj nam nazwę zagrożenia z Historii ochrony w zakładce Issues, a zgłosimy fałszywy alarm.
+
+Więcej: `docs/PODPIS-I-ANTYWIRUSY.md`.
+
 ## Jak zainstalować (3 kroki)
 
 1. **Kliknij niebieski przycisk „POBIERZ”** powyżej. Pobierze się plik `NEXUS-Optimizer-Setup.exe`.

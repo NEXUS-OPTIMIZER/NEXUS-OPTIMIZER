@@ -4,6 +4,7 @@ mod glass;
 mod install;
 mod tray;
 mod tweaks;
+mod update;
 mod dns;
 mod games;
 mod nettest;
@@ -218,8 +219,8 @@ fn powershell_command()->Command{
  }
  command
 }
-fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let ps_command=format!("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; {}",c.cmd);let r=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&ps_command]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
-fn open_url(url:&str)->Result<(),std::io::Error>{#[cfg(target_os="windows")]{hidden_command("cmd").args(["/C","start","",url]).spawn().map(|_|())}#[cfg(not(target_os="windows"))]{let _=url;Ok(())}}
+fn worker(list:Vec<Check>,tx:Sender<Event>){let n=list.len();let mut out=vec![];for(i,c)in list.iter().enumerate(){let next=list.get(i+1).map(|x|x.name).unwrap_or("Zakończenie");let _=tx.send(Event::Progress(i as f32/n as f32,c.name.into(),next.into()));let ps_command=format!("[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; {}",c.cmd);let r=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-Command",&ps_command]).output();let detail=match r{Ok(o)if o.status.success()=>{let s=String::from_utf8_lossy(&o.stdout).trim().to_string();if s.is_empty(){"Brak danych".into()}else{s}},Ok(o)=>format!("Błąd odczytu: {}",String::from_utf8_lossy(&o.stderr).trim()),Err(e)=>format!("Nie można uruchomić PowerShell: {e}")};out.push((c.name.into(),detail));let _=tx.send(Event::Progress((i+1)as f32/n as f32,c.name.into(),next.into()));}let _=tx.send(Event::Done(out));}
+use update::open_url;
 #[cfg(test)]
 mod tests{
  use super::{backup_manifest_entry_allowed,driver_result_label,format_driver_install_result,is_newer_version,recommendations_from_scan,startup_path_allowed};
@@ -319,6 +320,8 @@ fn main()->eframe::Result<()>{
  // started by NEXUS itself through UAC for one change: do it and exit, no window
  if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper).or_else(agent::run_if_helper){std::process::exit(code);}
  if std::env::args().nth(1).as_deref()==Some("--agent-test"){agent::self_test();return Ok(());}
+ if std::env::args().nth(1).as_deref()==Some("--sensors-hash"){println!("{}",board::HASH);return Ok(());}
+ update::wait_for_previous();
  // a second launch (desktop shortcut, Start menu…) just brings the running NEXUS to the front
  // (test hook: NEXUS_TEST_INSTANCE allows a second copy, used with its own APPDATA)
  if std::env::var_os("NEXUS_TEST_INSTANCE").is_none()&&tray::signal_running_instance(){return Ok(());}
@@ -394,8 +397,8 @@ try {
 "#.replace("__BACKUP__",&q(&backup)).replace("__RESULT__",&q(&result));
  if let Err(e)=write_powershell_script(&script_path,&script){return format!("Nie można zapisać skryptu instalacyjnego: {e}");}
  let script_q=q(&script_path);let result_q=q(&result);
- let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#);
- let output=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output();
+ let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#);
+ let output=powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-Command",&command]).output();
  match output{
   Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Instalator nie zwrócił raportu. Kod: {:?}. Kopie: {}",o.status.code(),backup.display())}else{format!("Raport instalacji: {text}")}},
   Err(e)=>format!("Nie udało się uruchomić instalatora: {e}")
@@ -417,73 +420,15 @@ fn schedule_self_update(source:&std::path::Path)->Result<(),String>{schedule_sel
 /// `Some(args)` = swap and start the new version with `args` (e.g. `--tray`).
 fn schedule_self_update_with(source:&std::path::Path,restart:Option<&str>)->Result<(),String>{
  if !source.is_file(){return Err("Nie znaleziono zweryfikowanego pliku aktualizacji.".into());}
- let source_size=std::fs::metadata(source).map_err(|e|format!("Nie można odczytać pobranego pliku: {e}"))?.len();
- if source_size==0{return Err("Pobrany plik aktualizacji jest pusty.".into());}
  let target=std::env::current_exe().map_err(|e|e.to_string())?;
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
- let backup=target.with_file_name(format!("nexus-optimizer.previous-{stamp}.exe"));
- let base=std::env::var_os("APPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
- let app_dir=base.join("NEXUS-OPTIMIZER");std::fs::create_dir_all(&app_dir).map_err(|e|e.to_string())?;
- let previous=previous_update_file();
- let script_path=source.parent().unwrap_or(&app_dir).join("apply-update.ps1");
- let log=app_dir.join("update-install.log");
- let q=|p:&std::path::Path|p.to_string_lossy().replace("'","''");
- let script=format!(r#"
-$ErrorActionPreference = 'Stop'
-$target = '{}'
-$newFile = '{}'
-$backup = '{}'
-$previousFile = '{}'
-$log = '{}'
-$pidToWait = {}
-$restart = '{}'
-$restartArgs = '{}'
-while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) {{ Start-Sleep -Milliseconds 500 }}
-$originalHash = $null
-try {{
-  if (Test-Path -LiteralPath $previousFile) {{ Remove-Item -LiteralPath $previousFile -Force }}
-  if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nie znaleziono obecnego pliku programu.' }}
-  $originalHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
-  Copy-Item -LiteralPath $target -Destination $backup -Force
-  if (-not (Test-Path -LiteralPath $backup)) {{ throw 'Nie udało się utworzyć kopii poprzedniej wersji.' }}
-  if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $originalHash) {{ throw 'Weryfikacja kopii poprzedniej wersji nie powiodła się.' }}
-  [System.IO.File]::WriteAllText($previousFile,$backup,[System.Text.UTF8Encoding]::new($false))
-  Copy-Item -LiteralPath $newFile -Destination $target -Force
-  if (-not (Test-Path -LiteralPath $target)) {{ throw 'Nowy plik EXE nie pojawił się w lokalizacji programu.' }}
-  $newHash = (Get-FileHash -LiteralPath $newFile -Algorithm SHA256).Hash
-  $installedHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
-  if ($installedHash -ne $newHash) {{ throw 'Suma SHA256 pliku po podmianie nie zgadza się z pobraną aktualizacją.' }}
-  Add-Content -LiteralPath $log -Value ('Aktualizacja i kontrola SHA256 zakończone: ' + (Get-Date))
-  if ($restart -eq 'yes') {{ if ($restartArgs) {{ Start-Process -FilePath $target -ArgumentList $restartArgs }} else {{ Start-Process -FilePath $target }} }}
-}} catch {{
-  $failureMessage = $_.Exception.Message
-  $rollbackVerified = $false
-  $rollbackError = ''
-  if ($originalHash -and (Test-Path -LiteralPath $backup)) {{
-    try {{
-      if ((Get-FileHash -LiteralPath $backup -Algorithm SHA256).Hash -ne $originalHash) {{ throw 'Kopia poprzedniej wersji ma niezgodną sumę SHA256.' }}
-      Copy-Item -LiteralPath $backup -Destination $target -Force
-      $rollbackVerified = ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $originalHash)
-      if (-not $rollbackVerified) {{ throw 'Przywrócony plik nie przeszedł kontroli SHA256.' }}
-    }} catch {{ $rollbackError = $_.Exception.Message; $rollbackVerified = $false }}
-  }}
-  if (-not $rollbackVerified -and $originalHash -and (Test-Path -LiteralPath $target)) {{
-    try {{ $rollbackVerified = ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $originalHash) }} catch {{}}
-  }}
-  if ($rollbackVerified) {{
-    Add-Content -LiteralPath $log -Value ('Aktualizacja nieudana; poprzednia wersja przywrócona i zweryfikowana: ' + $failureMessage)
-    try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się. Poprzednia wersja została przywrócona i zweryfikowana. Szczegóły: ' + $failureMessage),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
-    Start-Process -FilePath $target
-  }} else {{
-    if (Test-Path -LiteralPath $previousFile) {{ Remove-Item -LiteralPath $previousFile -Force }}
-    Add-Content -LiteralPath $log -Value ('BŁĄD aktualizacji i brak potwierdzonego rollbacku: ' + $failureMessage + ' ' + $rollbackError)
-    try {{ Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.MessageBox]::Show(('Aktualizacja nie powiodła się, a przywrócenia poprzedniej wersji nie można potwierdzić. Nie uruchomiono pliku EXE. Szczegóły: ' + $failureMessage + ' ' + $rollbackError),'NEXUS OPTIMIZER') | Out-Null }} catch {{}}
-  }}
-}}
-"#,q(&target),q(source),q(&backup),q(&previous),q(&log),std::process::id(),if restart.is_some(){"yes"}else{"no"},restart.unwrap_or("").replace("'","''"));
- write_powershell_script(&script_path,&script).map_err(|e|e.to_string())?;
- let script_arg=script_path.to_string_lossy().to_string();if let Err(e)=powershell_command().args(["-NoProfile","-ExecutionPolicy","Bypass","-WindowStyle","Hidden","-File",&script_arg]).spawn(){let _=std::fs::remove_file(&previous);return Err(format!("Nie udało się uruchomić instalatora aktualizacji: {e}"));}
- Ok(())
+ let app_dir=install::app_data_dir();std::fs::create_dir_all(&app_dir).map_err(|e|e.to_string())?;
+ let result=update::replace(&target,source,stamp);
+ let line=match &result{Ok(_)=>"Aktualizacja i kontrola SHA256 zakończone.".to_string(),Err(e)=>format!("Aktualizacja nieudana, zostaje poprzednia wersja: {e}")};
+ if let Ok(mut f)=std::fs::OpenOptions::new().create(true).append(true).open(app_dir.join("update-install.log")){let _=std::io::Write::write_all(&mut f,format!("{} {line}\n",tweaks::state::now()).as_bytes());}
+ let backup=result?;
+ std::fs::write(previous_update_file(),backup.to_string_lossy().as_bytes()).map_err(|e|e.to_string())?;
+ match restart{Some(args)=>update::restart(&target,args),None=>Ok(())}
 }
 
 fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<std::path::PathBuf,String>{
@@ -505,10 +450,7 @@ fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<s
  std::fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
  let exe=dir.join("nexus-optimizer.exe");
  std::fs::write(&exe,&bytes).map_err(|e|e.to_string())?;
- let path=exe.to_string_lossy().to_string();
- let hash=hidden_command("certutil.exe").args(["-hashfile",&path,"SHA256"]).output().map_err(|e|format!("Nie można zweryfikować SHA256 przez certutil: {e}"))?;
- if !hash.status.success(){let _=std::fs::remove_file(&exe);return Err("certutil nie mógł obliczyć SHA256.".into());}
- let actual=String::from_utf8_lossy(&hash.stdout).lines().map(|line|line.trim()).find(|line|line.len()==64&&line.chars().all(|c|c.is_ascii_hexdigit())).map(|line|line.to_ascii_lowercase()).ok_or("Nie udało się odczytać wyniku SHA256")?;
+ let actual=update::sha256(&std::fs::read(&exe).map_err(|e|e.to_string())?);
  if actual!=expected{let _=std::fs::remove_file(&exe);return Err(format!("Suma SHA256 nie pasuje. Oczekiwano {expected}, otrzymano {actual}."));}
  Ok(exe)
 }
@@ -526,8 +468,8 @@ fn restore_driver_packages()->String{
  let script=format!("$ErrorActionPreference='Stop'; $backup='{}'; $result='{}'; try {{$infs=Get-ChildItem -Path $backup -Filter '*.inf' -Recurse; if(-not $infs -or $infs.Count -eq 0){{throw 'Nie znaleziono plików INF w kopii.'}}; & pnputil.exe /add-driver (Join-Path $backup '*.inf') /subdirs /install | Out-String | Out-Null; if($LASTEXITCODE -ne 0){{throw \"pnputil zakończył się kodem $LASTEXITCODE\"}}; 'OK: Przywrócono pakiety sterowników. Restart może być wymagany.' | Set-Content -Encoding UTF8 $result}} catch {{($_.Exception.Message) | Set-Content -Encoding UTF8 $result; exit 1}}",q(&backup),q(&result_path));
  if let Err(e)=write_powershell_script(&script_path,&script){return format!("Nie można zapisać skryptu przywracania: {e}");}
  let script_q=q(&script_path);let result_q=q(&result_path);
- let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#);
- match powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-Command",&command]).output(){
+ let command=format!(r#"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; $OutputEncoding=[System.Text.Encoding]::UTF8; $script='{script_q}'; $result='{result_q}'; $p=Start-Process -FilePath 'powershell.exe' -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList ('-NoProfile -WindowStyle Hidden -ExecutionPolicy RemoteSigned -File "'+$script+'"'); if(Test-Path -LiteralPath $result){{Get-Content -Raw -LiteralPath $result}} else {{throw ('UAC anulowane lub brak wyniku (exit '+$p.ExitCode+')')}}"#);
+ match powershell_command().args(["-NoProfile","-NonInteractive","-ExecutionPolicy","RemoteSigned","-Command",&command]).output(){
   Ok(o)=>{let text=String::from_utf8_lossy(&o.stdout).trim().trim_start_matches('\u{feff}').to_string();if text.is_empty(){format!("Przywracanie nie zwróciło raportu. Kod: {:?}",o.status.code())}else{text}},
   Err(e)=>format!("Nie udało się uruchomić przywracania: {e}")
  }

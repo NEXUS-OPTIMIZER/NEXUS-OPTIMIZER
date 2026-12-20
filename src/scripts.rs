@@ -190,7 +190,7 @@ fn powershell(code: &str, elevated: bool) -> Result<String, String> {
         // these variables may come from the user's own settings
         c.env("PSModulePath", system32("WindowsPowerShell\\v1.0\\Modules")).env("ProgramData", program_data()).current_dir(system32(""));
     }
-    let out = c.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", code]).output().map_err(|e| format!("Nie można uruchomić PowerShell: {e}"))?;
+    let out = c.args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-Command", code]).output().map_err(|e| format!("Nie można uruchomić PowerShell: {e}"))?;
     // some Windows tools answer in UTF-16
     let clean = |b: &[u8]| String::from_utf8_lossy(b).replace(['\0', '\u{feff}'], "").replace('\r', "").trim().to_string();
     let (text, err) = (clean(&out.stdout), clean(&out.stderr));

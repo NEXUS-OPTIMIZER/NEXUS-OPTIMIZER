@@ -1,12 +1,33 @@
 //! Processor temperature and the fans of the motherboard, read by a small program around LibreHardwareMonitor
-//! (`sensors/Sensors.cs`, embedded in the EXE). It needs the PawnIO driver, which the user installs.
+//! (`sensors/Sensors.cs`, published as `nexus-sensors.exe`). It needs the PawnIO driver, which the user installs.
 //!
-//! The administrator helper writes the program to a folder only administrators can change, starts it, and passes its
-//! readings on. The file is removed when the readings end. Nothing here changes the speed of a fan.
+//! The installer puts the program next to NEXUS; the portable version downloads it from the same release. Only a file
+//! with the checksum known to this build is used. The administrator helper keeps its copy in a folder only
+//! administrators can change, starts it, and passes its readings on. Nothing here changes the speed of a fan.
 use serde::{Deserialize, Serialize};
 use std::{io::{BufRead, BufReader}, path::PathBuf, process::{Child, Stdio}, sync::Mutex, time::{Duration, Instant}};
 
-static PROGRAM: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/nexus-sensors.exe"));
+/// SHA-256 of the reader built together with this NEXUS.
+pub const HASH: &str = env!("NEXUS_SENSORS_SHA256");
+const FILE: &str = "nexus-sensors.exe";
+
+/// The reader's bytes, only if it is the right file.
+fn genuine(path: &std::path::Path) -> Option<Vec<u8>> {
+    if std::fs::metadata(path).ok()?.len() > 16 << 20 { return None; }
+    std::fs::read(path).ok().filter(|b| crate::update::sha256(b) == HASH)
+}
+fn downloaded() -> PathBuf { crate::install::app_data_dir().join(FILE) }
+/// Finds the reader or downloads it from this version's release. Blocks.
+pub fn program() -> Result<PathBuf, String> {
+    let beside = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(FILE)));
+    if let Some(p) = beside.into_iter().chain([downloaded()]).find(|p| genuine(p).is_some()) { return Ok(p); }
+    let url = format!("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/v{}/{FILE}", env!("CARGO_PKG_VERSION"));
+    let client = reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(Duration::from_secs(60)).build().map_err(|e| e.to_string())?;
+    let data = client.get(url).send().and_then(|r| r.error_for_status()).and_then(|r| r.bytes()).map_err(|e| format!("Nie udało się pobrać czytnika czujników: {e}"))?;
+    if crate::update::sha256(&data) != HASH { return Err("Pobrany czytnik czujników ma złą sumę kontrolną.".into()); }
+    std::fs::create_dir_all(crate::install::app_data_dir()).and_then(|_| std::fs::write(downloaded(), &data)).map_err(|e| e.to_string())?;
+    Ok(downloaded())
+}
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Item { pub id: String, pub name: String, pub value: Option<f32> }
@@ -40,18 +61,22 @@ fn folder() -> Option<PathBuf> {
 }
 
 /// The running program, in the helper.
-pub struct Reader { child: Child, _job: Option<crate::stress::sensors::Job>, dir: PathBuf }
+pub struct Reader { child: Child, _job: Option<crate::stress::sensors::Job> }
 impl Reader {
-    pub fn start(send: impl Fn(Readings) + Send + 'static) -> Result<Reader, String> {
+    pub fn start(source: &str, send: impl Fn(Readings) + Send + 'static) -> Result<Reader, String> {
         if pawnio().is_none() { return Err("Brak sterownika PawnIO.".into()); }
         let dir = folder().ok_or("ProgramFilesDir")?;
-        let exe = dir.join("nexus-sensors.exe");
-        std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&exe, PROGRAM)).map_err(|e| format!("{}: {e}", exe.display()))?;
+        let exe = dir.join(FILE);
+        if genuine(&exe).is_none() {
+            // what was checked is what gets written, whatever happens to the source in the meantime
+            let data = genuine(std::path::Path::new(source)).ok_or("Pobrany czytnik czujników ma złą sumę kontrolną.")?;
+            std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&exe, data)).map_err(|e| format!("{}: {e}", exe.display()))?;
+        }
         let mut child = crate::hidden_command(&exe).current_dir(&dir).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e| e.to_string())?;
         let job = crate::stress::sensors::Job::holding(&child);
         let out = child.stdout.take().ok_or("stdout")?;
         std::thread::spawn(move || for line in BufReader::new(out).lines().map_while(Result::ok) { if let Ok(r) = serde_json::from_str(&line) { send(r); } });
-        Ok(Reader { child, _job: job, dir })
+        Ok(Reader { child, _job: job })
     }
 }
 impl Drop for Reader {
@@ -61,8 +86,6 @@ impl Drop for Reader {
         for _ in 0..40 { if matches!(self.child.try_wait(), Ok(Some(_))) { break; } std::thread::sleep(Duration::from_millis(100)); }
         let _ = self.child.kill();
         let _ = self.child.wait();
-        let _ = std::fs::remove_file(self.dir.join("nexus-sensors.exe"));
-        let _ = std::fs::remove_dir(&self.dir);
     }
 }
 
@@ -75,7 +98,7 @@ mod tests {
         let r: Readings = serde_json::from_str(r#"{"board":"B850","chip":"IT8696E","cpu":null,"fans":[{"id":"/a/fan/0","name":"Fan #1","value":2743.9}],"temps":[]}"#).unwrap();
         assert_eq!((r.cpu, r.fans[0].value, r.error.as_str()), (None, Some(2743.9), ""));
         assert_eq!(serde_json::from_str::<Readings>(r#"{"error":"x"}"#).unwrap().error, "x");
-        assert_eq!(&PROGRAM[..2], b"MZ");
+        assert!(HASH.len() == 64 && genuine(&std::env::current_exe().unwrap()).is_none());
     }
 
     #[test]

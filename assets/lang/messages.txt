@@ -402,3 +402,8 @@ Ta karta nie pozwala sterować wentylatorami.|This card doesn't allow fan contro
 Nieprawidłowa krzywa wentylatora.|Invalid fan curve.
 Karta nie odpowiada.|The card doesn't answer.|Die Karte antwortet nicht.|La tarjeta no responde.
 Brak sterownika PawnIO.|The PawnIO driver is missing.|Der Treiber PawnIO fehlt.|Falta el controlador PawnIO.
+Nie udało się pobrać czytnika czujników: {}|Couldn't download the sensor reader: {}|Der Sensorleser konnte nicht geladen werden: {}|No se pudo descargar el lector de sensores: {}
+Pobrany czytnik czujników ma złą sumę kontrolną.|The downloaded sensor reader has a wrong checksum.|Der geladene Sensorleser hat eine falsche Prüfsumme.|El lector de sensores descargado tiene una suma de control incorrecta.
+Pobrany plik aktualizacji jest uszkodzony.|The downloaded update is damaged.|Das geladene Update ist beschädigt.|La actualización descargada está dañada.
+Nie można odłożyć poprzedniej wersji: {}|Can't set the previous version aside: {}
+Nie można zapisać nowej wersji: {}|Can't save the new version: {}

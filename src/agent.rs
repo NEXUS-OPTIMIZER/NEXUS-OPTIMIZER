@@ -27,7 +27,8 @@ pub enum Ask {
     /// Succeeds while the curve is being followed.
     FansAlive,
     /// Processor temperature and motherboard fans, read only.
-    Board(bool),
+    /// Holds the path of the reader; `None` ends the readings.
+    Board(Option<String>),
 }
 #[derive(Serialize, Deserialize, Debug)]
 enum Answer { Done(u64, Result<(), String>), /** Process and the times of its frames in units of 100 ns. */ Frames(u32, Vec<i64>), Board(board::Readings) }
@@ -179,9 +180,9 @@ pub fn self_test() {
     let same = gputune::read().map(|c| gputune::Change { power: Some(c.power.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None });
     println!("card {same:?}: {:?}", same.clone().and_then(|c| ask(Ask::Gpu(c))));
     println!("out of range: {:?}", ask(Ask::Gpu(gputune::Change { power: Some(9999), ..Default::default() })));
-    println!("board: {:?}", ask(Ask::Board(true)));
+    println!("board: {:?}", board::program().and_then(|p| ask(Ask::Board(Some(p.to_string_lossy().into_owned())))));
     std::thread::sleep(Duration::from_secs(5));
-    println!("{:?}\nboard off: {:?}", board::now(), ask(Ask::Board(false)));
+    println!("{:?}\nboard off: {:?}", board::now(), ask(Ask::Board(None)));
     println!("fans {:?}, back to the driver: {:?}", fans::now(), ask(Ask::Fans(None)));
     println!("stop: {:?}", ask(Ask::Frames(false)));
 }
@@ -243,9 +244,9 @@ fn serve(name: &str, owner: u32) -> Option<()> {
             // the old control ends first, otherwise it would give away the fans the new one has just taken
             Ask::Fans(None) => { control = None; fans::release() }
             Ask::Fans(Some(c)) => { control = None; fans::Control::start(c).map(|c| control = Some(c)) }
-            Ask::Board(false) => { reader = None; Ok(()) }
-            Ask::Board(true) if reader.is_some() => Ok(()),
-            Ask::Board(true) => { let up = up.clone(); board::Reader::start(move |r| { say(&up, &Answer::Board(r)); }).map(|r| reader = Some(r)) }
+            Ask::Board(None) => { reader = None; Ok(()) }
+            Ask::Board(Some(_)) if reader.is_some() => Ok(()),
+            Ask::Board(Some(file)) => { let up = up.clone(); board::Reader::start(&file, move |r| { say(&up, &Answer::Board(r)); }).map(|r| reader = Some(r)) }
             Ask::FansAlive => if control.as_ref().is_some_and(|c| c.alive()) { Ok(()) } else { Err(String::new()) },
         };
         if !say(&up, &Answer::Done(id, r)) { break; }

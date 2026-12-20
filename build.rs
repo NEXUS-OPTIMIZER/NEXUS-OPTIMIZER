@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 /// Compiles `sensors/Sensors.cs` with the C# compiler of Windows and puts its libraries inside.
+/// The result is published next to NEXUS instead of being packed into it.
 fn sensors(manifest: &std::path::Path, out: &std::path::Path) {
     let dir = manifest.join("sensors");
     println!("cargo:rerun-if-changed=sensors");
@@ -16,6 +17,14 @@ fn sensors(manifest: &std::path::Path, out: &std::path::Path) {
     }
     let r = c.arg(format!("-out:{}", out.join("nexus-sensors.exe").display())).arg("Sensors.cs").output().unwrap_or_else(|e| panic!("{}: {e}", csc.display()));
     assert!(r.status.success(), "Sensors.cs: {}", String::from_utf8_lossy(&r.stdout));
+    // NEXUS starts the reader only when it is exactly the file built here
+    let built = out.join("nexus-sensors.exe");
+    let hash = std::process::Command::new("certutil").arg("-hashfile").arg(&built).arg("SHA256").output().expect("certutil");
+    let hash = String::from_utf8_lossy(&hash.stdout).lines().map(str::trim).find(|l| l.len() == 64 && l.chars().all(|c| c.is_ascii_hexdigit())).expect("SHA256").to_lowercase();
+    println!("cargo:rustc-env=NEXUS_SENSORS_SHA256={hash}");
+    // next to the finished EXE
+    let profile = std::env::var("PROFILE").expect("PROFILE");
+    if let Some(dir) = out.ancestors().find(|d| d.file_name().is_some_and(|n| n.to_string_lossy() == profile)) { std::fs::copy(&built, dir.join("nexus-sensors.exe")).expect("copy nexus-sensors.exe"); }
 }
 
 fn main() {

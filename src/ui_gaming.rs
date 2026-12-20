@@ -430,7 +430,7 @@ impl App {
         if on != self.gm.board { self.read_board(on); }
         if self.gm.board { ui.ctx().request_repaint_after(std::time::Duration::from_millis(250)); }
     }
-    fn read_board(&mut self, on: bool) { self.gm.board = on; self.job("", move || agent::ask(Ask::Board(on))); }
+    fn read_board(&mut self, on: bool) { self.gm.board = on; self.job("", move || agent::ask(Ask::Board(if on { Some(board::program()?.to_string_lossy().into_owned()) } else { None }))); }
 
     fn fan_page(&mut self, ui: &mut Ui, en: bool) {
         page_header(ui, Page::Gaming, if en { "Fans" } else { "Wentylatory" }, if en { "Your own curve for the graphics card, and the speed of every fan in the PC." } else { "Własna krzywa dla karty graficznej i obroty wszystkich wentylatorów w komputerze." });
