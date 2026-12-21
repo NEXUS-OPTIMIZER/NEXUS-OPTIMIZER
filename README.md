@@ -14,6 +14,8 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 ### [👉 Kliknij tutaj, żeby pobrać instalator (NEXUS-Optimizer-Setup.exe) 👈](https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
 
+🌐 **Strona projektu: [nexus-optimizer.github.io/NEXUS-OPTIMIZER](https://nexus-optimizer.github.io/NEXUS-OPTIMIZER/)**
+
 <img src="https://img.shields.io/github/v/release/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER?label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
 <img src="https://img.shields.io/github/downloads/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/total?label=pobrania&style=flat-square" alt="Pobrania">
 
@@ -23,7 +25,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 NEXUS Optimizer is a free, open source (MIT) tool for Windows 10 and 11. It checks the computer, explains the problems it finds and repairs them after you confirm. Registry changes keep the previous values and can be undone. It also has hardware stability tests, an FPS counter, game profiles and tuning for NVIDIA cards. The program speaks English, Polish, German and Spanish.
 
-[Download](https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
+[Website](https://nexus-optimizer.github.io/NEXUS-OPTIMIZER/) · [Download](https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 ## Windows ostrzega albo Defender usuwa plik?
 
