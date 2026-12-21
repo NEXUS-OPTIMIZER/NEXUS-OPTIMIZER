@@ -108,7 +108,7 @@ jobs:
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
 
-      # public proof that these files come from this repository: gh attestation verify <file> -R crackahash/NEXUS-OPTIMIZER
+      # public proof that these files come from this repository: gh attestation verify <file> -R NEXUS-OPTIMIZER/NEXUS-OPTIMIZER
       - name: Attest where the files come from
         if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && steps.version.outputs.changed == 'True')
         uses: actions/attest-build-provenance@v2
@@ -129,7 +129,7 @@ jobs:
           body: |
             ## ⬇️ Pobierz / Download
 
-            ### [👉 **NEXUS-Optimizer-Setup.exe** — kliknij, żeby pobrać instalator 👈](https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
+            ### [👉 **NEXUS-Optimizer-Setup.exe** — kliknij, żeby pobrać instalator 👈](https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
 
             1. Kliknij link powyżej i otwórz pobrany plik.
             2. Jeśli Windows pokaże niebieskie okno „System Windows ochronił ten komputer”: kliknij **Więcej informacji** → **Uruchom mimo to** (program nie ma jeszcze podpisu cyfrowego; kod jest otwarty, a pochodzenie plików potwierdza GitHub).

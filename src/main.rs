@@ -28,7 +28,7 @@ use eframe::egui;
 use std::{process::Command,sync::{Arc,atomic::{AtomicBool,Ordering},mpsc::{self,Receiver,Sender}},thread};
 use sysinfo::System;
 const VERSION:&str=env!("CARGO_PKG_VERSION");
-const RELEASES:&str="https://api.github.com/repos/crackahash/NEXUS-OPTIMIZER/releases/latest";
+const RELEASES:&str="https://api.github.com/repos/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/latest";
 #[derive(Clone,Copy,PartialEq)] enum Kind{System,Hardware,Drivers,DriverUpdates,Monitor,Gaming,Privacy,Apps,Network}
 #[derive(Clone,Default)] struct OverlayMetrics{cpu:f32,cpu_clock_mhz:Option<u64>,ram_used_gb:f32,ram_total_gb:f32,gpu:Option<f32>,gpu_temp:Option<f32>,gpu_clock:Option<u32>,vram_used_gb:Option<f32>,vram_total_gb:Option<f32>}
 struct Check{name:&'static str,cmd:&'static str}
@@ -103,7 +103,7 @@ fn ensure_metrics(&mut self){if self.overlay_rx.is_none(){let(tx,rx)=mpsc::chann
 fn set_overlay(&mut self,enabled:bool){self.ensure_metrics();self.overlay_enabled=enabled;}
 fn poll_overlay(&mut self){let mut latest=None;if let Some(rx)=&self.overlay_rx{while let Ok(m)=rx.try_recv(){latest=Some(m);}}if let Some(m)=latest{let now=std::time::Instant::now();if let Some(prev)=self.metrics_at{let dt=now.duration_since(prev).as_secs_f32().clamp(0.3,5.0);self.metrics_period=self.metrics_period*0.6+dt*0.4;}self.metrics_at=Some(now);self.overlay_metrics=m;self.overlay_history.push(self.overlay_metrics.clone());if self.overlay_history.len()>60{self.overlay_history.remove(0);}}if self.overlay_close.swap(false,Ordering::Relaxed){self.overlay_enabled=false;}}
 fn start(&mut self,k:Kind){let list=checks(k);self.export_note.clear();self.active_kind=Some(k);self.driver_updates_checked=false;self.driver_update_count=0;if matches!(k,Kind::Monitor){self.last_monitor_refresh=std::time::Instant::now();}else{self.rows.clear();}let(tx,rx)=mpsc::channel();self.rx=Some(rx);self.busy=true;self.p=0.0;self.now.clear();self.next.clear();thread::spawn(move||worker(list,tx));}
-fn updates(&mut self){self.downloaded_update=None;self.update_asset=None;self.update_checksum=None;let(tx,rx)=mpsc::channel();self.urx=Some(rx);self.update_status="Sprawdzanie najnowszego wydania…".into();thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(20)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;let assets=j["assets"].as_array();let asset=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("nexus-optimizer.exe"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");let checksum=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("SHA256SUMS.txt"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");Ok(format!("{}|{}|{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/crackahash/NEXUS-OPTIMIZER/releases"),asset,checksum))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
+fn updates(&mut self){self.downloaded_update=None;self.update_asset=None;self.update_checksum=None;let(tx,rx)=mpsc::channel();self.urx=Some(rx);self.update_status="Sprawdzanie najnowszego wydania…".into();thread::spawn(move||{let r=(||->Result<String,String>{let x=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(20)).build().map_err(|e|e.to_string())?.get(RELEASES).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;let j:serde_json::Value=x.json().map_err(|e|e.to_string())?;let assets=j["assets"].as_array();let asset=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("nexus-optimizer.exe"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");let checksum=assets.and_then(|a|a.iter().find(|x|x["name"].as_str()==Some("SHA256SUMS.txt"))).and_then(|x|x["browser_download_url"].as_str()).unwrap_or("");Ok(format!("{}|{}|{}|{}",j["tag_name"].as_str().ok_or("Brak tag_name")?,j["html_url"].as_str().unwrap_or("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases"),asset,checksum))})();let _=tx.send(r.unwrap_or_else(|e|format!("ERROR|{e}")));});}
 fn begin_update_download(&mut self,tag:String){
  if self.downloading_update{return;}self.downloaded_update=None;let (Some(asset),Some(checksum))=(self.update_asset.clone(),self.update_checksum.clone())else{return};
  let(tx,rx)=mpsc::channel();self.download_rx=Some(rx);self.downloading_update=true;self.update_status=format!("Pobieranie i weryfikacja wydania {tag}…");
@@ -156,13 +156,13 @@ fn poll(&mut self){
    self.update=format!("Nie udało się sprawdzić aktualizacji: {}",url.unwrap_or("nieznany błąd"));
    self.update_status.clear();self.update_asset=None;self.update_checksum=None;self.downloaded_update=None;
   }else{
-   self.url=url.filter(|u|u.starts_with("https://github.com/crackahash/NEXUS-OPTIMIZER/releases")).map(str::to_string);
+   self.url=url.filter(|u|u.starts_with("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases")).map(str::to_string);
    if tag.trim_start_matches('v')==VERSION{
     self.update=format!("Masz najnowszą wersję: {tag}");self.update_status="Program jest aktualny.".into();self.update_asset=None;self.update_checksum=None;self.downloaded_update=None;
    }else if is_newer_version(tag,VERSION){
     self.update=format!("Dostępna wersja: {tag} (zainstalowana: v{VERSION})");
-    let asset_ok=asset.starts_with("https://github.com/crackahash/NEXUS-OPTIMIZER/releases/download/");
-    let checksum_ok=checksum.starts_with("https://github.com/crackahash/NEXUS-OPTIMIZER/releases/download/");
+    let asset_ok=asset.starts_with("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/download/");
+    let checksum_ok=checksum.starts_with("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/download/");
     if asset_ok&&checksum_ok{
      self.update_asset=Some(asset.to_string());self.update_checksum=Some(checksum.to_string());start_download=Some(tag.to_string());
     }else{
@@ -432,7 +432,7 @@ fn schedule_self_update_with(source:&std::path::Path,restart:Option<&str>)->Resu
 }
 
 fn download_verified_update(tag:&str,asset_url:&str,checksum_url:&str)->Result<std::path::PathBuf,String>{
- if !asset_url.starts_with("https://github.com/crackahash/NEXUS-OPTIMIZER/releases/download/")||!checksum_url.starts_with("https://github.com/crackahash/NEXUS-OPTIMIZER/releases/download/"){return Err("Nieprawidłowe źródło aktualizacji.".into());}
+ if !asset_url.starts_with("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/download/")||!checksum_url.starts_with("https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/releases/download/"){return Err("Nieprawidłowe źródło aktualizacji.".into());}
  let client=reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(std::time::Duration::from_secs(180)).build().map_err(|e|e.to_string())?;
  let checksum_response=client.get(checksum_url).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?;if checksum_response.content_length().map(|n|n>1024*1024).unwrap_or(false){return Err("Plik sum kontrolnych jest zbyt duży.".into());}let checksum=checksum_response.text().map_err(|e|e.to_string())?;
  let expected=checksum.lines().find_map(|line|{

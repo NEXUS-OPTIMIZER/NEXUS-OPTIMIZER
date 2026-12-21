@@ -48,7 +48,7 @@ Important changes to these terms should be shown to you before you keep using th
 
 ## 10. Contact and reporting problems
 
-Report errors, wrong results and other problems in the project repository: https://github.com/crackahash/NEXUS-OPTIMIZER
+Report errors, wrong results and other problems in the project repository: https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER
 
 ---
 

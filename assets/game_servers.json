@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/crackahash/NEXUS-OPTIMIZER/main/docs/game_servers.schema.json",
+  "$schema": "https://raw.githubusercontent.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/main/docs/game_servers.schema.json",
   "version": 1,
   "updated": "2026-12-20",
   "games": [

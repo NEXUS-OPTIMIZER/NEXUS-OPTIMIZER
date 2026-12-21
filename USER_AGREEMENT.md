@@ -48,7 +48,7 @@ Istotne zmiany warunków powinny być przedstawione użytkownikowi przed dalszym
 
 ## 10. Kontakt i zgłaszanie błędów
 
-Błędy, nieprawidłowe wyniki i problemy z działaniem można zgłaszać w repozytorium projektu: https://github.com/crackahash/NEXUS-OPTIMIZER
+Błędy, nieprawidłowe wyniki i problemy z działaniem można zgłaszać w repozytorium projektu: https://github.com/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER
 
 ---
 

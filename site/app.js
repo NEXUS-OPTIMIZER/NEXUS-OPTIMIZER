@@ -1,6 +1,6 @@
 document.documentElement.classList.add("js");
 // Download links, version, language and the small motions of the page.
-const REPO = "crackahash/NEXUS-OPTIMIZER";
+const REPO = "NEXUS-OPTIMIZER/NEXUS-OPTIMIZER";
 const SETUP = `https://github.com/${REPO}/releases/latest/download/NEXUS-Optimizer-Setup.exe`;
 document.querySelectorAll("a.dl").forEach(a => a.href = SETUP);
 let release = null;
