@@ -299,13 +299,30 @@ fn stream(url: &'static str, upload: bool, seed: u32, t: &Arc<Transfer>) -> Resu
     Ok(())
 }
 
+fn mbit(a: (f32, u64), b: (f32, u64)) -> f32 { b.1.saturating_sub(a.1) as f32 * 8.0 / (b.0 - a.0) / 1e6 }
+/// Length of one reading in the result.
+const WINDOW: f32 = 0.5;
 /// Mbit/s from (seconds, bytes) snapshots, leaving out the first part while the connections speed up.
+///
+/// Like the common speed tests, it splits the run into short readings and leaves out the slowest 30% and the fastest
+/// 10%: on Wi-Fi or a phone the line stalls for a moment now and then, and a plain average would show those stalls,
+/// not the speed of the line.
 fn rate(points: &[(f32, u64)]) -> Option<f32> {
     let (last, earlier) = points.split_last()?;
     let skip = (last.0 * 0.25).min(2.0);
     // a very fast line can finish within one step: then count from the start
-    let first = earlier.iter().find(|p| p.0 >= skip).or(earlier.first())?;
-    (last.0 > first.0 && last.1 > first.1).then(|| (last.1 - first.1) as f32 * 8.0 / (last.0 - first.0) / 1e6)
+    let first = *earlier.iter().find(|p| p.0 >= skip).or(earlier.first())?;
+    if last.0 <= first.0 || last.1 <= first.1 { return None; }
+    let mut parts = vec![];
+    let mut from = first;
+    for p in points.iter().filter(|p| p.0 > first.0) {
+        if p.0 - from.0 >= WINDOW - 0.01 { parts.push(mbit(from, *p)); from = *p; }
+    }
+    if parts.len() < 5 { return Some(mbit(first, *last)); }
+    parts.sort_by(f32::total_cmp);
+    let n = parts.len();
+    let kept = &parts[n * 3 / 10..n - n / 10];
+    Some(kept.iter().sum::<f32>() / kept.len() as f32)
 }
 
 /// One direction. Streams run detached: a stalled connection can't hold up cancelling.
@@ -330,10 +347,10 @@ fn transfer(url: &'static str, upload: bool, limit: Option<u64>, cancel: &Cancel
         if !cancel.wait_until(Instant::now() + Duration::from_millis(100)) { break false; }
         let (now, bytes) = (start.elapsed().as_secs_f32(), t.bytes.load(Ordering::Relaxed));
         points.push((now, bytes));
-        let recent = points.iter().rev().find(|p| now - p.0 >= 1.0).copied().unwrap_or(points[0]);
         let mut o = lock(out);
         o.bytes = base + bytes;
-        o.live_mbps = (bytes - recent.1) as f32 * 8.0 / (now - recent.0).max(0.1) / 1e6;
+        // the figure counted the same way as the result, so the end doesn't jump away from what was shown
+        o.live_mbps = rate(&points).unwrap_or(0.0);
         o.frac = (now / PHASE.as_secs_f32()).max(limit.map_or(0.0, |l| bytes as f32 / l as f32)).min(1.0);
         if o.frac >= 1.0 || t.failed.load(Ordering::Relaxed) == STREAMS { break true; }
     };
@@ -592,6 +609,18 @@ mod tests {
         assert!((rate(&p).unwrap() - 80.0).abs() < 1.0);
         assert_eq!(rate(&[(0.0, 0), (1.0, 0)]), None);
         assert_eq!(rate(&[(0.0, 0), (0.1, 12_500_000)]).map(|r| r.round()), Some(1000.0));
+    }
+
+    #[test]
+    fn short_stalls_do_not_sink_the_result() {
+        // 25 MB/s (200 Mbit/s), but every fifth half-second the line stalls; a plain average says 160
+        let mut p = vec![(0.0f32, 0u64)];
+        for i in 1..=100 { let t = i as f32 / 10.0; let stalled = (i - 1) / 5 % 5 == 4; p.push((t, p[i - 1].1 + if stalled { 0 } else { 2_500_000 })); }
+        let r = rate(&p).unwrap();
+        assert!((r - 200.0).abs() < 1.0, "{r}");
+        // a line that really is slow stays slow
+        let slow: Vec<(f32, u64)> = (0..=100).map(|i| (i as f32 / 10.0, i as u64 * 75_000)).collect();
+        assert!((rate(&slow).unwrap() - 6.0).abs() < 0.1);
     }
 
     #[test]

@@ -105,6 +105,7 @@ public static class Screens {
     static Device Dev(string d, uint i, uint f) { var o = new Device(); o.Size = Marshal.SizeOf(typeof(Device)); if (!EnumDisplayDevices(d, i, ref o, f)) o.Name = null; return o; }
     public static string[] Active() { var l = new List<string>(); for (uint i = 0; ; i++) { var d = Dev(null, i, 0); if (d.Name == null) break; if ((d.Flags & 1) != 0) l.Add(d.Name); } return l.ToArray(); }
     public static string MonitorId(string s) { return Dev(s, 0, 1).Id ?? ""; }
+    public static string Adapter(string s) { for (uint i = 0; ; i++) { var d = Dev(null, i, 0); if (d.Name == null) return ""; if (d.Name == s) return d.Text ?? ""; } }
     public static Mode Now(string s) { var m = Blank(); EnumDisplaySettings(s, -1, ref m); return m; }
     public static Mode[] All(string s) { var l = new List<Mode>(); var m = Blank(); for (int i = 0; EnumDisplaySettings(s, i, ref m); i++) { l.Add(m); m = Blank(); } return l.ToArray(); }
     public static int Set(string s, uint w, uint h, uint hz, bool test) { var m = Now(s); m.Width = w; m.Height = h; m.Hz = hz; m.Fields = 0x580000; return ChangeDisplaySettingsEx(s, ref m, IntPtr.Zero, test ? 2u : 1u, IntPtr.Zero); }
@@ -1601,10 +1602,13 @@ foreach ($n in $a) { if ($n.Speed -le 100000000) { Bad "$($n.Name) działa tylko
 #t Zweryfikuj siłę sygnału Wi-Fi
 #t Sprawdź zajętość kanałów Wi-Fi
 #d Sprawdza siłę sygnału Wi-Fi i liczbę sieci w okolicy.
-$s = [regex]::Match((netsh.exe wlan show interfaces | Out-String), '(\d+)%')
+$info = netsh.exe wlan show interfaces | Out-String
+$s = [regex]::Match($info, '(\d+)%')
 if (-not $s.Success) { Ok 'Nie używasz teraz Wi-Fi.'; exit }
 $p = [int]$s.Groups[1].Value
 if ($p -lt 50) { "Sygnał Wi-Fi jest słaby: $p %. Pomoże kabel albo mniejsza odległość od routera." } else { Ok "Sygnał Wi-Fi: $p %." }
+$ch = [regex]::Match($info, '(?m)^\s*(Channel|Kana.|Canal)\s*:\s*(\d+)')
+if ($ch.Success -and [int]$ch.Groups[2].Value -le 14 -and $info -notmatch '6 GHz') { "Pasmo 2,4 GHz (kanał $($ch.Groups[2].Value)). Jeśli router ma też sieć 5 GHz, połącz się z nią: zwykle jest szybsza i mniej zatłoczona." }
 "Sieci w okolicy: $(@((netsh.exe wlan show networks) -match '^SSID').Count)"
 
 #@ sprawdz_obciazenie_sieci_przez_aplikacje check
@@ -1960,3 +1964,51 @@ Get-Process explorer -ErrorAction SilentlyContinue | Where-Object SessionId -eq 
 Start-Sleep -Seconds 2
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
 'Pasek zadań i Eksplorator działają od nowa.'
+
+#@ uptime_check check
+#s 1
+#n Sprawdź, od kiedy działa Windows
+#d Windows bez ponownego uruchomienia przez wiele dni bywa wolniejszy i odkłada aktualizacje.
+$boot = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+$days = [math]::Floor(((Get-Date) - $boot).TotalDays)
+"Ostatnie uruchomienie: $($boot.ToString('dd.MM.yyyy HH:mm'))"
+$fast = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' -ErrorAction SilentlyContinue).HiberbootEnabled -eq 1
+$hib = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -ErrorAction SilentlyContinue).HibernateEnabled -ne 0
+if ($fast -and $hib) { 'Szybkie uruchamianie jest włączone: Zamknij nie zeruje tego czasu, robi to tylko Uruchom ponownie.' }
+if ($days -ge 7) { Bad "Windows działa bez ponownego uruchomienia od $days dni." 'restart_pc' } else { Ok 'Windows był uruchomiony ponownie w ostatnim tygodniu.' }
+
+#@ power_mode_check check
+#s 1
+#n Sprawdź tryb zasilania Windows
+#d W planie Zrównoważony Windows ma jeszcze suwak trybu zasilania. Najlepsza efektywność energetyczna przy ładowarce obniża taktowanie w grach.
+$k = Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' -ErrorAction SilentlyContinue
+if (-not $k -or $k.ActivePowerScheme -ne '381b4222-f694-41f0-9685-ff5bb260df2e') { Ok 'Używasz innego planu niż Zrównoważony, więc tryb zasilania Windows nie działa.'; exit }
+function Get-ModeName($g) {
+    switch ($g) { '961cc777-2547-4f9d-8174-7d86181b8a7a' { 'Najlepsza efektywność energetyczna' } 'ded574b5-45a0-4f42-8737-46345c09c238' { 'Najlepsza wydajność' } default { 'Zrównoważony' } }
+}
+if (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue) { "Na baterii: $(Get-ModeName $k.ActiveOverlayDcPowerScheme)" }
+$ac = $k.ActiveOverlayAcPowerScheme
+if ($ac -eq '961cc777-2547-4f9d-8174-7d86181b8a7a') { Bad 'Przy ładowarce: Najlepsza efektywność energetyczna. To obniża wydajność w grach.' 'power_mode_open' } else { Ok "Przy ładowarce: $(Get-ModeName $ac)." }
+
+#@ power_mode_open open
+#s 2
+#n Otwórz ustawienia trybu zasilania
+#d Otwiera Ustawienia, w których wybierasz tryb zasilania, np. Najlepsza wydajność.
+Start-Process 'ms-settings:powersleep'
+'Otwarto Ustawienia > System > Zasilanie.'
+
+#@ display_gpu_check check
+#s 2
+#n Sprawdź, do której karty podłączony jest monitor
+#d W komputerze z osobną kartą graficzną monitor powinien być w złączu karty, nie płyty głównej. Inaczej gry tracą dużo FPS.
+#include display
+$strong = 'NVIDIA|Radeon RX|Radeon Pro|Arc\(TM\) [AB]\d|Arc [AB]\d'
+if (-not @(Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match $strong })) { Ok 'Nie ma osobnej karty graficznej, więc nie ma czego sprawdzać.'; exit }
+if (Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue) { Ok 'To laptop: ekrany łączy z kartą sam producent, więc tu nic nie przełożysz.'; exit }
+$wrong = 0
+foreach ($s in [Screens]::Active()) {
+    $a = [Screens]::Adapter($s)
+    $name = $s -replace '^\\\\\.\\', ''
+    if ($a -match $strong) { "${name}: $a" } else { $wrong++; "${name}: $a. To złącze na płycie głównej. Przełóż kabel do złącza karty graficznej, niżej z tyłu obudowy." }
+}
+if (-not $wrong) { Ok 'Każdy monitor jest podłączony do karty graficznej.' }

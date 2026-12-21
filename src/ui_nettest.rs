@@ -273,6 +273,10 @@ impl App {
                 let rise = nettest::bufferbloat(s.idle_ms, s.down_ms, s.up_ms);
                 figure(&mut c[3], if en { "Rise under load" } else { "Wzrost pod obciążeniem" }, &rise.map_or("—".into(), |r| format!("+{r:.0}")), "ms", match rise { Some(r) if r >= 100.0 => RED, Some(r) if r >= 30.0 => ORANGE, Some(_) => GREEN, None => TEXT });
             });
+            if !running && s.error.is_none() && s.down_mbps.is_some() {
+                ui.add_space(6.0);
+                ui.label(RichText::new(if en { "Counted like the common speed tests: without the slowest 30% and the fastest 10% of half-second readings, so a short stall of Wi-Fi or a phone doesn't sink the result." } else { "Liczone jak w popularnych testach: bez najwolniejszych 30% i najszybszych 10% półsekundowych odczytów, żeby chwilowy przestój Wi-Fi czy telefonu nie zaniżał wyniku." }).color(MUTED).size(12.0));
+            }
             ui.add_space(12.0);
             if running {
                 let name = match (s.phase, en) { (Phase::Latency, false) => "Mierzenie pingu", (Phase::Latency, true) => "Measuring ping", (Phase::Download, false) => "Pobieranie", (Phase::Download, true) => "Downloading", (_, false) => "Wysyłanie", (_, true) => "Uploading" };

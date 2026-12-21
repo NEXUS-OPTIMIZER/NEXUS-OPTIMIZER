@@ -434,6 +434,162 @@
       ]
     },
     {
+      "id": "start_recommendations_off",
+      "category": "privacy",
+      "icon": "📌",
+      "title": "Wyłącz polecane i reklamy w menu Start",
+      "titleEn": "Turn off recommendations and promotions in Start",
+      "description": "Menu Start przestaje polecać aplikacje i porady oraz pokazywać powiadomienia o koncie Microsoft.",
+      "descriptionEn": "Start stops recommending apps and tips and showing Microsoft account notifications.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "setup_nags_off",
+      "category": "privacy",
+      "icon": "🧩",
+      "title": "Bez przypomnień o dokończeniu konfiguracji",
+      "titleEn": "No reminders to finish setting up",
+      "description": "Windows przestaje po aktualizacjach pokazywać pełnoekranowe zachęty do Microsoft 365, OneDrive i konta.",
+      "descriptionEn": "After updates Windows stops showing full-screen prompts for Microsoft 365, OneDrive and an account.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "tailored_experiences_off",
+      "category": "privacy",
+      "icon": "🎁",
+      "title": "Wyłącz dopasowane środowisko",
+      "titleEn": "Turn off tailored experiences",
+      "description": "Microsoft nie używa danych diagnostycznych do dobierania porad, reklam i rekomendacji.",
+      "descriptionEn": "Microsoft no longer uses diagnostic data to pick tips, ads and recommendations for you.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "feedback_requests_off",
+      "category": "privacy",
+      "icon": "🗳",
+      "title": "Bez próśb o opinię",
+      "titleEn": "No feedback requests",
+      "description": "Windows przestaje pytać, jak oceniasz system. Centrum opinii nadal działa, gdy sam je otworzysz.",
+      "descriptionEn": "Windows stops asking you to rate it. Feedback Hub still works when you open it yourself.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "typing_data_off",
+      "category": "privacy",
+      "icon": "⌨",
+      "title": "Nie wysyłaj danych pisania i rysowania",
+      "titleEn": "Don't collect typing and inking data",
+      "description": "Windows przestaje zbierać to, co piszesz i rysujesz, do własnego słownika i podpowiedzi. Podpowiedzi klawiatury mogą być słabsze.",
+      "descriptionEn": "Windows stops collecting what you type and ink for its own dictionary and suggestions. Keyboard suggestions may get worse.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\InputPersonalization\\TrainedDataStore",
+          "name": "HarvestContacts",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "game_mode_on",
       "category": "gaming",
       "icon": "🎮",
@@ -920,6 +1076,84 @@
             "value": 0
           },
           "via": "powercfg"
+        }
+      ]
+    },
+    {
+      "id": "fast_startup_off",
+      "category": "system",
+      "icon": "⏻",
+      "title": "Wyłącz szybkie uruchamianie",
+      "titleEn": "Turn off fast startup",
+      "description": "Zamknij naprawdę wyłącza komputer, więc sterowniki i aktualizacje ładują się od nowa, a licznik czasu pracy się zeruje. Start trwa kilka sekund dłużej.",
+      "descriptionEn": "Shut down really turns the PC off, so drivers and updates load fresh and the uptime resets. Starting takes a few seconds longer.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+          "name": "HiberbootEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "autoplay_off",
+      "category": "system",
+      "icon": "💿",
+      "title": "Wyłącz autoodtwarzanie",
+      "titleEn": "Turn off AutoPlay",
+      "description": "Pendrive i płyty nic nie uruchamiają ani nie pytają same po podłączeniu. Otwierasz je wtedy, kiedy chcesz.",
+      "descriptionEn": "USB drives and discs no longer start anything or ask on their own when plugged in. You open them when you want.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+          "name": "DisableAutoplay",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "remote_assistance_off",
+      "category": "system",
+      "icon": "🛟",
+      "title": "Wyłącz Pomoc zdalną",
+      "titleEn": "Turn off Remote Assistance",
+      "description": "Nikt nie może dostać zaproszenia do sterowania tym komputerem przez Pomoc zdalną Windows. Pulpit zdalny i inne programy działają jak dotąd.",
+      "descriptionEn": "No one can be invited to control this PC through Windows Remote Assistance. Remote Desktop and other apps work as before.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+          "name": "fAllowToGetHelp",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
         }
       ]
     },

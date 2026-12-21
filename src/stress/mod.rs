@@ -137,7 +137,24 @@ pub fn start(cfg: Config) -> Arc<Shared> {
     sh
 }
 
-fn run(sh: &Shared) {
+/// Without a result this long, the card has stopped answering.
+const SILENT: Duration = Duration::from_secs(30);
+/// How long a stopped card gets to let go of the test.
+const LET_GO: Duration = Duration::from_secs(10);
+/// What the card has done so far: checked pictures and checked memory.
+fn gpu_progress(sh: &Shared) -> u64 { sh.checks.load(Ordering::Relaxed) + sh.vram_bytes.load(Ordering::Relaxed) }
+fn silent(progress: u64, quiet: Duration) -> bool { progress > 0 && quiet > SILENT }
+fn hung_card() -> End { End::GpuLost(format!("> {} s", SILENT.as_secs())) }
+/// The card's own end, waiting at most `let_go`. A card stuck inside the driver is left behind, so the test can end.
+fn gpu_end(rx: &std::sync::mpsc::Receiver<Result<(), End>>, let_go: Duration) -> Option<End> {
+    match rx.recv_timeout(let_go) {
+        Ok(r) => r.err(),
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Some(hung_card()),
+        Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => None,
+    }
+}
+
+fn run(sh: &Arc<Shared>) {
     let cfg = &sh.cfg;
     let gpu = cfg.gpu.as_ref().filter(|_| cfg.test.uses_gpu());
     let watched = cfg.gpu.as_ref();
@@ -146,6 +163,18 @@ fn run(sh: &Shared) {
     mark(sh, 0.0);
     let failure: Mutex<Option<End>> = Mutex::new(None);
     let fail = |r: Result<(), End>| if let Err(e) = r { *failure.lock().unwrap_or_else(|e| e.into_inner()) = Some(e); sh.halt.store(true, Ordering::Relaxed); };
+    // the card's worker is not joined: a card at a clock it can't take may hang inside the driver for good
+    let card = gpu.map(|g| {
+        let (tx, rx) = std::sync::mpsc::channel();
+        let (sh, g) = (sh.clone(), g.clone());
+        std::thread::spawn(move || {
+            let r = if sh.cfg.test == Test::Vram { gpu::vram(&sh, &g) } else { gpu::stress(&sh, &g) };
+            if r.is_err() { sh.halt.store(true, Ordering::Relaxed); }
+            let _ = tx.send(r);
+        });
+        rx
+    });
+    let sh: &Shared = sh;
     let end = std::thread::scope(|s| {
         if cfg.test.uses_cpu() {
             for (core, cpus) in cpu::cores().into_iter().enumerate() {
@@ -159,12 +188,12 @@ fn run(sh: &Shared) {
                 fail(ram::run(sh, ram::room(m.available_memory(), m.total_memory())));
             });
         }
-        if let Some(g) = gpu { s.spawn(|| fail(if cfg.test == Test::Vram { gpu::vram(sh, g) } else { gpu::stress(sh, g) })); }
         let end = watch(sh, &sensors);
         sh.halt.store(true, Ordering::Relaxed);
         end
     });
-    let end = failure.into_inner().unwrap_or_else(|e| e.into_inner()).unwrap_or(end);
+    let card = card.and_then(|rx| gpu_end(&rx, LET_GO));
+    let end = failure.into_inner().unwrap_or_else(|e| e.into_inner()).or(card).unwrap_or(end);
     drop(awake);
     drop(sensors);
     let seconds = sh.started.elapsed().as_secs_f32();
@@ -180,12 +209,19 @@ fn run(sh: &Shared) {
 /// Takes a reading every second until something ends the test.
 fn watch(sh: &Shared, sensors: &Sensors) -> End {
     let (mut last, mut before) = (Instant::now(), [0u64; 3]);
+    let card = sh.cfg.gpu.is_some() && sh.cfg.test.uses_gpu();
+    let (mut done, mut heard) = (0, Instant::now());
     loop {
         std::thread::sleep(Duration::from_millis(100));
         if sh.stopping() { return End::Stopped; }
         if sh.halted() { return End::Done; } // a worker failed; its reason wins
         let t = sh.started.elapsed();
         if sh.cfg.limit.is_some_and(|l| t >= l) { return End::Done; }
+        if card {
+            let now = gpu_progress(sh);
+            if now != done { (done, heard) = (now, Instant::now()); }
+            if silent(done, heard.elapsed()) { return hung_card(); }
+        }
         let dt = last.elapsed().as_secs_f32();
         if dt < 1.0 { continue; }
         last = Instant::now();
@@ -412,6 +448,21 @@ mod tests {
     use super::*;
 
     fn cfg(test: Test, mode: Mode) -> Config { Config { test, limit: None, mode, isa: Isa::Sse, gpu: None, gpu_limit: 90.0, light: false } }
+
+    #[test]
+    fn a_card_that_stops_answering_ends_the_test() {
+        assert!(!silent(0, Duration::from_secs(300)), "still starting");
+        assert!(!silent(5, Duration::from_secs(29)));
+        assert!(silent(5, Duration::from_secs(31)));
+        let (tx, rx) = std::sync::mpsc::channel::<Result<(), End>>();
+        assert_eq!(gpu_end(&rx, Duration::from_millis(20)), Some(hung_card()), "a worker stuck in the driver is left behind");
+        tx.send(Err(End::NoMemory)).unwrap();
+        assert_eq!(gpu_end(&rx, Duration::from_millis(20)), Some(End::NoMemory));
+        tx.send(Ok(())).unwrap();
+        assert_eq!(gpu_end(&rx, Duration::from_millis(20)), None);
+        drop(tx);
+        assert_eq!(gpu_end(&rx, Duration::from_millis(20)), None);
+    }
 
     #[test]
     fn faults_are_merged() {

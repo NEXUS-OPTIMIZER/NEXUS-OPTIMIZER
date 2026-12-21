@@ -2859,7 +2859,7 @@ impl App {
         if self.scan_hero(ui, Kind::Hardware, "🔩", TEAL, "Hardware Intelligence", if en { "Detects every component and its state. Read-only." } else { "Wykrywa każdy podzespół i jego stan. Tylko odczyt." }, if en { "Scan hardware" } else { "Skanuj sprzęt" }) { self.start_scan(Kind::Hardware); }
         self.export_row(ui, false);
         section(ui, if en { "Health" } else { "Stan" });
-        self.script_rows(ui, "hw_health", &[("💾", "ssd_check", TEAL), ("🔋", "battery_check", GREEN)]);
+        self.script_rows(ui, "hw_health", &[("🖥", "display_gpu_check", INDIGO), ("⚡", "power_mode_check", ORANGE), ("💾", "ssd_check", TEAL), ("🔋", "battery_check", GREEN)]);
         ui.add_space(6.0);
         if self.hardware_rows.is_empty() { return; }
         section(ui, if en { "Components" } else { "Podzespoły" });
@@ -3042,7 +3042,7 @@ impl App {
         if open { self.open_startup(); }
         ui.add_space(8.0);
         section(ui, if en { "Windows start" } else { "Start Windows" });
-        self.script_rows(ui, "boot", &[("🚀", "boot_check", ORANGE)]);
+        self.script_rows(ui, "boot", &[("🚀", "boot_check", ORANGE), ("⏱", "uptime_check", BLUE)]);
         ui.add_space(8.0);
         Self::status_callout(ui, en, &self.startup_status.clone());
         if self.scan_hero(ui, Kind::Apps, "📦", YELLOW, if en { "Installed apps" } else { "Zainstalowane aplikacje" }, if en { "Lists up to 100 installed desktop apps." } else { "Pokazuje do 100 zainstalowanych programów." }, if en { "Scan apps" } else { "Skanuj aplikacje" }) { self.start_scan(Kind::Apps); }
