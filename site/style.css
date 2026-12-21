@@ -115,6 +115,15 @@ nav .links a:hover { background: rgba(255,255,255,.08); color: var(--text); }
 .screens .shot img { transition: opacity .45s; }
 
 /* ── principles ── */
+.result { max-width: 860px; margin: 50px auto 0; padding: 30px; display: grid; gap: 26px; }
+.mhead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.mhead .up { font-weight: 700; font-size: 22px; color: var(--green); }
+.bar { display: grid; grid-template-columns: 90px 1fr 64px; align-items: center; gap: 12px; margin-top: 8px; }
+.bar .lbl { color: var(--muted); font-size: 14px; }
+.bar i { display: block; height: 14px; width: var(--w); border-radius: 8px; background: rgba(255,255,255,.22); }
+.bar.after i { background: linear-gradient(90deg, var(--blue), var(--green)); }
+.bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.result .note { color: var(--dim); font-size: 13.5px; line-height: 1.5; }
 .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 50px; }
 .rules .glass { padding: 30px; }
 .rules ul { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 12px; }
