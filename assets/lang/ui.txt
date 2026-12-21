@@ -1043,7 +1043,7 @@ Overclocking and tests|Übertakten und Tests|Overclock y pruebas
 GPU overclocking|GPU-Übertaktung|Overclock de GPU
 This PC|Dieser PC|Este PC
 Crashes and blue screens|Abstürze und Bluescreens|Fallos y pantallazos azules
-CPU and RAM (BIOS)|CPU und RAM (BIOS)|CPU y RAM (BIOS)
+CPU, RAM and GPU (BIOS)|CPU, RAM und GPU (BIOS)|CPU, RAM y GPU (BIOS)
 Top tools|Wichtigste Werkzeuge|Herramientas principales
 More FPS or a cooler card|Mehr FPS oder eine kühlere Karte|Más FPS o una tarjeta más fría
 How fast your PC really is|Wie schnell dein PC wirklich ist|Lo rápido que es de verdad tu PC
@@ -1051,3 +1051,20 @@ FPS and 1% low in any game|FPS und 1% Low in jedem Spiel|FPS y 1% low en cualqui
 Looks for errors under load|Sucht Fehler unter Last|Busca errores bajo carga
 Ping to your games' servers|Ping zu den Servern deiner Spiele|Ping a los servidores de tus juegos
 Settings of the best players|Einstellungen der besten Spieler|Ajustes de los mejores jugadores
+Driver and BIOS|Treiber und BIOS|Controlador y BIOS
+On. The processor reaches all video memory at once.|An. Der Prozessor erreicht den ganzen Grafikspeicher auf einmal.|Activado. El procesador accede a toda la memoria de vídeo a la vez.
+Off. In some games it gives a few percent FPS. It is turned on in the BIOS.|Aus. In manchen Spielen bringt es ein paar Prozent FPS. Es wird im BIOS eingeschaltet.|Desactivado. En algunos juegos da un pequeño porcentaje de FPS. Se activa en la BIOS.
+The driver doesn't report it for this card.|Der Treiber meldet es für diese Karte nicht.|El controlador no lo indica para esta tarjeta.
+How to turn on|So schaltest du es ein|Cómo activarlo
+Games keep compiled shaders, so there is less stutter after updates and driver changes. Takes more disk space.|Spiele behalten fertige Shader, daher weniger Ruckler nach Updates und Treiberwechseln. Braucht mehr Speicherplatz.|Los juegos guardan los shaders compilados, así hay menos tirones tras actualizaciones y cambios de controlador. Ocupa más espacio en disco.
+Only with NVIDIA drivers.|Nur mit NVIDIA-Treibern.|Solo con controladores NVIDIA.
+Unlimited shader cache|Unbegrenzter Shader-Cache|Caché de shaders ilimitada
+Now: on|Jetzt: an|Ahora: activado
+Now: off|Jetzt: aus|Ahora: desactivado
+Now: can't read it|Jetzt: nicht lesbar|Ahora: no se puede leer
+Update the BIOS. Resizable BAR needs an RTX 30 or newer card (or a Radeon RX 6000 or newer) and a processor and board from about 2020 on.|Aktualisiere das BIOS. Resizable BAR braucht eine Karte ab RTX 30 (oder Radeon RX 6000) sowie Prozessor und Board ab etwa 2020.|Actualiza la BIOS. Resizable BAR necesita una tarjeta RTX 30 o más nueva (o Radeon RX 6000 o más nueva) y un procesador y una placa de 2020 en adelante, más o menos.
+In the BIOS turn on Above 4G Decoding, then Re-Size BAR Support (Gigabyte, ASUS) or Smart Access Memory (AMD boards). The names differ a little.|Schalte im BIOS Above 4G Decoding ein, dann Re-Size BAR Support (Gigabyte, ASUS) oder Smart Access Memory (AMD-Boards). Die Namen weichen etwas ab.|En la BIOS activa Above 4G Decoding y luego Re-Size BAR Support (Gigabyte, ASUS) o Smart Access Memory (placas AMD). Los nombres pueden variar un poco.
+If the BIOS has CSM, turn it off. Windows must start in UEFI mode, which is normal on new PCs.|Hat das BIOS CSM, schalte es aus. Windows muss im UEFI-Modus starten, was bei neuen PCs normal ist.|Si la BIOS tiene CSM, desactívalo. Windows debe arrancar en modo UEFI, lo normal en PCs nuevos.
+Save and start Windows. NEXUS shows here and on the card's page whether it works.|Speichere und starte Windows. NEXUS zeigt hier und auf der Seite der Karte, ob es funktioniert.|Guarda e inicia Windows. NEXUS muestra aquí y en la página de la tarjeta si funciona.
+Turn off background apps|Hintergrund-Apps ausschalten|Desactivar aplicaciones en segundo plano
+Microsoft Store apps don't run while they are closed. Fewer processes, less memory and traffic in the background. Closed Store apps (for example Phone Link, WhatsApp) won't show notifications.|Apps aus dem Microsoft Store laufen nicht, wenn sie geschlossen sind. Weniger Prozesse, Speicher und Datenverkehr im Hintergrund. Geschlossene Store-Apps (zum Beispiel Smartphone-Link, WhatsApp) zeigen keine Benachrichtigungen.|Las aplicaciones de Microsoft Store no se ejecutan cuando están cerradas. Menos procesos, memoria y tráfico en segundo plano. Las apps de la Store cerradas (por ejemplo Enlace Móvil, WhatsApp) no mostrarán notificaciones.

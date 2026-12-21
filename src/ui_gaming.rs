@@ -41,10 +41,12 @@ pub struct GamesUi {
     names: std::collections::BTreeMap<String, String>,
     naming: Option<String>,
     driver: Option<(String, Result<Vec<Option<u32>>, String>)>,
+    /// Shader cache size in the NVIDIA global settings.
+    shader: Option<Result<Option<u32>, String>>,
 }
 impl Default for GamesUi {
     fn default() -> Self {
-        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, playing: None, card: None, report: Arc::default(), draft: Change::default(), memory: gputune::Memory::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None }
+        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, playing: None, card: None, report: Arc::default(), draft: Change::default(), memory: gputune::Memory::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None, shader: None }
     }
 }
 
@@ -261,11 +263,7 @@ impl App {
 
     fn card_page(&mut self, ui: &mut Ui, en: bool) {
         page_header(ui, Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, if en { "Undervolting and light overclocking. Everything goes back to factory settings after a restart." } else { "Undervolting i lekkie podkręcanie. Po restarcie wszystko wraca do ustawień fabrycznych." });
-        if self.gm.card.is_none() {
-            let c = gputune::read();
-            if let Ok(c) = &c { self.gm.draft = Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
-            self.gm.card = Some(c);
-        }
+        self.read_card();
         let info = match self.gm.card.clone().expect("just read") {
             Ok(c) => c,
             Err(e) => { callout(ui, GRAY, "ℹ", &format!("{} {e}", tx(if en { "This works only with NVIDIA cards." } else { "To działa tylko z kartami NVIDIA." }))); return; }
@@ -285,6 +283,7 @@ impl App {
             });
             if changed { ui.add_space(8.0); if button(ui, if en { "Restore factory settings" } else { "Przywróć fabryczne" }, Btn::Danger, idle).clicked() { set = Some(gputune::stock(&info)); } }
         });
+        self.driver_section(ui, en, &info, idle);
         if crate::games::processes().iter().any(|p| p == "msiafterburner.exe") { ui.add_space(8.0); callout(ui, ORANGE, "⚠", if en { "MSI Afterburner is running and may overwrite these settings. Use only one of the two." } else { "Działa MSI Afterburner i może nadpisać te ustawienia. Używaj tylko jednego z nich." }); }
         ui.add_space(10.0);
         section(ui, if en { "Find the best settings" } else { "Znajdź najlepsze ustawienia" });
@@ -353,6 +352,49 @@ impl App {
         if let Some(c) = set { self.job("Ustawienia karty zapisane i sprawdzone.", move || agent::ask(Ask::Gpu(c))); }
         if let Some(g) = begin {
             match stress::gpu::adapters().into_iter().find(|a| a.nvidia) { Some(a) => self.gm.search = Some(gputune::start(g, a)), None => self.notify(Level::Err, "Gaming", self.tr("Nie znaleziono karty NVIDIA.", "No NVIDIA card found.")) }
+        }
+    }
+
+    /// Reads the card once; a finished change clears it, so the next frame reads it again.
+    fn read_card(&mut self) {
+        if self.gm.card.is_some() { return; }
+        let c = gputune::read();
+        if let Ok(c) = &c { self.gm.draft = Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
+        self.gm.card = Some(c);
+        self.gm.shader = Some(nvidia::shader_cache());
+    }
+    pub(super) fn rebar_now(&mut self) -> Option<bool> { self.read_card(); self.gm.card.as_ref()?.as_ref().ok()?.rebar() }
+
+    /// Two settings outside the card's clocks that matter in games: Resizable BAR and the shader cache.
+    fn driver_section(&mut self, ui: &mut Ui, en: bool, info: &gputune::Card, idle: bool) {
+        ui.add_space(10.0);
+        section(ui, if en { "Driver and BIOS" } else { "Sterownik i BIOS" });
+        let (mut guide, mut cache) = (false, None);
+        let shader = self.gm.shader.clone().unwrap_or(Ok(None));
+        group(ui, Id::new("gpu_driver"), |ui| {
+            let (sub, state) = match info.rebar() {
+                Some(true) => (if en { "On. The processor reaches all video memory at once." } else { "Włączony. Procesor ma dostęp do całej pamięci karty naraz." }, Some(true)),
+                Some(false) => (if en { "Off. In some games it gives a few percent FPS. It is turned on in the BIOS." } else { "Wyłączony. W części gier daje kilka procent FPS. Włącza się go w BIOS-ie." }, Some(false)),
+                None => (if en { "The driver doesn't report it for this card." } else { "Sterownik nie podaje tego dla tej karty." }, None),
+            };
+            let r = row(ui, RowSpec { icon: "🔓", color: BLUE, title: "Resizable BAR", subtitle: sub, sep: true, clickable: state == Some(false) }, |ui| match state {
+                Some(true) => { ui.label(RichText::new("✔").color(GREEN).size(16.0)); }
+                Some(false) => { row_badge(ui, if en { "How to turn on" } else { "Jak włączyć" }, ORANGE); chevron(ui); }
+                None => {}
+            });
+            if r.clicked() { guide = true; }
+            let (sub, on) = match &shader {
+                Ok(v) => (if en { "Games keep compiled shaders, so there is less stutter after updates and driver changes. Takes more disk space." } else { "Gry trzymają gotowe shadery, więc mniej się przycinają po aktualizacjach i zmianie sterownika. Zajmuje więcej miejsca na dysku." }, Some(*v == Some(nvidia::UNLIMITED))),
+                Err(_) => (if en { "Only with NVIDIA drivers." } else { "Tylko ze sterownikiem NVIDIA." }, None),
+            };
+            row(ui, RowSpec { icon: "💽", color: GREEN, title: if en { "Unlimited shader cache" } else { "Pamięć shaderów bez limitu" }, subtitle: sub, sep: false, clickable: false }, |ui| {
+                if let Some(on) = on { let mut v = on; toggle(ui, &mut v, idle); if v != on { cache = Some(v); } }
+            });
+        });
+        if guide { self.tab = Page::Bios; }
+        if let Some(v) = cache {
+            self.gm.shader = Some(Ok(v.then_some(nvidia::UNLIMITED)));
+            self.job(if v { "Pamięć shaderów NVIDIA bez limitu." } else { "Przywrócono poprzedni rozmiar pamięci shaderów." }, move || nvidia::set_shader_cache(v));
         }
     }
 

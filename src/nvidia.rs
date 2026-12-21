@@ -23,12 +23,20 @@ pub const SETTINGS: [Setting; 6] = [
         choices: &[c(0, "Dozwolony", "Allowed"), c(1, "Wyłączony", "Off")] },
 ];
 
+/// "Shader disk cache maximum size" of the global settings, and its "Unlimited" value (NvApiDriverSettings.h).
+pub const SHADER_CACHE: u32 = 0x00AC_8497;
+pub const UNLIMITED: u32 = 0xFFFF_FFFF;
+/// Stands for the global settings where a game's EXE would be.
+pub const GLOBAL: &str = "*";
+
 /// New values of one game; `None` removes the setting from the game's profile.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Job { pub exe: String, pub values: Vec<(u32, Option<u32>)> }
 
 /// Accepts only a plain file name and the settings above (the FPS limit may be any number the driver takes).
 fn valid(j: &Job) -> bool {
+    // in the global settings only the shader cache, and only "unlimited" or back to the driver's own
+    if j.exe == GLOBAL { return !j.values.is_empty() && j.values.iter().all(|(id, v)| *id == SHADER_CACHE && v.is_none_or(|v| v == UNLIMITED)); }
     let name = j.exe.len() < 200 && j.exe.to_lowercase().ends_with(".exe") && !j.exe.contains(['\\', '/', ':', '*', '?', '"']);
     name && j.values.iter().all(|(id, v)| SETTINGS.iter().any(|s| s.id == *id && v.is_none_or(|v| s.choices.iter().any(|c| c.value == v) || (*id == SETTINGS[0].id && v <= 1000))))
 }
@@ -83,6 +91,12 @@ impl Session {
     }
     /// The profile that holds this EXE, if any.
     fn profile(&self, exe: &str) -> Result<Option<Handle>, String> {
+        if exe == GLOBAL {
+            let mut p = std::ptr::null_mut();
+            // SAFETY: a live session and a handle to fill.
+            check("GetCurrentGlobalProfile", unsafe { self.get::<unsafe extern "C" fn(Handle, *mut Handle) -> i32>(0x617B_FF9F)?(self.handle, &mut p) })?;
+            return Ok(Some(p));
+        }
         let (mut name, mut app, mut p) = (text(exe), zeroed::<DrsApp>(), std::ptr::null_mut());
         app.version = version::<DrsApp>(4);
         // SAFETY: the structure carries its version and size.
@@ -185,6 +199,21 @@ pub fn change(exe: &str, id: u32, v: Option<u32>) -> Result<(), String> {
     save_originals(&o)?;
     carry_out(&Job { exe: exe.into(), values: vec![(id, v)] })
 }
+/// The shader cache size set in the global settings; `None` is the driver's own size.
+pub fn shader_cache() -> Result<Option<u32>, String> {
+    let s = Session::open()?;
+    let p = s.profile(GLOBAL)?.ok_or("Brak ustawień globalnych NVIDIA.")?;
+    s.value(p, SHADER_CACHE)
+}
+/// Unlimited shader cache, or back to what was there before NEXUS changed it.
+pub fn set_shader_cache(unlimited: bool) -> Result<(), String> {
+    if !unlimited { return undo(GLOBAL); }
+    let before = shader_cache()?;
+    let mut o = originals();
+    o.entry(GLOBAL.into()).or_default().entry(SHADER_CACHE).or_insert(before);
+    save_originals(&o)?;
+    carry_out(&Job { exe: GLOBAL.into(), values: vec![(SHADER_CACHE, Some(UNLIMITED))] })
+}
 pub fn undo(exe: &str) -> Result<(), String> {
     let mut o = originals();
     let Some(v) = o.get(exe) else { return Ok(()) };
@@ -206,6 +235,7 @@ mod tests {
     fn only_known_settings_are_accepted() {
         let j = |exe: &str, id, v| valid(&Job { exe: exe.into(), values: vec![(id, v)] });
         assert!(j("cs2.exe", SETTINGS[0].id, Some(237)) && j("cs2.exe", SETTINGS[0].id, Some(300)) && j("cs2.exe", SETTINGS[2].id, None));
+        assert!(j(GLOBAL, SHADER_CACHE, Some(UNLIMITED)) && j(GLOBAL, SHADER_CACHE, None) && !j(GLOBAL, SHADER_CACHE, Some(5)) && !j(GLOBAL, SETTINGS[0].id, None) && !j("cs2.exe", SHADER_CACHE, Some(UNLIMITED)));
         assert!(!j("..\\cs2.exe", SETTINGS[0].id, None) && !j("cs2", SETTINGS[0].id, None) && !j("cs2.exe", 5, Some(1)) && !j("cs2.exe", SETTINGS[1].id, Some(9)) && !j("cs2.exe", SETTINGS[0].id, Some(5000)));
     }
 

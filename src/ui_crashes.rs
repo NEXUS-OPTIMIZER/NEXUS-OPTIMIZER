@@ -83,11 +83,12 @@ impl App {
     }
 
     pub(super) fn guide_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Bios, if en { "CPU and RAM (BIOS)" } else { "Procesor i RAM (BIOS)" }, if en { "These settings live in the BIOS. NEXUS shows the steps and checks the result." } else { "Te ustawienia są w BIOS-ie. NEXUS pokazuje kroki i sprawdza wynik." });
+        page_header(ui, Page::Bios, if en { "CPU, RAM and GPU (BIOS)" } else { "Procesor, RAM i karta (BIOS)" }, if en { "These settings live in the BIOS. NEXUS shows the steps and checks the result." } else { "Te ustawienia są w BIOS-ie. NEXUS pokazuje kroki i sprawdza wynik." });
         let cpu: String = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE).open_subkey("HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0").and_then(|k| k.get_value("ProcessorNameString")).unwrap_or_default();
         let amd = cpu.contains("AMD");
         let laptop = power::here() == Why::Laptop;
         let (mut test, mut bios) = (None, false);
+        let rebar = self.rebar_now();
         let steps = |ui: &mut Ui, list: &[&str]| for (i, s) in list.iter().enumerate() {
             ui.horizontal_top(|ui| {
                 let (r, _) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::hover());
@@ -158,6 +159,27 @@ impl App {
             ] });
             ui.add_space(8.0);
             if button(ui, if en { "Test the memory" } else { "Przetestuj RAM" }, Btn::Primary, true).clicked() { test = Some(Test::Ram); }
+        });
+        ui.add_space(8.0);
+        section(ui, "Resizable BAR");
+        card(ui, Id::new("guide_rebar"), |ui| {
+            ui.set_width(ui.available_width());
+            let now = rebar;
+            ui.label(bold(match (now, en) { (Some(true), false) => "Teraz: włączony", (Some(true), true) => "Now: on", (Some(false), false) => "Teraz: wyłączony", (Some(false), true) => "Now: off", (None, false) => "Teraz: brak odczytu", (None, true) => "Now: can't read it" }, 16.0).color(match now { Some(true) => GREEN, Some(false) => ORANGE, None => MUTED }));
+            ui.add_space(4.0);
+            steps(ui, if en { &[
+                "Update the BIOS. Resizable BAR needs an RTX 30 or newer card (or a Radeon RX 6000 or newer) and a processor and board from about 2020 on.",
+                "In the BIOS turn on Above 4G Decoding, then Re-Size BAR Support (Gigabyte, ASUS) or Smart Access Memory (AMD boards). The names differ a little.",
+                "If the BIOS has CSM, turn it off. Windows must start in UEFI mode, which is normal on new PCs.",
+                "Save and start Windows. NEXUS shows here and on the card's page whether it works.",
+            ] } else { &[
+                "Zaktualizuj BIOS. Resizable BAR wymaga karty RTX 30 lub nowszej (albo Radeon RX 6000 lub nowszy) oraz procesora i płyty mniej więcej od 2020 roku.",
+                "W BIOS-ie włącz Above 4G Decoding, a potem Re-Size BAR Support (Gigabyte, ASUS) albo Smart Access Memory (płyty AMD). Nazwy mogą się trochę różnić.",
+                "Jeśli BIOS ma CSM, wyłącz go. Windows musi startować w trybie UEFI, co jest normalne w nowych komputerach.",
+                "Zapisz i uruchom Windows. NEXUS pokaże tutaj i na stronie karty, czy działa.",
+            ] });
+            ui.add_space(8.0);
+            if button(ui, if en { "Restart to the BIOS…" } else { "Uruchom do BIOS-u…" }, Btn::Ghost, true).clicked() { bios = true; }
         });
         if let Some(t) = test { self.choose_test(t); }
         if bios { if let Some(name) = crate::scripts::find("bios_restart").and_then(|s| s.titles.first().copied()) { self.open_script(name); } }

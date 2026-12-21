@@ -758,6 +758,32 @@
       ]
     },
     {
+      "id": "background_apps_off",
+      "category": "system",
+      "icon": "📵",
+      "title": "Wyłącz aplikacje w tle",
+      "titleEn": "Turn off background apps",
+      "description": "Aplikacje ze Sklepu Microsoft nie działają, kiedy są zamknięte. Mniej procesów, pamięci i ruchu w tle. Zamknięte aplikacje ze Sklepu (np. Łącze z telefonem, WhatsApp) nie pokażą powiadomień.",
+      "descriptionEn": "Microsoft Store apps don't run while they are closed. Fewer processes, less memory and traffic in the background. Closed Store apps (for example Phone Link, WhatsApp) won't show notifications.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsRunInBackground",
+          "target": {
+            "kind": "dword",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
       "id": "mouse_accel_off",
       "category": "system",
       "icon": "🖱",

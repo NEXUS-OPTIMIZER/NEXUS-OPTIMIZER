@@ -338,6 +338,68 @@ foreach ($i in (Read-Undo)) {
     "Przywrócono poziom $($i.value)."
 }
 
+#@ nic_power_off change admin
+#s 8
+#t Wyłącz oszczędzanie energii karty sieciowej
+#d Windows nie usypia karty sieciowej, a karta przewodowa nie zwalnia w spoczynku (Energy Efficient Ethernet, Green Ethernet). Pomaga, gdy internet się rozłącza albo ping skacze.
+#w Internet zniknie na kilka sekund. Nie uruchamiaj podczas gry ani pobierania.
+#include undo
+$words = '*EEE', 'EEELinkAdvertisement', 'AdvancedEEE', 'EnableGreenEthernet', 'GreenEthernet', 'PowerSavingMode', 'ULPMode'
+$a = @(Get-NetAdapter -Physical | Where-Object { "$($_.Status)" -eq 'Up' })
+if (-not $a.Count) { throw 'Nie znaleziono podłączonej karty sieciowej.' }
+$restart = @()
+foreach ($n in $a) {
+    # pole Zezwalaj komputerowi na wyłączanie tego urządzenia w Menedżerze urządzeń
+    $pm = @(Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceEnable -ErrorAction SilentlyContinue | Where-Object { $_.InstanceName.StartsWith($n.PnPDeviceID, 'OrdinalIgnoreCase') }) | Select-Object -First 1
+    if ($pm -and $pm.Enable) {
+        Add-Undo @{ key = "$($n.Name)|pm"; name = $n.Name; kind = 'pm'; id = $pm.InstanceName }
+        Set-CimInstance -InputObject $pm -Property @{ Enable = $false }
+        "Windows nie usypia już karty: $($n.Name)"
+    }
+    foreach ($p in @(Get-NetAdapterAdvancedProperty -Name $n.Name -AllProperties -ErrorAction SilentlyContinue | Where-Object { $_.RegistryKeyword -in $words -and "$($_.RegistryValue)" -ne '0' })) {
+        Add-Undo @{ key = "$($n.Name)|$($p.RegistryKeyword)"; name = $n.Name; kind = 'adv'; word = $p.RegistryKeyword; value = "$($p.RegistryValue)" }
+        Set-NetAdapterAdvancedProperty -Name $n.Name -RegistryKeyword $p.RegistryKeyword -RegistryValue 0 -NoRestart
+        $restart += $n.Name
+        "Wyłączono $($p.DisplayName): $($n.Name)"
+    }
+}
+if (-not (Test-Path $undoFile)) { 'Już wyłączone, nic nie zmieniono.'; exit }
+foreach ($name in ($restart | Select-Object -Unique)) { Restart-NetAdapter -Name $name -Confirm:$false }
+for ($i = 0; $i -lt 15 -and -not (Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue); $i++) { Start-Sleep 1 }
+#undo
+#include undo
+$restart = @()
+foreach ($i in (Read-Undo)) {
+    if ($i.kind -eq 'pm') { Get-CimInstance -Namespace root\wmi -ClassName MSPower_DeviceEnable | Where-Object { $_.InstanceName -eq $i.id } | Set-CimInstance -Property @{ Enable = $true } }
+    else { Set-NetAdapterAdvancedProperty -Name $i.name -RegistryKeyword $i.word -RegistryValue $i.value -NoRestart; $restart += $i.name }
+    "Przywrócono: $($i.name)"
+}
+foreach ($name in ($restart | Select-Object -Unique)) { Restart-NetAdapter -Name $name -Confirm:$false }
+
+#@ usb_suspend_off change
+#s 2
+#t Wyłącz usypianie portów USB
+#d Windows nie usypia urządzeń USB przy pracy z gniazdka. Pomaga, gdy myszka, klawiatura albo słuchawki na chwilę się rozłączają.
+#w Komputer może zużywać trochę więcej prądu w spoczynku.
+#include undo
+$sub = '2a737441-1930-4402-8d77-b2bebba308a3'; $set = '48e6b7a6-50f5-4782-a5d4-53bb8f07e226'
+$plan = [regex]::Match((powercfg /getactivescheme), '[0-9a-f-]{36}').Value
+function Read-Usb { $v = [regex]::Matches((powercfg /q $plan $sub $set | Out-String), '0x[0-9a-f]{8}'); if ($v.Count -lt 2) { throw 'Ten komputer nie ma tego ustawienia.' }; [Convert]::ToInt32($v[$v.Count - 2].Value, 16) }
+$old = Read-Usb
+if ($old -eq 0) { 'Już wyłączone, nic nie zmieniono.'; exit }
+Add-Undo @{ key = $plan; value = $old }
+powercfg /setacvalueindex $plan $sub $set 0
+powercfg /setactive $plan
+if ((Read-Usb) -ne 0) { throw 'Windows nie zapisał ustawienia.' }
+'Wyłączono usypianie portów USB.'
+#undo
+#include undo
+foreach ($i in (Read-Undo)) {
+    powercfg /setacvalueindex $i.key 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 ([int]$i.value)
+    if ((powercfg /getactivescheme) -match $i.key) { powercfg /setactive $i.key }
+    'Przywrócono usypianie portów USB.'
+}
+
 #@ gpu_prefs_reset change
 #s 1
 #n Przywróć ustawienia grafiki programów

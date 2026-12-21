@@ -120,7 +120,7 @@ impl Page {
             Page::Benchmark => "benchmark wynik score szybkość speed wydajność performance test",
             Page::Stability => "stress test stabilność stability occt prime95 obciążenie load błędy errors vram",
             Page::Crashes => "bsod niebieski ekran blue screen awaria crash restart zawieszenie",
-            Page::Bios => "bios xmp expo ram pamięć memory procesor cpu",
+            Page::Bios => "bios xmp expo ram pamięć memory procesor cpu rebar resizable bar uefi",
             Page::Monitor => "monitor temperatura temperature zegary clocks obciążenie usage na żywo live",
             Page::Network => "sieć network internet dns prędkość speed test łącza wifi",
             Page::Storage => "czyszczenie cleanup temp śmieci junk miejsce space dysk disk cache",
@@ -1895,7 +1895,7 @@ impl App {
                             (Page::Hardware, if en { "Hardware" } else { "Sprzęt" }, None),
                             (Page::Drivers, if en { "Drivers" } else { "Sterowniki" }, if self.driver_update_count > 0 { Some((self.driver_update_count.to_string(), ORANGE)) } else { None }),
                             (Page::Crashes, if en { "Crashes and blue screens" } else { "Awarie i niebieskie ekrany" }, None),
-                            (Page::Bios, if en { "CPU and RAM (BIOS)" } else { "Procesor i RAM (BIOS)" }, None),
+                            (Page::Bios, if en { "CPU, RAM and GPU (BIOS)" } else { "Procesor, RAM i karta (BIOS)" }, None),
                         ]),
                         (if en { "Safety" } else { "Bezpieczeństwo" }, vec![
                             (Page::Recovery, if en { "Backups & restore" } else { "Kopie i przywracanie" }, None),

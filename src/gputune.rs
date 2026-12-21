@@ -176,7 +176,11 @@ pub(crate) fn check(what: &str, code: i32) -> Result<(), String> {
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct Range { pub now: i32, pub min: i32, pub max: i32 }
 #[derive(Clone, Default, Debug, PartialEq)]
-pub struct Card { pub name: String, /** Watts; `None` when the card has a fixed limit, like many laptops. */ pub power: Option<Range>, pub power_default: i32, pub core: Option<Range>, pub memory: Option<Range>, pub max_clock: Option<u32> }
+pub struct Card { pub name: String, /** Watts; `None` when the card has a fixed limit, like many laptops. */ pub power: Option<Range>, pub power_default: i32, pub core: Option<Range>, pub memory: Option<Range>, pub max_clock: Option<u32>, /** Size of the window through which the processor sees video memory, in MiB. */ pub bar1_mib: Option<u64> }
+impl Card {
+    /// Resizable BAR: without it the window is only 256 MiB.
+    pub fn rebar(&self) -> Option<bool> { self.bar1_mib.map(|m| m > 256) }
+}
 
 /// The card and its present settings. Reading needs no special rights.
 pub fn read() -> Result<Card, String> {
@@ -195,12 +199,17 @@ pub fn read() -> Result<Card, String> {
     let mut clock = 0;
     // SAFETY: device, clock kind, number to fill.
     let max_clock = unsafe { n.get::<unsafe extern "C" fn(Device, i32, *mut u32) -> i32>(b"nvmlDeviceGetMaxClockInfo\0").is_ok_and(|f| f(n.device, CORE, &mut clock) == 0) }.then_some(clock);
+    #[repr(C)]
+    struct Bar1 { total: u64, free: u64, used: u64 }
+    let mut bar = Bar1 { total: 0, free: 0, used: 0 };
+    // SAFETY: device and a structure from nvml.h (nvmlBAR1Memory_t).
+    let bar1_mib = unsafe { n.get::<unsafe extern "C" fn(Device, *mut Bar1) -> i32>(b"nvmlDeviceGetBAR1MemoryInfo\0").is_ok_and(|f| f(n.device, &mut bar) == 0) }.then_some(bar.total / 1_048_576).filter(|m| *m > 0);
     Ok(Card {
         // SAFETY: NVML terminates the name.
         name: unsafe { CStr::from_ptr(name.as_ptr()) }.to_string_lossy().into_owned(),
         power,
         power_default: watts(n.number(b"nvmlDeviceGetPowerManagementDefaultLimit\0").unwrap_or(0)),
-        core: both(n.offset(CORE), states.as_ref().and_then(|s| s.offset(CORE))), memory: both(n.offset(MEMORY), states.as_ref().and_then(|s| s.offset(MEMORY))), max_clock,
+        core: both(n.offset(CORE), states.as_ref().and_then(|s| s.offset(CORE))), memory: both(n.offset(MEMORY), states.as_ref().and_then(|s| s.offset(MEMORY))), max_clock, bar1_mib,
     })
 }
 
@@ -555,7 +564,7 @@ mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
 
-    fn card() -> Card { Card { name: "X".into(), power: Some(Range { now: 180, min: 150, max: 220 }), power_default: 180, core: Some(Range { now: 0, min: -1000, max: 1000 }), memory: Some(Range { now: 0, min: -2000, max: 6000 }), max_clock: Some(3000) } }
+    fn card() -> Card { Card { name: "X".into(), power: Some(Range { now: 180, min: 150, max: 220 }), power_default: 180, core: Some(Range { now: 0, min: -1000, max: 1000 }), memory: Some(Range { now: 0, min: -2000, max: 6000 }), max_clock: Some(3000), bar1_mib: None } }
     /// A card that fails above the given offsets.
     struct Fake { core: i32, memory: i32, now: Cell<Change>, notes: RefCell<Vec<Option<(i32, i32)>>> }
     impl Bench for Fake {
