@@ -5,6 +5,11 @@ const SETUP = `https://github.com/${REPO}/releases/latest/download/NEXUS-Optimiz
 document.querySelectorAll("a.dl").forEach(a => a.href = SETUP);
 let release = null;
 
+// Donation pages. Put the project's real links here and the buttons appear by themselves,
+// for example { name: "Buy Me a Coffee", url: "https://buymeacoffee.com/..." }.
+const DONATE = [
+];
+
 // ── language: Polish in the page, English in data-en ──
 const texts = [...document.querySelectorAll("[data-en]")];
 texts.forEach(e => e.dataset.pl = e.innerHTML);
@@ -55,3 +60,20 @@ document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   screen.style.opacity = 0;
   setTimeout(() => { screen.src = b.dataset.img; screen.decode().catch(() => {}).then(() => screen.style.opacity = 1); }, 220);
 });
+
+// ── support ──
+const donate = document.getElementById("donate-links");
+DONATE.forEach(d => {
+  const a = document.createElement("a");
+  a.className = "btn heart"; a.href = d.url; a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = `<svg><use href="#i-heart"/></svg><span></span>`; a.lastChild.textContent = d.name;
+  donate.append(a);
+});
+if (DONATE.length) document.getElementById("donate-soon").hidden = true;
+const share = document.getElementById("share");
+share.onclick = e => {
+  e.preventDefault();
+  const url = location.href.split("#")[0];
+  if (navigator.share) navigator.share({ title: "NEXUS Optimizer", url }).catch(() => {});
+  else navigator.clipboard.writeText(url).then(() => { share.lastChild.textContent = en ? "Link copied" : "Skopiowano link"; });
+};

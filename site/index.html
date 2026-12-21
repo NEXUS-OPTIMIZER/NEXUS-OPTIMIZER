@@ -29,6 +29,8 @@
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6z" fill="currentColor"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 17.5H2z" fill="currentColor"/><path d="M12 9.5v5" stroke="#000" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="#000" fill-opacity=".5"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5s-8.5-5-8.5-11A4.8 4.8 0 0 1 12 6.6a4.8 4.8 0 0 1 8.5 2.9c0 6-8.5 11-8.5 11z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z" fill="currentColor"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke-linecap="round"/></g></symbol>
 </svg>
 
@@ -40,6 +42,7 @@
       <a href="#zasady" data-en="Principles">Zasady</a>
       <a href="#instalacja" data-en="Install">Instalacja</a>
       <a href="#pytania" data-en="FAQ">Pytania</a>
+      <a href="#wesprzyj" class="heart" data-en="Support">Wesprzyj</a>
     </div>
     <button class="lang" id="lang" aria-label="Language">EN</button>
     <a class="btn primary small dl" href="#"><svg><use href="#i-down"/></svg><span data-en="Download">Pobierz</span></a>
@@ -196,6 +199,27 @@
     </div>
   </section>
 
+  <section id="wesprzyj">
+    <div class="donate glass lit rise">
+      <span class="sq big" style="--c:var(--pink)"><svg><use href="#i-heart"/></svg></span>
+      <p class="eyebrow" data-en="Support">Wesprzyj</p>
+      <h2 data-en="Like NEXUS?<br><span class=grad>Help it grow.</span>">Podoba Ci się NEXUS?<br><span class="grad">Pomóż mu rosnąć.</span></h2>
+      <p class="lead" data-en="NEXUS is made after hours and is free for everyone. If it helped you, you can support the project with any amount. It's voluntary: the app works the same whether you pay or not.">NEXUS powstaje po godzinach i jest za darmo dla wszystkich. Jeśli Ci pomógł, możesz wesprzeć projekt dowolną kwotą. To dobrowolne: aplikacja działa tak samo, czy wpłacisz, czy nie.</p>
+      <div class="goals">
+        <div><span class="sq" style="--c:var(--blue)"><svg><use href="#i-shield"/></svg></span><b data-en="Code signing certificate">Certyfikat podpisu kodu</b><span data-en="so that Windows stops warning about NEXUS">żeby Windows przestał ostrzegać przed NEXUSem</span></div>
+        <div><span class="sq" style="--c:var(--green)"><svg><use href="#i-chip"/></svg></span><b data-en="Testing on more hardware">Testy na większej liczbie sprzętu</b><span data-en="more cards and processors checked before a release">więcej kart i procesorów sprawdzonych przed wydaniem</span></div>
+        <div><span class="sq" style="--c:var(--purple)"><svg><use href="#i-bolt"/></svg></span><b data-en="Time for new features">Czas na nowe funkcje</b><span data-en="and for fixing bugs faster">i na szybsze poprawianie błędów</span></div>
+      </div>
+      <div class="cta" id="donate-links"></div>
+      <p class="soon" id="donate-soon" data-en="Donations are starting soon. Until then you can help for free:">Wpłaty ruszą wkrótce. Do tego czasu możesz pomóc za darmo:</p>
+      <div class="free">
+        <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER"><svg><use href="#i-star"/></svg><span data-en="Star it on GitHub">Daj gwiazdkę na GitHubie</span></a>
+        <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues"><svg><use href="#i-warn"/></svg><span data-en="Report a bug">Zgłoś błąd</span></a>
+        <a href="#" id="share"><svg><use href="#i-heart"/></svg><span data-en="Tell a friend">Poleć znajomym</span></a>
+      </div>
+    </div>
+  </section>
+
   <div class="final glass rise">
     <img class="mark" src="logo.svg" alt="">
     <h2 data-en="Try it now.">Wypróbuj teraz.</h2>
@@ -213,6 +237,7 @@
       <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/PRIVACY.md" data-en="Privacy">Prywatność</a>
       <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/CODE_SIGNING.md" data-en="Code signing">Podpis kodu</a>
       <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues" data-en="Report a problem">Zgłoś problem</a>
+      <a href="#wesprzyj" data-en="Support">Wesprzyj</a>
     </div>
   </footer>
 </div>
