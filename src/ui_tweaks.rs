@@ -482,6 +482,14 @@ impl App {
         self.show_tweak_script(id, about, code, undo, t.needs_admin(build));
     }
     /// When NEXUS made this tweak, if it is active.
+    /// Tweaks turned on after `since` (UTC, ISO) that work only after a restart or signing out.
+    pub(super) fn tweaks_waiting(&mut self, since: &str) -> Vec<String> {
+        self.tw.load();
+        let en = self.lang_en;
+        self.tw.state.tweaks.iter()
+            .filter(|(id, e)| e.status == state::Status::Applied && e.applied_at.as_str() > since && defs::find(id).is_some_and(|t| t.tags.iter().any(|x| x == "restart" || x == "signout")))
+            .map(|(id, _)| title_of(id, en)).collect()
+    }
     pub(super) fn tweak_applied_at(&mut self, id: &str) -> Option<String> {
         self.tw.load();
         self.tw.state.tweaks.get(id).map(|e| local_time(&e.applied_at))
@@ -519,7 +527,7 @@ impl App {
                     body_text(ui, t.description(en));
                     if let Some(w) = t.warning(en) { ui.add_space(6.0); callout(ui, ORANGE, "⚠", w); }
                     if t.needs_admin(build) { ui.add_space(6.0); body_text(ui, uac); }
-                    if t.tags.iter().any(|x| x == "restart") { body_text(ui, tr("Zmiana zadziała po ponownym uruchomieniu komputera.", "The change takes effect after restarting the PC.")); }
+                    if t.tags.iter().any(|x| x == "restart") { body_text(ui, tr("Zmiana zadziała po ponownym uruchomieniu komputera. Zrób najpierw inne zmiany: pasek na górze uruchomi komputer ponownie raz dla wszystkich.", "The change takes effect after restarting the PC. Make other changes first: the bar on top restarts once for all of them.")); }
                     if t.tags.iter().any(|x| x == "signout") { body_text(ui, tr("Zmiana zadziała po wylogowaniu i ponownym zalogowaniu.", "The change takes effect after signing out and back in.")); }
                 })
             }

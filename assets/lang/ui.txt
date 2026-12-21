@@ -1068,3 +1068,30 @@ If the BIOS has CSM, turn it off. Windows must start in UEFI mode, which is norm
 Save and start Windows. NEXUS shows here and on the card's page whether it works.|Speichere und starte Windows. NEXUS zeigt hier und auf der Seite der Karte, ob es funktioniert.|Guarda e inicia Windows. NEXUS muestra aquí y en la página de la tarjeta si funciona.
 Turn off background apps|Hintergrund-Apps ausschalten|Desactivar aplicaciones en segundo plano
 Microsoft Store apps don't run while they are closed. Fewer processes, less memory and traffic in the background. Closed Store apps (for example Phone Link, WhatsApp) won't show notifications.|Apps aus dem Microsoft Store laufen nicht, wenn sie geschlossen sind. Weniger Prozesse, Speicher und Datenverkehr im Hintergrund. Geschlossene Store-Apps (zum Beispiel Smartphone-Link, WhatsApp) zeigen keine Benachrichtigungen.|Las aplicaciones de Microsoft Store no se ejecutan cuando están cerradas. Menos procesos, memoria y tráfico en segundo plano. Las apps de la Store cerradas (por ejemplo Enlace Móvil, WhatsApp) no mostrarán notificaciones.
+Restart to the BIOS in {}|Neustart ins BIOS in {}|Reinicio a la BIOS en {}
+Restart in {}|Neustart in {}|Reinicio en {}
+Save your work. Until then you can keep making changes.|Speichere deine Arbeit. Bis dahin kannst du weiter Änderungen machen.|Guarda tu trabajo. Hasta entonces puedes seguir haciendo cambios.
+Waiting for a restart: {}|Warten auf Neustart: {}|Esperan un reinicio: {}
+{} · restart once, whenever you like|{} · einmal neu starten, wann du willst|{} · reinicia una vez, cuando quieras
+Cancel restart|Neustart abbrechen|Cancelar reinicio
+Restart…|Neu starten…|Reiniciar…
+Cancelling the restart…|Neustart wird abgebrochen…|Cancelando el reinicio…
+When should the PC restart?|Wann soll der PC neu starten?|¿Cuándo reiniciar el PC?
+Schedule restart|Neustart planen|Programar reinicio
+Later|Später|Más tarde
+Nothing from NEXUS is waiting for a restart now.|Gerade wartet nichts von NEXUS auf einen Neustart.|Ahora nada de NEXUS espera un reinicio.
+Takes effect after the restart:|Wirkt nach dem Neustart:|Se aplica tras el reinicio:
+When|Wann|Cuándo
+Now|Gleich|Ahora
+1 h|1 Std.|1 h
+2 h|2 Std.|2 h
+Restart into the BIOS|Ins BIOS neu starten|Reiniciar en la BIOS
+E.g. to turn on XMP / EXPO or Resizable BAR. Asks for administrator approval.|Z. B. um XMP / EXPO oder Resizable BAR einzuschalten. Fragt nach Administratorrechten.|P. ej. para activar XMP / EXPO o Resizable BAR. Pide permiso de administrador.
+Until then you can keep making changes. Windows warns before the restart, and NEXUS shows a countdown on top with a “Cancel restart” button.|Bis dahin kannst du weiter Änderungen machen. Windows warnt vor dem Neustart, und NEXUS zeigt oben einen Countdown mit „Neustart abbrechen“.|Hasta entonces puedes seguir haciendo cambios. Windows avisa antes del reinicio y NEXUS muestra arriba una cuenta atrás con «Cancelar reinicio».
+The new plan replaces the current one.|Der neue Plan ersetzt den aktuellen.|El nuevo plan sustituye al actual.
+Scheduling the restart…|Neustart wird geplant…|Programando el reinicio…
+Restart|Neustart|Reinicio
+Restart cancelled.|Neustart abgebrochen.|Reinicio cancelado.
+The change takes effect after restarting the PC. Make other changes first: the bar on top restarts once for all of them.|Die Änderung wirkt nach einem Neustart. Mach zuerst weitere Änderungen: Die Leiste oben startet einmal für alle neu.|El cambio se aplica tras reiniciar. Haz antes otros cambios: la barra de arriba reinicia una vez para todos.
+Memory test|Speichertest|Prueba de memoria
+Windows update|Windows-Update|Actualización de Windows

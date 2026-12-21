@@ -36,6 +36,8 @@ mod gaming_ui;
 pub use gaming_ui::GamesUi;
 #[path = "ui_crashes.rs"]
 mod crashes_ui;
+#[path = "ui_restart.rs"]
+mod restart_ui;
 pub use crashes_ui::CrashUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
@@ -145,7 +147,7 @@ impl LogEntry { pub fn at(&self) -> String { clock_at(self.ts) } }
 pub struct Toast { pub level: Level, pub title: String, pub text: String, pub born: Option<f64> }
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum BgKind { Tweaks, Script, Checkup, Maintenance, Setup, Engine }
+pub enum BgKind { Tweaks, Script, Checkup, Maintenance, Setup, Engine, Restart }
 /// A long-running change executed off the UI thread so the window never freezes.
 pub struct BgTask { pub label: String, pub kind: BgKind, pub names: Vec<String>, pub rx: Receiver<Result<String, String>> }
 
@@ -1658,6 +1660,7 @@ impl App {
         let en = self.lang_en;
         if task.kind == BgKind::Script { return self.script_done(&result); }
         if task.kind == BgKind::Checkup { return self.checkup_done(); }
+        if task.kind == BgKind::Restart { return self.restart_done(result); }
         let repaired = task.kind == BgKind::Engine && result.is_ok();
         match (&result, task.kind) {
             (Ok(msg), BgKind::Tweaks) => {
@@ -1665,7 +1668,7 @@ impl App {
                 self.changes.retain(|c| !task.names.contains(&c.name));
                 for n in &task.names { self.log(Level::Ok, format!("{} {n}", if en { "Applied:" } else { "Zastosowano:" })); }
             }
-            (Ok(_), BgKind::Script | BgKind::Checkup) => {}
+            (Ok(_), BgKind::Script | BgKind::Checkup | BgKind::Restart) => {}
             (Ok(msg), BgKind::Maintenance) => { self.maintenance_status = msg.clone(); }
             (Err(e), BgKind::Maintenance) => { self.maintenance_status = e.clone(); }
             (Ok(msg), BgKind::Setup) => { self.setup_status = msg.clone(); }
@@ -1778,6 +1781,7 @@ impl eframe::App for App {
                             ui.set_width(width);
                             ui.multiply_opacity(t.max(0.02));
                             ui.add_space((1.0 - t) * 22.0);
+                            self.restart_bar(ui);
                             match self.tab {
                                 Page::Dashboard => self.page_dashboard(ui),
                                 Page::Recommendations => self.page_recommendations(ui),
@@ -3322,6 +3326,7 @@ impl App {
     fn dialogs(&mut self, ctx: &egui::Context) {
         self.script_dialog(ctx);
         self.fix_all_dialog(ctx);
+        self.restart_dialog(ctx);
         let en = self.lang_en;
         let tr = move |pl: &'static str, e: &'static str| if en { e } else { pl };
 

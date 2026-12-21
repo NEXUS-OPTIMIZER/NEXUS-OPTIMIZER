@@ -423,13 +423,15 @@ foreach ($i in (Read-Undo)) { New-ItemProperty -LiteralPath 'HKCU:\Software\Micr
 #r Sprawdź profil XMP/EXPO pamięci RAM
 #r Włącz Resizable BAR
 #d Uruchamia komputer ponownie prosto do BIOS-u. Samych ustawień BIOS-u żaden program dla Windows nie zmieni.
-#w Komputer uruchomi się ponownie za 60 sekund. Zapisz pracę. „Cofnij” przerywa odliczanie.
+#w Moment restartu wybierasz sam. Zapisz pracę. „Cofnij” przerywa odliczanie.
+$delay = 60
 Get-CimInstance Win32_PhysicalMemory | ForEach-Object { "RAM teraz: $($_.ConfiguredClockSpeed) MT/s, moduł $("$($_.PartNumber)".Trim())" }
-shutdown.exe /r /fw /t 60 /c 'NEXUS: ponowne uruchomienie do BIOS-u'
+shutdown.exe /r /fw /t $delay /c 'NEXUS: ponowne uruchomienie do BIOS-u'
 if ($LASTEXITCODE -ne 0) { throw 'Ten komputer nie pozwala wejść do BIOS-u z Windows.' }
 New-Item -ItemType Directory -Force (Split-Path $undoFile) | Out-Null
 Set-Content $undoFile '[]'
-'Za 60 sekund komputer uruchomi się do BIOS-u. Szukaj: XMP / EXPO (RAM), Resizable BAR albo Load Optimized Defaults (reset).'
+"Komputer uruchomi się do BIOS-u o $((Get-Date).AddSeconds($delay).ToString('HH:mm'))."
+'Szukaj: XMP / EXPO (RAM), Resizable BAR albo Load Optimized Defaults (reset).'
 #undo
 shutdown.exe /a
 if ($LASTEXITCODE -eq 0) { 'Ponowne uruchomienie anulowane.' } else { 'Nie było czego anulować.' }
@@ -1788,13 +1790,14 @@ Restore-Reg
 #@ restart_pc restart
 #s 60
 #n Uruchom komputer ponownie
-#d Uruchamia komputer ponownie za minutę.
+#d Uruchamia komputer ponownie w wybranym momencie, raz dla wszystkich zmian.
 #w Zapisz pracę. „Cofnij” przerywa odliczanie.
-shutdown.exe /r /t 60 /c 'NEXUS: ponowne uruchomienie'
+$delay = 60
+shutdown.exe /r /t $delay /c 'NEXUS: ponowne uruchomienie'
 if ($LASTEXITCODE -ne 0) { throw 'Windows nie przyjął restartu.' }
 New-Item -ItemType Directory -Force (Split-Path $undoFile) | Out-Null
 Set-Content $undoFile '[]'
-'Komputer uruchomi się ponownie za 60 sekund.'
+"Komputer uruchomi się ponownie o $((Get-Date).AddSeconds($delay).ToString('HH:mm'))."
 #undo
 shutdown.exe /a
 if ($LASTEXITCODE -eq 0) { 'Restart anulowany.' } else { 'Nie było czego anulować.' }

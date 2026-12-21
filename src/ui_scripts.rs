@@ -29,7 +29,9 @@ pub struct ScriptsUi {
     undoing: bool,
     result: Option<Result<String, String>>,
     /// Last run of each script; `None` until read and after every run.
-    runs: Option<scripts::Runs>,
+    pub(super) runs: Option<scripts::Runs>,
+    /// The one restart for all changes that need it.
+    pub(super) restart: super::restart_ui::RestartUi,
     /// Start and expected length of the running task.
     started: Option<(std::time::Instant, f32)>,
 }
@@ -100,6 +102,8 @@ impl App {
     pub(super) fn open_script(&mut self, name: &str) {
         let Some(t) = scripts::target(name) else { return };
         match t {
+            // restarting is planned in one place, so several changes share one restart
+            Target::Script(s) if scripts::timed_restart(s) => self.plan_restart(s.id == "bios_restart"),
             Target::Script(s) => self.show_script(View {
                 title: if name == s.id { s.title().into() } else { name.into() }, about: s.about.into(), warning: s.warning.map(Into::into),
                 code: s.code(false), undo_code: s.has_undo().then(|| s.code(true)), admin: s.admin, file: s.id.into(), runs: Runs::Script(s),
@@ -121,7 +125,7 @@ impl App {
         });
         if let Some(id) = open { self.open_script(id); }
     }
-    fn runs(&mut self) -> &scripts::Runs { self.sc.runs.get_or_insert_with(|| scripts::load_runs(&scripts::runs_file())) }
+    pub(super) fn runs(&mut self) -> &scripts::Runs { self.sc.runs.get_or_insert_with(|| scripts::load_runs(&scripts::runs_file())) }
     /// When a library item was last done: date and whether it worked.
     pub(super) fn last_done(&mut self, t: Target) -> Option<(String, bool)> {
         match t {
@@ -258,6 +262,7 @@ impl App {
     fn open_fix(&mut self, f: Fix, why: &str) {
         self.sc.recheck = self.checks_behind(&[f.id()]);
         match f {
+            Fix::Script(s) if scripts::timed_restart(s) => { self.sc.recheck.clear(); self.plan_restart(s.id == "bios_restart"); }
             Fix::Tweak(id) => self.open_tweak_script(id),
             Fix::Script(s) => self.show_script(View { title: s.title().into(), about: format!("{why} {}", s.about), warning: s.warning.map(Into::into), code: s.code(false), undo_code: s.has_undo().then(|| s.code(true)), admin: s.admin, file: s.id.into(), runs: Runs::Script(s) }),
         }
@@ -472,7 +477,7 @@ impl App {
         }
         let (id, run) = what.strip_suffix("!").map_or((what, false), |w| (w, true));
         let name = scripts::find(id).map_or(id, |s| s.title());
-        self.open_script(name);
+        self.open_script(id);
         if let (true, Some(s)) = (run, scripts::find(id).filter(|s| s.kind == ScriptKind::Check)) { self.run_scripts(name.into(), vec![s], vec![], false); }
     }
 }

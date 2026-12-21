@@ -210,7 +210,7 @@ Uruchom komputer do BIOS-u|Restart into BIOS|Ins BIOS neu starten|Reiniciar en l
 Sprawdź profil XMP/EXPO pamięci RAM|Check the XMP/EXPO memory profile|XMP/EXPO-Profil des RAM prüfen|Comprobar el perfil XMP/EXPO de la RAM
 Włącz Resizable BAR|Turn on Resizable BAR|Resizable BAR einschalten|Activar Resizable BAR
 Uruchamia komputer ponownie prosto do BIOS-u. Samych ustawień BIOS-u żaden program dla Windows nie zmieni.|Restarts the PC straight into BIOS. No Windows program can change BIOS settings for you.|Startet den PC direkt ins BIOS neu. Die BIOS-Einstellungen selbst kann kein Windows-Programm ändern.|Reinicia el PC directamente en la BIOS. Ningún programa de Windows puede cambiar sus ajustes.
-Komputer uruchomi się ponownie za 60 sekund. Zapisz pracę. „Cofnij” przerywa odliczanie.|The PC restarts in 60 seconds. Save your work. “Undo” stops the countdown.|Der PC startet in 60 Sekunden neu. Speichere deine Arbeit. „Rückgängig“ stoppt den Countdown.|El PC se reinicia en 60 segundos. Guarda tu trabajo. «Deshacer» detiene la cuenta atrás.
+Moment restartu wybierasz sam. Zapisz pracę. „Cofnij” przerywa odliczanie.|You choose when to restart. Save your work. “Undo” stops the countdown.|Du wählst, wann neu gestartet wird. Speichere deine Arbeit. „Rückgängig“ stoppt den Countdown.|Tú eliges cuándo reiniciar. Guarda tu trabajo. «Deshacer» detiene la cuenta atrás.
 Zaplanuj test pamięci|Schedule a memory test|Speichertest planen|Programar una prueba de memoria
 Włącza test pamięci Windows przy następnym uruchomieniu komputera. Trwa zwykle kilkanaście minut.|Runs the Windows memory test at the next restart. It usually takes 10–20 minutes.|Startet den Windows-Speichertest beim nächsten Neustart. Dauert meist 10–20 Minuten.|Ejecuta la prueba de memoria de Windows en el próximo reinicio. Suele tardar 10–20 minutos.
 Test ruszy dopiero, gdy sam uruchomisz komputer ponownie. Wynik pokaże się po zalogowaniu.|The test starts only when you restart the PC. The result appears after sign-in.|Der Test startet erst, wenn du neu startest. Das Ergebnis erscheint nach der Anmeldung.|La prueba empieza cuando reinicies. El resultado aparece al iniciar sesión.
@@ -376,7 +376,7 @@ Uruchamia szybkie skanowanie Microsoft Defender.|Runs a Microsoft Defender quick
 Włącz SmartScreen|Turn on SmartScreen|SmartScreen einschalten|Activar SmartScreen
 Włącza ostrzeżenia SmartScreen.|Turns on SmartScreen warnings.|Schaltet SmartScreen-Warnungen ein.|Activa los avisos de SmartScreen.
 Uruchom komputer ponownie|Restart the PC|PC neu starten|Reiniciar el PC
-Uruchamia komputer ponownie za minutę.|Restarts the PC in a minute.|Startet den PC in einer Minute neu.|Reinicia el PC en un minuto.
+Uruchamia komputer ponownie w wybranym momencie, raz dla wszystkich zmian.|Restarts the PC when you choose, once for all changes.|Startet den PC zum gewählten Zeitpunkt neu, einmal für alle Änderungen.|Reinicia el PC cuando elijas, una vez para todos los cambios.
 Zapisz pracę. „Cofnij” przerywa odliczanie.|Save your work. “Undo” stops the countdown.|Speichere deine Arbeit. „Rückgängig“ stoppt den Countdown.|Guarda tu trabajo. «Deshacer» detiene la cuenta atrás.
 Zainstaluj aktualizacje Windows|Install Windows updates|Windows-Updates installieren|Instalar actualizaciones de Windows
 Pobiera i instaluje czekające aktualizacje Windows.|Downloads and installs pending Windows updates.|Lädt und installiert ausstehende Windows-Updates.|Descarga e instala las actualizaciones pendientes.
@@ -465,7 +465,8 @@ Usunięto: {}|Removed: {}|Entfernt: {}|Quitado: {}
 RAM teraz: {} MT/s, moduł {}|RAM now: {} MT/s, module {}|RAM jetzt: {} MT/s, Modul {}|RAM ahora: {} MT/s, módulo {}
 NEXUS: ponowne uruchomienie do BIOS-u|NEXUS: restart into BIOS|NEXUS: Neustart ins BIOS|NEXUS: reinicio en la BIOS
 Ten komputer nie pozwala wejść do BIOS-u z Windows.|This PC can't enter BIOS from Windows.|Dieser PC kann nicht aus Windows ins BIOS.|Este PC no permite entrar en la BIOS desde Windows.
-Za 60 sekund komputer uruchomi się do BIOS-u. Szukaj: XMP / EXPO (RAM), Resizable BAR albo Load Optimized Defaults (reset).|The PC restarts into BIOS in 60 seconds. Look for XMP / EXPO (RAM), Resizable BAR or Load Optimized Defaults (reset).|Der PC startet in 60 Sekunden ins BIOS. Suche XMP / EXPO (RAM), Resizable BAR oder Load Optimized Defaults (Reset).|El PC entra en la BIOS en 60 segundos. Busca XMP / EXPO (RAM), Resizable BAR o Load Optimized Defaults (restablecer).
+Komputer uruchomi się do BIOS-u o {}.|The PC restarts into BIOS at {}.|Der PC startet um {} ins BIOS.|El PC entrará en la BIOS a las {}.
+Szukaj: XMP / EXPO (RAM), Resizable BAR albo Load Optimized Defaults (reset).|Look for XMP / EXPO (RAM), Resizable BAR or Load Optimized Defaults (reset).|Suche XMP / EXPO (RAM), Resizable BAR oder Load Optimized Defaults (Reset).|Busca XMP / EXPO (RAM), Resizable BAR o Load Optimized Defaults (restablecer).
 Ponowne uruchomienie anulowane.|Restart cancelled.|Neustart abgebrochen.|Reinicio cancelado.
 Restart anulowany.|Restart cancelled.|Neustart abgebrochen.|Reinicio cancelado.
 Nie było czego anulować.|There was nothing to cancel.|Es gab nichts abzubrechen.|No había nada que cancelar.
@@ -776,7 +777,7 @@ Skanowanie zakończone. Brak aktywnych zagrożeń.|Scan finished. No active thre
 Włączono SmartScreen.|SmartScreen turned on.|SmartScreen eingeschaltet.|SmartScreen activado.
 NEXUS: ponowne uruchomienie|NEXUS: restart|NEXUS: Neustart|NEXUS: reinicio
 Windows nie przyjął restartu.|Windows didn't accept the restart.|Windows hat den Neustart nicht angenommen.|Windows no aceptó el reinicio.
-Komputer uruchomi się ponownie za 60 sekund.|The PC restarts in 60 seconds.|Der PC startet in 60 Sekunden neu.|El PC se reinicia en 60 segundos.
+Komputer uruchomi się ponownie o {}.|The PC restarts at {}.|Der PC startet um {} neu.|El PC se reiniciará a las {}.
 Nie ma nic do zainstalowania.|Nothing to install.|Nichts zu installieren.|Nada que instalar.
 Włączono. Uruchom komputer ponownie.|Turned on. Restart the PC.|Eingeschaltet. Starte den PC neu.|Activado. Reinicia el PC.
 Wyłączono SMB 1. Zadziała w pełni po restarcie.|SMB 1 turned off. Takes full effect after a restart.|SMB 1 ausgeschaltet. Wirkt ganz nach einem Neustart.|SMB 1 desactivado. Se aplica del todo al reiniciar.

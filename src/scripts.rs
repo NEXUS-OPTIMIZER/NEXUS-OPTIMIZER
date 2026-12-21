@@ -202,9 +202,11 @@ fn powershell(code: &str, elevated: bool) -> Result<String, String> {
 /// Result of one script in a batch.
 pub struct Outcome { pub id: &'static str, pub result: Result<String, String>, pub secs: f32 }
 
-fn timed(s: &Script, undo: bool, elevated: bool) -> (Result<String, String>, f32) {
+fn timed(s: &Script, undo: bool, elevated: bool) -> (Result<String, String>, f32) { timed_in(s, undo, elevated, None) }
+fn timed_in(s: &Script, undo: bool, elevated: bool, delay: Option<u32>) -> (Result<String, String>, f32) {
     let t = std::time::Instant::now();
-    let r = powershell(&s.code(undo), elevated);
+    let code = match delay { Some(secs) if !undo => s.code(false).replacen(DELAY, &format!("$delay = {secs}"), 1), _ => s.code(undo) };
+    let r = powershell(&code, elevated);
     (r, t.elapsed().as_secs_f32())
 }
 
@@ -221,6 +223,22 @@ pub fn run(list: &[&'static Script], undo: bool) -> Vec<Outcome> {
     }
     out.extend(plain.iter().map(|s| { let (result, secs) = timed(s, undo, false); Outcome { id: s.id, result, secs } }));
     out
+}
+
+/// The line in a restart script that sets its countdown, so the user can pick the moment.
+const DELAY: &str = "$delay = 60";
+/// Longest countdown NEXUS offers: one day.
+pub const MAX_DELAY: u32 = 86_400;
+/// Can this script restart the PC at a moment the user picks?
+pub fn timed_restart(s: &Script) -> bool { s.kind == Kind::Restart && s.code(false).contains(DELAY) }
+
+/// Runs a restart script with its countdown set to `secs`.
+pub fn restart_in(s: &'static Script, secs: u32) -> Outcome {
+    let secs = secs.min(MAX_DELAY);
+    let (result, secs_taken) = if s.admin {
+        match run_elevated_as(&[s], &format!("in{secs}")) { Ok(mut v) => v.remove(0), Err(e) => (Err(e), 0.0) }
+    } else { timed_in(s, false, false, Some(secs)) };
+    Outcome { id: s.id, result, secs: secs_taken }
 }
 
 /// When a script last ran and what it said. Kept in the user's data folder, so updates of NEXUS don't touch it.
@@ -268,10 +286,11 @@ pub fn run_checks(list: &[&'static Script], done: &std::sync::atomic::AtomicUsiz
 
 const ARG: &str = "--nexus-script";
 
-fn run_elevated(list: &[&'static Script], undo: bool) -> Result<Vec<(Result<String, String>, f32)>, String> {
+fn run_elevated(list: &[&'static Script], undo: bool) -> Result<Vec<(Result<String, String>, f32)>, String> { run_elevated_as(list, if undo { "undo" } else { "run" }) }
+fn run_elevated_as(list: &[&'static Script], mode: &str) -> Result<Vec<(Result<String, String>, f32)>, String> {
     let token = format!("{:x}{:x}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos());
     let ids: Vec<&str> = list.iter().map(|s| s.id).collect();
-    elevate::runas(&format!("{ARG} {token} {} {} {}", if undo { "undo" } else { "run" }, ids.join(","), crate::lang::current().code())).map_err(|f| f.msg)?;
+    elevate::runas(&format!("{ARG} {token} {mode} {} {}", ids.join(","), crate::lang::current().code())).map_err(|f| f.msg)?;
     let text = std::fs::read_to_string(result_file(&token)).map_err(|_| "Skrypt nie zwrócił wyniku.".to_string())?;
     let v: Vec<(Result<String, String>, f32)> = serde_json::from_str(&text).map_err(|_| "Nie można odczytać wyniku skryptu.".to_string())?;
     if v.len() == list.len() { Ok(v) } else { Err("Niepełny wynik skryptu.".into()) }
@@ -282,17 +301,24 @@ fn result_file(token: &str) -> PathBuf { program_data().join("NEXUS-OPTIMIZER").
 pub fn run_if_helper() -> Option<i32> {
     let a: Vec<String> = std::env::args().skip(1).collect();
     if a.first()? != ARG { return None; }
-    Some(match helper_job(&a) { Some((token, undo, list, lang)) => { crate::lang::set(lang); carry_out(token, undo, &list) } None => 21 })
+    Some(match helper_job(&a) { Some((token, mode, list, lang)) => { crate::lang::set(lang); carry_out(token, mode, &list) } None => 21 })
 }
+/// What the elevated helper is asked to do.
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Mode { Run, Undo, /** a restart script, with its countdown in seconds */ In(u32) }
 /// Accepts only known ids and a token that can't leave the folder.
-fn helper_job(a: &[String]) -> Option<(&str, bool, Vec<&'static Script>, crate::lang::Lang)> {
+fn helper_job(a: &[String]) -> Option<(&str, Mode, Vec<&'static Script>, crate::lang::Lang)> {
     let [_, token, mode, ids, lang] = a else { return None };
     if token.is_empty() || token.len() > 64 || !token.chars().all(|c| c.is_ascii_hexdigit()) { return None; }
-    let undo = match mode.as_str() { "run" => false, "undo" => true, _ => return None };
+    let mode = match mode.as_str() {
+        "run" => Mode::Run, "undo" => Mode::Undo,
+        m => Mode::In(m.strip_prefix("in").filter(|n| !n.is_empty() && n.len() <= 6 && n.bytes().all(|b| b.is_ascii_digit()))?.parse().ok().filter(|n| *n <= MAX_DELAY)?),
+    };
     let list: Vec<_> = ids.split(',').map(find).collect::<Option<_>>()?;
-    list.iter().all(|s| s.admin && (!undo || s.has_undo())).then_some((token, undo, list, crate::lang::Lang::from_code(lang)?))
+    let fits = |s: &&Script| s.admin && match mode { Mode::Run => true, Mode::Undo => s.has_undo(), Mode::In(_) => timed_restart(s) };
+    list.iter().all(fits).then_some((token, mode, list, crate::lang::Lang::from_code(lang)?))
 }
-fn carry_out(token: &str, undo: bool, list: &[&'static Script]) -> i32 {
+fn carry_out(token: &str, mode: Mode, list: &[&'static Script]) -> i32 {
     use std::io::Write;
     let file = result_file(token);
     let Some(dir) = file.parent() else { return 21 };
@@ -303,7 +329,7 @@ fn carry_out(token: &str, undo: bool, list: &[&'static Script]) -> i32 {
         if n.starts_with("out-") && n.ends_with(".json") { let _ = std::fs::remove_file(e.path()); }
     }
     let Ok(mut f) = std::fs::OpenOptions::new().write(true).create_new(true).open(&file) else { return 21 };
-    let results: Vec<(Result<String, String>, f32)> = list.iter().map(|s| timed(s, undo, true)).collect();
+    let results: Vec<(Result<String, String>, f32)> = list.iter().map(|s| match mode { Mode::Run => timed(s, false, true), Mode::Undo => timed(s, true, true), Mode::In(n) => timed_in(s, false, true, Some(n)) }).collect();
     match serde_json::to_vec(&results).map(|b| f.write_all(&b)) { Ok(Ok(())) => 0, _ => 22 }
 }
 
@@ -468,8 +494,10 @@ mod tests {
     #[test]
     fn helper_takes_only_known_jobs() {
         let a = |v: &[&str]| v.iter().map(|s| s.to_string()).chain(["de".to_string()]).collect::<Vec<_>>();
-        assert!(helper_job(&a(&[ARG, "1f", "run", "disk_heat,pua_on"])).is_some_and(|j| j.2.len() == 2 && !j.1 && j.3 == crate::lang::Lang::De));
-        for bad in [&[ARG, "..\\x", "run", "disk_heat"][..], &[ARG, "1f", "run", "nope"], &[ARG, "1f", "undo", "disk_heat"], &[ARG, "1f", "run", "heat_check"], &[ARG, "1f", "go", "disk_heat"], &[ARG, "1f", "run"], &[ARG, "1f", "run", "disk_heat", "x"]] { assert!(helper_job(&a(bad)).is_none(), "{bad:?}"); }
+        assert!(helper_job(&a(&[ARG, "1f", "run", "disk_heat,pua_on"])).is_some_and(|j| j.2.len() == 2 && j.1 == Mode::Run && j.3 == crate::lang::Lang::De));
+        assert!(helper_job(&a(&[ARG, "1f", "in900", "bios_restart"])).is_some_and(|j| j.1 == Mode::In(900)));
+        assert!(timed_restart(find("restart_pc").unwrap()) && timed_restart(find("bios_restart").unwrap()) && !timed_restart(find("memtest").unwrap()));
+        for bad in [&[ARG, "..\\x", "run", "disk_heat"][..], &[ARG, "1f", "run", "nope"], &[ARG, "1f", "undo", "disk_heat"], &[ARG, "1f", "run", "heat_check"], &[ARG, "1f", "go", "disk_heat"], &[ARG, "1f", "run"], &[ARG, "1f", "run", "disk_heat", "x"], &[ARG, "1f", "in600", "disk_heat"], &[ARG, "1f", "in99999999", "bios_restart"], &[ARG, "1f", "in-5", "bios_restart"], &[ARG, "1f", "in", "bios_restart"], &[ARG, "1f", "in86401", "bios_restart"]] { assert!(helper_job(&a(bad)).is_none(), "{bad:?}"); }
     }
 
     #[test]
@@ -541,7 +569,7 @@ Restore-Cs2 | Out-Null"#, quote(&dir.join("sub\\u.json").display().to_string()),
         println!("FAILED: {failed:?}");
         // the helper's way of returning results, here without administrator rights
         let list = vec![find("disk_heat").unwrap()];
-        assert_eq!(carry_out("abc123", false, &list), 0);
+        assert_eq!(carry_out("abc123", Mode::Run, &list), 0);
         println!("HELPER: {}", std::fs::read_to_string(result_file("abc123")).unwrap());
         std::fs::remove_file(result_file("abc123")).unwrap();
     }
