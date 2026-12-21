@@ -298,7 +298,7 @@ impl App {
         if button(ui, if en { "Clean selected" } else { "Wyczyść zaznaczone" }, Btn::Danger, !locked && !chosen.is_empty()).clicked() { tw.confirm = Some(Confirm::Cache(chosen)); }
     }
 
-    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | library[:all|:checkup|:fixall|:repairloop|:<script id>[!]] | tweakscript:<id> | nettest[:ping|:speed] | gameping[:all|:chart|:<game>] | stress[:cpu|:ram|:gpu|:vram|:power|:bench]` opens a screen at startup.
+    /// Test hook: `NEXUS_TEST_PAGE=tweaks:<id> | confirm:<id> | history | applied | dns | games | cache | recommendations | library[:all|:changes|:checkup|:fixall|:repairloop|:<script id>[!]] | tweakscript:<id> | nettest[:ping|:speed] | gameping[:all|:chart|:<game>] | stress[:cpu|:ram|:gpu|:vram|:power|:bench]` opens a screen at startup.
     pub fn open_test_page(&mut self) {
         let Ok(v) = std::env::var("NEXUS_TEST_PAGE") else { return };
         let (page, id) = v.split_once(':').unwrap_or((&v, ""));

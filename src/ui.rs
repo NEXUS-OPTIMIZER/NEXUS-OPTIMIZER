@@ -1419,7 +1419,9 @@ fn confirm_modal(ctx: &egui::Context, spec: ModalSpec, body: impl FnOnce(&mut Ui
                 ui.vertical(|ui| { ui.add_space(7.0); ui.label(heavy(spec.title, 21.0).color(TEXT)); });
             });
             ui.add_space(14.0);
-            body(ui);
+            // a long body scrolls, so the buttons always stay on screen
+            let room = (ctx.screen_rect().height() - 250.0).max(140.0);
+            egui::ScrollArea::vertical().id_salt(id.with("body")).max_height(room).auto_shrink([false, true]).show(ui, body);
             ui.add_space(20.0);
             ui.allocate_ui_with_layout(vec2(ui.available_width(), 40.0), Layout::right_to_left(Align::Center), |ui| {
                 if !spec.confirm.is_empty() && button(ui, spec.confirm, if spec.danger { Btn::Danger } else { Btn::Primary }, spec.can_confirm).clicked() { out = Some(true); }

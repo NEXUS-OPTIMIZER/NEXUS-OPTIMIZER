@@ -470,8 +470,9 @@ impl App {
         // a repair that only saves files, to see the whole repair and check-again loop
         if what == "repairloop" { let p: Vec<Problem> = self.problems().into_iter().filter(|p| p.fix.id() == "config_save").collect(); self.repair(p); return; }
         if what == "fixall" { self.sc.fix_all = true; return; }
-        if what == "all" {
-            self.catalog_selected = optimization_catalog::catalog().iter().map(|i| matches!(scripts::target(i.title), Some(Target::Script(s)) if s.kind == ScriptKind::Check)).collect();
+        if what == "all" || what == "changes" {
+            let kind = if what == "all" { ScriptKind::Check } else { ScriptKind::Change };
+            self.catalog_selected = optimization_catalog::catalog().iter().map(|i| matches!(scripts::target(i.title), Some(Target::Script(s)) if s.kind == kind)).collect();
             self.catalog_apply_dialog = std::env::var_os("NEXUS_TEST_DIALOG").is_some();
             return;
         }
