@@ -321,13 +321,14 @@ impl App {
                 self.tab = Page::Recommendations;
             }
             "games" => self.tab = Page::Gaming,
+            "page" => if let Some(p) = Page::ALL.into_iter().find(|p| format!("{p:?}").eq_ignore_ascii_case(id)) { self.tab = p; },
             "library" => { self.tab = Page::Library; if !id.is_empty() { self.open_test_script(id); } }
             "tweakscript" => { self.tab = Page::Tweaks; if let Some(t) = defs::find(id) { self.open_tweak_script(&t.id); } }
             "cache" => self.tab = Page::Storage,
-            "gameping" => { self.tab = Page::Network; self.tw.net_tab = 2; self.start_test_games(id); }
+            "gameping" => { self.tab = Page::GamePing; self.start_test_games(id); }
             "nettest" => { self.tab = Page::Network; self.tw.net_tab = 1; if !id.is_empty() { self.start_test_run(id == "speed"); } }
             "gaming" => { self.tab = Page::Gaming; self.open_test_gaming(id); }
-            "stress" => { self.tab = Page::Benchmark; self.start_test_stress(id); }
+            "stress" => { self.tab = Page::Stability; self.start_test_stress(id); }
             "dns" => { self.tab = Page::Network; self.tw.dns.start = true; }
             _ => {
                 self.tab = Page::Tweaks;
@@ -609,9 +610,14 @@ impl App {
 
     pub(super) fn page_network(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        let opts = ["DNS", if en { "Connection test" } else { "Test łącza" }, if en { "Game ping" } else { "Ping w grach" }, if en { "Diagnostics" } else { "Diagnostyka" }];
-        if let Some(i) = segmented(ui, Id::new("net_kind"), &opts, self.tw.net_tab) { self.tw.net_tab = i; }
-        ui.add_space(8.0);
+        // game ping has its own place in the menu; the network screen keeps the other three
+        if self.tab == Page::GamePing { self.tw.net_tab = 2; } else {
+            if self.tw.net_tab == 2 { self.tw.net_tab = 0; }
+            let opts = ["DNS", if en { "Connection test" } else { "Test łącza" }, if en { "Diagnostics" } else { "Diagnostyka" }];
+            let at = [0, 1, 1, 2][self.tw.net_tab.min(3)];
+            if let Some(i) = segmented(ui, Id::new("net_kind"), &opts, at) { self.tw.net_tab = [0, 1, 3][i]; }
+            ui.add_space(8.0);
+        }
         match self.tw.net_tab { 1 => return self.page_nettest(ui), 2 => return self.page_games_ping(ui), 3 => return self.page_simple_scan(ui, Kind::Network), _ => {} }
         page_header(ui, Page::Network, "DNS", if en { "DNS turns site names into addresses. A faster one opens pages sooner; it does not lower ping in games." } else { "DNS zamienia nazwy stron na adresy. Szybszy przyspiesza otwieranie stron, nie obniża pingu w grach." });
         self.tw.load();

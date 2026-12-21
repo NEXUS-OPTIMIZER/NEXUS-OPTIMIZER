@@ -32,7 +32,7 @@ impl App {
     }
 
     pub(super) fn crashes_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Benchmark, if en { "Crashes" } else { "Awarie" }, if en { "Blue screens and sudden restarts from the Windows log, in plain words." } else { "Niebieskie ekrany i nagłe restarty z dziennika Windows, po ludzku." });
+        page_header(ui, Page::Crashes, if en { "Crashes and blue screens" } else { "Awarie i niebieskie ekrany" }, if en { "Blue screens and sudden restarts from the Windows log, in plain words." } else { "Niebieskie ekrany i nagłe restarty z dziennika Windows, po ludzku." });
         if let Some(r) = self.cr.rx.as_ref().and_then(|rx| rx.try_recv().ok()) { self.cr.list = Some(r); self.cr.rx = None; }
         if self.cr.list.is_none() && self.cr.rx.is_none() {
             let (tx, rx) = mpsc::channel();
@@ -83,7 +83,7 @@ impl App {
     }
 
     pub(super) fn guide_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Benchmark, if en { "Processor and memory" } else { "Procesor i RAM" }, if en { "These settings live in the BIOS. NEXUS shows the steps and checks the result." } else { "Te ustawienia są w BIOS-ie. NEXUS pokazuje kroki i sprawdza wynik." });
+        page_header(ui, Page::Bios, if en { "CPU and RAM (BIOS)" } else { "Procesor i RAM (BIOS)" }, if en { "These settings live in the BIOS. NEXUS shows the steps and checks the result." } else { "Te ustawienia są w BIOS-ie. NEXUS pokazuje kroki i sprawdza wynik." });
         let cpu: String = winreg::RegKey::predef(winreg::enums::HKEY_LOCAL_MACHINE).open_subkey("HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0").and_then(|k| k.get_value("ProcessorNameString")).unwrap_or_default();
         let amd = cpu.contains("AMD");
         let laptop = power::here() == Why::Laptop;

@@ -5,7 +5,7 @@ use std::{sync::atomic::Ordering as Atomic, time::Duration};
 
 pub struct StressUi {
     /// 0 stability, 1 benchmark, 2 crashes, 3 guide
-    tab: usize,
+    pub(super) tab: usize,
     test: Test,
     /// Index into [`TIMES`].
     time: usize,
@@ -272,7 +272,7 @@ impl App {
         self.st.run = Some(stress::start(cfg));
     }
     /// Opens the stability page with this test chosen.
-    pub(super) fn choose_test(&mut self, t: Test) { self.tab = Page::Benchmark; self.st.tab = 0; self.st.test = t; }
+    pub(super) fn choose_test(&mut self, t: Test) { self.tab = Page::Stability; self.st.tab = 0; self.st.test = t; }
     fn begin_bench(&mut self) {
         self.st.bench = Some(stress::start_bench(self.st.adapter()));
         self.st.bench_saved = false;
@@ -289,6 +289,7 @@ impl App {
             "bench" => { self.st.tab = 1; self.begin_bench(); }
             _ => self.begin_stress(Some(Duration::from_secs(std::env::var("NEXUS_SECONDS").ok().and_then(|s| s.parse().ok()).unwrap_or(10)))),
         }
+        self.tab = Page::from_stress_tab(self.st.tab);
     }
 
     /// Title and progress for the status bar.
@@ -304,13 +305,12 @@ impl App {
     pub(super) fn page_stress(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
         if self.st.adapters.is_none() { self.st.adapters = Some(stress::gpu::adapters()); }
-        if let Some(i) = segmented(ui, Id::new("stress_tab"), &[if en { "Stability" } else { "Stabilność" }, "Benchmark", if en { "Crashes" } else { "Awarie" }, if en { "Processor and memory" } else { "Procesor i RAM" }], self.st.tab) { self.st.tab = i; }
-        ui.add_space(14.0);
+        if let Some(i) = self.tab.stress_tab() { self.st.tab = i; }
         match self.st.tab { 1 => self.bench_page(ui, en), 2 => self.crashes_page(ui, en), 3 => self.guide_page(ui, en), _ => self.stability_page(ui, en) }
     }
 
     fn stability_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Benchmark, if en { "Stability test" } else { "Test stabilności" }, if en { "Loads the hardware and checks every result. One wrong bit means unstable hardware." } else { "Obciąża sprzęt i sprawdza każdy wynik. Jeden zły bit oznacza niestabilny sprzęt." });
+        page_header(ui, Page::Stability, if en { "Stability test" } else { "Test stabilności" }, if en { "Loads the hardware and checks every result. One wrong bit means unstable hardware." } else { "Obciąża sprzęt i sprawdza każdy wynik. Jeden zły bit oznacza niestabilny sprzęt." });
         let active = self.st.active().is_some();
         if self.st.run.is_some() { self.stress_view(ui, en); }
         if !active { self.stress_setup(ui, en); }

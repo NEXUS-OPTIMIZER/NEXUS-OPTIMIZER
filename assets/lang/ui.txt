@@ -1037,3 +1037,17 @@ Asks GitHub when NEXUS starts. Turned off, NEXUS connects to nothing by itself.|
 Copy card report|Kartenbericht kopieren|Copiar informe de la tarjeta
 Something doesn't work? Send us this text: it says what your card and driver accept. It holds no personal data.|Etwas geht nicht? Schick uns diesen Text: Er zeigt, was deine Karte und der Treiber annehmen. Er enthält keine persönlichen Daten.|¿Algo no funciona? Envíanos este texto: indica qué aceptan tu tarjeta y el controlador. No contiene datos personales.
 The card report is on the clipboard.|Der Kartenbericht ist in der Zwischenablage.|El informe de la tarjeta está en el portapapeles.
+Games and profiles|Spiele und Profile|Juegos y perfiles
+CS2 and pro configs|CS2 und Profi-Configs|CS2 y configs de profesionales
+Overclocking and tests|Übertakten und Tests|Overclock y pruebas
+GPU overclocking|GPU-Übertaktung|Overclock de GPU
+This PC|Dieser PC|Este PC
+Crashes and blue screens|Abstürze und Bluescreens|Fallos y pantallazos azules
+CPU and RAM (BIOS)|CPU und RAM (BIOS)|CPU y RAM (BIOS)
+Top tools|Wichtigste Werkzeuge|Herramientas principales
+More FPS or a cooler card|Mehr FPS oder eine kühlere Karte|Más FPS o una tarjeta más fría
+How fast your PC really is|Wie schnell dein PC wirklich ist|Lo rápido que es de verdad tu PC
+FPS and 1% low in any game|FPS und 1% Low in jedem Spiel|FPS y 1% low en cualquier juego
+Looks for errors under load|Sucht Fehler unter Last|Busca errores bajo carga
+Ping to your games' servers|Ping zu den Servern deiner Spiele|Ping a los servidores de tus juegos
+Settings of the best players|Einstellungen der besten Spieler|Ajustes de los mejores jugadores

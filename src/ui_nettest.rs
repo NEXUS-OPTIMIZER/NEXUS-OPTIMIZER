@@ -452,7 +452,7 @@ impl App {
 
     pub(super) fn page_games_ping(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        page_header(ui, Page::Network, "Game Ping Test", if en { "Check your ping to the places where your games have servers." } else { "Sprawdź ping do miejsc, w których stoją serwery Twoich gier." });
+        page_header(ui, Page::GamePing, "Game Ping Test", if en { "Check your ping to the places where your games have servers." } else { "Sprawdź ping do miejsc, w których stoją serwery Twoich gier." });
         self.poll_dns(ui.ctx());
         self.net.history.get_or_insert_with(|| nettest::load_history(&nettest::history_path()));
         let (games, problem) = self.all_games();
@@ -614,6 +614,7 @@ impl App {
         let router = self.current_link().router;
         self.net.stability = Some(Run { data: nettest::start_stability_with(ping, router, cancel.clone()), cancel, recorded: false, label });
         self.tw.net_tab = 1;
+        self.tab = Page::Network;
         self.net.show_chart = true;
     }
 

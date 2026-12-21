@@ -77,6 +77,8 @@ const CATEGORIES: [&str; 15] = [
 pub enum Page {
     Dashboard, Recommendations, Activity, System, Hardware, Drivers, Library, Gaming, Apps, Network, Storage, Monitor,
     Benchmark, Privacy, Recovery, Updates, Tweaks,
+    // each of these used to be a sub-tab; now every one has its own place in the menu
+    Fps, GpuTune, Fans, Cs2, GamePing, Stability, Crashes, Bios,
 }
 
 impl Page {
@@ -88,6 +90,49 @@ impl Page {
             Page::Network => ("🌐", BLUE), Page::Storage => ("🗑", GREEN), Page::Monitor => ("📈", RED),
             Page::Benchmark => ("⏱", ORANGE), Page::Privacy => ("🔒", INDIGO), Page::Recovery => ("♻", MINT),
             Page::Updates => ("⬇", GRAY), Page::Tweaks => ("🎚", GREEN),
+            Page::Fps => ("📊", GREEN), Page::GpuTune => ("⚡", PINK), Page::Fans => ("🌀", TEAL), Page::Cs2 => ("🎯", ORANGE),
+            Page::GamePing => ("📡", BLUE), Page::Stability => ("🔥", RED), Page::Crashes => ("⚠", ORANGE), Page::Bios => ("💾", INDIGO),
+        }
+    }
+    pub(super) const ALL: [Page; 25] = [
+        Page::Dashboard, Page::Recommendations, Page::Activity, Page::System, Page::Hardware, Page::Drivers, Page::Library, Page::Gaming, Page::Apps,
+        Page::Network, Page::Storage, Page::Monitor, Page::Benchmark, Page::Privacy, Page::Recovery, Page::Updates, Page::Tweaks,
+        Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2, Page::GamePing, Page::Stability, Page::Crashes, Page::Bios,
+    ];
+    /// The sub-tab of the Gaming screens that draws this page.
+    pub(super) fn gaming_tab(self) -> Option<usize> {
+        match self { Page::Gaming => Some(0), Page::Fps => Some(1), Page::GpuTune => Some(2), Page::Fans => Some(3), Page::Cs2 => Some(4), _ => None }
+    }
+    pub(super) fn from_gaming_tab(i: usize) -> Page { [Page::Gaming, Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2][i.min(4)] }
+    /// The sub-tab of the hardware test screens that draws this page.
+    pub(super) fn stress_tab(self) -> Option<usize> {
+        match self { Page::Stability => Some(0), Page::Benchmark => Some(1), Page::Crashes => Some(2), Page::Bios => Some(3), _ => None }
+    }
+    pub(super) fn from_stress_tab(i: usize) -> Page { [Page::Stability, Page::Benchmark, Page::Crashes, Page::Bios][i.min(3)] }
+    /// Extra words the menu search understands, so "oc" or "bsod" finds the right place.
+    fn keywords(self) -> &'static str {
+        match self {
+            Page::GpuTune => "oc overclock overclocking undervolt undervolting podkręcanie podkrecanie karta gpu nvidia zegar clock msi afterburner",
+            Page::Fans => "wentylatory fan fans krzywa curve rpm obroty chłodzenie cooling temperatura",
+            Page::Fps => "fps klatki frames 1% low frametime czas klatki licznik counter overlay",
+            Page::Cs2 => "cs2 counter-strike cs go config configi pro gracze players hltv crosshair celownik",
+            Page::GamePing => "ping lag opóźnienie latency serwery servers faceit valorant fortnite",
+            Page::Benchmark => "benchmark wynik score szybkość speed wydajność performance test",
+            Page::Stability => "stress test stabilność stability occt prime95 obciążenie load błędy errors vram",
+            Page::Crashes => "bsod niebieski ekran blue screen awaria crash restart zawieszenie",
+            Page::Bios => "bios xmp expo ram pamięć memory procesor cpu",
+            Page::Monitor => "monitor temperatura temperature zegary clocks obciążenie usage na żywo live",
+            Page::Network => "sieć network internet dns prędkość speed test łącza wifi",
+            Page::Storage => "czyszczenie cleanup temp śmieci junk miejsce space dysk disk cache",
+            Page::Apps => "autostart startup aplikacje apps programy",
+            Page::Recovery => "cofnij undo kopia backup przywróć restore",
+            Page::Tweaks => "tweaki tweaks ustawienia settings rejestr registry",
+            Page::Library => "biblioteka library skrypty scripts naprawy fixes",
+            Page::Gaming => "gry games profil profile game mode tryb gry dvr",
+            Page::Hardware => "sprzęt hardware podzespoły components",
+            Page::Drivers => "sterowniki drivers aktualizacja",
+            Page::Updates => "aktualizacje updates wersja version",
+            _ => "",
         }
     }
 }
@@ -1741,13 +1786,13 @@ impl eframe::App for App {
                                 Page::Hardware => self.page_hardware(ui),
                                 Page::Drivers => self.page_drivers(ui),
                                 Page::Library => self.page_library(ui),
-                                Page::Gaming => self.page_gaming(ui),
+                                Page::Gaming | Page::Fps | Page::GpuTune | Page::Fans | Page::Cs2 => self.page_gaming(ui),
                                 Page::Apps => self.page_apps(ui),
-                                Page::Network => self.page_network(ui),
+                                Page::Network | Page::GamePing => self.page_network(ui),
                                 Page::Tweaks => self.page_tweaks(ui),
                                 Page::Storage => self.page_storage(ui),
                                 Page::Monitor => self.page_monitor(ui),
-                                Page::Benchmark => self.page_stress(ui),
+                                Page::Benchmark | Page::Stability | Page::Crashes | Page::Bios => self.page_stress(ui),
                                 Page::Privacy => self.page_privacy(ui),
                                 Page::Recovery => self.page_recovery(ui),
                                 Page::Updates => self.page_updates(ui),
@@ -1818,32 +1863,43 @@ impl App {
                     let rec_badge = if self.changes.is_empty() { None } else { Some((self.changes.len().to_string(), PURPLE)) };
                     let log_badge = if self.unread_log == 0 { None } else { Some((self.unread_log.min(99).to_string(), Color32::from_rgb(72, 72, 84))) };
                     type NavItem = (Page, &'static str, Option<(String, Color32)>);
+                    // Grouped by what a player wants to do, with a visible heading over each group.
                     let sections: Vec<(&str, Vec<NavItem>)> = vec![
                         ("", vec![
                             (Page::Dashboard, if en { "Dashboard" } else { "Pulpit" }, None),
                             (Page::Recommendations, if en { "Recommendations" } else { "Zalecenia" }, rec_badge),
-                            (Page::Activity, if en { "Activity log" } else { "Dziennik zdarzeń" }, log_badge),
                         ]),
-                        (if en { "Scans" } else { "Skanowanie" }, vec![
-                            (Page::System, "System", None),
-                            (Page::Hardware, if en { "Hardware" } else { "Sprzęt" }, None),
-                            (Page::Drivers, if en { "Drivers" } else { "Sterowniki" }, if self.driver_update_count > 0 { Some((self.driver_update_count.to_string(), ORANGE)) } else { None }),
+                        (if en { "Gaming" } else { "Granie" }, vec![
+                            (Page::Gaming, if en { "Games and profiles" } else { "Gry i profile" }, None),
+                            (Page::Fps, if en { "FPS counter" } else { "Licznik FPS" }, None),
+                            (Page::GamePing, if en { "Game ping" } else { "Ping w grach" }, None),
+                            (Page::Cs2, if en { "CS2 and pro configs" } else { "CS2 i configi zawodowców" }, None),
+                        ]),
+                        (if en { "Overclocking and tests" } else { "Podkręcanie i testy" }, vec![
+                            (Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, None),
+                            (Page::Fans, if en { "Fans" } else { "Wentylatory" }, None),
+                            (Page::Benchmark, "Benchmark", None),
+                            (Page::Stability, if en { "Stability test" } else { "Test stabilności" }, None),
+                            (Page::Monitor, if en { "Live monitor" } else { "Monitor na żywo" }, None),
                         ]),
                         (if en { "Optimize" } else { "Optymalizacja" }, vec![
                             (Page::Tweaks, if en { "Tweaks" } else { "Tweaki" }, None),
                             (Page::Library, if en { "Tweak library" } else { "Biblioteka" }, None),
-                            (Page::Gaming, "Gaming", None),
                             (Page::Apps, if en { "Apps & startup" } else { "Aplikacje i autostart" }, None),
                             (Page::Network, if en { "Network and DNS" } else { "Sieć i DNS" }, None),
                             (Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, None),
-                        ]),
-                        (if en { "Tools" } else { "Narzędzia" }, vec![
-                            (Page::Monitor, if en { "Live monitor" } else { "Monitor na żywo" }, None),
-                            (Page::Benchmark, if en { "Hardware tests" } else { "Testy sprzętu" }, None),
                             (Page::Privacy, if en { "Privacy" } else { "Prywatność" }, None),
+                        ]),
+                        (if en { "This PC" } else { "Ten komputer" }, vec![
+                            (Page::System, "System", None),
+                            (Page::Hardware, if en { "Hardware" } else { "Sprzęt" }, None),
+                            (Page::Drivers, if en { "Drivers" } else { "Sterowniki" }, if self.driver_update_count > 0 { Some((self.driver_update_count.to_string(), ORANGE)) } else { None }),
+                            (Page::Crashes, if en { "Crashes and blue screens" } else { "Awarie i niebieskie ekrany" }, None),
+                            (Page::Bios, if en { "CPU and RAM (BIOS)" } else { "Procesor i RAM (BIOS)" }, None),
                         ]),
                         (if en { "Safety" } else { "Bezpieczeństwo" }, vec![
                             (Page::Recovery, if en { "Backups & restore" } else { "Kopie i przywracanie" }, None),
+                            (Page::Activity, if en { "Activity log" } else { "Dziennik zdarzeń" }, log_badge),
                             (Page::Updates, if en { "Updates" } else { "Aktualizacje" }, if self.downloaded_update.is_some() { Some(("1".into(), GREEN)) } else { None }),
                         ]),
                     ];
@@ -1854,13 +1910,22 @@ impl App {
                         let hl = ui.painter().add(Shape::Noop);
                         let mut selected_rect = None;
                         for (title, items) in sections {
-                            let items: Vec<NavItem> = items.into_iter().filter(|(_, l, _)| query.is_empty() || tx(*l).to_lowercase().contains(&query)).collect();
+                            let items: Vec<NavItem> = items.into_iter().filter(|(p, l, _)| query.is_empty() || tx(*l).to_lowercase().contains(&query) || p.keywords().split(' ').any(|k| k.starts_with(query.as_str()))).collect();
                             if items.is_empty() { continue; }
-                            // Apple-style: groups are separated by space, not by headings
-                            if !title.is_empty() { ui.add_space(14.0); }
+                            // a small heading over each group, so it's clear where things live
+                            if !title.is_empty() {
+                                ui.add_space(10.0);
+                                ui.horizontal(|ui| { ui.add_space(10.0); ui.label(RichText::new(tx(title).to_uppercase()).size(10.5).family(bf()).color(DIM).extra_letter_spacing(0.7)); });
+                                ui.add_space(2.0);
+                            }
                             for (page, label, badge) in items {
                                 let (rect, clicked) = nav_item(ui, page, label, self.tab == page, badge);
-                                if self.tab == page { selected_rect = Some(rect); }
+                                if self.tab == page {
+                                    selected_rect = Some(rect);
+                                    // when a page is opened from elsewhere (a dashboard tile), bring it into view in the menu
+                                    let shown = ui.ctx().data(|d| d.get_temp::<Page>(Id::new("nav_shown")));
+                                    if shown != Some(page) { ui.scroll_to_rect(rect, None); ui.ctx().data_mut(|d| d.insert_temp(Id::new("nav_shown"), page)); }
+                                }
                                 if clicked { self.tab = page; self.nav_search.clear(); }
                             }
                         }
@@ -1967,7 +2032,7 @@ impl App {
                     ui.ctx().request_repaint();
                 }
             });
-        if open_log { self.tab = if self.st.busy() && !scanning && self.bg_task.is_none() { Page::Benchmark } else if self.gaming_busy() { Page::Gaming } else { Page::Activity }; }
+        if open_log { self.tab = if self.st.busy() && !scanning && self.bg_task.is_none() { Page::from_stress_tab(self.st.tab) } else if self.gaming_busy() { Page::from_gaming_tab(self.gm.tab) } else { Page::Activity }; }
     }
 
     fn draw_toasts(&mut self, ctx: &egui::Context) {
@@ -2536,6 +2601,41 @@ impl App {
         if go_rec { self.tab = Page::Recommendations; }
         ui.add_space(8.0);
 
+        // ── the main tools, one click away ──
+        section(ui, if en { "Top tools" } else { "Najważniejsze narzędzia" });
+        let tools: [(Page, &str, &str); 6] = [
+            (Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, if en { "More FPS or a cooler card" } else { "Więcej FPS albo chłodniejsza karta" }),
+            (Page::Benchmark, "Benchmark", if en { "How fast your PC really is" } else { "Jak szybki jest naprawdę Twój PC" }),
+            (Page::Fps, if en { "FPS counter" } else { "Licznik FPS" }, if en { "FPS and 1% low in any game" } else { "FPS i 1% low w każdej grze" }),
+            (Page::Stability, if en { "Stability test" } else { "Test stabilności" }, if en { "Looks for errors under load" } else { "Szuka błędów pod obciążeniem" }),
+            (Page::GamePing, if en { "Game ping" } else { "Ping w grach" }, if en { "Ping to your games' servers" } else { "Ping do serwerów Twoich gier" }),
+            (Page::Cs2, if en { "CS2 and pro configs" } else { "CS2 i configi zawodowców" }, if en { "Settings of the best players" } else { "Ustawienia najlepszych graczy" }),
+        ];
+        let mut go = None;
+        for pair in tools.chunks(3) {
+            ui.columns(3, |c| {
+                for (col, (page, title, sub)) in c.iter_mut().zip(pair) {
+                    let inner = glass(col, Id::new(("tool", *page)), 20.0, Margin::same(16), true, None, |ui| {
+                        ui.horizontal(|ui| {
+                            let (icon, color) = page.icon();
+                            squircle(ui, icon, color, 40.0);
+                            ui.add_space(4.0);
+                            ui.vertical(|ui| {
+                                ui.spacing_mut().item_spacing.y = 1.0;
+                                ui.label(bold(*title, 15.5).color(TEXT));
+                                ui.add(egui::Label::new(RichText::new(*sub).size(12.5).color(MUTED)).truncate());
+                            });
+                        });
+                        ui.min_rect()
+                    });
+                    let r = col.interact(inner.expand(16.0), Id::new(("tool_click", *page)), Sense::click()).on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if r.clicked() { go = Some(*page); }
+                }
+            });
+            ui.add_space(8.0);
+        }
+        if let Some(p) = go { self.tab = p; }
+
         // ── live metrics ──
         section(ui, if en { "Live" } else { "Na żywo" });
         let m = self.overlay_metrics.clone();
@@ -2888,7 +2988,7 @@ impl App {
 
     fn games_page(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        page_header(ui, Page::Gaming, "Gaming", if en { "Profiles, Windows Game Mode and running-game detection. No guaranteed FPS gain — every change is reversible." } else { "Profile, Windows Game Mode i wykrywanie gier. Bez gwarancji wzrostu FPS — każda zmiana jest odwracalna." });
+        page_header(ui, Page::Gaming, if en { "Games and profiles" } else { "Gry i profile" }, if en { "Profiles, Windows Game Mode and running-game detection. No guaranteed FPS gain — every change is reversible." } else { "Profile, Windows Game Mode i wykrywanie gier. Bez gwarancji wzrostu FPS — każda zmiana jest odwracalna." });
         section(ui, if en { "Profile" } else { "Profil" });
         let mut choose = None;
         let locked = self.locked();

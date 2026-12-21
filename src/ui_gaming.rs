@@ -8,7 +8,7 @@ type Outcome = Result<(), String>;
 struct Job { rx: Receiver<Outcome>, done: &'static str }
 
 pub struct GamesUi {
-    tab: usize,
+    pub(super) tab: usize,
     job: Option<Job>,
     /// The user wants the frame counter on.
     counting: bool,
@@ -151,15 +151,15 @@ impl App {
 
     pub(super) fn page_gaming(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        if let Some(i) = segmented(ui, Id::new("gaming_tab"), &[if en { "Games" } else { "Gry" }, if en { "FPS counter" } else { "Licznik FPS" }, if en { "Graphics card" } else { "Karta graficzna" }, if en { "Fans" } else { "Wentylatory" }, "CS2"], self.gm.tab) { self.gm.tab = i; }
-        ui.add_space(14.0);
+        // every screen has its own place in the menu now
+        if let Some(i) = self.tab.gaming_tab() { self.gm.tab = i; }
         match self.gm.tab { 1 => self.fps_page(ui, en), 2 => self.card_page(ui, en), 3 => self.fan_page(ui, en), 4 => self.cs2_page(ui, en), _ => self.games_page(ui) }
     }
 
     // ───────────────────────────── frame rate ─────────────────────────────
 
     fn fps_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Gaming, if en { "FPS counter" } else { "Licznik FPS" }, if en { "Measure a game before and after a change, and see whether it really helped." } else { "Zmierz grę przed zmianą i po niej, a zobaczysz, czy naprawdę pomogła." });
+        page_header(ui, Page::Fps, if en { "FPS counter" } else { "Licznik FPS" }, if en { "Measure a game before and after a change, and see whether it really helped." } else { "Zmierz grę przed zmianą i po niej, a zobaczysz, czy naprawdę pomogła." });
         let status = agent::status();
         let (mut on, mut off) = (false, false);
         let mut start = None;
@@ -260,7 +260,7 @@ impl App {
     // ───────────────────────────── graphics card ─────────────────────────────
 
     fn card_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Gaming, if en { "Graphics card" } else { "Karta graficzna" }, if en { "Undervolting and light overclocking. Everything goes back to factory settings after a restart." } else { "Undervolting i lekkie podkręcanie. Po restarcie wszystko wraca do ustawień fabrycznych." });
+        page_header(ui, Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, if en { "Undervolting and light overclocking. Everything goes back to factory settings after a restart." } else { "Undervolting i lekkie podkręcanie. Po restarcie wszystko wraca do ustawień fabrycznych." });
         if self.gm.card.is_none() {
             let c = gputune::read();
             if let Ok(c) = &c { self.gm.draft = Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
@@ -444,7 +444,7 @@ impl App {
     fn read_board(&mut self, on: bool) { self.gm.board = on; self.job("", move || agent::ask(Ask::Board(if on { Some(board::program()?.to_string_lossy().into_owned()) } else { None }))); }
 
     fn fan_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Gaming, if en { "Fans" } else { "Wentylatory" }, if en { "Your own curve for the graphics card, and the speed of every fan in the PC." } else { "Własna krzywa dla karty graficznej i obroty wszystkich wentylatorów w komputerze." });
+        page_header(ui, Page::Fans, if en { "Fans" } else { "Wentylatory" }, if en { "Your own curve for the graphics card, and the speed of every fan in the PC." } else { "Własna krzywa dla karty graficznej i obroty wszystkich wentylatorów w komputerze." });
         self.board_section(ui, en);
         ui.add_space(8.0);
         section(ui, if en { "Graphics card" } else { "Karta graficzna" });
@@ -519,7 +519,7 @@ impl App {
     // ───────────────────────────── CS2 ─────────────────────────────
 
     fn cs2_page(&mut self, ui: &mut Ui, en: bool) {
-        page_header(ui, Page::Gaming, "Counter-Strike 2", if en { "Settings of the ten best players of 2025 by HLTV, put straight into your game." } else { "Ustawienia dziesięciu najlepszych graczy 2025 według HLTV, prosto do Twojej gry." });
+        page_header(ui, Page::Cs2, "Counter-Strike 2", if en { "Settings of the ten best players of 2025 by HLTV, put straight into your game." } else { "Ustawienia dziesięciu najlepszych graczy 2025 według HLTV, prosto do Twojej gry." });
         let list = cs2::players();
         let gap = 10.0;
         let columns = (((ui.available_width() + gap) / (140.0 + gap)).floor() as usize).clamp(2, 5);
@@ -642,7 +642,7 @@ impl App {
     pub(super) fn open_test_gaming(&mut self, what: &str) {
         if what == "search" {
             // only the first stage, which keeps the factory clocks; stopped before any of them is raised
-            self.gm.tab = 2;
+            self.tab = Page::GpuTune;
             if let Some(a) = stress::gpu::adapters().into_iter().find(|a| a.nvidia) {
                 let s = gputune::start(Goal::Quiet, a);
                 self.gm.search = Some(s.clone());
@@ -650,7 +650,7 @@ impl App {
             }
             return;
         }
-        self.gm.tab = match what { "fps" => { self.start_counting(); 1 } "card" => 2, "fans" => { if std::env::var_os("NEXUS_TEST_BOARD").is_some() { self.read_board(true); } 3 } "cs2" => 4, _ => 0 };
+        self.tab = Page::from_gaming_tab(match what { "fps" => { self.start_counting(); 1 } "card" => 2, "fans" => { if std::env::var_os("NEXUS_TEST_BOARD").is_some() { self.read_board(true); } 3 } "cs2" => 4, _ => 0 });
         if what == "profile" {
             let path = "C:\\Games\\Counter-Strike 2\\cs2.exe".to_string();
             let _ = self.change_state(|s| { s.eco_apps = vec!["chrome.exe".into()]; s.games = vec![crate::tweaks::state::Game { name: "Counter-Strike 2".into(), path: path.clone(), plan: None, eco: true }]; });
