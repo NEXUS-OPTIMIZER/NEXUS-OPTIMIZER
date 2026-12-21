@@ -76,7 +76,12 @@ nav .links a:hover { background: rgba(255,255,255,.08); color: var(--text); }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .meta { margin-top: 18px; font-size: 14px; color: var(--dim); }
 .meta b { color: var(--muted); font-weight: 600; }
-.shot { margin: 70px auto 0; max-width: 1060px; padding: 10px; border-radius: 26px; perspective: 1800px; }
+.beta { display: flex; gap: 14px; align-items: center; text-align: left; max-width: 640px; margin: 34px auto 0; padding: 14px 18px; border-radius: 18px; font-size: 15px; color: var(--muted);
+  background: rgba(255,159,10,.09); box-shadow: 0 16px 44px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,159,10,.28); }
+.beta b { color: var(--orange); }
+.beta .sq { width: 36px; height: 36px; border-radius: 10px; }
+.beta .sq svg { width: 18px; height: 18px; }
+.shot { margin: 56px auto 0; max-width: 1060px; padding: 10px; border-radius: 26px; perspective: 1800px; }
 .shot img { border-radius: 17px; width: 100%; height: auto; }
 .hero .shot { transform: rotateX(8deg) scale(.97); transform-origin: 50% 100%; transition: transform 1.2s cubic-bezier(.2,.8,.2,1); }
 .hero .shot.flat { transform: none; }
