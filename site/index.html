@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS Optimizer – szybszy Windows bez placebo</title>
+<meta name="description" content="Darmowy optymalizator Windows dla graczy: undervolting karty NVIDIA, licznik FPS, test stabilności, ping i ponad 170 sprawdzonych zmian. Zmiany ustawień da się cofnąć.">
+<meta property="og:title" content="NEXUS Optimizer">
+<meta property="og:description" content="Darmowy optymalizator Windows dla graczy. Zmiany ustawień da się cofnąć.">
+<meta property="og:image" content="img/karta.jpg">
+<meta name="theme-color" content="#04050c">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-win" viewBox="0 0 24 24"><path d="M3 5.5l7.5-1v7H3zM11.8 4.3L21 3v8.5h-9.2zM3 12.5h7.5v7L3 18.5zM11.8 12.5H21V21l-9.2-1.3z" fill="currentColor"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z" fill="currentColor"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3"/></g></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4.2 17.5a9 9 0 1 1 15.6 0"/><path d="M12 13.5l4.5-4.5"/></g><circle cx="12" cy="13.5" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-pad" viewBox="0 0 24 24"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 4a2.6 2.6 0 0 1-4.5 1.3L14.5 16h-5l-1.6 2.3A2.6 2.6 0 0 1 3.4 17l-.8-4A5 5 0 0 1 7.5 7z" fill="currentColor"/><path d="M8 10v3.5M6.25 11.75h3.5" stroke="#000" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/><circle cx="15.5" cy="10.8" r="1.1" fill="#000" fill-opacity=".45"/><circle cx="17.3" cy="12.8" r="1.1" fill="#000" fill-opacity=".45"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2.5 12.5h4l2.5-6 4 12 3-8 1.5 2h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></g></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4.5 11H14a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -2)"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10v-6z" fill="currentColor"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3l10 17.5H2z" fill="currentColor"/><path d="M12 9.5v5" stroke="#000" stroke-opacity=".5" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="#000" fill-opacity=".5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5V4h5v2.5M6 6.5l1 14h10l1-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5" stroke-linecap="round"/></g></symbol>
+</svg>
+
+<div class="wrap">
+  <nav><div class="glass">
+    <a class="brand" href="#"><img src="logo.svg" alt=""> NEXUS <small>Optimizer</small></a>
+    <div class="links">
+      <a href="#funkcje" data-en="Features">Funkcje</a>
+      <a href="#zasady" data-en="Principles">Zasady</a>
+      <a href="#instalacja" data-en="Install">Instalacja</a>
+      <a href="#pytania" data-en="FAQ">Pytania</a>
+    </div>
+    <button class="lang" id="lang" aria-label="Language">EN</button>
+    <a class="btn primary small dl" href="#"><svg><use href="#i-down"/></svg><span data-en="Download">Pobierz</span></a>
+  </div></nav>
+
+  <header class="hero">
+    <a class="pill glass rise" id="release" href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest"><span class="dot"></span><span id="pill-text" data-en="Latest version">Najnowsza wersja</span></a>
+    <h1 class="rise" style="--d:.08s" data-en="Your PC.<br><span class=grad>Faster. No placebo.</span>">Twój PC.<br><span class="grad">Szybszy. Bez placebo.</span></h1>
+    <p class="lead rise" style="--d:.16s" data-en="A free Windows optimizer for gamers. It checks your computer, tells you what is really worth changing, and settings changes can be undone with one click.">Darmowy optymalizator Windows dla graczy. Sprawdza komputer, mówi, co naprawdę warto zmienić, a zmiany ustawień cofniesz jednym kliknięciem.</p>
+    <div class="cta rise" style="--d:.24s">
+      <a class="btn primary dl" href="#"><svg><use href="#i-win"/></svg><span data-en="Download for Windows">Pobierz dla Windows</span></a>
+      <a class="btn ghost" href="#funkcje" data-en="See what it does">Zobacz, co potrafi</a>
+    </div>
+    <p class="meta rise" style="--d:.3s"><span data-en="Windows 10 and 11 · 64-bit · free and open source">Windows 10 i 11 · 64-bit · za darmo i open source</span><span id="size"></span></p>
+    <div class="shot glass rise" id="hero-shot" style="--d:.35s"><img src="img/karta.jpg" alt="NEXUS Optimizer: karta graficzna" width="1280" height="821"><div class="glow"></div></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat glass lit rise"><span class="sq" style="--c:var(--blue)"><svg><use href="#i-book"/></svg></span><div><b>170</b><span data-en="checks and changes">sprawdzeń i zmian</span></div></div>
+    <div class="stat glass lit rise" style="--d:.06s"><span class="sq" style="--c:var(--green)"><svg><use href="#i-undo"/></svg></span><div><b>MIT</b><span data-en="open source license">licencja open source</span></div></div>
+    <div class="stat glass lit rise" style="--d:.12s"><span class="sq" style="--c:var(--purple)"><svg><use href="#i-globe"/></svg></span><div><b>4</b><span data-en="languages">języki</span></div></div>
+    <div class="stat glass lit rise" style="--d:.18s"><span class="sq" style="--c:var(--orange)"><svg><use href="#i-bolt"/></svg></span><div><b data-en="$0">0 zł</b><span data-en="no ads, no account">bez reklam i konta</span></div></div>
+  </div>
+
+  <section id="funkcje">
+    <div class="center">
+      <p class="eyebrow rise" data-en="Features">Funkcje</p>
+      <h2 class="rise" data-en="Everything for games.<br>In one place.">Wszystko do grania.<br>W jednym miejscu.</h2>
+    </div>
+    <div class="features">
+      <div class="feature big glass lit rise">
+        <div>
+          <span class="sq" style="--c:var(--pink)"><svg><use href="#i-chip"/></svg></span>
+          <h3><span data-en="Undervolting and overclocking">Undervolting i podkręcanie</span><span class="tag">NVIDIA</span></h3>
+          <p data-en="NEXUS looks for the best settings of your graphics card by itself: it raises the clock step by step and checks every result for errors. Choose “Quieter and cooler” or “More FPS”. After a restart the card is back to factory settings.">NEXUS sam szuka najlepszych ustawień karty graficznej: podnosi zegar krok po kroku i sprawdza każde obliczenie. Wybierasz „Ciszej i chłodniej” albo „Więcej FPS”. Po restarcie karta wraca do ustawień fabrycznych.</p>
+        </div>
+        <img src="img/karta-panel.jpg" alt="" loading="lazy">
+      </div>
+      <div class="feature glass lit rise" style="--d:.06s">
+        <span class="sq" style="--c:var(--blue)"><svg><use href="#i-bolt"/></svg></span>
+        <h3>Smart Scan</h3>
+        <p data-en="One scan of Windows, hardware and drivers, then a short list of suggestions. Nothing changes until you confirm it.">Jedno skanowanie Windows, sprzętu i sterowników, potem krótka lista propozycji. Nic się nie zmieni, dopóki tego nie potwierdzisz.</p>
+      </div>
+      <div class="feature glass lit rise">
+        <span class="sq" style="--c:var(--green)"><svg><use href="#i-gauge"/></svg></span>
+        <h3 data-en="FPS counter">Licznik FPS</h3>
+        <p data-en="Average FPS, 1% low and frame times, measured from the system without injecting anything into the game.">Średnie FPS, 1% low i czasy klatek, mierzone przez system, bez wstrzykiwania czegokolwiek do gry.</p>
+      </div>
+      <div class="feature glass lit rise" style="--d:.06s">
+        <span class="sq" style="--c:var(--red)"><svg><use href="#i-pulse"/></svg></span>
+        <h3 data-en="Stability test">Test stabilności</h3>
+        <p data-en="Loads the processor, RAM, graphics card and its memory, and looks for calculation errors, like OCCT. With live charts.">Obciąża procesor, RAM, kartę graficzną i jej pamięć, a przy tym szuka błędów w obliczeniach, jak OCCT. Z wykresami na żywo.</p>
+      </div>
+      <div class="feature glass lit rise" style="--d:.12s">
+        <span class="sq" style="--c:var(--orange)"><svg><use href="#i-target"/></svg></span>
+        <h3 data-en="CS2 and pro configs">CS2 i configi zawodowców</h3>
+        <p data-en="Settings of the best players, ready to apply, with a copy of your own config.">Ustawienia najlepszych graczy gotowe do wczytania, z kopią Twojego configu.</p>
+      </div>
+      <div class="feature glass lit rise">
+        <span class="sq" style="--c:var(--teal)"><svg><use href="#i-globe"/></svg></span>
+        <h3 data-en="Ping and network">Ping i sieć</h3>
+        <p data-en="Ping tests to game servers and FACEIT, speed test and a choice of fast DNS.">Testy pingu do serwerów gier i FACEIT, test prędkości i wybór szybkiego DNS.</p>
+      </div>
+      <div class="feature glass lit rise" style="--d:.06s">
+        <span class="sq" style="--c:var(--indigo)"><svg><use href="#i-warn"/></svg></span>
+        <h3 data-en="Blue screens explained">Niebieskie ekrany po ludzku</h3>
+        <p data-en="NEXUS reads why Windows crashed and explains the code in plain language, with what to check.">NEXUS odczytuje, dlaczego Windows się wysypał, i tłumaczy kod zwykłym językiem razem z tym, co sprawdzić.</p>
+      </div>
+      <div class="feature glass lit rise" style="--d:.12s">
+        <span class="sq" style="--c:var(--mint)"><svg><use href="#i-trash"/></svg></span>
+        <h3 data-en="Cleaning and live monitor">Czyszczenie i monitor</h3>
+        <p data-en="Safe cleaning of caches and old files, and a live view of temperatures, clocks and load.">Bezpieczne czyszczenie pamięci podręcznych i starych plików oraz podgląd temperatur, zegarów i obciążenia na żywo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screens center">
+    <p class="eyebrow rise" data-en="A look inside">Zajrzyj do środka</p>
+    <h2 class="rise" data-en="Looks as good as it works.">Wygląda tak dobrze, jak działa.</h2>
+    <div class="tabs glass rise" role="tablist">
+      <button class="on" data-img="img/karta.jpg" data-en="Graphics card">Karta graficzna</button>
+      <button data-img="img/gaming.jpg">Gaming</button>
+      <button data-img="img/biblioteka.jpg" data-en="Library">Biblioteka</button>
+    </div>
+    <div class="shot glass rise"><img id="screen" src="img/karta.jpg" alt="NEXUS Optimizer" width="1280" height="821"></div>
+  </section>
+
+  <section id="zasady">
+    <div class="center">
+      <p class="eyebrow rise" data-en="Principles">Zasady</p>
+      <h2 class="rise" data-en="Your computer.<br>Your decision.">Twój komputer.<br>Twoja decyzja.</h2>
+    </div>
+    <div class="rules">
+      <div class="glass lit rise" style="--c:var(--green)">
+        <span class="sq" style="--c:var(--green)"><svg><use href="#i-undo"/></svg></span>
+        <h3 style="margin-top:16px" data-en="Every settings change">Każda zmiana ustawień</h3>
+        <ul>
+          <li data-en="saves the previous value before writing">zapisuje poprzednią wartość, zanim cokolwiek zmieni</li>
+          <li data-en="is checked after writing">jest sprawdzana po zapisie</li>
+          <li data-en="can be undone from the history">da się ją cofnąć z historii</li>
+          <li data-en="tells you if it needs a restart">mówi, czy potrzebny jest restart</li>
+        </ul>
+      </div>
+      <div class="glass lit rise no" style="--c:var(--red);--d:.08s">
+        <span class="sq" style="--c:var(--red)"><svg><use href="#i-shield"/></svg></span>
+        <h3 style="margin-top:16px" data-en="Never">Nigdy</h3>
+        <ul>
+          <li data-en="turning off Windows Defender, the firewall or updates">nie wyłącza Defendera, zapory ani aktualizacji Windows</li>
+          <li data-en="blind disabling of system services">nie wyłącza na ślepo usług systemowych</li>
+          <li data-en="placebo “tweaks” and RAM cleaners">nie stosuje „tweaków” placebo ani czyścicieli RAM</li>
+          <li data-en="ads, an account or selling your data">nie ma reklam, konta ani sprzedaży danych</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="instalacja">
+    <div class="center">
+      <p class="eyebrow rise" data-en="Install">Instalacja</p>
+      <h2 class="rise" data-en="Ready in a minute.">Gotowe w minutę.</h2>
+    </div>
+    <div class="steps">
+      <div class="step glass lit rise"><div class="n">1</div><h3 data-en="Download">Pobierz</h3><p data-en="The installer is about 7 MB and comes straight from the project's public releases.">Instalator ma około 7 MB i pochodzi prosto z publicznych wydań projektu.</p></div>
+      <div class="step glass lit rise" style="--d:.06s"><div class="n">2</div><h3 data-en="Install">Zainstaluj</h3><p data-en="Choose the language and the folder. NEXUS appears in the Start menu.">Wybierz język i folder. NEXUS pojawi się w menu Start.</p></div>
+      <div class="step glass lit rise" style="--d:.12s"><div class="n">3</div><h3 data-en="Scan">Skanuj</h3><p data-en="Click Smart Scan and choose what you want. Updates arrive in the app.">Kliknij Smart Scan i wybierz, co chcesz. Aktualizacje przychodzą w aplikacji.</p></div>
+    </div>
+    <div class="callout glass rise">
+      <span class="sq" style="--c:var(--blue);width:36px;height:36px;border-radius:10px"><svg style="width:18px;height:18px"><use href="#i-shield"/></svg></span>
+      <div data-en="<b>“Windows protected your PC”?</b> NEXUS does not have a paid code signing certificate yet, so Windows SmartScreen may warn you about a new program. Click <b>More info → Run anyway</b>. Every file is built publicly on GitHub from the source code, with a SHA-256 checksum and a proof of origin. You never need to turn Windows Defender off.">
+        <b>„System Windows ochronił komputer”?</b> NEXUS nie ma jeszcze płatnego certyfikatu podpisu kodu, więc SmartScreen może ostrzec przed nowym programem. Kliknij <b>Więcej informacji → Uruchom mimo to</b>. Każdy plik jest budowany publicznie na GitHubie z kodu źródłowego, z sumą SHA-256 i potwierdzeniem pochodzenia. Nigdy nie musisz wyłączać Windows Defendera.
+      </div>
+    </div>
+  </section>
+
+  <section id="pytania">
+    <div class="center">
+      <p class="eyebrow rise" data-en="FAQ">Pytania</p>
+      <h2 class="rise" data-en="Good to know.">Dobrze wiedzieć.</h2>
+    </div>
+    <div class="faq glass rise">
+      <details><summary data-en="Is it really free?">Czy to naprawdę za darmo?</summary><p data-en="Yes. NEXUS is open source under the MIT license, with no ads, no account and no paid version.">Tak. NEXUS jest open source na licencji MIT, bez reklam, bez konta i bez płatnej wersji.</p></details>
+      <details><summary data-en="Will I get more FPS?">Czy dostanę więcej FPS?</summary><p data-en="It depends on the computer. NEXUS doesn't promise miracles: it shows what is set badly and measures the result with its own FPS counter, so you can see the difference yourself.">To zależy od komputera. NEXUS nie obiecuje cudów: pokazuje, co jest źle ustawione, i mierzy wynik własnym licznikiem FPS, więc różnicę zobaczysz sam.</p></details>
+      <details><summary data-en="Can it damage my computer?">Czy może zepsuć komputer?</summary><p data-en="Every settings change saves the previous value and can be undone. Graphics card settings disappear after a restart, and the stability test looks for errors before anything is kept.">Każda zmiana ustawień zapisuje poprzednią wartość i da się ją cofnąć. Ustawienia karty graficznej znikają po restarcie, a test stabilności szuka błędów, zanim cokolwiek zostanie.</p></details>
+      <details><summary data-en="Which graphics cards are supported?">Jakie karty graficzne są obsługiwane?</summary><p data-en="Tuning works with NVIDIA cards, also older ones like the GTX 16 series and laptops. The other functions work on any Windows 10 or 11 computer.">Podkręcanie i undervolting działają na kartach NVIDIA, także starszych, jak seria GTX 16, i w laptopach. Pozostałe funkcje działają na każdym komputerze z Windows 10 lub 11.</p></details>
+      <details><summary data-en="Does NEXUS collect data?">Czy NEXUS zbiera dane?</summary><p data-en="No. It only asks GitHub whether a new version exists, and you can turn that off. Details are in the <a href='https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/PRIVACY.md'><u>privacy policy</u></a>.">Nie. Pyta tylko GitHuba, czy jest nowa wersja, i to też można wyłączyć. Szczegóły są w <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/PRIVACY.md"><u>polityce prywatności</u></a>.</p></details>
+      <details><summary data-en="How do I check that the file is genuine?">Jak sprawdzić, czy plik jest prawdziwy?</summary><p data-en="Each release has a <code>SHA256SUMS.txt</code> file and a GitHub proof of origin. With GitHub CLI: <code>gh attestation verify NEXUS-Optimizer-Setup.exe -R jakiszjeb/NEXUS-OPTIMIZER</code>">Każde wydanie ma plik <code>SHA256SUMS.txt</code> i potwierdzenie pochodzenia z GitHuba. W GitHub CLI: <code>gh attestation verify NEXUS-Optimizer-Setup.exe -R jakiszjeb/NEXUS-OPTIMIZER</code></p></details>
+    </div>
+  </section>
+
+  <div class="final glass rise">
+    <img class="mark" src="logo.svg" alt="">
+    <h2 data-en="Try it now.">Wypróbuj teraz.</h2>
+    <p class="lead" data-en="Free, without an account, and settings changes can be undone.">Za darmo, bez konta, a zmiany ustawień da się cofnąć.</p>
+    <div class="cta">
+      <a class="btn primary dl" href="#"><svg><use href="#i-down"/></svg><span data-en="Download for Windows">Pobierz dla Windows</span></a>
+      <a class="btn ghost" href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest" data-en="All files and changes">Wszystkie pliki i zmiany</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2026 NEXUS Optimizer · <span data-en="MIT license">licencja MIT</span></span>
+    <div class="links">
+      <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER">GitHub</a>
+      <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/PRIVACY.md" data-en="Privacy">Prywatność</a>
+      <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/blob/main/CODE_SIGNING.md" data-en="Code signing">Podpis kodu</a>
+      <a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues" data-en="Report a problem">Zgłoś problem</a>
+    </div>
+  </footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
