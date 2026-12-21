@@ -508,6 +508,9 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
     Err("Nie znaleziono stabilnego ustawienia.".into())
 }
 
+/// The load has run much longer than asked: the card stopped answering.
+fn hung(ran: Duration, seconds: u64) -> bool { ran > Duration::from_secs(seconds + 30) }
+
 struct Real<'a> { s: &'a Search, gpu: stress::gpu::Adapter }
 impl Bench for Real<'_> {
     fn set(&self, c: &Change) -> Result<(), String> { agent::ask(Ask::Gpu(*c)) }
@@ -515,7 +518,19 @@ impl Bench for Real<'_> {
         let test = if vram { stress::Test::Vram } else { stress::Test::Gpu };
         let load = stress::start(stress::Config { test, limit: Some(Duration::from_secs(seconds)), mode: stress::cpu::Mode::Small, isa: stress::cpu::Isa::Sse, gpu: Some(self.gpu.clone()), gpu_limit: 87.0, light });
         *lock(&self.s.load) = Some(load.clone());
-        while load.live().end.is_none() { std::thread::sleep(Duration::from_millis(50)); }
+        // a card at a clock it can't take may stop answering without an error: then the load never ends
+        let started = std::time::Instant::now();
+        while load.live().end.is_none() {
+            std::thread::sleep(Duration::from_millis(50));
+            if hung(started.elapsed(), seconds) {
+                load.stop();
+                let asked = std::time::Instant::now();
+                // give it a moment to let go of the card before the next, lower clock is set
+                while load.live().end.is_none() && asked.elapsed() < Duration::from_secs(10) { std::thread::sleep(Duration::from_millis(50)); }
+                // stopped or still stuck, the step did not pass; a stop by the user is noticed right after
+                return Ok(None);
+            }
+        }
         let l = load.live();
         match &l.end {
             Some(stress::End::Hot(t)) => return Err(format!("Karta doszła do {t:.0}°C. Sprawdź chłodzenie i spróbuj ponownie.")),
@@ -719,6 +734,11 @@ mod tests {
         assert!(ok(stock(&card())) && ok(Change { power: Some(150), core: Some(300), memory: Some(1500), ceiling: Some(2670) }));
         for bad in [Change { power: Some(140), ..Default::default() }, Change { power: Some(230), ..Default::default() }, Change { core: Some(500), ..Default::default() }, Change { memory: Some(3000), ..Default::default() }, Change { ceiling: Some(100), ..Default::default() }] { assert!(!ok(bad), "{bad:?}"); }
         assert!(allowed(&Change { core: Some(30), ..Default::default() }, &Card { core: None, ..card() }).is_err());
+    }
+
+    #[test]
+    fn a_card_that_stops_answering_fails_the_step() {
+        assert!(!hung(Duration::from_secs(40), 12) && hung(Duration::from_secs(43), 12) && !hung(Duration::from_secs(200), 180));
     }
 
     #[test]
