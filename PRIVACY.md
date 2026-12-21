@@ -24,4 +24,4 @@ Like every connection to a server, the connections below show your IP address to
 
 These services have their own privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Cloudflare](https://www.cloudflare.com/privacypolicy/), [Microsoft](https://privacy.microsoft.com/privacystatement).
 
-Questions: [open an issue](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues).
+Questions: [open an issue](https://github.com/crackahash/NEXUS-OPTIMIZER/issues).

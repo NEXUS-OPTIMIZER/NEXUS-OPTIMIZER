@@ -21,7 +21,7 @@ fn downloaded() -> PathBuf { crate::install::app_data_dir().join(FILE) }
 pub fn program() -> Result<PathBuf, String> {
     let beside = std::env::current_exe().ok().and_then(|e| e.parent().map(|d| d.join(FILE)));
     if let Some(p) = beside.into_iter().chain([downloaded()]).find(|p| genuine(p).is_some()) { return Ok(p); }
-    let url = format!("https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/download/v{}/{FILE}", env!("CARGO_PKG_VERSION"));
+    let url = format!("https://github.com/crackahash/NEXUS-OPTIMIZER/releases/download/v{}/{FILE}", env!("CARGO_PKG_VERSION"));
     let client = reqwest::blocking::Client::builder().user_agent("NEXUS-OPTIMIZER").timeout(Duration::from_secs(60)).build().map_err(|e| e.to_string())?;
     let data = client.get(url).send().and_then(|r| r.error_for_status()).and_then(|r| r.bytes()).map_err(|e| format!("Nie udało się pobrać czytnika czujników: {e}"))?;
     if crate::update::sha256(&data) != HASH { return Err("Pobrany czytnik czujników ma złą sumę kontrolną.".into()); }

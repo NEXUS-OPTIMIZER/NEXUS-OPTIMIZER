@@ -3,7 +3,7 @@
 **Status: NEXUS Optimizer releases are not signed yet.** We are applying to the SignPath Foundation. Until then, check `SHA256SUMS.txt` or the GitHub attestation:
 
 ```
-gh attestation verify NEXUS-Optimizer-Setup.exe -R jakiszjeb/NEXUS-OPTIMIZER
+gh attestation verify NEXUS-Optimizer-Setup.exe -R crackahash/NEXUS-OPTIMIZER
 ```
 
 ## Once the application is accepted
@@ -12,12 +12,12 @@ Free code signing provided by [SignPath.io](https://about.signpath.io), certific
 
 ## Team
 
-- Committers and reviewers: [jakiszjeb](https://github.com/jakiszjeb), [FRYTAg1](https://github.com/FRYTAg1)
-- Approvers: [jakiszjeb](https://github.com/jakiszjeb)
+- Committers and reviewers: [crackahash](https://github.com/crackahash), [FRYTAg1](https://github.com/FRYTAg1)
+- Approvers: [crackahash](https://github.com/crackahash)
 
 ## Rules
 
-- Only files built by [GitHub Actions](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/actions) from this repository are signed: `nexus-optimizer.exe`, `nexus-sensors.exe` and `NEXUS-Optimizer-Setup.exe`.
+- Only files built by [GitHub Actions](https://github.com/crackahash/NEXUS-OPTIMIZER/actions) from this repository are signed: `nexus-optimizer.exe`, `nexus-sensors.exe` and `NEXUS-Optimizer-Setup.exe`.
 - Every release is approved by hand.
 - Everyone with write access uses multi-factor authentication.
 

@@ -16,7 +16,7 @@
 
 #define MyAppName "NEXUS Optimizer"
 #define MyAppExeName "nexus-optimizer.exe"
-#define MyAppURL "https://github.com/jakiszjeb/NEXUS-OPTIMIZER"
+#define MyAppURL "https://github.com/crackahash/NEXUS-OPTIMIZER"
 
 [Setup]
 AppId={{6E1F4C2A-9B37-4D58-A0C4-3E2B7F91D5A8}

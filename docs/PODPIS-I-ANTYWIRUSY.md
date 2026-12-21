@@ -18,7 +18,7 @@ To dwie różne sprawy:
 | `nexus-sensors.exe` wypakowywany z wnętrza EXE i usuwany po użyciu | Osobny plik w wydaniu, używany tylko przy zgodnej sumie kontrolnej |
 | `certutil` do sum kontrolnych, `cmd /C start` do stron | Funkcje Windows |
 
-Wydania dostają też potwierdzenie pochodzenia z GitHuba. Sprawdza je `gh attestation verify <plik> -R jakiszjeb/NEXUS-OPTIMIZER`.
+Wydania dostają też potwierdzenie pochodzenia z GitHuba. Sprawdza je `gh attestation verify <plik> -R crackahash/NEXUS-OPTIMIZER`.
 
 Nie pakujemy ani nie zaciemniamy pliku EXE i nie prosimy nikogo o wyłączenie Defendera.
 
@@ -28,7 +28,7 @@ Zgłasza autor programu: https://www.microsoft.com/wdsi/filesubmission, rodzaj �
 
 Tekst do wklejenia:
 
-> NEXUS Optimizer is an open source (MIT) Windows tuning tool written in Rust. The file is built by GitHub Actions from public source code: https://github.com/jakiszjeb/NEXUS-OPTIMIZER. It changes registry values only after the user confirms each change, keeps the previous values and can undo them. It asks for administrator rights only for single, visible actions. It contains no packed or obfuscated code, does not disable Microsoft Defender and collects no data. We believe the detection is a false positive.
+> NEXUS Optimizer is an open source (MIT) Windows tuning tool written in Rust. The file is built by GitHub Actions from public source code: https://github.com/crackahash/NEXUS-OPTIMIZER. It changes registry values only after the user confirms each change, keeps the previous values and can undo them. It asks for administrator rights only for single, visible actions. It contains no packed or obfuscated code, does not disable Microsoft Defender and collects no data. We believe the detection is a false positive.
 
 Zgłoszenie dotyczy konkretnego pliku. Nowe wydanie może wymagać nowego.
 

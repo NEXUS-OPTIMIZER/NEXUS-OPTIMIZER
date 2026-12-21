@@ -6,16 +6,16 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 <br>
 
-<a href="https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe">
+<a href="https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe">
   <img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20POBIERZ%20NEXUS%20OPTIMIZER-Windows%2010%20%2F%2011-0A84FF?style=for-the-badge&logo=windows&logoColor=white" alt="Pobierz NEXUS Optimizer" height="56">
 </a>
 
 <br>
 
-### [👉 Kliknij tutaj, żeby pobrać instalator (NEXUS-Optimizer-Setup.exe) 👈](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
+### [👉 Kliknij tutaj, żeby pobrać instalator (NEXUS-Optimizer-Setup.exe) 👈](https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest/download/NEXUS-Optimizer-Setup.exe)
 
-<img src="https://img.shields.io/github/v/release/jakiszjeb/NEXUS-OPTIMIZER?label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
-<img src="https://img.shields.io/github/downloads/jakiszjeb/NEXUS-OPTIMIZER/total?label=pobrania&style=flat-square" alt="Pobrania">
+<img src="https://img.shields.io/github/v/release/crackahash/NEXUS-OPTIMIZER?label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
+<img src="https://img.shields.io/github/downloads/crackahash/NEXUS-OPTIMIZER/total?label=pobrania&style=flat-square" alt="Pobrania">
 
 </div>
 
@@ -23,7 +23,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 NEXUS Optimizer is a free, open source (MIT) tool for Windows 10 and 11. It checks the computer, explains the problems it finds and repairs them after you confirm. Registry changes keep the previous values and can be undone. It also has hardware stability tests, an FPS counter, game profiles and tuning for NVIDIA cards. The program speaks English, Polish, German and Spanish.
 
-[Download](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
+[Download](https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest) · [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
 
 ## Windows ostrzega albo Defender usuwa plik?
 
@@ -44,7 +44,7 @@ Nie musisz instalować niczego więcej: ani Rusta, ani Pythona, ani dodatkowych 
 
 Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomieniu także jako ikonka obok zegara. Kolejne wersje program pobiera sam (SHA-256) — wystarczy potwierdzić albo włączyć *Automatyczne aktualizacje*. Odinstalowanie: *Ustawienia → Aplikacje → NEXUS Optimizer → Odinstaluj*.
 
-> Wolisz bez instalacji? Pobierz [`nexus-optimizer.exe`](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest/download/nexus-optimizer.exe) (wersja przenośna). Wszystkie pliki i sumy kontrolne: [Releases](https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/latest).
+> Wolisz bez instalacji? Pobierz [`nexus-optimizer.exe`](https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest/download/nexus-optimizer.exe) (wersja przenośna). Wszystkie pliki i sumy kontrolne: [Releases](https://github.com/crackahash/NEXUS-OPTIMIZER/releases/latest).
 
 ---
 
@@ -129,4 +129,4 @@ GitHub Actions sprawdza projekt, uruchamia testy i Clippy, buduje aplikację dla
 
 ## Zgłaszanie błędów
 
-https://github.com/jakiszjeb/NEXUS-OPTIMIZER/issues
+https://github.com/crackahash/NEXUS-OPTIMIZER/issues

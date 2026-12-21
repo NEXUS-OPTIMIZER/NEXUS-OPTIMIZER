@@ -5,7 +5,7 @@
 > (data, kto/jaki model, co zmieniono, co zostało do zrobienia). Nie usuwaj starych wpisów.
 
 **Ostatnia aktualizacja:** 19.12.2026  
-**Repozytorium:** https://github.com/jakiszjeb/NEXUS-OPTIMIZER  
+**Repozytorium:** https://github.com/crackahash/NEXUS-OPTIMIZER  
 **Najnowsze sprawdzone wydanie:** v0.3.38 (nowy interfejs opisany w sekcji 7 nie jest jeszcze w wydaniu)
 
 ## LEGENDA
@@ -404,6 +404,7 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 - Gaming Mode, mysz i opóźnienie menu z Zaleceń przechodzą przez nowy silnik i wspólną historię.
 - Podkręcanie na GTX 1660 Ti kończyło się błędem (zgłoszenie użytkownika). Poprawione w `src/gputune.rs`, sprawdzone na udawanych kartach, jeszcze nie na prawdziwej 1660 Ti. Wydane w v0.8.2, razem z przełącznikiem „Sprawdzaj nowe wersje”, `PRIVACY.md` i `CODE_SIGNING.md`.
 - 0.8.2 na GTX 1660 Ti dalej daje „Karta nie potwierdziła zmiany”: sterownik mówi „tak”, a odczyt jest inny. W v0.8.3 (użytkownik potwierdził, że na 1660 Ti już działa; nie wiadomo, która ze zmian pomogła): trzy sposoby z czekaniem na odczyt, pamięć przed rdzeniem, błąd z wartościami, raport z próbą. Zapis przez NVAPI nie był jeszcze uruchomiony na prawdziwej karcie, odczyt zgadza się z NVML na RTX 5060 Ti.
+- 21.12.2026: właściciel zmienił nazwę konta z `jakiszjeb` na `crackahash`, repozytorium jest teraz pod https://github.com/crackahash/NEXUS-OPTIMIZER. Wersje do 0.8.3 przyjmują aktualizacje tylko z adresów `jakiszjeb`, więc nowych wersji nie pobiorą same (trzeba raz pobrać ręcznie). Od v0.8.4 wszędzie jest `crackahash`. Stara nazwa `jakiszjeb` jest wolna: ktoś obcy mógłby ją zająć i podsunąć aktualizację starym wersjom, więc właściciel powinien ją zająć. Strona pobierania po włączeniu Pages: https://crackahash.github.io/NEXUS-OPTIMIZER/.
 - Strona pobierania: `site/` (statyczna, PL/EN, zrzuty z prawdziwej aplikacji, wersja z API GitHuba, przycisk prowadzi do `releases/latest/download/NEXUS-Optimizer-Setup.exe`). Publikuje ją `.github/workflows/pages.yml` na GitHub Pages; właściciel repozytorium musi raz włączyć Pages (Settings → Pages → Source: GitHub Actions). Na stronie nie obiecywać, że wszystko da się cofnąć: czyszczenia plików się nie cofa.
 - Fałszywe alarmy Defendera: z kodu usunięte zachowania podobne do wirusa, plan podpisu i tekst zgłoszenia w `docs/PODPIS-I-ANTYWIRUSY.md`. Wydane w v0.8.1. Nie dodawać z powrotem `Bypass`, skryptów podmieniających pliki ani programów pakowanych w EXE.
 - Pomysły na kolejne funkcje po researchu (wentylatory, undervolting, tweaki, czego nie robić): `docs/POMYSLY.md`. Wydane w v0.8.0. Z listy zrobione: plan zasilania, FPS, karta, profile gier, NVIDIA, 27 przełączników, awarie, CS2 (`docs/GAMING.md`). Dodane też: wentylatory karty, większe sprzątanie (`big_clean`), czas startu Windows, zużycie SSD, bateria. Płyta główna: odczyt obrotów i temperatury procesora działa (`src/board.rs`), sterowanie jeszcze nie. Próba 20.12.2026 na Gigabyte B850 AORUS ELITE WIFI7 ICE: złącze 6 ustawione na 60% przez 8 s nie zmieniło obrotów (485), inne wentylatory bez zmian, oddanie BIOS-owi zadziałało. Możliwe, że wisi na nim hub Lian Li albo płyta nadpisuje wartość. Złącze 3 na 60% przez 8 s: układ przyjął wartość, ale obroty (504, chwilowo 587, potem 537) zachowały się tak samo jak bez ustawiania, a po oddaniu BIOS-owi na moment spadły do 262. Wniosek: na tej płycie sterowanie przez LibreHardwareMonitor 0.9.6 nie działa, zostaje sam odczyt. Nie włączać sterowania płytą bez sprawdzenia reakcji wentylatora. Ustawianie obrotów na prawdziwej karcie niesprawdzone (tylko odczyt i oddanie sterownikowi). Pełne szukanie ustawień karty, zapis do CS2 i zapis ustawień NVIDIA nie były uruchomione na prawdziwym komputerze, tylko w testach.
@@ -440,10 +441,10 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 ## LINKI
 
-- Repozytorium: https://github.com/jakiszjeb/NEXUS-OPTIMIZER
-- Wydanie v0.3.38: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/releases/tag/v0.3.38
-- Pull Request PresentMon: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/pull/1
-- Workflow PresentMon: https://github.com/jakiszjeb/NEXUS-OPTIMIZER/actions/runs/50511560881
+- Repozytorium: https://github.com/crackahash/NEXUS-OPTIMIZER
+- Wydanie v0.3.38: https://github.com/crackahash/NEXUS-OPTIMIZER/releases/tag/v0.3.38
+- Pull Request PresentMon: https://github.com/crackahash/NEXUS-OPTIMIZER/pull/1
+- Workflow PresentMon: https://github.com/crackahash/NEXUS-OPTIMIZER/actions/runs/50511560881
 
 **Cel projektu:** stworzyć kompletny, bezpieczny i maksymalnie zautomatyzowany optimizer Windows, który diagnozuje komputer,
 dobiera optymalizacje do sprzętu, wykonuje zatwierdzone zmiany, weryfikuje ich skuteczność i potrafi przywrócić poprzednie ustawienia.
