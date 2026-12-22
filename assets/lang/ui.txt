@@ -1143,3 +1143,26 @@ Weekly check-up|Wöchentliche Prüfung|Revisión semanal
 Once a week NEXUS runs the quick checks by itself (read-only, never during a game) and tells you only about problems.|Einmal pro Woche führt NEXUS die schnellen Prüfungen selbst aus (nur lesend, nie während eines Spiels) und meldet sich nur bei Problemen.|Una vez por semana NEXUS hace solo las comprobaciones rápidas (solo lectura, nunca durante una partida) y solo avisa si hay problemas.
 Weekly PC check-up|Wöchentliche PC-Prüfung|Revisión semanal del PC
 Details and repair in NEXUS Recommendations.|Details und Reparatur unter NEXUS-Empfehlungen.|Detalles y reparación en Recomendaciones de NEXUS.
+Report a bug or idea|Fehler oder Idee melden|Informar de un error o idea
+Hide|Ausblenden|Ocultar
+NEXUS closed because of an error last time|NEXUS wurde zuletzt wegen eines Fehlers beendet|NEXUS se cerró la última vez por un error
+Report it and we'll fix it sooner.|Melde ihn, dann beheben wir ihn schneller.|Infórmanos y lo arreglaremos antes.
+Write to us|Schreib uns|Escríbenos
+Continue on GitHub  ↗|Weiter auf GitHub  ↗|Continuar en GitHub  ↗
+Bug|Fehler|Error
+Idea|Idee|Idea
+Opinion|Meinung|Opinión
+What happened, and what did you click just before?|Was ist passiert, und was hast du kurz davor angeklickt?|¿Qué ha pasado y qué pulsaste justo antes?
+What should be added or changed, and what would you use it for?|Was soll dazukommen oder anders sein, und wofür brauchst du es?|¿Qué habría que añadir o cambiar y para qué lo usarías?
+What do you like, and what gets in the way?|Was gefällt dir, und was stört?|¿Qué te gusta y qué te molesta?
+Add technical details and error codes|Technische Daten und Fehlercodes beifügen|Añadir datos técnicos y códigos de error
+You can read, change or delete them.|Du kannst sie lesen, ändern oder löschen.|Puedes leerlos, cambiarlos o borrarlos.
+GitHub opens with the form filled in. You submit it there yourself and it will be public, so don't include passwords or personal data. You need a free GitHub account.|GitHub öffnet sich mit ausgefülltem Formular. Du sendest es dort selbst ab und es ist öffentlich, also keine Passwörter oder persönlichen Daten eintragen. Du brauchst ein kostenloses GitHub-Konto.|Se abre GitHub con el formulario relleno. Lo envías tú mismo allí y será público, así que no pongas contraseñas ni datos personales. Necesitas una cuenta gratuita de GitHub.
+Copy the text|Text kopieren|Copiar el texto
+No account? Copy it and send it to us another way.|Kein Konto? Kopiere ihn und schick ihn uns auf anderem Weg.|¿Sin cuenta? Cópialo y envíanoslo de otra forma.
+The report is on the clipboard.|Die Meldung ist in der Zwischenablage.|El informe está en el portapapeles.
+GitHub is open. Check the form and submit it there.|GitHub ist offen. Prüfe das Formular und sende es dort ab.|GitHub está abierto. Revisa el formulario y envíalo allí.
+GitHub is open. The report is long: paste all of it (Ctrl+V) into the technical details field.|GitHub ist offen. Die Meldung ist lang: Füge sie ganz (Strg+V) in das Feld für technische Daten ein.|GitHub está abierto. El informe es largo: pégalo entero (Ctrl+V) en el campo de datos técnicos.
+The browser didn't open. The report is on the clipboard.|Der Browser wurde nicht geöffnet. Die Meldung ist in der Zwischenablage.|El navegador no se abrió. El informe está en el portapapeles.
+Report it|Melden|Informar
+Your report|Deine Meldung|Tu informe

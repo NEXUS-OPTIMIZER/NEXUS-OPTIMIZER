@@ -1,0 +1,20 @@
+name: "Pomysł / Idea"
+description: "Nowa funkcja albo zmiana / A new feature or a change"
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: opis
+    attributes:
+      label: "Co dodać albo zmienić? / What should be added or changed?"
+      description: "Napisz też, do czego Ci się to przyda. / Also say what you would use it for."
+    validations:
+      required: true
+  - type: textarea
+    id: dane
+    attributes:
+      label: "Dane techniczne i kody błędów / Technical details and error codes"
+      description: "NEXUS wypełnia to sam. Jeśli widzisz tu tylko „Ctrl+V”, wklej treść ze schowka. / NEXUS fills this in. If it only says “Ctrl+V”, paste the text from the clipboard."
+      render: text
+  - type: markdown
+    attributes:
+      value: "Zgłoszenie jest publiczne. Nie wpisuj haseł ani danych osobowych. / This report is public. Don't include passwords or personal data."

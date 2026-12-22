@@ -321,6 +321,7 @@ impl App {
                 self.tab = Page::Recommendations;
             }
             "games" => self.tab = Page::Gaming,
+            "feedback" => { if id == "panic" { panic!("test"); } else if id == "error" { self.open_feedback(Some(r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)")); } else if id == "log" { self.tab = Page::Activity; self.notify(Level::Err, "Test", r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)"); } else { self.open_feedback(None); } }
             "page" => if let Some(p) = Page::ALL.into_iter().find(|p| format!("{p:?}").eq_ignore_ascii_case(id)) { self.tab = p; },
             "library" => { self.tab = Page::Library; if !id.is_empty() { self.open_test_script(id); } }
             "tweakscript" => { self.tab = Page::Tweaks; if let Some(t) = defs::find(id) { self.open_tweak_script(&t.id); } }

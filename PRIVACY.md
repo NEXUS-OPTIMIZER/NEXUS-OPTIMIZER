@@ -21,6 +21,7 @@ Like every connection to a server, the connections below show your IP address to
 | Updating launchers | winget, run by Microsoft, and the publishers of those programs |
 | Processor temperature in the portable version | GitHub, to download `nexus-sensors.exe` once |
 | Links | Open in your browser |
+| "Report a bug or idea" | GitHub, in your browser. The form holds what you wrote and, if you leave the option on, the technical details shown in the window: versions of NEXUS, Windows and drivers, the processor, graphics card and memory, and recent errors. NEXUS sends nothing itself: you submit the form, and the report is public |
 
 These services have their own privacy policies: [GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement), [Cloudflare](https://www.cloudflare.com/privacypolicy/), [Microsoft](https://privacy.microsoft.com/privacystatement).
 

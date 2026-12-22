@@ -46,6 +46,8 @@ Podpisuje otwarte projekty za darmo [3]. Decyzja należy do nich.
 | Strona „Code signing policy” z rolami i prywatnością | Do dodania po przyjęciu |
 | Ręczne zatwierdzanie każdego wydania | Po przyjęciu |
 
+Stan z grudnia 2026: projekt jest jeszcze za mało znany, żeby dostać darmowy podpis. Można zgłosić się ponownie, gdy będzie miał więcej gwiazdek, wzmianek (Reddit, YouTube, artykuły) i dłuższą historię.
+
 Wniosek: https://signpath.org/apply
 
 Microsoft Artifact Signing (od 9,99 USD miesięcznie) przyjmuje firmy z Unii, ale osoby prywatne tylko z USA i Kanady [4].

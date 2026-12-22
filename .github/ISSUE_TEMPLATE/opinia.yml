@@ -1,0 +1,20 @@
+name: "Opinia / Opinion"
+description: "Co się podoba, a co przeszkadza / What you like and what gets in the way"
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: opis
+    attributes:
+      label: "Twoja opinia / Your opinion"
+      description: "Każda uwaga pomaga. / Every remark helps."
+    validations:
+      required: true
+  - type: textarea
+    id: dane
+    attributes:
+      label: "Dane techniczne i kody błędów / Technical details and error codes"
+      description: "NEXUS wypełnia to sam. Jeśli widzisz tu tylko „Ctrl+V”, wklej treść ze schowka. / NEXUS fills this in. If it only says “Ctrl+V”, paste the text from the clipboard."
+      render: text
+  - type: markdown
+    attributes:
+      value: "Zgłoszenie jest publiczne. Nie wpisuj haseł ani danych osobowych. / This report is public. Don't include passwords or personal data."

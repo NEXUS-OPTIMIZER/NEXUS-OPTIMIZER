@@ -39,6 +39,9 @@ mod crashes_ui;
 #[path = "ui_restart.rs"]
 mod restart_ui;
 pub use crashes_ui::CrashUi;
+#[path = "ui_feedback.rs"]
+mod feedback_ui;
+pub use feedback_ui::FeedbackUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
@@ -1784,6 +1787,7 @@ impl eframe::App for App {
                             ui.set_width(width);
                             ui.multiply_opacity(t.max(0.02));
                             ui.add_space((1.0 - t) * 22.0);
+                            self.crash_bar(ui);
                             self.restart_bar(ui);
                             match self.tab {
                                 Page::Dashboard => self.page_dashboard(ui),
@@ -1911,7 +1915,7 @@ impl App {
                         ]),
                     ];
                     let query = self.nav_search.to_lowercase();
-                    egui::ScrollArea::vertical().max_height((ui.available_height() - 52.0).max(120.0)).auto_shrink([false, true]).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height((ui.available_height() - 96.0).max(120.0)).auto_shrink([false, true]).show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 2.0;
                         let origin = ui.min_rect().top();
                         let hl = ui.painter().add(Shape::Noop);
@@ -1957,6 +1961,8 @@ impl App {
                                 badge(ui, &self.profile.to_uppercase(), if self.profile == "Gaming" { PINK } else { BLUE });
                             });
                         });
+                        ui.add_space(4.0);
+                        if button_w(ui, if en { "Report a bug or idea" } else { "Zgłoś błąd lub pomysł" }, Btn::Ghost, true, Some(ui.available_width())).clicked() { self.open_feedback(None); }
                     });
                 });
             });
@@ -2789,14 +2795,23 @@ impl App {
         });
         ui.add_space(6.0);
         glass(ui, Id::new("activity"), 18.0, Margin::symmetric(18, 14), false, None, |ui| {
+            let mut report = None;
             if self.log.is_empty() { ui.label(RichText::new(if en { "Nothing yet." } else { "Na razie pusto." }).color(DIM)); }
             for l in self.log.iter().rev() {
                 ui.horizontal_top(|ui| {
                     ui.label(RichText::new(l.at()).monospace().size(12.0).color(DIM));
                     ui.label(RichText::new(l.level.icon()).color(l.level.color()).size(13.5));
-                    ui.add(egui::Label::new(RichText::new(&l.text).color(if l.level == Level::Step { MUTED } else { TEXT }).size(13.5)).wrap());
+                    let text = egui::Label::new(RichText::new(&l.text).color(if l.level == Level::Step { MUTED } else { TEXT }).size(13.5)).wrap();
+                    if l.level != Level::Err { ui.add(text); return; }
+                    // an error can be reported right from here, with its code
+                    ui.allocate_ui_with_layout(vec2(ui.available_width() - 180.0, 0.0), Layout::top_down(Align::Min), |ui| ui.add(text));
+                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                        if pill_button(ui, if en { "Report it" } else { "Zgłoś" }).clicked() { report = Some(l.text.clone()); }
+                        ui.label(RichText::new(crate::feedback::code(&l.text)).monospace().size(12.0).color(DIM));
+                    });
                 });
             }
+            if let Some(e) = report { self.open_feedback(Some(&e)); }
         });
     }
 
@@ -3336,6 +3351,7 @@ impl App {
         self.script_dialog(ctx);
         self.fix_all_dialog(ctx);
         self.restart_dialog(ctx);
+        self.feedback_dialog(ctx);
         let en = self.lang_en;
         let tr = move |pl: &'static str, e: &'static str| if en { e } else { pl };
 
