@@ -107,6 +107,10 @@ jobs:
             $tag = "v${{ steps.version.outputs.version }}"
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
+          # the name people see, like version_label in src/main.rs: v0.9.0 is "v0.9 BETA"
+          $name = $tag -replace '^(v\d+\.\d+)\.0$', '$1'
+          if ($tag.StartsWith("v0.")) { $name += " BETA" }
+          "name=$name" >> $env:GITHUB_OUTPUT
 
       # public proof that these files come from this repository: gh attestation verify <file> -R NEXUS-OPTIMIZER/NEXUS-OPTIMIZER
       - name: Attest where the files come from
@@ -123,6 +127,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release.outputs.tag }}
+          name: ${{ steps.release.outputs.name }}
           target_commitish: main
           make_latest: true
           generate_release_notes: true

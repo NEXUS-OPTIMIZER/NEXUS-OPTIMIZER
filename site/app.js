@@ -25,7 +25,7 @@ document.getElementById("lang").onclick = () => { setLang(!en); localStorage.set
 function showRelease() {
   if (!release) return;
   const date = new Date(release.published_at).toLocaleDateString(en ? "en-GB" : "pl-PL", { day: "numeric", month: "long", year: "numeric" });
-  document.getElementById("pill-text").textContent = `${release.tag_name} · ${date}`;
+  document.getElementById("pill-text").textContent = `${release.name || release.tag_name} · ${date}`;
   const setup = (release.assets || []).find(a => a.name === "NEXUS-Optimizer-Setup.exe");
   if (setup) document.getElementById("size").textContent = ` · ${(setup.size / 1048576).toFixed(1).replace(".", en ? "." : ",")} MB`;
 }

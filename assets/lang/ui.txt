@@ -216,7 +216,6 @@ A short CPU micro-test — not an in-game FPS benchmark. Compare results only on
 CPU micro-test|CPU-Kurztest|Prueba breve de CPU
 Single-threaded math loop, a few seconds.|Rechenschleife auf einem Thread, einige Sekunden.|Bucle de cálculo en un hilo, unos segundos.
 Run test|Test starten|Iniciar prueba
-Old temporary files, and caches that programs rebuild by themselves.|Alte temporäre Dateien und Caches, die Programme selbst neu aufbauen.|Archivos temporales antiguos y cachés que los programas vuelven a crear.
 Safe maintenance|Sichere Wartung|Mantenimiento seguro
 You will see how many files and how much space before anything is deleted.|Du siehst Anzahl und Größe, bevor etwas gelöscht wird.|Verás cuántos archivos y cuánto espacio antes de borrar nada.
 Preview…|Vorschau…|Vista previa…
@@ -1166,3 +1165,12 @@ GitHub is open. The report is long: paste all of it (Ctrl+V) into the technical 
 The browser didn't open. The report is on the clipboard.|Der Browser wurde nicht geöffnet. Die Meldung ist in der Zwischenablage.|El navegador no se abrió. El informe está en el portapapeles.
 Report it|Melden|Informar
 Your report|Deine Meldung|Tu informe
+RAM, old temporary files, and caches that programs rebuild by themselves.|RAM, alte temporäre Dateien und Caches, die Programme selbst neu anlegen.|RAM, archivos temporales antiguos y cachés que los programas vuelven a crear solos.
+Compact RAM|RAM freigeben|Compactar RAM
+Compacting RAM…|RAM wird freigegeben…|Compactando RAM…
+Freed|Freigegeben|Liberado
+Freeing…|Wird freigegeben…|Liberando…
+In use now|Jetzt belegt|En uso ahora
+Programs give back the memory they aren't using right now. Nothing is closed, and games from Steam, Epic and other shops are left alone.|Programme geben Speicher zurück, den sie gerade nicht nutzen. Nichts wird geschlossen, Spiele aus Steam, Epic und anderen Shops bleiben unberührt.|Los programas devuelven la memoria que no usan ahora. No se cierra nada y los juegos de Steam, Epic y otras tiendas no se tocan.
+Programs take some of the memory back over time, and that's normal. For a moment they may respond more slowly.|Mit der Zeit holen sich Programme einen Teil zurück, das ist normal. Kurz können sie langsamer reagieren.|Con el tiempo los programas recuperan parte de la memoria, y es normal. Por un momento pueden responder más despacio.
+Helps when RAM is almost full. With RAM to spare it won't add FPS.|Hilft, wenn der RAM fast voll ist. Bei genug freiem RAM bringt es keine FPS.|Ayuda cuando la RAM está casi llena. Si sobra RAM, no añade FPS.

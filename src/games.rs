@@ -142,7 +142,7 @@ impl Watcher {
 
 /// File names of all running processes, lower case.
 pub fn processes() -> Vec<String> { process_list().into_iter().map(|(_, n)| n).collect() }
-fn process_list() -> Vec<(u32, String)> {
+pub fn process_list() -> Vec<(u32, String)> {
     use windows_sys::Win32::{
         Foundation::{CloseHandle, INVALID_HANDLE_VALUE},
         System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS},

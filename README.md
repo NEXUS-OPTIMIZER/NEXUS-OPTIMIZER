@@ -16,7 +16,7 @@ Aplikacja diagnostyczno-optymalizacyjna dla Windows 10/11 x64, tworzona w Rust.
 
 🌐 **Strona projektu: [nexus-optimizer.github.io/NEXUS-OPTIMIZER](https://nexus-optimizer.github.io/NEXUS-OPTIMIZER/)**
 
-<img src="https://img.shields.io/github/v/release/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER?label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
+<img src="https://img.shields.io/github/v/release/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER?display_name=release&label=najnowsza%20wersja&style=flat-square" alt="Najnowsza wersja">
 <img src="https://img.shields.io/github/downloads/NEXUS-OPTIMIZER/NEXUS-OPTIMIZER/total?label=pobrania&style=flat-square" alt="Pobrania">
 
 </div>

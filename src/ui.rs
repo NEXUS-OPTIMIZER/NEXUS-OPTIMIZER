@@ -42,6 +42,9 @@ pub use crashes_ui::CrashUi;
 #[path = "ui_feedback.rs"]
 mod feedback_ui;
 pub use feedback_ui::FeedbackUi;
+#[path = "ui_memory.rs"]
+mod memory_ui;
+pub use memory_ui::MemoryUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
@@ -128,7 +131,7 @@ impl Page {
             Page::Bios => "bios xmp expo ram pamięć memory procesor cpu rebar resizable bar uefi",
             Page::Monitor => "monitor temperatura temperature zegary clocks obciążenie usage na żywo live",
             Page::Network => "sieć network internet dns prędkość speed test łącza wifi",
-            Page::Storage => "czyszczenie cleanup temp śmieci junk miejsce space dysk disk cache",
+            Page::Storage => "czyszczenie cleanup temp śmieci junk miejsce space dysk disk cache ram pamięć memory kompaktowanie kompaktuj compact zwolnij free",
             Page::Apps => "autostart startup aplikacje apps programy",
             Page::Recovery => "cofnij undo kopia backup przywróć restore",
             Page::Tweaks => "tweaki tweaks ustawienia settings rejestr registry",
@@ -1855,7 +1858,7 @@ impl App {
                             ui.spacing_mut().item_spacing.y = 0.0;
                             ui.add_space(3.0);
                             ui.label(bold("NEXUS Optimizer", 17.0).color(TEXT));
-                            ui.label(RichText::new(format!("Gaming Edition · v{VERSION}")).size(12.0).color(MUTED));
+                            ui.label(RichText::new(format!("Gaming Edition · v{}", crate::version_label(VERSION))).size(12.0).color(MUTED));
                         });
                     });
                     ui.add_space(12.0);
@@ -3079,7 +3082,8 @@ impl App {
 
     fn page_storage(&mut self, ui: &mut Ui) {
         let en = self.lang_en;
-        page_header(ui, Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, if en { "Old temporary files, and caches that programs rebuild by themselves." } else { "Stare pliki tymczasowe i pamięć podręczna, którą programy tworzą ponownie." });
+        page_header(ui, Page::Storage, if en { "Cleanup" } else { "Czyszczenie" }, if en { "RAM, old temporary files, and caches that programs rebuild by themselves." } else { "RAM, stare pliki tymczasowe i pamięć podręczna, którą programy tworzą ponownie." });
+        self.ram_card(ui);
         let mut open = false;
         let locked = self.locked();
         let running = self.bg_task.as_ref().map(|t| t.kind == BgKind::Maintenance).unwrap_or(false);
@@ -3126,6 +3130,7 @@ impl App {
             sparkline(ui, &self.overlay_history, frac, 130.0);
         });
         ui.add_space(8.0);
+        self.ram_card(ui);
         let mut on = self.overlay_enabled;
         let mut clear = (1.0 - self.overlay_tint) * 100.0;
         let mut refract = self.overlay_refract;
@@ -3241,7 +3246,7 @@ impl App {
                 paint_logo(ui.painter(), r.center(), 28.0, if checking { 1.0 } else { 0.0 });
                 ui.allocate_ui_with_layout(vec2(ui.available_width() - 230.0, 0.0), Layout::top_down(Align::Min), |ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
-                    ui.label(bold(format!("NEXUS Optimizer {VERSION}"), 20.0).color(TEXT));
+                    ui.label(bold(format!("NEXUS Optimizer {}", crate::version_label(VERSION)), 20.0).color(TEXT));
                     ui.label(RichText::new(if self.update.is_empty() { if en { "Not checked yet" } else { "Jeszcze nie sprawdzono" } } else { &self.update }).color(MUTED));
                 });
                 ui.allocate_ui_with_layout(vec2(ui.available_width(), 46.0), Layout::right_to_left(Align::Center), |ui| {

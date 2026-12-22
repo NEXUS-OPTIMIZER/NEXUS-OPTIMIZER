@@ -116,7 +116,7 @@ Pomysł: NEXUS sam szuka ustawienia małymi krokami. Po każdym uruchamia nasz t
 | Natywny sterownik NVMe z rejestru | W testach do 65% szybszy losowy odczyt, ale w domowym użyciu różnica jest mała. Nieoficjalny, a Microsoft zablokował sztuczkę w kompilacjach Insider [19] |
 | Wyłączenie Integralności pamięci | Nowszy test: średnio 1,7–1,9% FPS, choć 1% low do 6,6% [20]. Osłabia ochronę, więc najwyżej uczciwa informacja |
 | Shadery bez limitu jako „naprawa zacięć” | Nie znalazłem testu, który to potwierdza [21] |
-| Czyszczenie RAM, timery, Nagle, HPET, wyłączanie usług | Bez zmian: placebo albo ryzyko |
+| Timery, Nagle, HPET, wyłączanie usług | Bez zmian: placebo albo ryzyko |
 
 ## 7. Kolejność
 
