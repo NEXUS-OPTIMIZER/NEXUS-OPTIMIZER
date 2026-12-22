@@ -2012,3 +2012,78 @@ foreach ($s in [Screens]::Active()) {
     if ($a -match $strong) { "${name}: $a" } else { $wrong++; "${name}: $a. To złącze na płycie głównej. Przełóż kabel do złącza karty graficznej, niżej z tyłu obudowy." }
 }
 if (-not $wrong) { Ok 'Każdy monitor jest podłączony do karty graficznej.' }
+
+#@ windows_support_check check
+#s 1
+#n Sprawdź, czy Windows dostaje poprawki
+#d Wersja Windows po końcu wsparcia nie dostaje już poprawek bezpieczeństwa.
+$v = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+$build = [int]$v.CurrentBuildNumber
+"Windows $(if ($build -ge 22000) { '11' } else { '10' }) $($v.DisplayVersion) ($build), $($v.EditionID)"
+if ($v.EditionID -match 'LTSC|EnterpriseS|IoT|Server') { Ok 'To wydanie ma własny, dłuższy czas wsparcia.'; exit }
+if ($build -lt 19045) { Bad 'Ta wersja Windows od dawna nie dostaje poprawek bezpieczeństwa.' 'wu_open'; exit }
+$long = $v.EditionID -match 'Enterprise|Education'
+$end = switch ($build) {
+    19045 { '2025-10-14' }
+    22621 { if ($long) { '2025-10-14' } else { '2024-10-08' } }
+    22631 { if ($long) { '2026-11-10' } else { '2025-11-11' } }
+    26100 { if ($long) { '2027-10-12' } else { '2026-10-13' } }
+    26200 { if ($long) { '2028-10-10' } else { '2027-10-12' } }
+}
+if (-not $end) { Ok 'To nowa wersja Windows.'; exit }
+$end = [datetime]::ParseExact($end, 'yyyy-MM-dd', $null)
+$date = $end.ToString('dd.MM.yyyy')
+if ((Get-Date) -lt $end) { Ok "Poprawki bezpieczeństwa do $date." }
+elseif ($build -lt 22000) { Bad "Windows 10 nie dostaje poprawek od $date, chyba że komputer ma płatne rozszerzone wsparcie (ESU). Sprawdź, czy da się przejść na Windows 11." 'wu_open' }
+else { Bad "Ta wersja nie dostaje poprawek od $date. Windows Update powinien zaproponować nowszą." 'wu_open' }
+
+#@ wu_open open
+#s 2
+#n Otwórz Windows Update
+#d Otwiera Windows Update, gdzie Windows proponuje nowszą wersję systemu.
+Start-Process 'ms-settings:windowsupdate'
+'Otwarto Ustawienia > Windows Update.'
+
+#@ secure_boot_check check
+#s 2
+#n Sprawdź Secure Boot i TPM
+#d Gry z ochroną przed oszustami, np. Valorant i Battlefield 6, wymagają włączonych Secure Boot i TPM 2.0.
+Add-Type -Name Firmware -Namespace Nexus -MemberDefinition '[DllImport("kernel32.dll")] public static extern bool GetFirmwareType(ref uint t);'
+$type = [uint32]0
+[void][Nexus.Firmware]::GetFirmwareType([ref]$type)
+$sb = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\SecureBoot\State' -ErrorAction SilentlyContinue).UEFISecureBootEnabled -eq 1
+if ($sb) { Ok 'Secure Boot jest włączony.' }
+elseif ($type -eq 2) { Bad 'Secure Boot jest wyłączony. W BIOS-ie szukaj: Secure Boot, zwykle w zakładce Boot albo Security.' 'bios_restart' }
+else { 'Windows działa w starym trybie BIOS (Legacy, CSM). Samo włączenie Secure Boot go nie uruchomi: najpierw trzeba zamienić dysk na GPT narzędziem mbr2gpt. Rób to tylko z kopią zapasową.' }
+$tpm = @(Get-CimInstance Win32_PnPEntity -Filter "Service='TPM'" -ErrorAction SilentlyContinue | Where-Object { $_.DeviceID -like 'ACPI\MSFT0101*' -and $_.Status -eq 'OK' })
+if ($tpm) { Ok 'Moduł TPM 2.0 działa.' } else { Bad 'Nie widać modułu TPM 2.0. W BIOS-ie włącz fTPM (AMD) albo PTT, czyli Intel Platform Trust (Intel).' 'bios_restart' }
+
+#@ gpu_driver_age_check check
+#s 1
+#n Sprawdź wiek sterownika karty graficznej
+#d Nowe gry często potrzebują świeżego sterownika. Ten z ostatniego pół roku zwykle wystarcza.
+$cards = @(Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'NVIDIA|Radeon|Arc' -and $_.DriverDate })
+if (-not $cards) { Ok 'Nie znaleziono karty NVIDIA, AMD ani Intel Arc.'; exit }
+foreach ($c in $cards) {
+    $days = [math]::Floor(((Get-Date) - $c.DriverDate).TotalDays)
+    $text = "$($c.Name): sterownik $($c.DriverVersion) z $($c.DriverDate.ToString('dd.MM.yyyy'))"
+    if ($days -gt 180) { Bad "$text, sprzed $days dni." 'driver_gpu' } else { Ok "$text." }
+}
+
+#@ games_hdd_check check
+#s 3
+#n Sprawdź, czy gry są na dysku SSD
+#d Gry na dysku HDD dłużej się wczytują i częściej przycinają, gdy doczytują świat.
+$steam = (Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue).SteamPath
+if (-not $steam -or -not (Test-Path "$steam\steamapps\libraryfolders.vdf")) { Ok 'Nie znaleziono bibliotek Steam.'; exit }
+$libs = [regex]::Matches((Get-Content "$steam\steamapps\libraryfolders.vdf" -Raw), '"path"\s+"([^"]+)"') | ForEach-Object { $_.Groups[1].Value -replace '\\\\', '\' }
+$slow = 0
+foreach ($l in $libs) {
+    $n = @(Get-ChildItem "$l\steamapps\appmanifest_*.acf" -ErrorAction SilentlyContinue).Count
+    if (-not $n) { continue }
+    $disk = Get-Partition -DriveLetter $l[0] -ErrorAction SilentlyContinue | Get-Disk | Get-PhysicalDisk -ErrorAction SilentlyContinue | Select-Object -First 1
+    $kind = if ("$($disk.MediaType)" -eq 'SSD') { 'SSD' } elseif ("$($disk.MediaType)" -eq 'HDD' -or $disk.FriendlyName -match 'HDD') { 'HDD' } elseif ("$($disk.BusType)" -eq 'USB') { 'USB' } elseif ("$($disk.BusType)" -eq 'NVMe') { 'SSD' } else { '?' }
+    "${l}: $kind, $($disk.FriendlyName), gier: $n"
+    if ($kind -in 'HDD', 'USB') { $slow += $n }
+}
+if ($slow) { Bad "Gier na dysku HDD lub USB: $slow. Przenieś te, w które grasz, na wewnętrzny SSD." 'games_disk' } else { Ok 'Gry Steam są na szybkich dyskach.' }

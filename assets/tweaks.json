@@ -590,6 +590,111 @@
       ]
     },
     {
+      "id": "edge_extras_off",
+      "category": "privacy",
+      "icon": "🛒",
+      "title": "Edge bez zakupów, paska bocznego i rekomendacji",
+      "titleEn": "Edge without shopping, sidebar and recommendations",
+      "description": "Wyłącza w Edge asystenta zakupów, pasek boczny i polecane treści oraz wysyłanie historii do personalizacji reklam.",
+      "descriptionEn": "Turns off Edge's shopping assistant, sidebar and recommended content, and sending browsing history to personalise ads.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "EdgeShoppingAssistantEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "HubsSidebarEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowRecommendationsEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        },
+        {
+          "hive": "HKLM",
+          "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "PersonalizationReportingEnabled",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "app_tracking_off",
+      "category": "privacy",
+      "icon": "👣",
+      "title": "Nie śledź uruchamianych programów",
+      "titleEn": "Don't track app launches",
+      "description": "Windows przestaje zapisywać, które programy uruchamiasz. Menu Start nie pokaże wtedy najczęściej używanych aplikacji.",
+      "descriptionEn": "Windows stops recording which apps you start. Start won't show your most used apps then.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackProgs",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "language_list_off",
+      "category": "privacy",
+      "icon": "🌐",
+      "title": "Nie pokazuj stronom listy języków",
+      "titleEn": "Don't share the language list with websites",
+      "description": "Strony internetowe nie dostają listy języków z Windows do dopasowania treści.",
+      "descriptionEn": "Websites no longer get your Windows language list to tailor content.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Control Panel\\International\\User Profile",
+          "name": "HttpAcceptLanguageOptOut",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
       "id": "game_mode_on",
       "category": "gaming",
       "icon": "🎮",
@@ -1400,6 +1505,65 @@
           "target": {
             "kind": "dword",
             "value": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "start_more_pins",
+      "category": "comfort",
+      "icon": "📍",
+      "title": "Więcej przypiętych w menu Start",
+      "titleEn": "More pins in Start",
+      "description": "Menu Start pokazuje więcej przypiętych aplikacji, a mniej sekcji Polecane.",
+      "descriptionEn": "Start shows more pinned apps and less of the Recommended section.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22621,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_Layout",
+          "target": {
+            "kind": "dword",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "taskbar_never_combine",
+      "category": "comfort",
+      "icon": "🗂",
+      "title": "Nie łącz przycisków na pasku zadań",
+      "titleEn": "Never combine taskbar buttons",
+      "description": "Każde okno ma na pasku zadań własny przycisk z podpisem, także na innych monitorach.",
+      "descriptionEn": "Every window gets its own labelled taskbar button, on other monitors too.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22631,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarGlomLevel",
+          "target": {
+            "kind": "dword",
+            "value": 2
+          }
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MMTaskbarGlomLevel",
+          "target": {
+            "kind": "dword",
+            "value": 2
           }
         }
       ]

@@ -1112,3 +1112,26 @@ Turn off AutoPlay|Automatische Wiedergabe ausschalten|Desactivar la reproducció
 USB drives and discs no longer start anything or ask on their own when plugged in. You open them when you want.|USB-Sticks und Discs starten beim Einstecken nichts mehr und fragen nicht mehr von selbst. Du öffnest sie, wann du willst.|Las memorias USB y los discos ya no inician nada ni preguntan solos al conectarlos. Los abres cuando quieras.
 Turn off Remote Assistance|Remoteunterstützung ausschalten|Desactivar Asistencia remota
 No one can be invited to control this PC through Windows Remote Assistance. Remote Desktop and other apps work as before.|Niemand kann über die Windows-Remoteunterstützung eingeladen werden, diesen PC zu steuern. Remotedesktop und andere Apps funktionieren wie bisher.|Nadie puede recibir una invitación para controlar este PC con Asistencia remota de Windows. Escritorio remoto y otras apps funcionan como antes.
+Edge without shopping, sidebar and recommendations|Edge ohne Shopping, Seitenleiste und Empfehlungen|Edge sin compras, barra lateral ni recomendaciones
+Turns off Edge's shopping assistant, sidebar and recommended content, and sending browsing history to personalise ads.|Schaltet in Edge den Shopping-Assistenten, die Seitenleiste und empfohlene Inhalte aus, ebenso das Senden des Verlaufs für personalisierte Werbung.|Desactiva en Edge el asistente de compras, la barra lateral y el contenido recomendado, y el envío del historial para personalizar anuncios.
+Don't track app launches|App-Starts nicht verfolgen|No registrar los inicios de apps
+Windows stops recording which apps you start. Start won't show your most used apps then.|Windows zeichnet nicht mehr auf, welche Apps du startest. Start zeigt dann keine meistverwendeten Apps.|Windows deja de registrar qué apps abres. Inicio ya no mostrará las apps más usadas.
+Don't share the language list with websites|Sprachliste nicht an Websites weitergeben|No compartir la lista de idiomas con los sitios web
+Websites no longer get your Windows language list to tailor content.|Websites erhalten deine Windows-Sprachliste nicht mehr, um Inhalte anzupassen.|Los sitios web ya no reciben tu lista de idiomas de Windows para adaptar el contenido.
+More pins in Start|Mehr Anheftungen im Start|Más anclados en Inicio
+Start shows more pinned apps and less of the Recommended section.|Start zeigt mehr angeheftete Apps und weniger vom Bereich Empfohlen.|Inicio muestra más apps ancladas y menos de la sección Recomendado.
+Never combine taskbar buttons|Taskleistenschaltflächen nie gruppieren|No combinar nunca los botones de la barra de tareas
+Every window gets its own labelled taskbar button, on other monitors too.|Jedes Fenster bekommt eine eigene beschriftete Schaltfläche in der Taskleiste, auch auf anderen Monitoren.|Cada ventana tiene su propio botón con nombre en la barra de tareas, también en otros monitores.
+Windows and security|Windows und Sicherheit|Windows y seguridad
+It didn't work|Das hat nicht geklappt|No ha funcionado
+The reason is below. You can try again.|Der Grund steht unten. Du kannst es noch einmal versuchen.|El motivo está abajo. Puedes intentarlo de nuevo.
+To improve: {}|Zu verbessern: {}|Por mejorar: {}
+Every point has a Fix button. NEXUS first shows exactly what it will do.|Jeder Punkt hat einen Beheben-Knopf. NEXUS zeigt zuerst genau, was es tun wird.|Cada punto tiene un botón Arreglar. NEXUS muestra primero exactamente lo que hará.
+Nothing needs doing.|Es ist nichts zu tun.|No hay que hacer nada.
+Checked|Geprüft|Comprobado
+Here is what NEXUS found. Nothing here needs a repair.|Das hat NEXUS gefunden. Nichts davon muss repariert werden.|Esto es lo que encontró NEXUS. Nada de esto necesita reparación.
+Done. Details below.|Erledigt. Details unten.|Hecho. Detalles abajo.
+Repair: {}|Reparatur: {}|Reparación: {}
+Fix|Beheben|Arreglar
+Last run: {}|Zuletzt ausgeführt: {}|Última ejecución: {}
+Show the script|Skript anzeigen|Mostrar el script

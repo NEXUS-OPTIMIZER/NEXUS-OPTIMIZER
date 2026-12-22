@@ -144,6 +144,18 @@ pub fn verdict(check: &'static str, text: &str) -> Verdict {
     }
     if !bad.is_empty() { Verdict::Bad(bad) } else if good { Verdict::Good } else { Verdict::Info }
 }
+/// One line of a result, sorted for people.
+#[derive(Clone, Debug)]
+pub enum Line { Good(String), Bad(String, Option<Fix>), Note(String) }
+/// A result line by line: what is fine, what needs a repair (and which), and plain information.
+pub fn lines(text: &str) -> Vec<Line> {
+    text.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| {
+        if let Some(t) = l.strip_prefix("[OK] ").or_else(|| l.strip_prefix("✔ ")) { return Line::Good(t.into()); }
+        if let Some((id, t)) = l.strip_prefix("[!").and_then(|l| l.split_once("] ")) { return Line::Bad(t.into(), Fix::parse(id)); }
+        if let Some(t) = l.strip_prefix("⚠ ").or_else(|| l.strip_prefix("✖ ")) { return Line::Bad(t.into(), None); }
+        Line::Note(l.into())
+    }).collect()
+}
 /// The same text for people.
 pub fn pretty(text: &str) -> String {
     text.lines().map(|l| match l.strip_prefix("[OK] ") { Some(t) => format!("✔ {t}"), None => match l.strip_prefix("[!").and_then(|l| l.split_once("] ")) { Some((_, t)) => format!("⚠ {t}"), None => l.to_string() } }).collect::<Vec<_>>().join("\n")
@@ -411,6 +423,13 @@ mod tests {
         let hints = crate::all_hints();
         assert!(hints.len() >= 18, "{}", hints.len());
         for h in hints { assert!(target(&h).is_some(), "{h}"); }
+    }
+
+    #[test]
+    fn results_read_line_by_line() {
+        let l = lines("Ostatnie uruchomienie: 21.12.2026\n[OK] Secure Boot jest włączony.\n\n[!restart_pc] Windows działa od 9 dni.\n[!nothing_like_this] x\n⚠ Uwaga\n✔ Gotowe");
+        let kinds: Vec<String> = l.iter().map(|x| match x { Line::Good(t) => format!("ok {t}"), Line::Bad(t, f) => format!("bad {t} {}", f.map_or("-", |f| f.id())), Line::Note(t) => format!("note {t}") }).collect();
+        assert_eq!(kinds, ["note Ostatnie uruchomienie: 21.12.2026", "ok Secure Boot jest włączony.", "bad Windows działa od 9 dni. restart_pc", "bad x -", "bad Uwaga -", "ok Gotowe"]);
     }
 
     #[test]

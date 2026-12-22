@@ -2833,6 +2833,9 @@ impl App {
         page_header(ui, Page::System, "System", if en { "Windows version, memory, startup, services and security status." } else { "Wersja Windows, pamięć, autostart, usługi i stan zabezpieczeń." });
         if self.scan_hero(ui, Kind::System, "🖥", INDIGO, if en { "Read-only system check" } else { "Sprawdzenie systemu (tylko odczyt)" }, if en { "10 checks, about 10–30 seconds. Nothing is changed." } else { "10 kontroli, ok. 10–30 sekund. Nic nie zostanie zmienione." }, if en { "Start scan" } else { "Rozpocznij skan" }) { self.start_scan(Kind::System); }
         self.export_row(ui, true);
+        section(ui, if en { "Windows and security" } else { "Windows i zabezpieczenia" });
+        self.script_rows(ui, "sys_safety", &[("⬇", "windows_support_check", BLUE), ("🛡", "secure_boot_check", INDIGO)]);
+        ui.add_space(6.0);
         if !self.system_rows.is_empty() { section(ui, if en { "Results" } else { "Wyniki" }); }
         for (n, d) in &self.system_rows { result_card(ui, Id::new(("sys", n)), n, d, false); }
     }
@@ -2859,7 +2862,7 @@ impl App {
         if self.scan_hero(ui, Kind::Hardware, "🔩", TEAL, "Hardware Intelligence", if en { "Detects every component and its state. Read-only." } else { "Wykrywa każdy podzespół i jego stan. Tylko odczyt." }, if en { "Scan hardware" } else { "Skanuj sprzęt" }) { self.start_scan(Kind::Hardware); }
         self.export_row(ui, false);
         section(ui, if en { "Health" } else { "Stan" });
-        self.script_rows(ui, "hw_health", &[("🖥", "display_gpu_check", INDIGO), ("⚡", "power_mode_check", ORANGE), ("💾", "ssd_check", TEAL), ("🔋", "battery_check", GREEN)]);
+        self.script_rows(ui, "hw_health", &[("🖥", "display_gpu_check", INDIGO), ("⚡", "power_mode_check", ORANGE), ("🎮", "gpu_driver_age_check", GREEN), ("💾", "ssd_check", TEAL), ("📂", "games_hdd_check", YELLOW), ("🔋", "battery_check", GREEN)]);
         ui.add_space(6.0);
         if self.hardware_rows.is_empty() { return; }
         section(ui, if en { "Components" } else { "Podzespoły" });

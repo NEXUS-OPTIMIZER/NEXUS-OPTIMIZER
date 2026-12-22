@@ -1,6 +1,6 @@
 //! The script window: what an item does, its whole script, Run and Undo, and the result.
 use super::*;
-use crate::scripts::{self, Fix, Kind as ScriptKind, Outcome, Problem, Script, Target, Verdict};
+use crate::scripts::{self, Fix, Kind as ScriptKind, Line, Outcome, Problem, Script, Target, Verdict};
 use std::sync::atomic::AtomicUsize;
 
 #[derive(Clone, Copy)]
@@ -47,6 +47,67 @@ pub(super) fn kind_look(k: ScriptKind, en: bool) -> (&'static str, Color32, &'st
 
 /// Kind of a library item, for its icon and the filter.
 pub(super) fn kind_of(t: Target) -> ScriptKind { match t { Target::Script(s) => s.kind, Target::Tweak(_) | Target::UndoLast => ScriptKind::Change } }
+
+fn fix_title(f: Fix, en: bool) -> &'static str { match f { Fix::Script(s) => s.title(), Fix::Tweak(id) => crate::tweaks::defs::find(id).map_or(id, |t| t.title(en)) } }
+
+/// A result the way people read it: what it means on top, then every finding on its own line, a problem with its
+/// repair. The text as the script printed it stays under "Technical details". Returns the repair that was clicked.
+fn friendly_result(ui: &mut Ui, id: &str, text: &str, ok: bool, check: bool, en: bool) -> Option<(Fix, String)> {
+    let tr = |pl: &'static str, e: &'static str| if en { e } else { pl };
+    let items = scripts::lines(text);
+    let bad = items.iter().filter(|l| matches!(l, Line::Bad(..))).count();
+    let good = items.iter().any(|l| matches!(l, Line::Good(_)));
+    let (icon, color, title, sub): (&str, Color32, String, &str) = if !ok {
+        ("✖", RED, tr("Nie udało się", "It didn't work").into(), tr("Niżej jest powód. Możesz spróbować jeszcze raz.", "The reason is below. You can try again."))
+    } else if bad > 0 {
+        ("🔧", ORANGE, if en { format!("To improve: {bad}") } else { format!("Do poprawy: {bad}") }, tr("Przy każdym punkcie jest Napraw. NEXUS najpierw pokaże, co dokładnie zrobi.", "Every point has a Fix button. NEXUS first shows exactly what it will do."))
+    } else if check && good {
+        ("✔", GREEN, tr("Wszystko w porządku", "Everything is fine").into(), tr("Nic nie trzeba robić.", "Nothing needs doing."))
+    } else if check {
+        ("ℹ", BLUE, tr("Sprawdzone", "Checked").into(), tr("Oto, co NEXUS znalazł. Nic tu nie wymaga naprawy.", "Here is what NEXUS found. Nothing here needs a repair."))
+    } else {
+        ("✔", GREEN, tr("Gotowe", "Done").into(), tr("Zrobione. Szczegóły niżej.", "Done. Details below."))
+    };
+    let mut clicked = None;
+    Frame::new().fill(alpha(color, 0.10)).stroke(Stroke::new(1.0_f32, alpha(color, 0.30))).corner_radius(CornerRadius::same(16)).inner_margin(Margin::same(16)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        ui.horizontal(|ui| {
+            squircle(ui, icon, color, 42.0);
+            ui.add_space(6.0);
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                ui.label(heavy(title, 19.0).color(TEXT));
+                ui.add(egui::Label::new(RichText::new(sub).size(13.0).color(MUTED)).wrap());
+            });
+        });
+        if items.is_empty() { return; }
+        ui.add_space(10.0);
+        for (i, item) in items.iter().enumerate() {
+            if i > 0 { ui.add_space(6.0); }
+            let (mark, mark_color, t, fix, strong) = match item {
+                Line::Good(t) => ("✔", GREEN, t, None, true),
+                Line::Bad(t, f) => ("⚠", ORANGE, t, *f, true),
+                Line::Note(t) => ("•", DIM, t, None, false),
+            };
+            ui.horizontal_top(|ui| {
+                ui.add_sized(vec2(18.0, 18.0), egui::Label::new(RichText::new(mark).color(mark_color).size(14.0)));
+                let room = ui.available_width() - if fix.is_some() { 104.0 } else { 0.0 };
+                ui.allocate_ui_with_layout(vec2(room, 0.0), Layout::top_down(Align::Min), |ui| {
+                    ui.set_min_width(room);
+                    ui.spacing_mut().item_spacing.y = 1.0;
+                    ui.add(egui::Label::new(RichText::new(tx(t)).size(if strong { 14.5 } else { 13.5 }).color(if strong { TEXT } else { MUTED })).wrap());
+                    if let Some(f) = fix { ui.label(RichText::new(format!("{} {}", tr("Naprawa:", "Repair:"), tx(fix_title(f, en)))).size(12.0).color(DIM)); }
+                });
+                if let Some(f) = fix { if button(ui, tr("Napraw", "Fix"), Btn::Primary, true).clicked() { clicked = Some((f, t.clone())); } }
+            });
+        }
+    });
+    ui.add_space(6.0);
+    egui::CollapsingHeader::new(RichText::new(tr("Szczegóły techniczne", "Technical details")).size(13.0).color(MUTED)).id_salt((id, "raw")).default_open(false).show(ui, |ui| {
+        code_block(ui, id, &scripts::pretty(text), 260.0);
+    });
+    clicked
+}
 
 /// Read-only script text: comments dimmed, scrolls on its own.
 pub(super) fn code_block(ui: &mut Ui, id: &str, code: &str, height: f32) {
@@ -198,7 +259,7 @@ impl App {
         self.tw.refresh();
         self.sc.runs = None;
         self.sc.started = None;
-        self.sc.result = Some(match r { Ok(t) => Ok(scripts::pretty(t)), Err(t) => Err(scripts::pretty(t)) });
+        self.sc.result = Some(r.clone());
         self.recheck(r.is_ok());
         let title = self.sc.view.as_ref().map_or_else(|| self.tr("Skrypt", "Script").to_string(), |v| v.title.clone());
         self.log(if r.is_ok() { Level::Ok } else { Level::Err }, format!("{title}: {}", truncate(&match r { Ok(t) | Err(t) => t }.replace('\n', "; "), 300)));
@@ -391,7 +452,8 @@ impl App {
         let can_undo = match v.runs { Runs::Script(s) => s.can_undo(), _ => false };
         let height = ctx.screen_rect().height();
         let (result, mut show_undo) = (&self.sc.result, self.sc.show_undo);
-        let (mut copy, mut save, mut undo) = (false, false, false);
+        let (mut copy, mut save, mut undo, mut fix) = (false, false, false, None);
+        let check = matches!(v.runs, Runs::Script(s) if s.kind == ScriptKind::Check);
         let confirm = match v.runs { Runs::Nothing => "", Runs::Tweak(_) => tr("Dalej", "Continue"), Runs::Script(_) if result.is_some() || last.is_some() => tr("Uruchom ponownie", "Run again"), Runs::Script(_) => tr("Uruchom", "Run") };
         let r = confirm_modal(ctx, ModalSpec { id: "dlg_script", icon, title: &v.title, accent: color, width: 860.0, confirm, cancel: tr("Zamknij", "Close"), can_confirm: !locked, danger: matches!(v.runs, Runs::Script(s) if s.kind == ScriptKind::Restart) }, |ui| {
             if !v.about.is_empty() { body_text(ui, &v.about); }
@@ -407,9 +469,9 @@ impl App {
             if let Some(w) = &v.warning { ui.add_space(8.0); callout(ui, ORANGE, "⚠", w); }
             if let (Some(l), false, None) = (last, running, result) {
                 ui.add_space(10.0);
-                ui.label(bold(format!("{}: {}", if l.ok { tr("Ostatni wynik", "Last result") } else { tr("Ostatnio się nie udało", "Last run failed") }, tweaks_ui::local_time(&l.at)), 14.0).color(if l.ok { TEXT } else { RED }));
+                ui.label(RichText::new(format!("{} {}", tr("Ostatnio sprawdzone:", "Last run:"), tweaks_ui::local_time(&l.at))).size(12.5).color(MUTED));
                 ui.add_space(4.0);
-                code_block(ui, "script_last", &scripts::pretty(&l.text), height * 0.22);
+                fix = friendly_result(ui, "script_last", &l.text, l.ok, check, en);
             }
             if running {
                 ui.add_space(10.0);
@@ -421,9 +483,17 @@ impl App {
             if let Some(r) = result {
                 ui.add_space(10.0);
                 let (ok, text) = match r { Ok(t) => (true, t), Err(t) => (false, t) };
-                ui.label(bold(if ok { tr("Wynik", "Result") } else { tr("Nie udało się", "Failed") }, 14.0).color(if ok { GREEN } else { RED }));
-                ui.add_space(4.0);
-                code_block(ui, "script_result", text, if v.code.is_empty() { height * 0.5 } else { height * 0.22 });
+                fix = friendly_result(ui, "script_result", text, ok, check, en);
+            }
+            // once there is a result, the script itself is for the curious
+            let tucked = result.is_some() || last.is_some();
+            if !v.code.is_empty() && tucked {
+                ui.add_space(2.0);
+                let open = egui::CollapsingHeader::new(RichText::new(tr("Pokaż skrypt", "Show the script")).size(13.0).color(MUTED)).id_salt("script_tucked").default_open(false).show(ui, |_| {}).openness > 0.0;
+                if !open {
+                    if can_undo && !locked { ui.add_space(4.0); if pill_button(ui, tr("Cofnij zmianę", "Undo the change")).clicked() { undo = true; } }
+                    return;
+                }
             }
             if !v.code.is_empty() {
                 ui.add_space(10.0);
@@ -452,6 +522,7 @@ impl App {
             let path = crate::install::app_data_dir().join("scripts").join(format!("{file}.ps1"));
             match scripts::write_ps1(&path, admin, &code) { Ok(()) => { let _ = hidden_command("explorer.exe").arg("/select,").arg(&path).spawn(); } Err(e) => self.notify(Level::Err, self.tr("Skrypty", "Scripts"), &e) }
         }
+        if let Some((f, why)) = fix { self.sc.view = None; self.sc.result = None; self.open_fix(f, &why); return; }
         if undo { if let Runs::Script(s) = runs { self.run_scripts(format!("{}: {title}", tr("Cofanie", "Undo")), vec![s], vec![], true); } }
         match r {
             Some(true) => match runs {
