@@ -1135,3 +1135,11 @@ Repair: {}|Reparatur: {}|Reparación: {}
 Fix|Beheben|Arreglar
 Last run: {}|Zuletzt ausgeführt: {}|Última ejecución: {}
 Show the script|Skript anzeigen|Mostrar el script
+Auto HDR in games|Auto HDR in Spielen|Auto HDR en juegos
+Older DirectX 11 and 12 games get HDR. Only with an HDR monitor and HDR turned on in Display settings.|Ältere DirectX-11- und -12-Spiele bekommen HDR. Nur mit HDR-Monitor und eingeschaltetem HDR in den Anzeigeeinstellungen.|Los juegos DirectX 11 y 12 antiguos obtienen HDR. Solo con un monitor HDR y el HDR activado en la configuración de pantalla.
+No notifications on the lock screen|Keine Benachrichtigungen auf dem Sperrbildschirm|Sin notificaciones en la pantalla de bloqueo
+Messages and notifications don't show on the locked PC. After unlocking everything is there.|Nachrichten und Benachrichtigungen erscheinen nicht auf dem gesperrten PC. Nach dem Entsperren ist alles da.|Los mensajes y notificaciones no se muestran con el PC bloqueado. Al desbloquearlo, todo sigue ahí.
+Weekly check-up|Wöchentliche Prüfung|Revisión semanal
+Once a week NEXUS runs the quick checks by itself (read-only, never during a game) and tells you only about problems.|Einmal pro Woche führt NEXUS die schnellen Prüfungen selbst aus (nur lesend, nie während eines Spiels) und meldet sich nur bei Problemen.|Una vez por semana NEXUS hace solo las comprobaciones rápidas (solo lectura, nunca durante una partida) y solo avisa si hay problemas.
+Weekly PC check-up|Wöchentliche PC-Prüfung|Revisión semanal del PC
+Details and repair in NEXUS Recommendations.|Details und Reparatur unter NEXUS-Empfehlungen.|Detalles y reparación en Recomendaciones de NEXUS.

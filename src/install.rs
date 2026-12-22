@@ -134,10 +134,12 @@ pub struct Settings {
     pub close_to_tray: bool,
     pub overlay_tint: f32,
     pub overlay_refract: bool,
+    /// Once a week the quick, read-only check-up runs by itself and speaks up only about problems.
+    pub auto_checkup: bool,
 }
 
 impl Default for Settings {
-    fn default() -> Self { Settings { auto_update: false, check_updates: true, close_to_tray: true, overlay_tint: 0.12, overlay_refract: true } }
+    fn default() -> Self { Settings { auto_update: false, check_updates: true, close_to_tray: true, overlay_tint: 0.12, overlay_refract: true, auto_checkup: true } }
 }
 
 fn settings_file() -> PathBuf { app_data_dir().join("settings.txt") }
@@ -155,6 +157,7 @@ impl Settings {
                     "check_updates" => s.check_updates = b,
                     "close_to_tray" => s.close_to_tray = b,
                     "overlay_refract" => s.overlay_refract = b,
+                    "auto_checkup" => s.auto_checkup = b,
                     "overlay_tint" => if let Ok(f) = v.parse::<f32>() { s.overlay_tint = f.clamp(0.0, 1.0) },
                     _ => {}
                 }
@@ -168,8 +171,8 @@ impl Settings {
         std::fs::write(
             settings_file(),
             format!(
-                "auto_update={}\ncheck_updates={}\nclose_to_tray={}\noverlay_refract={}\noverlay_tint={:.3}\n",
-                b(self.auto_update), b(self.check_updates), b(self.close_to_tray), b(self.overlay_refract), self.overlay_tint
+                "auto_update={}\ncheck_updates={}\nclose_to_tray={}\noverlay_refract={}\noverlay_tint={:.3}\nauto_checkup={}\n",
+                b(self.auto_update), b(self.check_updates), b(self.close_to_tray), b(self.overlay_refract), self.overlay_tint, b(self.auto_checkup)
             ),
         )
     }

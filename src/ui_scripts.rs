@@ -34,7 +34,17 @@ pub struct ScriptsUi {
     pub(super) restart: super::restart_ui::RestartUi,
     /// Start and expected length of the running task.
     started: Option<(std::time::Instant, f32)>,
+    /// The running check-up is the weekly one.
+    weekly: bool,
+    /// App time (s) from which the weekly check-up may start; `None` until set, infinity once decided.
+    weekly_from: Option<f64>,
 }
+
+/// The weekly check-up waits this long after NEXUS starts, so it never slows the start down.
+const WEEKLY_DELAY: f64 = 180.0;
+const WEEK: i64 = 7 * 86_400;
+/// When the weekly check-up is due: never ran, or the newest check result is a week old.
+fn weekly_due(newest: Option<&str>, now: i64) -> bool { newest.is_none_or(|at| at < crate::tweaks::state::iso_utc(now - WEEK).as_str()) }
 
 pub(super) fn kind_look(k: ScriptKind, en: bool) -> (&'static str, Color32, &'static str) {
     match k {
@@ -281,15 +291,36 @@ impl App {
             remember(&out, false).map(|_| String::new())
         });
     }
+    /// Once a week, a few minutes after start and never during a game, the quick checks run by themselves.
+    pub(super) fn weekly_checkup(&mut self, time: f64) {
+        let from = *self.sc.weekly_from.get_or_insert(time + WEEKLY_DELAY);
+        if time < from || !self.settings.auto_checkup || !self.agreement_accepted || self.locked() || self.sc.checkup.is_some() { return; }
+        if crate::tweaks::state::load(&crate::tweaks::state::default_path()).is_ok_and(|s| s.tweaks.contains_key(crate::games::SESSION)) { self.sc.weekly_from = Some(time + 600.0); return; }
+        self.sc.weekly_from = Some(f64::INFINITY);
+        let newest = self.runs().iter().filter(|(k, r)| r.ok && scripts::find(k).is_some_and(|s| s.kind == ScriptKind::Check)).map(|(_, r)| r.at.clone()).max();
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
+        if !weekly_due(newest.as_deref(), now) { return; }
+        self.log(Level::Info, self.tr("Cotygodniowa kontrola komputera", "Weekly PC check-up"));
+        self.sc.weekly = true;
+        self.run_checkup(scripts::checkup(false), true);
+    }
     pub(super) fn checkup_done(&mut self) {
         self.sc.runs = None;
+        let weekly = std::mem::take(&mut self.sc.weekly);
         let quiet = self.sc.checkup.take().is_none_or(|c| c.quiet);
         let problems = self.problems();
         // a hint that says the same as a found problem would only repeat it
         self.changes.retain(|c| !matches!(scripts::target(&c.name), Some(Target::Script(s)) if problems.iter().any(|p| p.check == s.id || p.fix.id() == s.id)));
         let en = self.lang_en;
         let text = match (problems.len(), en) { (0, false) => "Wszystko w porządku.".to_string(), (0, true) => "Everything is fine.".into(), (n, false) => format!("Do naprawy: {n}"), (n, true) => format!("To repair: {n}") };
-        if !quiet { self.notify(if problems.is_empty() { Level::Ok } else { Level::Warn }, self.tr("Kontrola komputera", "PC check-up"), &text); } else { self.log(Level::Info, text); }
+        if !quiet { self.notify(if problems.is_empty() { Level::Ok } else { Level::Warn }, self.tr("Kontrola komputera", "PC check-up"), &text); }
+        else if weekly && !problems.is_empty() {
+            let (title, more) = (self.tr("Cotygodniowa kontrola", "Weekly check-up"), self.tr("Szczegóły i naprawa w Zaleceniach NEXUS.", "Details and repair in NEXUS Recommendations."));
+            self.notify(Level::Warn, title, &text);
+            // opened from the notification, NEXUS shows the problems first
+            if self.in_tray { self.tab = Page::Recommendations; }
+            if self.in_tray { if let Some(t) = &self.tray { t.balloon(&tx(title), &format!("{}. {}", tx(&text), tx(more))); } }
+        } else { self.log(Level::Info, text); }
     }
     /// After a repair: look again, so the problem disappears only if it is really gone.
     pub(super) fn recheck(&mut self, repaired: bool) {
@@ -551,5 +582,19 @@ impl App {
         let name = scripts::find(id).map_or(id, |s| s.title());
         self.open_script(id);
         if let (true, Some(s)) = (run, scripts::find(id).filter(|s| s.kind == ScriptKind::Check)) { self.run_scripts(name.into(), vec![s], vec![], false); }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn weekly_checkup_comes_once_a_week() {
+        let now = 1_766_400_000; // 2025-12-22
+        let at = |days: i64| crate::tweaks::state::iso_utc(now - days * 86_400);
+        assert!(weekly_due(None, now));
+        assert!(!weekly_due(Some(&at(1)), now));
+        assert!(!weekly_due(Some(&at(6)), now));
+        assert!(weekly_due(Some(&at(8)), now));
     }
 }

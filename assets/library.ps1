@@ -2087,3 +2087,31 @@ foreach ($l in $libs) {
     if ($kind -in 'HDD', 'USB') { $slow += $n }
 }
 if ($slow) { Bad "Gier na dysku HDD lub USB: $slow. Przenieś te, w które grasz, na wewnętrzny SSD." 'games_disk' } else { Ok 'Gry Steam są na szybkich dyskach.' }
+
+#@ cpu_microcode_check check
+#s 1
+#n Sprawdź BIOS i mikrokod procesora
+#d Procesory Intel Core 13. i 14. generacji potrzebują BIOS-u z mikrokodem 0x12B lub nowszym. Bez niego mogą się trwale uszkodzić.
+$key = Get-ItemProperty 'HKLM:\HARDWARE\DESCRIPTION\System\CentralProcessor\0'
+$cpu = "$($key.ProcessorNameString)".Trim()
+$bios = Get-CimInstance Win32_BIOS
+"Procesor: $cpu"
+if ($bios.ReleaseDate) {
+    "BIOS: $($bios.SMBIOSBIOSVersion) z $($bios.ReleaseDate.ToString('dd.MM.yyyy'))"
+    if (((Get-Date) - $bios.ReleaseDate).TotalDays -gt 3 * 365) { 'BIOS ma ponad 3 lata. Nowszy często poprawia stabilność i zgodność pamięci: sprawdź stronę producenta płyty.' }
+}
+if ($cpu -notmatch 'i[3579]-1[34]\d{3}' -or $cpu -match 'i[3579]-1[34]\d{3}(HX|H|U|P)\b') { Ok 'Ten procesor nie potrzebuje poprawki Intela na degradację.'; exit }
+$raw = $key.'Update Revision'
+$rev = if ($raw -and $raw.Length -ge 8) { [BitConverter]::ToUInt32($raw, 4) } else { 0 }
+"Mikrokod: 0x$('{0:X}' -f $rev)"
+if ($rev -ge 0x12B) { Ok 'Mikrokod ma poprawkę Intela na degradację procesora.' } else { Bad 'Mikrokod jest starszy niż 0x12B. Zaktualizuj BIOS ze strony producenta płyty, inaczej procesor może się trwale uszkodzić.' 'maker_open' }
+
+#@ antivirus_count_check check
+#s 1
+#n Sprawdź, czy nie działają dwa antywirusy
+#d Dwa antywirusy naraz spowalniają komputer i potrafią się nawzajem blokować.
+$on = @(Get-CimInstance -Namespace root/SecurityCenter2 AntiVirusProduct -ErrorAction SilentlyContinue | Where-Object { $_.productState -band 0x1000 })
+foreach ($a in $on) { "Działa: $($a.displayName)" }
+if ($on.Count -gt 1) { Bad "Działają naraz antywirusy: $($on.Count). Zostaw jeden, resztę odinstaluj." 'apps_remove_open' }
+elseif ($on.Count -eq 1) { Ok 'Działa jeden antywirus, tak jak powinno.' }
+else { Bad 'Nie działa żaden antywirus.' 'protection_on' }

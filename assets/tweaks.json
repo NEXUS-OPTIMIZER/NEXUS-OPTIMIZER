@@ -695,6 +695,32 @@
       ]
     },
     {
+      "id": "lockscreen_notifications_off",
+      "category": "privacy",
+      "icon": "🔕",
+      "title": "Bez powiadomień na ekranie blokady",
+      "titleEn": "No notifications on the lock screen",
+      "description": "Treść wiadomości i powiadomień nie pokazuje się na zablokowanym komputerze. Po odblokowaniu wszystko jest na miejscu.",
+      "descriptionEn": "Messages and notifications don't show on the locked PC. After unlocking everything is there.",
+      "supportedVersions": [
+        "win10",
+        "win11"
+      ],
+      "minOsBuild": 19041,
+      "tags": [],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+          "name": "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK",
+          "target": {
+            "kind": "dword",
+            "value": 0
+          }
+        }
+      ]
+    },
+    {
       "id": "game_mode_on",
       "category": "gaming",
       "icon": "🎮",
@@ -789,6 +815,34 @@
             "value": "1"
           },
           "flag": "VRROptimizeEnable"
+        }
+      ]
+    },
+    {
+      "id": "auto_hdr_on",
+      "category": "gaming",
+      "icon": "🌈",
+      "title": "Auto HDR w grach",
+      "titleEn": "Auto HDR in games",
+      "description": "Starsze gry DirectX 11 i 12 dostają HDR. Tylko z monitorem HDR i włączonym HDR w Ustawieniach ekranu.",
+      "descriptionEn": "Older DirectX 11 and 12 games get HDR. Only with an HDR monitor and HDR turned on in Display settings.",
+      "supportedVersions": [
+        "win11"
+      ],
+      "minOsBuild": 22000,
+      "tags": [
+        "test"
+      ],
+      "ops": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\DirectX\\UserGpuPreferences",
+          "name": "DirectXUserGlobalSettings",
+          "target": {
+            "kind": "string",
+            "value": "1"
+          },
+          "flag": "AutoHDREnable"
         }
       ]
     },

@@ -45,6 +45,8 @@ impl Tray {
         let (hwnd, icon_added) = platform::spawn()?;
         Some(Tray { hwnd, icon_added })
     }
+    /// A Windows notification next to the icon; clicking it opens NEXUS.
+    pub fn balloon(&self, title: &str, text: &str) { platform::balloon(self.hwnd, title, text); }
     pub fn take_events(&self) -> Vec<TrayEvent> {
         SHARED.get().and_then(|s| s.events.lock().ok().map(|mut e| std::mem::take(&mut *e))).unwrap_or_default()
     }
@@ -133,7 +135,9 @@ mod platform {
     const WM_APP_TRAY: u32 = 0x8000 + 1;
     const WM_APP_SHOW: u32 = 0x8000 + 2;
     const NIM_ADD: u32 = 0;
+    const NIM_MODIFY: u32 = 1;
     const NIM_DELETE: u32 = 2;
+    const NIF_INFO: u32 = 0x10;
     const NIM_SETVERSION: u32 = 4;
     const NIF_MESSAGE: u32 = 1;
     const NIF_ICON: u32 = 2;
@@ -165,6 +169,18 @@ mod platform {
         d.version = 4; // NOTIFYICON_VERSION_4
         Shell_NotifyIconW(NIM_SETVERSION, &d);
         ok
+    }
+
+    pub fn balloon(hwnd: isize, title: &str, text: &str) {
+        // SAFETY: the structure is zeroed and sized; the texts are cut to fit their fixed buffers.
+        unsafe {
+            let mut d = icon_data(hwnd);
+            d.flags = NIF_INFO;
+            for (dst, src) in d.info_title.iter_mut().zip(title.encode_utf16().take(63)) { *dst = src; }
+            for (dst, src) in d.info.iter_mut().zip(text.encode_utf16().take(255)) { *dst = src; }
+            d.info_flags = 2; // NIIF_WARNING
+            Shell_NotifyIconW(NIM_MODIFY, &d);
+        }
     }
 
     unsafe fn icon_rect(hwnd: isize) -> [i32; 4] {
@@ -208,7 +224,7 @@ mod platform {
                 // NOTIFYICON_VERSION_4: the mouse message is in LOWORD(lParam)
                 match (l as u32) & 0xFFFF {
                     0x0202 => push(TrayEvent::TogglePopup { anchor: icon_rect(hwnd) }), // WM_LBUTTONUP
-                    0x0203 => push(TrayEvent::Open),                                    // WM_LBUTTONDBLCLK
+                    0x0203 | 0x0405 => push(TrayEvent::Open),                           // WM_LBUTTONDBLCLK / NIN_BALLOONUSERCLICK
                     0x0205 | 0x007B => menu(hwnd),                                       // WM_RBUTTONUP / WM_CONTEXTMENU
                     _ => {}
                 }
@@ -356,6 +372,7 @@ mod platform {
 mod platform {
     pub fn spawn() -> Option<(isize, bool)> { None }
     pub fn close(_hwnd: isize) {}
+    pub fn balloon(_hwnd: isize, _title: &str, _text: &str) {}
     pub fn signal_running_instance() -> bool { false }
     pub fn own_window(_title: &str) -> Option<isize> { None }
     pub fn hide_main_window() -> bool { false }

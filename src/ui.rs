@@ -1730,6 +1730,7 @@ impl eframe::App for App {
         self.poll_nettests(ctx);
         self.poll_stress();
         self.poll_gaming();
+        self.weekly_checkup(ctx.input(|i| i.time));
         self.desktop_integration(ctx);
         if self.in_tray {
             // hidden in the tray: draw only the overlay / tray popup and otherwise sleep
@@ -2834,7 +2835,7 @@ impl App {
         if self.scan_hero(ui, Kind::System, "🖥", INDIGO, if en { "Read-only system check" } else { "Sprawdzenie systemu (tylko odczyt)" }, if en { "10 checks, about 10–30 seconds. Nothing is changed." } else { "10 kontroli, ok. 10–30 sekund. Nic nie zostanie zmienione." }, if en { "Start scan" } else { "Rozpocznij skan" }) { self.start_scan(Kind::System); }
         self.export_row(ui, true);
         section(ui, if en { "Windows and security" } else { "Windows i zabezpieczenia" });
-        self.script_rows(ui, "sys_safety", &[("⬇", "windows_support_check", BLUE), ("🛡", "secure_boot_check", INDIGO)]);
+        self.script_rows(ui, "sys_safety", &[("⬇", "windows_support_check", BLUE), ("🛡", "secure_boot_check", INDIGO), ("🔒", "antivirus_count_check", GREEN)]);
         ui.add_space(6.0);
         if !self.system_rows.is_empty() { section(ui, if en { "Results" } else { "Wyniki" }); }
         for (n, d) in &self.system_rows { result_card(ui, Id::new(("sys", n)), n, d, false); }
@@ -2862,7 +2863,7 @@ impl App {
         if self.scan_hero(ui, Kind::Hardware, "🔩", TEAL, "Hardware Intelligence", if en { "Detects every component and its state. Read-only." } else { "Wykrywa każdy podzespół i jego stan. Tylko odczyt." }, if en { "Scan hardware" } else { "Skanuj sprzęt" }) { self.start_scan(Kind::Hardware); }
         self.export_row(ui, false);
         section(ui, if en { "Health" } else { "Stan" });
-        self.script_rows(ui, "hw_health", &[("🖥", "display_gpu_check", INDIGO), ("⚡", "power_mode_check", ORANGE), ("🎮", "gpu_driver_age_check", GREEN), ("💾", "ssd_check", TEAL), ("📂", "games_hdd_check", YELLOW), ("🔋", "battery_check", GREEN)]);
+        self.script_rows(ui, "hw_health", &[("🖥", "display_gpu_check", INDIGO), ("⚡", "power_mode_check", ORANGE), ("🎮", "gpu_driver_age_check", GREEN), ("🔩", "cpu_microcode_check", PURPLE), ("💾", "ssd_check", TEAL), ("📂", "games_hdd_check", YELLOW), ("🔋", "battery_check", GREEN)]);
         ui.add_space(6.0);
         if self.hardware_rows.is_empty() { return; }
         section(ui, if en { "Components" } else { "Podzespoły" });
@@ -3268,6 +3269,7 @@ impl App {
         let mut close_tray = self.settings.close_to_tray;
         let mut auto_upd = self.settings.auto_update;
         let mut check_upd = self.settings.check_updates;
+        let mut weekly = self.settings.auto_checkup;
         let done = |ui: &mut Ui, text: &str| { ui.label(RichText::new(format!("✔ {text}")).color(GREEN).size(13.0)); };
         group(ui, Id::new("setup"), |ui| {
             let install_sub = if st.running_installed {
@@ -3291,9 +3293,11 @@ impl App {
             row(ui, RowSpec { icon: "📌", color: ORANGE, title: if en { "Taskbar" } else { "Pasek zadań" }, subtitle: if en { "Windows doesn't let apps pin themselves. With NEXUS open: right-click its taskbar icon → “Pin to taskbar”." } else { "Windows nie pozwala programom przypinać się samemu. Gdy NEXUS jest otwarty: prawy klik na jego ikonie na pasku zadań → „Przypnij do paska zadań”." }, sep: true, clickable: false }, |_ui| {});
             row(ui, RowSpec { icon: "🚀", color: GREEN, title: if en { "Start with Windows" } else { "Uruchamiaj z Windows" }, subtitle: if en { "Starts hidden in the tray next to the clock — almost no resources." } else { "Startuje schowany w zasobniku obok zegara — prawie nie zużywa zasobów." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut autostart, !busy && known); });
             row(ui, RowSpec { icon: "🗂", color: TEAL, title: if en { "Close to tray" } else { "Zamykanie chowa do zasobnika" }, subtitle: if en { "The window's ✕ keeps NEXUS in the tray. Quit from the tray icon menu (right-click)." } else { "Przycisk ✕ zostawia NEXUS w zasobniku. Zakończysz go z menu ikony (prawy klik)." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut close_tray, true); });
+            row(ui, RowSpec { icon: "📋", color: GREEN, title: if en { "Weekly check-up" } else { "Cotygodniowa kontrola" }, subtitle: if en { "Once a week NEXUS runs the quick checks by itself (read-only, never during a game) and tells you only about problems." } else { "Raz w tygodniu NEXUS sam robi szybkie sprawdzenie (tylko odczyt, nigdy w trakcie gry) i daje znać tylko o problemach." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut weekly, true); });
             row(ui, RowSpec { icon: "🔍", color: INDIGO, title: if en { "Check for new versions" } else { "Sprawdzaj nowe wersje" }, subtitle: if en { "Asks GitHub when NEXUS starts. Turned off, NEXUS connects to nothing by itself." } else { "Pyta GitHuba przy starcie. Gdy wyłączone, NEXUS sam z niczym się nie łączy." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut check_upd, true); });
             row(ui, RowSpec { icon: "⬇", color: BLUE, title: if en { "Automatic updates" } else { "Automatyczne aktualizacje" }, subtitle: if en { "Verified (SHA-256) GitHub releases install themselves: after you close NEXUS, or right away while it sits in the tray. The previous version is kept for rollback." } else { "Zweryfikowane (SHA-256) wydania z GitHuba instalują się same: po zamknięciu NEXUS albo od razu, gdy jest w zasobniku. Poprzednia wersja zostaje do cofnięcia." }, sep: false, clickable: false }, |ui| { toggle(ui, &mut auto_upd, true); });
         });
+        if weekly != self.settings.auto_checkup { self.settings.auto_checkup = weekly; let _ = self.settings.save(); }
         if known && autostart != st.autostart { act = Some(if autostart { 3 } else { 4 }); }
         if check_upd != self.settings.check_updates {
             self.settings.check_updates = check_upd;
