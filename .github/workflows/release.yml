@@ -35,6 +35,18 @@ jobs:
       - name: Run unit tests
         run: cargo test
 
+      # changes this throwaway computer for real: tweaks, library and DNS from a configuration file, then the undo
+      - name: Load a configuration file and take it back
+        shell: pwsh
+        run: |
+          cargo build
+          if ($LASTEXITCODE -ne 0) { throw "build failed" }
+          $env:APPDATA = "$env:RUNNER_TEMP\appdata"
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          $env:NEXUS_TEST_EXE = (Resolve-Path "target/debug/nexus-optimizer.exe").Path
+          cargo test --bin nexus-optimizer -- --ignored --nocapture --exact ui::config_ui::tests::a_file_is_loaded_and_taken_back_for_real
+          if ($LASTEXITCODE -ne 0) { throw "the configuration file test failed" }
+
       - name: Run Clippy
         run: cargo clippy --all-targets
 
@@ -107,9 +119,9 @@ jobs:
             $tag = "v${{ steps.version.outputs.version }}"
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
-          # the name people see, like version_label in src/main.rs: v0.9.0 is "v0.9 BETA"
+          # the name people see, like version_label in src/main.rs: v0.9.0 is "v0.9 BETA", v1.0.0 is "v1.0 Release"
           $name = $tag -replace '^(v\d+\.\d+)\.0$', '$1'
-          if ($tag.StartsWith("v0.")) { $name += " BETA" }
+          $name += if ($tag.StartsWith("v0.")) { " BETA" } else { " Release" }
           "name=$name" >> $env:GITHUB_OUTPUT
 
       # public proof that these files come from this repository: gh attestation verify <file> -R NEXUS-OPTIMIZER/NEXUS-OPTIMIZER

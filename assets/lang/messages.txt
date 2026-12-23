@@ -23,7 +23,8 @@ Brak odpowiedzi pomocnika.|The helper didn't answer.
 Windows nie przyjął zmiany.|Windows didn't accept the change.|Windows hat die Änderung nicht angenommen.|Windows no aceptó el cambio.
 Zmiana została przerwana.|The change was interrupted.
 Wartość zmieniła się w międzyczasie: {}|The value changed in the meantime: {}
-Windows nie przyjął zmiany: {}|Windows didn't accept the change: {}
+Nie działa na tej wersji Windows.|Doesn't work on this version of Windows.|Funktioniert nicht mit dieser Windows-Version.|No funciona en esta versión de Windows.
+Windows nie przyjął zmiany: {}|Windows didn't accept the change: {}|Windows hat die Änderung nicht angenommen: {}|Windows no aceptó el cambio: {}
 Ustawienia DNS zmieniły się w międzyczasie.|The DNS settings changed in the meantime.
 Windows nie przyjął nowych adresów DNS.|Windows didn't accept the new DNS addresses.
 „{}” nie działa na tej wersji Windows.|“{}” doesn't work on this version of Windows.
@@ -417,3 +418,20 @@ Karta nie potwierdziła zmiany: miało być {}, jest {}.|The card didn't confirm
 Pamięć shaderów NVIDIA bez limitu.|NVIDIA shader cache is now unlimited.|NVIDIA-Shader-Cache ist jetzt unbegrenzt.|La caché de shaders de NVIDIA ahora es ilimitada.
 Przywrócono poprzedni rozmiar pamięci shaderów.|The previous shader cache size is back.|Die vorherige Shader-Cache-Größe ist wieder da.|Se restauró el tamaño anterior de la caché de shaders.
 Brak ustawień globalnych NVIDIA.|No NVIDIA global settings.|Keine globalen NVIDIA-Einstellungen.|No hay ajustes globales de NVIDIA.
+NEXUS nie może otworzyć okna. Najczęściej brakuje sterownika karty graficznej albo karta jest zbyt stara (potrzebny jest OpenGL 2.0). Zainstaluj sterownik ze strony producenta karty lub laptopa i uruchom NEXUS ponownie.|NEXUS can't open its window. Usually the graphics driver is missing or the card is too old (OpenGL 2.0 is needed). Install the driver from the card or laptop maker's site and start NEXUS again.|NEXUS kann sein Fenster nicht öffnen. Meist fehlt der Grafiktreiber oder die Karte ist zu alt (OpenGL 2.0 ist nötig). Installiere den Treiber von der Seite des Karten- oder Laptopherstellers und starte NEXUS erneut.|NEXUS no puede abrir su ventana. Suele faltar el controlador de la gráfica o la tarjeta es demasiado antigua (hace falta OpenGL 2.0). Instala el controlador desde la web del fabricante de la tarjeta o del portátil y vuelve a abrir NEXUS.
+Biblioteka|Tweak library|Tweak-Bibliothek|Biblioteca
+Wygląd|Appearance|Aussehen|Apariencia
+Ustawienia programu|Program settings|Programmeinstellungen|Ajustes del programa
+Krzywa wentylatorów|Fan curve|Lüfterkurve|Curva de ventiladores
+Podkręcanie karty|GPU overclocking|GPU-Übertaktung|Overclocking de la GPU
+Pamięć shaderów bez limitu|Unlimited shader cache|Unbegrenzter Shader-Cache|Caché de shaders sin límite
+Gotowe.|Done.|Fertig.|Listo.
+Cofnięto.|Undone.|Rückgängig gemacht.|Deshecho.
+To nie jest plik konfiguracji NEXUS albo jest uszkodzony.|This isn't a NEXUS configuration file, or it is damaged.|Das ist keine NEXUS-Konfigurationsdatei, oder sie ist beschädigt.|Esto no es un archivo de configuración de NEXUS o está dañado.
+Ten plik zapisała nowsza wersja NEXUS. Zaktualizuj program i spróbuj ponownie.|A newer version of NEXUS saved this file. Update the program and try again.|Diese Datei stammt von einer neueren NEXUS-Version. Aktualisiere das Programm und versuche es erneut.|Este archivo lo guardó una versión más nueva de NEXUS. Actualiza el programa e inténtalo de nuevo.
+Ten plik jest za duży na plik konfiguracji NEXUS.|This file is too big for a NEXUS configuration file.|Diese Datei ist zu groß für eine NEXUS-Konfigurationsdatei.|Este archivo es demasiado grande para ser una configuración de NEXUS.
+Nie można odczytać pliku: {}|Can't read the file: {}|Datei nicht lesbar: {}|No se puede leer el archivo: {}
+Brak karty sieciowej z internetem. DNS nie został zmieniony.|No network adapter with internet access. DNS was not changed.|Kein Netzwerkadapter mit Internet. DNS wurde nicht geändert.|No hay adaptador de red con internet. El DNS no se cambió.
+Ten wynik jest dla innego modelu karty.|This result is for a different card model.|Dieses Ergebnis gilt für ein anderes Kartenmodell.|Este resultado es para otro modelo de tarjeta.
+Ten komputer zawiesił się już przy niższym zegarze karty. Puść własne szukanie.|This PC already froze at a lower card clock. Run your own search.|Dieser PC ist schon bei einem niedrigeren Kartentakt eingefroren. Starte eine eigene Suche.|Este PC ya se bloqueó con un reloj más bajo de la tarjeta. Haz tu propia búsqueda.
+Ustawione do następnego restartu. Sprawdź kartę testem stabilności.|Set until the next restart. Check the card with the stability test.|Gilt bis zum nächsten Neustart. Prüfe die Karte mit dem Stabilitätstest.|Aplicado hasta el próximo reinicio. Comprueba la tarjeta con la prueba de estabilidad.

@@ -17,6 +17,7 @@ Licznik FPS i ustawianie karty wymagają uprawnień administratora. NEXUS urucha
 - „Ciszej i chłodniej”: zegar ograniczony do 96% zwykłego i coraz większe przesunięcie rdzenia, czyli niższe napięcie przy tym samym zegarze.
 - „Więcej FPS”: najwyższy limit mocy, przesunięcie rdzenia, potem pamięci.
 - Kroki co 30 MHz, po każdym test z wykrywaniem błędów. Wynik to ostatni dobry krok minus 45 MHz i 3 minuty testu końcowego. Granica własna: +300 MHz.
+- Sam brak błędów nie wystarcza. Krok odpada też, gdy karta robi mniej, niż wynika z zegara (clock stretching: ponad 2% mniej obliczeń na MHz niż fabrycznie albo wolniejsza lekka scena), gdy pamięć nie jest szybsza o co najmniej 0,5% od poprzedniego kroku (sama powtarza transfery; jeden krok bez zmiany szybkości jest pomijany i nie kończy szukania) albo gdy przez pamięć rdzeń liczy ponad 2% wolniej. Szybkość mierzy sama karta (znaczniki czasu Direct3D, liczy się szybsza ćwiartka krótkich kawałków), więc tapeta czy pulpit w tle jej nie zaniżają, a podejrzany wynik i tak mierzymy drugi raz. Wszystkie pomiary ostatniego szukania są w `gpu-search.txt` w folderze danych. Mikroprzycięć w grach to nie wykrywa, do tego jest licznik z 1% low.
 - Próbowany krok jest zapisywany na dysku. Jeśli komputer się zawiesi, następne szukanie zatrzyma się niżej.
 - Gdy NEXUS zniknie w trakcie, pomocnik przywraca poprzednie wartości.
 - Używana jest pierwsza karta NVIDIA. AMD i Intel nie są obsługiwane.

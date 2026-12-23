@@ -27,11 +27,15 @@ fn valid_sid(s: &str) -> bool { s.starts_with("S-1-") && s.len() < 190 && s[4..]
 /// Checks a job against the built-in definitions and carries it out.
 pub fn perform(job: &Job, sys: &dyn System, dns: &dyn DnsSystem) -> Result<(), Failure> {
     match job {
-        Job::Registry { sid, writes } => {
+        Job::Registry { sid, writes, each } => {
             if !valid_sid(sid) || !writes.iter().all(|w| defs::find(&w.id).is_some_and(|t| t.owns(&w.at))) {
                 return Err(Failure::clean("Odrzucono nieznaną zmianę."));
             }
-            engine::write_all(sys, writes)
+            if !each { return engine::write_all(sys, writes); }
+            // a refusal is fine here: NEXUS reads afterwards what is really set
+            let mut dirty = Ok(());
+            for one in writes.chunk_by(|a, b| a.id == b.id) { if let Err(f) = engine::write_all(sys, one) { if !f.clean { dirty = Err(f); } } }
+            dirty
         }
         Job::Dns { guid, from, to } => {
             let usable = |a: IpAddr| !a.is_unspecified() && !a.is_multicast();
@@ -62,6 +66,14 @@ impl Admin for Uac {
     }
 }
 
+/// The program that does the administrator's part: NEXUS itself. Tests are another EXE, so there (and only there, this
+/// isn't compiled into the program) the real one is named by `NEXUS_TEST_EXE`.
+fn own_exe() -> std::io::Result<std::path::PathBuf> {
+    #[cfg(test)]
+    if let Some(p) = std::env::var_os("NEXUS_TEST_EXE") { return Ok(p.into()); }
+    std::env::current_exe()
+}
+
 /// Starts NEXUS' own EXE as administrator with the given arguments and waits for it.
 pub fn runas(params: &str) -> Result<(), Failure> {
     {
@@ -71,7 +83,7 @@ pub fn runas(params: &str) -> Result<(), Failure> {
             UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW},
         };
         let wide = |s: &std::ffi::OsStr| { use std::os::windows::ffi::OsStrExt; s.encode_wide().chain(Some(0)).collect::<Vec<u16>>() };
-        let exe = std::env::current_exe().map_err(|e| Failure::clean(e.to_string()))?;
+        let exe = own_exe().map_err(|e| Failure::clean(e.to_string()))?;
         if params.len() > 30_000 { return Err(Failure::clean("Za dużo zmian naraz. Zastosuj je w mniejszych grupach.")); }
         let (exe, params, verb) = (wide(exe.as_os_str()), wide(params.as_ref()), wide("runas".as_ref()));
         let mut code = 0u32;

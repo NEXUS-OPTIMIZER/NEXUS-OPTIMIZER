@@ -33,6 +33,10 @@ pub struct Config {
     pub gpu_limit: f32,
     /// Only the 3D scene, without the long calculations: the card runs at its highest clock.
     pub light: bool,
+    /// Calculation per picture, so that runs can be compared; `None` measures what suits the card.
+    pub burn: Option<u32>,
+    /// Times single pieces on the card, for [`Shared::quickest`].
+    pub timed: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -89,6 +93,8 @@ pub struct Shared {
     pub cpu_ops: AtomicU64,
     pub gpu_ops: AtomicU64,
     pub frames: AtomicU64,
+    /// Calculation per picture in this run.
+    pub burn: AtomicU64,
     pub ram_bytes: AtomicU64,
     pub vram_bytes: AtomicU64,
     /// How much memory is under test.
@@ -96,21 +102,39 @@ pub struct Shared {
     /// Results compared with the known answer so far.
     pub checks: AtomicU64,
     live: Mutex<Live>,
+    /// When a piece ended, its kind, and how long a unit of its work took.
+    times: Mutex<Vec<(f32, usize, f64)>>,
 }
 impl Shared {
     fn new(cfg: Config) -> Shared {
         let n = || AtomicU64::new(0);
-        Shared { cfg, started: Instant::now(), cores: cpu::cores().len(), stop: AtomicBool::new(false), halt: AtomicBool::new(false), cpu_ops: n(), gpu_ops: n(), frames: n(), ram_bytes: n(), vram_bytes: n(), tested_bytes: n(), checks: n(), live: Mutex::default() }
+        Shared { cfg, started: Instant::now(), cores: cpu::cores().len(), stop: AtomicBool::new(false), halt: AtomicBool::new(false), cpu_ops: n(), gpu_ops: n(), frames: n(), burn: n(), ram_bytes: n(), vram_bytes: n(), tested_bytes: n(), checks: n(), live: Mutex::default(), times: Mutex::default() }
     }
     pub fn stop(&self) { self.stop.store(true, Ordering::Relaxed); }
     pub fn stopping(&self) -> bool { self.stop.load(Ordering::Relaxed) }
     fn halted(&self) -> bool { self.halt.load(Ordering::Relaxed) || self.stopping() }
     pub fn live(&self) -> MutexGuard<'_, Live> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
+    fn time(&self, kind: usize, unit: f64) { self.times.lock().unwrap_or_else(|e| e.into_inner()).push((self.started.elapsed().as_secs_f32(), kind, unit)); }
+    /// Work per second of the card alone, from the second half of a timed run.
+    pub fn quickest(&self) -> Option<f32> {
+        let half = self.live().seconds / 2.0;
+        quickest(self.times.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|t| t.0 >= half).map(|t| (t.1, t.2)))
+    }
     /// Notes wrong results; the same kind of fault stays one entry.
     fn fault(&self, fault: Fault, count: u64) {
         let at = self.started.elapsed().as_secs_f32();
         add_fault(&mut self.live().found, at, fault, count);
     }
+}
+
+/// Other programs only ever make a piece longer, so the quicker quarter shows what the card can do by itself.
+/// Each kind of piece counts the same.
+fn quickest(times: impl Iterator<Item = (usize, f64)>) -> Option<f32> {
+    let mut kinds: std::collections::BTreeMap<usize, Vec<f64>> = Default::default();
+    for (k, t) in times { kinds.entry(k).or_default().push(t); }
+    if kinds.is_empty() || kinds.values().any(|v| v.len() < 20) { return None; }
+    let sum: f64 = kinds.values_mut().map(|v| { v.sort_by(f64::total_cmp); v[v.len() / 4] }).sum();
+    Some((kinds.len() as f64 / sum) as f32)
 }
 
 fn add_fault(list: &mut Vec<Found>, at: f32, fault: Fault, count: u64) {
@@ -447,7 +471,7 @@ pub fn change(list: &[Record], hardware: &str, m: Metric, now: f64) -> Option<f6
 mod tests {
     use super::*;
 
-    fn cfg(test: Test, mode: Mode) -> Config { Config { test, limit: None, mode, isa: Isa::Sse, gpu: None, gpu_limit: 90.0, light: false } }
+    fn cfg(test: Test, mode: Mode) -> Config { Config { test, limit: None, mode, isa: Isa::Sse, gpu: None, gpu_limit: 90.0, light: false, burn: None, timed: false } }
 
     #[test]
     fn a_card_that_stops_answering_ends_the_test() {
@@ -509,6 +533,15 @@ mod tests {
         assert_eq!(change(&l, "B", Metric::SortOne, 55.0), None);
         let text = serde_json::to_string(&l.to_vec()).unwrap();
         assert_eq!(serde_json::from_str::<Vec<Record>>(&text).unwrap(), l);
+    }
+
+    #[test]
+    fn other_programs_do_not_slow_the_measured_card() {
+        // two kinds of work, 2 and 4 seconds a unit; most pieces were held up by something else
+        let held = |n: usize| if n % 3 == 0 { 0.0 } else { n as f64 % 7.0 + 1.0 };
+        let v: Vec<_> = (0..300).flat_map(|n| [(0, 2.0 + held(n)), (1, 4.0 + held(n + 1))]).collect();
+        assert_eq!(quickest(v.into_iter()), Some(2.0 / 6.0));
+        assert_eq!((quickest([].into_iter()), quickest([(0, 1.0); 5].into_iter())), (None, None));
     }
 
     /// Real hardware for a few seconds: `cargo test --release -- --ignored --nocapture short_real_run`

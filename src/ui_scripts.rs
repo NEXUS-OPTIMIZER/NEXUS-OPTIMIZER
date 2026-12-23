@@ -151,7 +151,7 @@ fn report(list: &[Outcome]) -> String {
 }
 
 /// Changes go to the saved history; checks don't change anything worth keeping there.
-fn remember(list: &[Outcome], undo: bool) -> Result<(), String> {
+pub(super) fn remember(list: &[Outcome], undo: bool) -> Result<(), String> {
     // an undo is not a run of the script itself
     let saved = if undo { Ok(()) } else { scripts::save_runs(&scripts::runs_file(), list) };
     use crate::tweaks::state::Action;
@@ -166,6 +166,8 @@ fn remember(list: &[Outcome], undo: bool) -> Result<(), String> {
 impl ScriptsUi {
     /// The open script is in the old language: close it.
     pub(super) fn forget_view(&mut self) { self.view = None; self.result = None; }
+    /// The saved runs changed: read them again.
+    pub(super) fn forget_runs(&mut self) { self.runs = None; }
 }
 
 impl App {

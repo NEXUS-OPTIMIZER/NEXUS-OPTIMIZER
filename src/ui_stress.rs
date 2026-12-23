@@ -147,9 +147,9 @@ fn test_card(ui: &mut Ui, size: egui::Vec2, t: Test, en: bool, selected: bool, e
     let (icon, color) = look(t);
     let p = ui.painter();
     p.rect_filled(rect, cr(16.0), Color32::from_black_alpha((80.0 - 25.0 * hov) as u8));
-    p.rect_filled(rect, cr(16.0), alpha(BLUE, 0.38 * sel));
+    p.rect_filled(rect, cr(16.0), alpha(accent(), 0.38 * sel));
     p.rect_stroke(rect, cr(16.0), Stroke::new(1.0_f32, white(0.03 + 0.04 * hov)), StrokeKind::Inside);
-    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(BLUE, 0.95 * sel)), StrokeKind::Inside);
+    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(accent(), 0.95 * sel)), StrokeKind::Inside);
     paint_squircle(p, Rect::from_min_size(rect.min + vec2(12.0, 12.0), vec2(28.0, 28.0)), icon, color);
     let text = p.layout(tx(name(t, en)), FontId::new(13.5, bf()), if enabled { TEXT } else { MUTED }, size.x - 20.0);
     p.with_clip_rect(rect.intersect(ui.clip_rect())).galley(pos2(rect.left() + 12.0, rect.bottom() - 12.0 - text.size().y), text, TEXT);
@@ -265,7 +265,7 @@ impl App {
 
     fn begin_stress(&mut self, limit: Option<Duration>) {
         let isa = self.st.isa.or(Isa::available().last().copied()).unwrap_or(Isa::Sse);
-        let cfg = Config { test: self.st.test, limit, mode: if self.st.test == Test::Power { Mode::Small } else { self.st.mode }, isa, gpu: self.st.adapter(), gpu_limit: self.st.gpu_limit, light: false };
+        let cfg = Config { test: self.st.test, limit, mode: if self.st.test == Test::Power { Mode::Small } else { self.st.mode }, isa, gpu: self.st.adapter(), gpu_limit: self.st.gpu_limit, light: false, burn: None, timed: false };
         self.log(Level::Step, format!("{}: {}", self.tr("Test sprzętu", "Hardware test"), name(cfg.test, self.lang_en)));
         self.st.last = None;
         self.st.picture = None;

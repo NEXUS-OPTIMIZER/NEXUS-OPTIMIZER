@@ -22,7 +22,7 @@
 AppId={{6E1F4C2A-9B37-4D58-A0C4-3E2B7F91D5A8}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion} BETA
+AppVerName={#MyAppName} {#MyAppVersion} Release
 AppPublisher=NEXUS
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}/issues

@@ -71,6 +71,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Automatyczna kontrola: NEXUS sam sprawdza i ocenia komputer, pokazuje tylko problemy i naprawia je na kliknięcie.
 - Skrypty: każda pozycja Biblioteki i każde zalecenie ma skrypt PowerShell, który można obejrzeć, uruchomić i zapisać, a program podaje szacowany czas i pamięta datę oraz wynik ostatniego uruchomienia; wiele zmian da się też cofnąć. Opis: `docs/SKRYPTY.md`.
 - Game Ping Test: ping do europejskich serwerów lub miast FACEIT, CS2, Fortnite, Valoranta, LoL-a i innych gier oraz do własnych adresów, z edytowalną listą i oceną połączenia.
+- Wygląd: osiem motywów, kolor przycisków, wyłącznik poświaty pod myszką i ruchu tła. Plik konfiguracji przenosi ustawienia na inny komputer, bez konta i anonimowo. Opis: `docs/KONFIGURACJA.md`.
 - DNS Switcher: test szybkości serwerów DNS prawdziwymi zapytaniami, zmiana, własne serwery i przywracanie.
 - Szczegóły: [docs/TWEAKI.md](docs/TWEAKI.md).
 

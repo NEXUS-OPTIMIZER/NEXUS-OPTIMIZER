@@ -166,12 +166,16 @@ pub fn process_list() -> Vec<(u32, String)> {
     out
 }
 
-/// Standard "open file" window for picking a game's EXE. Blocks; call it off the UI thread.
-pub fn pick_exe(title: &str) -> Option<PathBuf> {
-    use windows_sys::Win32::UI::Controls::Dialogs::{GetOpenFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST, OPENFILENAMEW};
-    let filter: Vec<u16> = "EXE\0*.exe\0\0".encode_utf16().collect();
+/// Window for picking a game's EXE. Blocks; call it off the UI thread.
+pub fn pick_exe(title: &str) -> Option<PathBuf> { pick_file(title, "exe", None) }
+/// Standard "open file" window, or "save as" when a file name is suggested. Blocks; call it off the UI thread.
+pub fn pick_file(title: &str, extension: &str, save_as: Option<&str>) -> Option<PathBuf> {
+    use windows_sys::Win32::UI::Controls::Dialogs::{GetOpenFileNameW, GetSaveFileNameW, OFN_EXPLORER, OFN_FILEMUSTEXIST, OFN_HIDEREADONLY, OFN_NOCHANGEDIR, OFN_OVERWRITEPROMPT, OFN_PATHMUSTEXIST, OPENFILENAMEW};
+    let filter: Vec<u16> = format!("{}\0*.{extension}\0\0", extension.to_uppercase()).encode_utf16().collect();
+    let extension: Vec<u16> = extension.encode_utf16().chain(Some(0)).collect();
     let title: Vec<u16> = title.encode_utf16().chain(Some(0)).collect();
     let mut buf = vec![0u16; 2048];
+    for (at, c) in buf[..2047].iter_mut().zip(save_as.unwrap_or_default().encode_utf16()) { *at = c; }
     // SAFETY: all strings outlive the call and are NUL-terminated (the filter doubly); the buffer size is passed.
     let ok = unsafe {
         let mut o: OPENFILENAMEW = std::mem::zeroed();
@@ -180,8 +184,9 @@ pub fn pick_exe(title: &str) -> Option<PathBuf> {
         o.lpstrTitle = title.as_ptr();
         o.lpstrFile = buf.as_mut_ptr();
         o.nMaxFile = buf.len() as u32;
-        o.Flags = OFN_EXPLORER | OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR;
-        GetOpenFileNameW(&mut o) != 0
+        o.lpstrDefExt = extension.as_ptr();
+        o.Flags = OFN_EXPLORER | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_HIDEREADONLY | if save_as.is_some() { OFN_OVERWRITEPROMPT } else { OFN_FILEMUSTEXIST };
+        if save_as.is_some() { GetSaveFileNameW(&mut o) != 0 } else { GetOpenFileNameW(&mut o) != 0 }
     };
     let n = buf.iter().position(|c| *c == 0)?;
     (ok && n > 0).then(|| PathBuf::from(String::from_utf16_lossy(&buf[..n])))

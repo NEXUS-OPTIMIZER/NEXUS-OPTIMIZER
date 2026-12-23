@@ -570,6 +570,50 @@ Restore-Cs2 | Out-Null"#, quote(&dir.join("sub\\u.json").display().to_string()),
         assert_eq!(after, cfg);
     }
 
+    /// Runs the real SMB 1 scripts against made-up Windows features: only the parts that were on come back, and a PC
+    /// that never had SMB 1 doesn't get it from an undo.
+    #[test]
+    fn smb1_comes_back_exactly_as_it_was() {
+        const FAKES: &str = r#"
+function State { ($f.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ' }
+function Get-WindowsOptionalFeature { [CmdletBinding()] param([switch]$Online, $FeatureName) $f.GetEnumerator() | Where-Object { $_.Key -eq $FeatureName } | ForEach-Object { [pscustomobject]@{ FeatureName = $_.Key; State = $_.Value } } }
+function Disable-WindowsOptionalFeature { [CmdletBinding()] param([switch]$Online, [string[]]$FeatureName, [switch]$NoRestart)
+    foreach ($n in $FeatureName) { foreach ($k in @($f.Keys)) { if ($k -eq $n -or $k -like "$n-*") { $f[$k] = 'Off' } } } }
+function Enable-WindowsOptionalFeature { [CmdletBinding()] param([switch]$Online, [string[]]$FeatureName, [switch]$All, [switch]$NoRestart)
+    foreach ($n in $FeatureName) {
+        if ($n -like '*-*' -and $f['SMB1Protocol'] -ne 'Enabled' -and -not $All) { throw 'the parent is off' }
+        # like Windows: the parent brings all its parts
+        foreach ($k in @($f.Keys)) { if ($k -like 'SMB1Protocol*') { $f[$k] = 'Enabled' } } } }
+"#;
+        let s = find("smb1_off").unwrap();
+        let run = |name: &str, features: &str, saved: Option<&str>, steps: &[bool]| {
+            let file = std::env::temp_dir().join(format!("nexus-smb1-{name}-{}.json", std::process::id()));
+            let _ = std::fs::remove_file(&file);
+            if let Some(t) = saved { std::fs::write(&file, t).unwrap(); }
+            let mut code = format!("$f = [ordered]@{{ {features} }}\n{FAKES}\n");
+            for undo in steps {
+                let text = s.source(*undo);
+                let place = "$undoFile = \"$env:ProgramData\\NEXUS-OPTIMIZER\\undo\\smb1_off.json\"";
+                assert_eq!(text.matches(place).count(), 1);
+                code += &text.replace(place, &format!("$undoFile = {}", quote(&file.display().to_string())));
+                code += "State\n";
+            }
+            let r = powershell(&code, false);
+            let left = std::fs::remove_file(&file).is_ok();
+            (r, left)
+        };
+        let client = "'SMB1Protocol' = 'Enabled'; 'SMB1Protocol-Client' = 'Enabled'; 'SMB1Protocol-Server' = 'Off'; 'Telnet' = 'Enabled'";
+        let off = "'SMB1Protocol' = 'Off'; 'SMB1Protocol-Client' = 'Off'; 'SMB1Protocol-Server' = 'Off'; 'Telnet' = 'Enabled'";
+        std::thread::scope(|t| {
+            let back = t.spawn(|| run("back", client, None, &[false, true]));
+            let never = t.spawn(|| run("never", off, None, &[false]));
+            let old = t.spawn(|| run("old", off, Some(r#"[{"key":"smb1"}]"#), &[true]));
+            assert_eq!(back.join().unwrap(), (Ok("Wyłączono SMB 1. Zadziała w pełni po restarcie.\nSMB1Protocol=Off SMB1Protocol-Client=Off SMB1Protocol-Server=Off Telnet=Enabled\nWłączono SMB 1.\nSMB1Protocol=Enabled SMB1Protocol-Client=Enabled SMB1Protocol-Server=Off Telnet=Enabled".into()), false));
+            assert_eq!(never.join().unwrap(), (Ok("Już wyłączone, nic nie zmieniono.".into()), false));
+            assert_eq!(old.join().unwrap(), (Ok("Włączono SMB 1.\nSMB1Protocol=Enabled SMB1Protocol-Client=Enabled SMB1Protocol-Server=Enabled Telnet=Enabled".into()), false));
+        });
+    }
+
     /// Runs every read-only script that needs no administrator on this PC: `cargo test -- --ignored --nocapture live_checks`.
     #[test]
     #[ignore]

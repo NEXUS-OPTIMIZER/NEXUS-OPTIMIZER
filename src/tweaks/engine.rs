@@ -21,7 +21,8 @@ pub struct Write {
 #[derive(Clone, PartialEq, Debug, Serialize, Deserialize)]
 #[serde(tag = "job", rename_all = "lowercase")]
 pub enum Job {
-    Registry { sid: String, writes: Vec<Write> },
+    /// `each`: every tweak is all or nothing by itself, so a refused one doesn't hold back the others.
+    Registry { sid: String, writes: Vec<Write>, #[serde(default)] each: bool },
     Dns { guid: String, from: DnsServers, to: DnsServers },
 }
 
@@ -89,6 +90,27 @@ pub fn live(sys: &dyn System, build: u32, t: &Tweak, state: &State) -> Live {
     Live::External
 }
 
+/// A tweak that wasn't applied, and why.
+pub type Refused = (String, String);
+/// Writes down how applying one tweak ended. After a clean failure everything is as it was before.
+fn settle(st: &mut State, prior: &std::collections::BTreeMap<String, Entry>, id: &str, r: &Result<(), Failure>) {
+    match r {
+        Ok(()) => {
+            if let Some(e) = st.tweaks.get_mut(id) { e.status = Status::Applied; }
+            let n = st.tweaks.get(id).map_or(0, |e| e.changes.len());
+            st.record(Action::Applied, id, format!("Wartości: {n}. Zapis sprawdzony."));
+        }
+        Err(f) => {
+            if f.clean {
+                match prior.get(id) { Some(e) => { st.tweaks.insert(id.into(), e.clone()); } None => { st.tweaks.remove(id); } }
+            } else if let Some(e) = st.tweaks.get_mut(id) {
+                (e.status, e.drift_detected) = (Status::Applied, true);
+            }
+            st.record(Action::Failed, id, &f.msg);
+        }
+    }
+}
+
 pub struct Engine<'a> {
     pub sys: &'a dyn System,
     pub dns: &'a dyn DnsSystem,
@@ -102,11 +124,11 @@ impl Engine<'_> {
     /// Admin writes go first: if the UAC prompt is declined, nothing has been touched yet.
     fn transition(&self, writes: Vec<Write>) -> Result<(), Failure> {
         let (admin, user): (Vec<_>, Vec<_>) = writes.into_iter().partition(|w| w.at.needs_admin());
-        if !admin.is_empty() { self.admin.run(&Job::Registry { sid: self.sid.clone(), writes: admin.clone() })?; }
+        if !admin.is_empty() { self.admin.run(&Job::Registry { sid: self.sid.clone(), writes: admin.clone(), each: false })?; }
         write_all(self.sys, &user).map_err(|mut f| {
             if !admin.is_empty() {
                 let back = admin.into_iter().rev().map(|w| Write { from: w.to, to: w.from, ..w }).collect();
-                f.clean &= self.admin.run(&Job::Registry { sid: self.sid.clone(), writes: back }).is_ok();
+                f.clean &= self.admin.run(&Job::Registry { sid: self.sid.clone(), writes: back, each: false }).is_ok();
             }
             f
         })
@@ -129,8 +151,70 @@ impl Engine<'_> {
         let _l = state::lock();
         let mut st = state::load(self.path)?;
         let prior = st.tweaks.clone();
+        let (writes, todo) = self.plan(&plans, &mut st)?;
+        if todo.is_empty() { return Ok("Te ustawienia są już aktywne, nic nie zmieniono.".into()); }
+        state::save(self.path, &st)?; // the backup is on disk before anything changes
+        let r = self.transition(writes);
+        for id in &todo { settle(&mut st, &prior, id, &r); }
+        state::save(self.path, &st)?;
+        match r {
+            Ok(()) => Ok(format!("Zastosowano i sprawdzono: {}.", todo.len())),
+            Err(f) if f.clean => Err(format!("{} Nic nie zostało zmienione.", f.msg)),
+            Err(f) => Err(format!("{} Część zmian mogła zostać, użyj „Cofnij”.", f.msg)),
+        }
+    }
+
+    /// Applies every tweak by itself: one that Windows refuses doesn't hold back the others. Still at most one UAC
+    /// prompt. Returns the applied ids, and the failed ones with the reason.
+    pub fn apply_each(&self, ids: &[String]) -> Result<(Vec<String>, Vec<Refused>), String> {
+        let (mut plans, mut failed) = (vec![], vec![]);
+        for id in ids {
+            let Some(t) = defs::find(id).filter(|t| t.supports(self.build)) else { failed.push((id.clone(), "Nie działa na tej wersji Windows.".to_string())); continue };
+            let values: Vec<(Location, RegValue)> = t.ops(self.build).map(|o| (o.at.clone(), o.target.clone())).collect();
+            match values.iter().find_map(|(at, _)| self.sys.read(at).err()) { Some(e) => failed.push((id.clone(), e)), None => plans.push((id.clone(), values)) }
+        }
+        let _l = state::lock();
+        let mut st = state::load(self.path)?;
+        let prior = st.tweaks.clone();
+        let (writes, todo) = self.plan(&plans, &mut st)?;
+        if todo.is_empty() { return Ok((vec![], failed)); }
+        state::save(self.path, &st)?; // the backup is on disk before anything changes
+        let of = |list: &[Write], id: &str| list.iter().filter(|w| w.id == id).cloned().collect::<Vec<_>>();
+        let (admin, user): (Vec<_>, Vec<_>) = writes.into_iter().partition(|w| w.at.needs_admin());
+        // this account's part goes first: it can be put back without another prompt
+        let mut results: Vec<(String, Result<(), Failure>)> = todo.iter().map(|id| (id.clone(), write_all(self.sys, &of(&user, id)))).collect();
+        let admin: Vec<Write> = admin.into_iter().filter(|w| results.iter().any(|(id, r)| *id == w.id && r.is_ok())).collect();
+        if !admin.is_empty() {
+            let said = self.admin.run(&Job::Registry { sid: self.sid.clone(), writes: admin.clone(), each: true });
+            for (id, r) in results.iter_mut().filter(|(_, r)| r.is_ok()) {
+                // what counts is what is really there now
+                let own = of(&admin, id);
+                if own.iter().all(|w| self.sys.read(&w.at).as_ref() == Ok(&w.to)) { continue; }
+                let untouched = own.iter().all(|w| self.sys.read(&w.at).as_ref() == Ok(&w.from));
+                let back: Vec<Write> = of(&user, id).into_iter().rev().map(|w| Write { from: w.to, to: w.from, ..w }).collect();
+                let msg = match (&said, own.as_slice()) {
+                    (Err(f), _) => f.msg.clone(),
+                    (_, [one]) => format!("Windows nie przyjął zmiany: {}", one.at.show()),
+                    // the whole tweak was put back, so nothing shows which value was refused
+                    _ => "Windows nie przyjął zmiany.".into(),
+                };
+                *r = Err(Failure { msg, clean: write_all(self.sys, &back).is_ok() && untouched });
+            }
+        }
+        let mut applied = vec![];
+        for (id, r) in results {
+            settle(&mut st, &prior, &id, &r);
+            match r { Ok(()) => applied.push(id), Err(f) => failed.push((id, f.msg)) }
+        }
+        state::save(self.path, &st)?;
+        Ok((applied, failed))
+    }
+
+    /// Works out what has to be written, and puts the original values into the state.
+    fn plan(&self, plans: &[(String, Vec<(Location, RegValue)>)], st: &mut State) -> Result<(Vec<Write>, Vec<String>), String> {
+        let prior = st.tweaks.clone();
         let (mut writes, mut todo) = (vec![], vec![]);
-        for (id, values) in &plans {
+        for (id, values) in plans {
             let old = prior.get(id);
             let mut changes = vec![];
             let mut pending = vec![];
@@ -149,27 +233,7 @@ impl Engine<'_> {
                 source: "NEXUS".into(), nexus_version: crate::VERSION.into(), os_build: self.build, changes,
             });
         }
-        if todo.is_empty() { return Ok("Te ustawienia są już aktywne, nic nie zmieniono.".into()); }
-        state::save(self.path, &st)?; // the backup is on disk before anything changes
-        if let Err(f) = self.transition(writes) {
-            for id in &todo {
-                if f.clean {
-                    match prior.get(id) { Some(e) => { st.tweaks.insert(id.clone(), e.clone()); } None => { st.tweaks.remove(id); } }
-                } else if let Some(e) = st.tweaks.get_mut(id) {
-                    (e.status, e.drift_detected) = (Status::Applied, true);
-                }
-                st.record(Action::Failed, id, &f.msg);
-            }
-            state::save(self.path, &st)?;
-            return Err(if f.clean { format!("{} Nic nie zostało zmienione.", f.msg) } else { format!("{} Część zmian mogła zostać, użyj „Cofnij”.", f.msg) });
-        }
-        for id in &todo {
-            if let Some(e) = st.tweaks.get_mut(id) { e.status = Status::Applied; }
-            let n = st.tweaks.get(id).map_or(0, |e| e.changes.len());
-            st.record(Action::Applied, id, format!("Wartości: {n}. Zapis sprawdzony."));
-        }
-        state::save(self.path, &st)?;
-        Ok(format!("Zastosowano i sprawdzono: {}.", todo.len()))
+        Ok((writes, todo))
     }
 
     /// Adds a line to the history for something that can't be undone.
@@ -392,6 +456,31 @@ mod tests {
     }
 
     #[test]
+    fn a_refused_tweak_does_not_hold_back_the_others() {
+        let ids = ["recall_off", "copilot_off", "game_mode_on", "menu_delay_short"].map(String::from);
+        let values = |b: &Bench| b.f.reg.borrow().len();
+        // one that needs the administrator, then one that doesn't
+        for (refused, id) in [("AllowRecallEnablement", "recall_off"), ("MenuShowDelay", "menu_delay_short")] {
+            let b = Bench::new(&format!("each-{id}"));
+            b.f.refuse.set(Some(refused));
+            let (on, failed) = b.e().apply_each(&ids).unwrap();
+            assert_eq!((on.len(), failed.len(), failed[0].0.as_str(), b.f.prompts.get()), (3, 1, id, 1));
+            assert!(failed[0].1.starts_with("Windows nie przyjął zmiany"), "{failed:?}");
+            let st = state::load(&b.path).unwrap();
+            assert!(!st.tweaks.contains_key(id) && st.tweaks.len() == 3 && st.tweaks.values().all(|e| e.status == Status::Applied && !e.drift_detected));
+            b.f.refuse.set(None);
+            b.e().revert(&ids).unwrap();
+            assert_eq!(values(&b), 0);
+        }
+        // without the administrator the rest still goes in
+        let b = Bench::new("each-declined");
+        b.f.cancel.set(true);
+        let (on, failed) = b.e().apply_each(&ids).unwrap();
+        assert_eq!((on, failed.len()), (vec!["game_mode_on".to_string(), "menu_delay_short".into()], 2));
+        assert!(failed.iter().all(|f| f.1 == "Anulowano."));
+    }
+
+    #[test]
     fn failing_user_write_also_undoes_the_admin_part() {
         let b = Bench::new("mixed");
         b.f.refuse.set(Some("AppCaptureEnabled"));
@@ -520,7 +609,7 @@ mod tests {
         let f = Fake::default();
         let at = Location { hive: Hive::Hklm, key: "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run".into(), name: "evil".into(), flag: None, via: None };
         let w = Write { id: "recall_off".into(), at, from: RegValue::Absent, to: RegValue::String { value: "x".into() } };
-        assert!(crate::tweaks::elevate::perform(&Job::Registry { sid: "S-1-5-21-1".into(), writes: vec![w] }, &f, &f).is_err());
+        assert!(crate::tweaks::elevate::perform(&Job::Registry { sid: "S-1-5-21-1".into(), writes: vec![w], each: false }, &f, &f).is_err());
         assert!(f.reg.borrow().is_empty());
     }
 }

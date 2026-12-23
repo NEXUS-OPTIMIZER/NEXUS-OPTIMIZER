@@ -3,6 +3,8 @@
 //! A higher offset with a ceiling makes the card reach the same clock at a lower voltage: that is undervolting.
 //! Everything here is gone after a restart, so a bad value cannot stay. [`start`] looks for good values by itself:
 //! it raises the offset in small steps and checks each one with the error-finding load from [`crate::stress`].
+//! No errors isn't enough: a card short of voltage may show a high clock and quietly do less work ("clock stretching"),
+//! and memory pushed too far repeats its transfers. So each step must also do the work its clock promises.
 use crate::{agent::{self, Ask}, stress};
 use serde::{Deserialize, Serialize};
 use std::{ffi::{c_char, c_void, CStr}, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex, MutexGuard}, time::Duration};
@@ -350,9 +352,9 @@ fn tries(h: &dyn Hardware, probe: bool) -> Result<String, String> {
 pub enum Goal { /** Same games, less heat and noise. */ Quiet, /** More frames, more heat. */ Faster }
 
 #[derive(Clone, Copy, Default, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Reading { pub watts: f32, pub temp: f32, pub mhz: f32, /** Work done per second, only for comparing. */ pub speed: f32 }
+pub struct Reading { pub watts: f32, pub temp: f32, pub mhz: f32, /** Work done per second, only for comparing readings of the same load. */ pub speed: f32 }
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Found { pub at: String, pub card: String, pub goal: Goal, pub change: Change, pub before: Reading, pub after: Reading }
+pub struct Found { pub at: String, pub card: String, pub goal: Goal, pub change: Change, pub before: Reading, pub after: Reading, /** From a configuration file, not from a search on this card. */ #[serde(default)] pub imported: bool }
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Memory {
@@ -397,6 +399,19 @@ const CORE_END: i32 = 300;
 const MARGIN: i32 = 45;
 const MEMORY_STEP: i32 = 500;
 const MEMORY_END: i32 = 1500;
+/// Less than this part of the expected work means a step only looks faster. The same load repeats within 0.3 %, also with a busy desktop.
+const LOSS: f32 = 0.98;
+/// Memory that is really faster shows at least this much; its steps are about 2 % or more.
+const GAIN: f32 = 1.005;
+
+/// Without a reading there is nothing to judge.
+fn lost(now: f32, expected: f32) -> bool { now > 0.0 && expected > 0.0 && now < expected * LOSS }
+fn no_gain(now: f32, best: f32) -> bool { now > 0.0 && best > 0.0 && now < best * GAIN }
+/// Neither faster nor slower: the first memory step can look like this, although the next ones gain a lot.
+fn even(now: f32, best: f32) -> bool { no_gain(now, best) && now * GAIN >= best }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Outcome { Passed, /** Wrong results, or the card stopped answering. */ Errors, /** No errors, but less work than the clock promises. */ Slower, /** The card doesn't take the value. */ Refused }
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum Stage { #[default] Baseline, Core, Memory, Final }
@@ -405,7 +420,7 @@ pub struct Progress {
     pub stage: Stage,
     /// The change being tested and the ones already tested, with the outcome.
     pub now: Change,
-    pub tried: Vec<(Change, bool)>,
+    pub tried: Vec<(Change, Outcome)>,
     pub before: Option<Reading>,
     pub end: Option<Result<Found, String>>,
 }
@@ -430,11 +445,15 @@ fn climb(steps: impl Iterator<Item = i32>, mut passes: impl FnMut(i32) -> Result
 
 fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Search) -> Result<(Change, Reading, Reading), String> {
     let step = |stage: Stage, now: Change| { let mut p = lock(&s.progress); p.stage = stage; p.now = now; };
-    let full = |seconds: u64| -> Result<Option<Reading>, String> {
-        let Some(hot) = b.run(false, false, seconds * 6 / 10)? else { return Ok(None) };
+    // a load that must end without errors and must not be `bad`
+    let load = |light: bool, vram: bool, seconds: u64, bad: &dyn Fn(&Reading) -> bool| -> Result<Result<Reading, Outcome>, String> {
+        let Some(r) = b.run(light, vram, seconds)? else { return Ok(Err(Outcome::Errors)) };
         s.stopped()?;
-        // a light scene lets the clock go to the top, where too little voltage shows first
-        Ok(b.run(true, false, seconds * 4 / 10)?.map(|_| hot))
+        if !bad(&r) { return Ok(Ok(r)); }
+        // another program may have used the card for a moment, so once more
+        let Some(again) = b.run(light, vram, seconds.min(12))? else { return Ok(Err(Outcome::Errors)) };
+        s.stopped()?;
+        Ok(if bad(&again) { Err(Outcome::Slower) } else { Ok(Reading { mhz: again.mhz, speed: again.speed, ..r }) })
     };
     let mut base = stock(card);
     step(Stage::Baseline, base);
@@ -449,6 +468,8 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
     let before = b.run(false, false, 25)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?;
     lock(&s.progress).before = Some(before);
     s.stopped()?;
+    let per_mhz = |r: &Reading| if r.mhz > 0.0 { r.speed / r.mhz } else { 0.0 };
+    let usual = per_mhz(&before);
     let mut best = base;
     match goal {
         Goal::Quiet => {
@@ -464,30 +485,69 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
             if b.set(&more).is_ok() { best = more; }
         }
     }
+    // how fast the light scene runs before any offset
+    let light = b.run(true, false, 8)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?.speed;
+    s.stopped()?;
+    // `work`: calculations per second to keep up with, `scene`: the same for the light scene
+    let full = |seconds: u64, work: f32, scene: f32| -> Result<Result<(Reading, Reading), Outcome>, String> {
+        let hot = match load(false, false, seconds * 6 / 10, &|r| lost(per_mhz(r), usual) || lost(r.speed, work))? { Ok(r) => r, Err(o) => return Ok(Err(o)) };
+        // a light scene lets the clock go to the top, where too little voltage shows first; it depends on memory too,
+        // so it is compared as a whole and not per MHz
+        Ok(load(true, false, seconds * 4 / 10, &|r| lost(r.speed, scene))?.map(|l| (hot, l)))
+    };
+    // the best so far of the light scene, and the speed of the memory and of calculations before the memory is touched
+    let (scene, memory_speed, work) = (std::cell::Cell::new(light), std::cell::Cell::new(0.0), std::cell::Cell::new(0.0));
     // why the card refused a clock, if it did
     let refused = std::cell::RefCell::new(None);
+    // the last memory step failed only because it changed nothing
+    let same = std::cell::Cell::new(false);
     let test = |stage: Stage, c: Change, vram: bool| -> Result<bool, String> {
         s.stopped()?;
         step(stage, c);
         if let Err(e) = b.set(&c) {
             // not an unstable clock but one the card won't take: the search goes on with the rest
             refused.borrow_mut().get_or_insert(e);
-            lock(&s.progress).tried.push((c, false));
+            lock(&s.progress).tried.push((c, Outcome::Refused));
             return Ok(false);
         }
         b.note(Some((c.core.unwrap_or(0), c.memory.unwrap_or(0))));
-        let ok = if vram { b.run(false, true, 12)?.is_some() && full(12)?.is_some() } else { full(20)?.is_some() };
-        s.stopped()?;
+        let outcome = if vram {
+            // the memory must really be faster, and must not take so much power that the core slows down
+            match load(false, true, 12, &|r| { same.set(even(r.speed, memory_speed.get())); no_gain(r.speed, memory_speed.get()) })? {
+                Ok(m) => match full(12, work.get(), light)? { Ok(_) => { memory_speed.set(m.speed); Outcome::Passed } Err(o) => o },
+                Err(o) => o,
+            }
+        } else {
+            match full(20, 0.0, scene.get())? { Ok((_, l)) => { scene.set(scene.get().max(l.speed)); Outcome::Passed } Err(o) => o }
+        };
         b.note(None);
-        lock(&s.progress).tried.push((c, ok));
-        Ok(ok)
+        if outcome != Outcome::Slower { same.set(false); }
+        lock(&s.progress).tried.push((c, outcome));
+        Ok(outcome == Outcome::Passed)
     };
     let top = card.core.map_or(0, |r| r.max).min(CORE_END).min(froze_at.map_or(i32::MAX, |f| f - CORE_STEP));
     let core = climb((CORE_START..=top).step_by(CORE_STEP as usize), |v| test(Stage::Core, Change { core: Some(v), ..best }, false))?;
     best.core = card.core.map(|_| (core - MARGIN).max(0));
     if goal == Goal::Faster {
         let top = card.memory.map_or(0, |r| r.max).min(MEMORY_END);
-        let memory = climb((MEMORY_STEP..=top).step_by(MEMORY_STEP as usize), |v| test(Stage::Memory, Change { memory: Some(v), ..best }, true))?;
+        if top >= MEMORY_STEP {
+            step(Stage::Memory, best);
+            if b.set(&best).is_ok() {
+                b.note(Some((best.core.unwrap_or(0), 0)));
+                if let Some(m) = b.run(false, true, 12)? { memory_speed.set(m.speed); }
+                s.stopped()?;
+                if let Some(c) = b.run(false, false, 8)? { work.set(c.speed); }
+                s.stopped()?;
+                b.note(None);
+            }
+        }
+        // one step that changes nothing is passed over; it is never the result itself
+        let (mut memory, mut skipped) = (0, false);
+        for v in (MEMORY_STEP..=top).step_by(MEMORY_STEP as usize) {
+            if test(Stage::Memory, Change { memory: Some(v), ..best }, true)? { (memory, skipped) = (v, false); }
+            else if same.replace(false) && !skipped { skipped = true; }
+            else { break; }
+        }
         // memory corrects its own errors by working slower, so half a step back
         best.memory = card.memory.map(|_| (memory - MEMORY_STEP / 2).max(0));
         if let Some(e) = refused.take().filter(|_| core == 0 && memory == 0) { return Err(e); }
@@ -497,11 +557,10 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         step(Stage::Final, best);
         b.set(&best)?;
         b.note(Some((best.core.unwrap_or(0), best.memory.unwrap_or(0))));
-        let r = full(180)?;
-        s.stopped()?;
+        let r = full(180, 0.0, light)?;
         b.note(None);
-        lock(&s.progress).tried.push((best, r.is_some()));
-        if let Some(after) = r { return Ok((best, before, after)); }
+        lock(&s.progress).tried.push((best, r.err().unwrap_or(Outcome::Passed)));
+        if let Ok((after, _)) = r { return Ok((best, before, after)); }
         best.core = best.core.map(|c| (c - MARGIN).max(0));
         best.memory = best.memory.map(|c| (c - MEMORY_STEP).max(0));
     }
@@ -511,12 +570,28 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
 /// The load has run much longer than asked: the card stopped answering.
 fn hung(ran: Duration, seconds: u64) -> bool { ran > Duration::from_secs(seconds + 30) }
 
-struct Real<'a> { s: &'a Search, gpu: stress::gpu::Adapter }
+/// Every measurement of the last search as text, to see why it ended where it did.
+fn note_line(line: &str, first: bool) {
+    use std::io::Write;
+    let path = crate::install::app_data_dir().join("gpu-search.txt");
+    let file = if first { std::fs::File::create(path) } else { std::fs::OpenOptions::new().append(true).open(path) };
+    if let Ok(mut f) = file { let _ = writeln!(f, "{line}"); }
+}
+
+struct Real<'a> { s: &'a Search, gpu: stress::gpu::Adapter, /** Calculation per picture found by the first run; the same in every step, or their speeds can't be compared. */ burn: std::cell::Cell<Option<u32>> }
 impl Bench for Real<'_> {
-    fn set(&self, c: &Change) -> Result<(), String> { agent::ask(Ask::Gpu(*c)) }
+    fn set(&self, c: &Change) -> Result<(), String> { let r = agent::ask(Ask::Gpu(*c)); note_line(&format!("{c:?} {r:?}"), false); r }
     fn run(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String> {
+        let r = self.measure(light, vram, seconds);
+        note_line(&format!("  {} {seconds} s: {r:?}", if vram { "memory" } else if light { "light" } else { "full" }), false);
+        r
+    }
+    fn note(&self, trying: Option<(i32, i32)>) { let mut m = load(); m.trying = trying; let _ = save(&m); }
+}
+impl Real<'_> {
+    fn measure(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String> {
         let test = if vram { stress::Test::Vram } else { stress::Test::Gpu };
-        let load = stress::start(stress::Config { test, limit: Some(Duration::from_secs(seconds)), mode: stress::cpu::Mode::Small, isa: stress::cpu::Isa::Sse, gpu: Some(self.gpu.clone()), gpu_limit: 87.0, light });
+        let load = stress::start(stress::Config { test, limit: Some(Duration::from_secs(seconds)), mode: stress::cpu::Mode::Small, isa: stress::cpu::Isa::Sse, gpu: Some(self.gpu.clone()), gpu_limit: 87.0, light, burn: self.burn.get(), timed: true });
         *lock(&self.s.load) = Some(load.clone());
         // a card at a clock it can't take may stop answering without an error: then the load never ends
         let started = std::time::Instant::now();
@@ -531,6 +606,8 @@ impl Bench for Real<'_> {
                 return Ok(None);
             }
         }
+        if !light && !vram && self.burn.get().is_none() { self.burn.set(Some(load.burn.load(Ordering::Relaxed) as u32).filter(|b| *b > 0)); }
+        let quickest = load.quickest();
         let l = load.live();
         match &l.end {
             Some(stress::End::Hot(t)) => return Err(format!("Karta doszła do {t:.0}°C. Sprawdź chłodzenie i spróbuj ponownie.")),
@@ -542,9 +619,8 @@ impl Bench for Real<'_> {
         // the second half, when the clock has settled
         let tail = &l.samples[l.samples.len() / 2..];
         let avg = |get: fn(&stress::Sample) -> f32| tail.iter().map(get).sum::<f32>() / tail.len().max(1) as f32;
-        Ok(Some(Reading { watts: avg(|s| s.r.gpu_watts.unwrap_or(0.0)), temp: avg(|s| s.r.gpu_temp.unwrap_or(0.0)), mhz: avg(|s| s.r.gpu_mhz.unwrap_or(0.0)), speed: avg(|s| s.gpu_speed) }))
+        Ok(Some(Reading { watts: avg(|s| s.r.gpu_watts.unwrap_or(0.0)), temp: avg(|s| s.r.gpu_temp.unwrap_or(0.0)), mhz: avg(|s| s.r.gpu_mhz.unwrap_or(0.0)), speed: quickest.unwrap_or(if vram { avg(|s| s.memory_speed) } else { avg(|s| s.gpu_speed) }) }))
     }
-    fn note(&self, trying: Option<(i32, i32)>) { let mut m = load(); m.trying = trying; let _ = save(&m); }
 }
 
 /// Starts the search. The card keeps what was found; after an error or a stop it goes back to how it was.
@@ -556,11 +632,12 @@ pub fn start(goal: Goal, gpu: stress::gpu::Adapter) -> Arc<Search> {
             let (card, before) = (read()?, current()?);
             if !gpu.name.contains(&card.name) && !card.name.contains(&gpu.name) { return Err("Nie znaleziono sterownika NVIDIA.".into()); }
             agent::ask(Ask::Hold(true))?;
-            let r = search(goal, &card, load().froze_at, &Real { s: &me, gpu: gpu.clone() }, &me);
+            note_line(&format!("NEXUS {} {} {goal:?}", env!("CARGO_PKG_VERSION"), card.name), true);
+            let r = search(goal, &card, load().froze_at, &Real { s: &me, gpu: gpu.clone(), burn: Default::default() }, &me);
             let mut m = load();
             m.trying = None;
             let r = match r {
-                Ok((change, b, a)) => { let f = Found { at: crate::tweaks::state::now(), card: card.name, goal, change, before: b, after: a }; m.found = Some(f.clone()); Ok(f) }
+                Ok((change, b, a)) => { let f = Found { at: crate::tweaks::state::now(), card: card.name, goal, change, before: b, after: a, imported: false }; m.found = Some(f.clone()); Ok(f) }
                 Err(e) => agent::ask(Ask::Gpu(before)).and(Err(e)),
             };
             save(&m)?;
@@ -626,6 +703,66 @@ mod tests {
             code
         }
         fn ceiling(&self, _: u32) -> i32 { self.calls.borrow_mut().push("ceiling"); self.ceiling }
+    }
+
+    /// A card that never makes an error: above `stretch` the shown clock still rises and the work falls, above `repeats` the memory does.
+    struct Sly { stretch: i32, repeats: i32, /** Memory offsets up to this one change nothing. */ idle: i32, /** Runs that another program slows down, by their number. */ busy: Vec<usize>, now: Cell<Change>, runs: Cell<usize> }
+    impl Bench for Sly {
+        fn set(&self, c: &Change) -> Result<(), String> { self.now.set(*c); Ok(()) }
+        fn run(&self, light: bool, vram: bool, _: u64) -> Result<Option<Reading>, String> {
+            let (c, n) = (self.now.get(), self.runs.get());
+            self.runs.set(n + 1);
+            let (core, memory) = (c.core.unwrap_or(0), c.memory.unwrap_or(0));
+            let mhz = if c.ceiling.unwrap_or(0) > 0 { 2670.0 } else { 2790.0 + core as f32 };
+            let real = mhz - (core - self.stretch).max(0) as f32 * 3.0;
+            let memory = if memory <= self.idle { 0 } else { memory };
+            let speed = if vram { 370.0 + (memory.min(self.repeats) - (memory - self.repeats).max(0)) as f32 / 80.0 } else if light { real / 900.0 } else { real * 5.14 };
+            Ok(Some(Reading { mhz, speed: if self.busy.contains(&n) { speed * 0.9 } else { speed }, ..Default::default() }))
+        }
+        fn note(&self, _: Option<(i32, i32)>) {}
+    }
+    fn watch(goal: Goal, stretch: i32, repeats: i32, busy: Vec<usize>) -> (Change, Vec<(i32, i32, Outcome)>) { watch_idle(goal, stretch, repeats, 0, busy) }
+    fn watch_idle(goal: Goal, stretch: i32, repeats: i32, idle: i32, busy: Vec<usize>) -> (Change, Vec<(i32, i32, Outcome)>) {
+        let b = Sly { stretch, repeats, idle, busy, now: Cell::default(), runs: Cell::default() };
+        let s = Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) };
+        let r = search(goal, &card(), None, &b, &s).unwrap().0;
+        (r, s.get().tried.iter().map(|(c, o)| (c.core.unwrap(), c.memory.unwrap(), *o)).collect())
+    }
+
+    #[test]
+    fn a_higher_clock_must_do_more_work() {
+        use Outcome::*;
+        // 180 is the last honest step, 210 only looks faster
+        let (c, tried) = watch(Goal::Quiet, 180, 9000, vec![]);
+        assert_eq!((c.core, &tried[4..]), (Some(135), &[(180, 0, Passed), (210, 0, Slower), (135, 0, Passed)][..]));
+        // memory that repeats its transfers above 1000 is slower at 1500, without a single error
+        let (c, tried) = watch(Goal::Faster, 180, 1000, vec![]);
+        assert_eq!((c.core, c.memory, tried.iter().find(|t| t.1 == 1500).unwrap().2), (Some(135), Some(750), Slower));
+        // memory that gains nothing stays as it was
+        assert_eq!(watch(Goal::Faster, 180, 0, vec![]).0.memory, Some(0));
+        // an honest card goes as far as before
+        assert_eq!(watch(Goal::Faster, 900, 9000, vec![]).0, Change { power: Some(220), core: Some(255), memory: Some(1250), ceiling: Some(0) });
+        // a short disturbance (runs: base, light, then two per step) is measured again and changes nothing
+        assert_eq!(watch(Goal::Faster, 900, 9000, vec![2, 6, 10]).0.core, Some(255));
+    }
+
+    #[test]
+    fn a_memory_step_without_gain_is_passed_over() {
+        use Outcome::*;
+        let memory = |idle, repeats| { let (c, tried) = watch_idle(Goal::Faster, 900, repeats, idle, vec![]); (c.memory.unwrap(), tried.iter().filter(|t| t.1 % 500 == 0 && t.1 > 0).map(|t| (t.1, t.2)).collect::<Vec<_>>()) };
+        // seen on an RTX 5060 Ti: +500 gains nothing, +1000 and +1500 do
+        assert_eq!(memory(500, 9000), (1250, vec![(500, Slower), (1000, Passed), (1500, Passed)]));
+        // two in a row end the search, and the result stays at the factory clock
+        assert_eq!(memory(9000, 9000), (0, vec![(500, Slower), (1000, Slower)]));
+        // memory that got slower is not pushed any further
+        assert_eq!(memory(0, 0), (0, vec![(500, Slower)]));
+        assert!(even(408.1, 407.5) && even(406.0, 407.5) && !even(410.0, 407.5) && !even(405.0, 407.5) && !even(0.0, 407.5));
+    }
+
+    #[test]
+    fn small_waves_are_not_a_loss() {
+        assert!(!lost(4.93, 5.0) && lost(4.89, 5.0) && !lost(0.0, 5.0) && !lost(4.0, 0.0));
+        assert!(no_gain(370.0, 370.0) && no_gain(371.5, 370.0) && !no_gain(375.0, 370.0) && !no_gain(0.0, 370.0) && !no_gain(1.0, 0.0));
     }
 
     #[test]
@@ -707,7 +844,7 @@ mod tests {
     #[test]
     fn a_known_ceiling_is_brought_back() {
         let at = |core| Card { core: Some(Range { now: core, min: -1000, max: 1000 }), ..card() };
-        let found = Found { at: String::new(), card: "X".into(), goal: Goal::Quiet, change: Change { power: Some(180), core: Some(135), memory: Some(0), ceiling: Some(2670) }, before: Reading::default(), after: Reading::default() };
+        let found = Found { at: String::new(), card: "X".into(), goal: Goal::Quiet, change: Change { power: Some(180), core: Some(135), memory: Some(0), ceiling: Some(2670) }, before: Reading::default(), after: Reading::default(), imported: false };
         assert_eq!(present(&at(135), Some(&found)).ceiling, Some(2670));
         // other settings, or another card: nothing is known
         assert_eq!((present(&at(0), Some(&found)).ceiling, present(&at(135), None).ceiling, present(&Card { name: "Y".into(), ..at(135) }, Some(&found)).ceiling), (Some(0), Some(0), Some(0)));
@@ -745,6 +882,18 @@ mod tests {
     fn a_freeze_becomes_a_limit() {
         let mut m = Memory { trying: Some((210, 0)), froze_at: Some(240), ..Default::default() };
         assert_eq!((m.settle(), m.froze_at, m.settle()), (Some(210), Some(210), None));
+    }
+
+    /// How much the measured speed wavers here by itself; changes nothing: `cargo test --release -- --ignored --nocapture speed_wavers`
+    #[test]
+    #[ignore]
+    fn speed_wavers() {
+        let gpu = stress::gpu::adapters().into_iter().find(|a| a.nvidia).unwrap();
+        let s = Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) };
+        let b = Real { s: &s, gpu, burn: Default::default() };
+        for (what, light, vram, seconds) in [("full", false, false, 7), ("light", true, false, 6), ("memory", false, true, 7)] {
+            for _ in 0..3 { let r = b.run(light, vram, seconds).unwrap().unwrap(); println!("{what:6} {:8.2} at {:6.1} MHz = {:.5} per MHz, {:.0} W {:.0}°C", r.speed, r.mhz, r.speed / r.mhz, r.watts, r.temp); let l = lock(&s.load).clone().unwrap(); let l = l.live(); let tail = &l.samples[l.samples.len() / 2..]; println!("       counted by hand {:.4}", tail.iter().map(|s| if vram { s.memory_speed } else { s.gpu_speed }).sum::<f32>() / tail.len() as f32); }
+        }
     }
 
     /// Reads the real card, then writes its present values back: `cargo test --release -- --ignored --nocapture card_`

@@ -153,9 +153,9 @@ fn game_card(ui: &mut Ui, size: egui::Vec2, game: &Game, en: bool, best: Option<
     let (icon, color) = game_icon(&game.game_id);
     let p = ui.painter();
     p.rect_filled(rect, cr(16.0), Color32::from_black_alpha((80.0 - 25.0 * hov) as u8));
-    p.rect_filled(rect, cr(16.0), alpha(BLUE, 0.38 * sel));
+    p.rect_filled(rect, cr(16.0), alpha(accent(), 0.38 * sel));
     p.rect_stroke(rect, cr(16.0), Stroke::new(1.0_f32, white(0.03 + 0.04 * hov)), StrokeKind::Inside);
-    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(BLUE, 0.95 * sel)), StrokeKind::Inside);
+    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(accent(), 0.95 * sel)), StrokeKind::Inside);
     paint_squircle(p, Rect::from_min_size(rect.min + vec2(12.0, 12.0), vec2(28.0, 28.0)), icon, color);
     let name = ui.painter().layout(tx(game.title(en)), FontId::new(13.5, bf()), TEXT, size.x - 20.0);
     p.with_clip_rect(rect.intersect(ui.clip_rect())).galley(pos2(rect.left() + 12.0, rect.bottom() - 12.0 - name.size().y), name, TEXT);

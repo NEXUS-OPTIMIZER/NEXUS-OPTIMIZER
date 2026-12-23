@@ -226,7 +226,7 @@ Skipped|Übersprungen|Se omiten
 Deleted TEMP files|Gelöschte TEMP-Dateien|Archivos TEMP borrados
 Cannot be restored|Nicht wiederherstellbar|No se pueden recuperar
 Real-time CPU, RAM and GPU (NVIDIA via nvidia-smi). System details refresh every 5 seconds.|CPU, RAM und GPU in Echtzeit (NVIDIA über nvidia-smi). Systemdetails alle 5 Sekunden.|CPU, RAM y GPU en tiempo real (NVIDIA con nvidia-smi). Los detalles se actualizan cada 5 segundos.
-Small always-on-top glass window with CPU, RAM and GPU — useful while gaming. Drag it by the header. FPS needs game API integration (not yet).|Kleines Glasfenster über allem mit CPU, RAM und GPU, praktisch beim Spielen. An der Kopfzeile ziehen. FPS gibt es noch nicht.|Pequeña ventana de cristal siempre visible con CPU, RAM y GPU, útil al jugar. Arrástrala por la cabecera. Aún sin FPS.
+Small always-on-top glass window with CPU, RAM and GPU — useful while gaming. Drag it by the header. To see FPS, turn on the FPS counter.|Kleines Glasfenster über allem mit CPU, RAM und GPU, praktisch beim Spielen. An der Kopfzeile ziehen. Für FPS den FPS-Zähler einschalten.|Pequeña ventana de cristal siempre visible con CPU, RAM y GPU, útil al jugar. Arrástrala por la cabecera. Para ver los FPS, activa el contador de FPS.
 Bends what's behind the overlay like Apple's Liquid Glass. ✔ Visible in OBS, Discord and screenshots.|Bricht das Bild dahinter wie Apples Liquid Glass. ✔ Sichtbar in OBS, Discord und Screenshots.|Refracta lo que hay detrás como el Liquid Glass de Apple. ✔ Visible en OBS, Discord y capturas.
 Bends what's behind the overlay like Apple's Liquid Glass. ⚠ This system can't show the glass in recordings — the overlay is hidden from OBS and screenshots. Turn off to record it.|Bricht das Bild dahinter wie Apples Liquid Glass. ⚠ Dieses System zeigt das Glas nicht in Aufnahmen; in OBS und Screenshots ist das Overlay unsichtbar. Zum Aufnehmen ausschalten.|Refracta lo que hay detrás como el Liquid Glass de Apple. ⚠ Este sistema no muestra el cristal en grabaciones; el overlay no se ve en OBS ni en capturas. Desactívalo para grabarlo.
 Bends what's behind the overlay like Apple's Liquid Glass. Visible in OBS and Discord where the system allows it.|Bricht das Bild dahinter wie Apples Liquid Glass. In OBS und Discord sichtbar, wo das System es erlaubt.|Refracta lo que hay detrás como el Liquid Glass de Apple. Visible en OBS y Discord si el sistema lo permite.
@@ -878,7 +878,10 @@ Memory: its full speed|RAM: volle Geschwindigkeit|RAM: toda su velocidad
 More FPS|Mehr FPS|Más FPS
 Most laptops lock these settings. Clean the fans first: it helps more.|Die meisten Laptops sperren diese Einstellungen. Zuerst die Lüfter reinigen, das bringt mehr.|La mayoría de los portátiles bloquean estos ajustes. Limpia antes los ventiladores: ayuda más.
 Moving a window quickly won't minimise the others.|Schnelles Bewegen eines Fensters minimiert die anderen nicht mehr.|Mover rápido una ventana ya no minimiza las demás.
-NEXUS raises the clock step by step and checks every calculation. After an error it steps back and repeats a longer test. The PC may freeze once, so save your work. After a restart the card is normal again.|NEXUS erhöht den Takt schrittweise und prüft jede Berechnung. Nach einem Fehler geht es zurück und testet länger. Der PC kann einmal einfrieren, also Arbeit speichern. Nach einem Neustart ist die Karte wieder normal.|NEXUS sube la frecuencia paso a paso y comprueba cada cálculo. Tras un error retrocede y repite una prueba más larga. El PC puede bloquearse una vez, así que guarda tu trabajo. Tras reiniciar, la tarjeta vuelve a la normalidad.
+NEXUS raises the clock step by step, checks every calculation and measures whether the card really works faster. When it doesn't, or makes an error, NEXUS steps back and runs a longer test. Close games and videos for that time. The PC may freeze once, so save your work. After a restart the card is normal again.|NEXUS erhöht den Takt schrittweise, prüft jede Berechnung und misst, ob die Karte wirklich schneller arbeitet. Wenn nicht oder bei einem Fehler geht es zurück und testet länger. Spiele und Videos so lange schließen. Der PC kann einmal einfrieren, also Arbeit speichern. Nach einem Neustart ist die Karte wieder normal.|NEXUS sube la frecuencia paso a paso, comprueba cada cálculo y mide si la tarjeta trabaja de verdad más rápido. Si no, o si hay un error, retrocede y hace una prueba más larga. Cierra juegos y vídeos mientras tanto. El PC puede bloquearse una vez, así que guarda tu trabajo. Tras reiniciar, la tarjeta vuelve a la normalidad.
+Too slow|Zu langsam|Demasiado lento
+Card refused|Karte lehnt ab|La tarjeta lo rechaza
+No errors, but the card did less work than it should.|Keine Fehler, aber die Karte hat weniger geleistet als erwartet.|Sin errores, pero la tarjeta hizo menos trabajo del esperado.
 NEXUS reads times that Windows records itself. Nothing is loaded into the game.|NEXUS liest Zeiten, die Windows selbst aufzeichnet. Ins Spiel wird nichts geladen.|NEXUS lee los tiempos que registra el propio Windows. No se carga nada en el juego.
 NVIDIA settings for this game|NVIDIA-Einstellungen für dieses Spiel|Ajustes de NVIDIA para este juego
 No NVIDIA card found.|Keine NVIDIA-Karte gefunden.|No se encontró ninguna tarjeta NVIDIA.
@@ -1044,8 +1047,8 @@ This PC|Dieser PC|Este PC
 Crashes and blue screens|Abstürze und Bluescreens|Fallos y pantallazos azules
 CPU, RAM and GPU (BIOS)|CPU, RAM und GPU (BIOS)|CPU, RAM y GPU (BIOS)
 Top tools|Wichtigste Werkzeuge|Herramientas principales
-More FPS or a cooler card|Mehr FPS oder eine kühlere Karte|Más FPS o una tarjeta más fría
-How fast your PC really is|Wie schnell dein PC wirklich ist|Lo rápido que es de verdad tu PC
+More FPS or less heat|Mehr FPS oder weniger Hitze|Más FPS o menos calor
+How fast your PC is|Wie schnell dein PC ist|Lo rápido que es tu PC
 FPS and 1% low in any game|FPS und 1% Low in jedem Spiel|FPS y 1% low en cualquier juego
 Looks for errors under load|Sucht Fehler unter Last|Busca errores bajo carga
 Ping to your games' servers|Ping zu den Servern deiner Spiele|Ping a los servidores de tus juegos
@@ -1174,3 +1177,70 @@ In use now|Jetzt belegt|En uso ahora
 Programs give back the memory they aren't using right now. Nothing is closed, and games from Steam, Epic and other shops are left alone.|Programme geben Speicher zurück, den sie gerade nicht nutzen. Nichts wird geschlossen, Spiele aus Steam, Epic und anderen Shops bleiben unberührt.|Los programas devuelven la memoria que no usan ahora. No se cierra nada y los juegos de Steam, Epic y otras tiendas no se tocan.
 Programs take some of the memory back over time, and that's normal. For a moment they may respond more slowly.|Mit der Zeit holen sich Programme einen Teil zurück, das ist normal. Kurz können sie langsamer reagieren.|Con el tiempo los programas recuperan parte de la memoria, y es normal. Por un momento pueden responder más despacio.
 Helps when RAM is almost full. With RAM to spare it won't add FPS.|Hilft, wenn der RAM fast voll ist. Bei genug freiem RAM bringt es keine FPS.|Ayuda cuando la RAM está casi llena. Si sobra RAM, no añade FPS.
+Theme|Design|Tema
+Button color|Farbe der Schaltflächen|Color de los botones
+As in the theme|Wie im Design|Como en el tema
+Glow under the mouse|Leuchten unter der Maus|Brillo bajo el ratón
+A soft light follows the pointer, and buttons light up under it.|Ein sanftes Licht folgt dem Mauszeiger, und Schaltflächen leuchten darunter auf.|Una luz suave sigue al puntero y los botones se iluminan debajo.
+Moving background|Bewegter Hintergrund|Fondo en movimiento
+The colors behind the panels drift slowly.|Die Farben hinter den Flächen bewegen sich langsam.|Los colores detrás de los paneles se mueven despacio.
+Appearance|Aussehen|Apariencia
+Changes are visible right away and NEXUS remembers them.|Änderungen siehst du sofort, und NEXUS merkt sie sich.|Los cambios se ven al momento y NEXUS los recuerda.
+Default look|Standardaussehen|Aspecto predeterminado
+Make NEXUS yours|Richte NEXUS nach deinem Geschmack ein|Haz NEXUS a tu gusto
+You can change all of this later under “Appearance”.|Das alles kannst du später unter „Aussehen“ ändern.|Podrás cambiar todo esto después en «Apariencia».
+I have a configuration file|Ich habe eine Konfigurationsdatei|Tengo un archivo de configuración
+Your NEXUS|Dein NEXUS|Tu NEXUS
+Graphite|Graphit|Grafito
+Black|Schwarz|Negro
+Ocean|Ozean|Océano
+Forest|Wald|Bosque
+Sunset|Sonnenuntergang|Atardecer
+Lavender|Lavendel|Lavanda
+Raspberry|Himbeere|Frambuesa
+Blue|Blau|Azul
+Teal|Petrol|Turquesa
+Green|Grün|Verde
+Orange|Orange|Naranja
+Pink|Pink|Rosa
+Violet|Violett|Violeta
+Gray|Grau|Gris
+Configuration file|Konfigurationsdatei|Archivo de configuración
+Program settings|Programmeinstellungen|Ajustes del programa
+Fan curve|Lüfterkurve|Curva de ventiladores
+Will be turned on|Wird eingeschaltet|Se activará
+Nothing turned on in NEXUS|In NEXUS ist nichts eingeschaltet|Nada activado en NEXUS
+Turned on: {}|Eingeschaltet: {}|Activados: {}
+To turn on: {} · no change: {}|Einzuschalten: {} · unverändert: {}|Por activar: {} · sin cambios: {}
+no glow|ohne Leuchten|sin brillo
+still background|ruhiger Hintergrund|fondo fijo
+Tray, weekly check-up, overlay and silencing notifications in games|Infobereich, wöchentliche Prüfung, Overlay und stumme Benachrichtigungen in Spielen|Bandeja, revisión semanal, overlay y silenciar notificaciones en juegos
+Not set in NEXUS, or your own address. Your own one isn't saved in the file.|Nicht in NEXUS eingestellt oder eine eigene Adresse. Die eigene wird nicht in der Datei gespeichert.|No configurado en NEXUS o una dirección propia. La propia no se guarda en el archivo.
+NVIDIA driver setting|Einstellung des NVIDIA-Treibers|Ajuste del controlador de NVIDIA
+NVIDIA cards only|Nur für NVIDIA-Karten|Solo para tarjetas NVIDIA
+Only the curve. You turn the control on separately under Fans.|Nur die Kurve. Die Steuerung schaltest du unter „Lüfter“ selbst ein.|Solo la curva. El control se activa aparte en Ventiladores.
+This result is for another card: {}|Dieses Ergebnis gilt für eine andere Karte: {}|Este resultado es para otra tarjeta: {}
+Every card tolerates something else, even the same model. If this isn't your own card, better run your own search.|Jede Karte verträgt etwas anderes, auch beim gleichen Modell. Ist es nicht deine eigene Karte, starte lieber eine eigene Suche.|Cada tarjeta aguanta algo distinto, incluso del mismo modelo. Si no es la tuya, mejor haz tu propia búsqueda.
+Save the configuration|Konfiguration speichern|Guardar la configuración
+Choose a configuration file|Konfigurationsdatei wählen|Elige un archivo de configuración
+My configuration|Meine Konfiguration|Mi configuración
+Configuration saved|Konfiguration gespeichert|Configuración guardada
+Loading the configuration…|Konfiguration wird geladen…|Cargando la configuración…
+Undoing the loaded configuration…|Geladene Konfiguration wird rückgängig gemacht…|Deshaciendo la configuración cargada…
+Some things failed. See the list.|Einiges hat nicht geklappt. Sieh dir die Liste an.|Algunas cosas fallaron. Mira la lista.
+Move your settings to another PC or send them to a friend. No account and no internet needed.|Nimm deine Einstellungen auf einen anderen PC mit oder schick sie Freunden. Ohne Konto und ohne Internet.|Lleva tus ajustes a otro PC o envíaselos a un amigo. Sin cuenta ni internet.
+Skipped things this version of NEXUS doesn't know or allow: {}.|Übersprungen, weil diese NEXUS-Version es nicht kennt oder nicht erlaubt: {}.|Omitido porque esta versión de NEXUS no lo conoce o no lo permite: {}.
+Nothing has changed yet. NEXUS saves the previous values first, so you can undo it all. Windows may ask for approval a few times.|Noch hat sich nichts geändert. NEXUS speichert zuerst die bisherigen Werte, so lässt sich alles rückgängig machen. Windows fragt eventuell mehrmals nach.|Aún no ha cambiado nada. NEXUS guarda antes los valores anteriores, así que todo se puede deshacer. Windows puede pedir permiso varias veces.
+Undo the last loaded file|Zuletzt geladene Datei rückgängig machen|Deshacer el último archivo cargado
+Brings back what was here before it.|Stellt wieder her, was vorher hier war.|Restaura lo que había antes.
+Save to a file|In Datei speichern|Guardar en un archivo
+Load from a file|Aus Datei laden|Cargar desde un archivo
+The file is anonymous: it has no PC or account name, no folders, dates or serial numbers. Your list of games isn't saved either, because it would show your folders.|Die Datei ist anonym: kein PC- oder Kontoname, keine Ordner, Daten oder Seriennummern. Auch deine Spieleliste wird nicht gespeichert, weil sie deine Ordner zeigen würde.|El archivo es anónimo: no contiene el nombre del PC ni de la cuenta, carpetas, fechas ni números de serie. Tampoco se guarda tu lista de juegos, porque mostraría tus carpetas.
+Save file…|Datei speichern…|Guardar archivo…
+Choose a file…|Datei wählen…|Elegir archivo…
+Show the contents|Inhalt anzeigen|Mostrar el contenido
+Hide the contents|Inhalt ausblenden|Ocultar el contenido
+Choose a file or drop it on this window. First you'll see what's inside and pick what you want. The file can only turn on things NEXUS already has, so it can't run anything foreign.|Wähle eine Datei oder zieh sie auf dieses Fenster. Zuerst siehst du den Inhalt und wählst aus, was du willst. Die Datei kann nur einschalten, was NEXUS schon hat, also nichts Fremdes starten.|Elige un archivo o suéltalo en esta ventana. Primero verás qué contiene y elegirás lo que quieras. El archivo solo puede activar lo que NEXUS ya tiene, así que no ejecuta nada ajeno.
+From a configuration file|Aus einer Konfigurationsdatei|De un archivo de configuración
+Apply selected|Auswahl anwenden|Aplicar la selección
+Done.|Fertig.|Listo.

@@ -1,7 +1,7 @@
 //! Gaming page: frame rate with before/after measurements, graphics card tuning, CS2 settings of professional players,
 //! and the profile of a single game.
 use super::*;
-use crate::{agent::{self, Ask, Status}, board, cs2, fans, fps::{self, Kind}, gputune::{self, Change, Goal, Reading, Stage}, nvidia, power::{self, Plan}, stress};
+use crate::{agent::{self, Ask, Status}, board, cs2, fans, fps::{self, Kind}, gputune::{self, Change, Goal, Outcome as Step, Reading, Stage}, nvidia, power::{self, Plan}, stress};
 
 type Outcome = Result<(), String>;
 /// Work that must not freeze the window, with the message shown when it succeeds.
@@ -73,6 +73,11 @@ fn compare(ui: &mut Ui, label: &str, unit: &str, before: f32, after: f32, good: 
         ui.label(bold(format!("{} → {} {unit}", n1(before), n1(after)), 15.0));
         row_badge(ui, &format!("{p:+.0}%"), color);
     });
+}
+
+impl GamesUi {
+    /// The card was changed elsewhere: read it and the saved result again.
+    pub(super) fn forget_card(&mut self) { self.card = None; self.shader = None; self.memory = gputune::load(); }
 }
 
 impl App {
@@ -298,13 +303,13 @@ impl App {
                 (Goal::Faster, true) => "Overclocks the core and memory at the highest power limit. Usually a few percent more FPS, but hotter and louder.",
             };
             ui.add(egui::Label::new(RichText::new(text)).wrap());
-            ui.add(egui::Label::new(RichText::new(if en { "NEXUS raises the clock step by step and checks every calculation. After an error it steps back and repeats a longer test. The PC may freeze once, so save your work. After a restart the card is normal again." } else { "NEXUS podnosi zegar krok po kroku i sprawdza każde obliczenie. Po błędzie cofa się i robi dłuższy test. Komputer może się raz zawiesić, więc zapisz pracę. Po restarcie karta znów działa normalnie." }).size(13.0).color(MUTED)).wrap());
+            ui.add(egui::Label::new(RichText::new(if en { "NEXUS raises the clock step by step, checks every calculation and measures whether the card really works faster. When it doesn't, or makes an error, NEXUS steps back and runs a longer test. Close games and videos for that time. The PC may freeze once, so save your work. After a restart the card is normal again." } else { "NEXUS podnosi zegar krok po kroku, sprawdza każde obliczenie i mierzy, czy karta naprawdę pracuje szybciej. Jeśli nie albo gdy pojawi się błąd, cofa się i robi dłuższy test. Na ten czas zamknij gry i filmy. Komputer może się raz zawiesić, więc zapisz pracę. Po restarcie karta znów działa normalnie." }).size(13.0).color(MUTED)).wrap());
             ui.add_space(8.0);
             if button(ui, if en { "Search · about 10 min" } else { "Szukaj · około 10 min" }, Btn::Primary, idle).clicked() { begin = Some(self.gm.goal); }
         });
         if let Some(f) = self.gm.memory.found.clone().filter(|f| f.card == info.name) {
             ui.add_space(8.0);
-            section(ui, if en { "Found for your card" } else { "Znalezione dla Twojej karty" });
+            section(ui, match (f.imported, en) { (true, false) => "Z pliku konfiguracji", (true, true) => "From a configuration file", (false, false) => "Znalezione dla Twojej karty", (false, true) => "Found for your card" });
             card(ui, Id::new("gpu_found"), |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(bold(describe(&f.change, en), 16.0));
@@ -362,6 +367,21 @@ impl App {
         if let Ok(c) = &c { self.gm.draft = Change { power: c.power.map(|r| r.now), core: c.core.map(|r| r.now), memory: c.memory.map(|r| r.now), ceiling: None }; }
         self.gm.card = Some(c);
         self.gm.shader = Some(nvidia::shader_cache());
+    }
+    /// The NVIDIA card of this computer, if there is one.
+    pub(super) fn card_name(&mut self) -> Option<String> { self.read_card(); self.gm.card.as_ref()?.as_ref().ok().map(|c| c.name.clone()) }
+    /// Something is using the card or its settings right now.
+    pub(super) fn config_blocked(&self) -> bool { self.gm.job.is_some() || self.st.busy() || self.gaming_busy() }
+    pub(super) fn fan_curve(&self) -> fans::Curve { self.gm.fans.as_ref().map_or_else(|| fans::load().curve, |f| f.curve.clone()) }
+    /// A curve from a configuration file. Fans that follow a curve now switch to the new one.
+    pub(super) fn take_curve(&mut self, curve: fans::Curve) -> Result<(), String> {
+        let mut s = self.gm.fans.clone().unwrap_or_else(fans::load);
+        s.curve = curve;
+        fans::save(&s)?;
+        let on = s.on;
+        self.gm.fans = Some(s);
+        if on { self.set_fans(true); }
+        Ok(())
     }
     pub(super) fn rebar_now(&mut self) -> Option<bool> { self.read_card(); self.gm.card.as_ref()?.as_ref().ok()?.rebar() }
 
@@ -552,8 +572,10 @@ impl App {
         if !p.tried.is_empty() {
             ui.add_space(8.0);
             section(ui, if en { "Checked so far" } else { "Sprawdzone" });
-            group(ui, Id::new("gpu_tried"), |ui| for (i, (c, ok)) in p.tried.iter().enumerate().rev() {
-                row(ui, RowSpec { icon: if *ok { "✔" } else { "✖" }, color: if *ok { GREEN } else { RED }, title: &describe(c, en), subtitle: "", sep: i > 0, clickable: false }, |ui| row_badge(ui, if *ok { if en { "No errors" } else { "Bez błędów" } } else if en { "Errors" } else { "Błędy" }, if *ok { GREEN } else { RED }));
+            group(ui, Id::new("gpu_tried"), |ui| for (i, (c, o)) in p.tried.iter().enumerate().rev() {
+                let (icon, color, text) = outcome_text(*o, en);
+                let why = if *o != Step::Slower { "" } else if en { "No errors, but the card did less work than it should." } else { "Bez błędów, ale karta wykonała mniej pracy, niż powinna." };
+                row(ui, RowSpec { icon, color, title: &describe(c, en), subtitle: why, sep: i > 0, clickable: false }, |ui| row_badge(ui, text, color));
             });
         }
     }
@@ -797,6 +819,14 @@ fn beep() {
     unsafe { MessageBeep(0x40); }
 }
 fn kind_text(k: Kind, en: bool) -> &'static str { match (k, en) { (Kind::Before, false) => "Przed", (Kind::Before, true) => "Before", (Kind::After, false) => "Po", (Kind::After, true) => "After" } }
+fn outcome_text(o: Step, en: bool) -> (&'static str, Color32, &'static str) {
+    match (o, en) {
+        (Step::Passed, false) => ("✔", GREEN, "W porządku"), (Step::Passed, true) => ("✔", GREEN, "Fine"),
+        (Step::Errors, false) => ("✖", RED, "Błędy"), (Step::Errors, true) => ("✖", RED, "Errors"),
+        (Step::Slower, false) => ("✖", ORANGE, "Za wolno"), (Step::Slower, true) => ("✖", ORANGE, "Too slow"),
+        (Step::Refused, false) => ("✖", MUTED, "Karta odmówiła"), (Step::Refused, true) => ("✖", MUTED, "Card refused"),
+    }
+}
 fn stage_text(s: Stage, en: bool) -> &'static str {
     match (s, en) {
         (Stage::Baseline, false) => "Mierzę kartę na fabrycznych ustawieniach", (Stage::Baseline, true) => "Measuring the card at factory settings",
@@ -805,7 +835,7 @@ fn stage_text(s: Stage, en: bool) -> &'static str {
         (Stage::Final, false) => "Długi test końcowy", (Stage::Final, true) => "Long final test",
     }
 }
-fn describe(c: &Change, en: bool) -> String {
+pub(super) fn describe(c: &Change, en: bool) -> String {
     let mut v = vec![];
     if let Some(p) = c.power { v.push(format!("{p} W")); }
     if let Some(x) = c.core { v.push(format!("{} {x:+} MHz", tx(if en { "core" } else { "rdzeń" }))); }
@@ -880,9 +910,9 @@ fn player_card(ui: &mut Ui, size: egui::Vec2, pl: &cs2::Player, selected: bool) 
     let sel = smooth(ui.ctx(), resp.id.with("s"), if selected { 1.0 } else { 0.0 }, 14.0);
     let p = ui.painter();
     p.rect_filled(rect, cr(16.0), Color32::from_black_alpha((80.0 - 25.0 * hov) as u8));
-    p.rect_filled(rect, cr(16.0), alpha(BLUE, 0.38 * sel));
+    p.rect_filled(rect, cr(16.0), alpha(accent(), 0.38 * sel));
     p.rect_stroke(rect, cr(16.0), Stroke::new(1.0_f32, white(0.03 + 0.04 * hov)), StrokeKind::Inside);
-    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(BLUE, 0.95 * sel)), StrokeKind::Inside);
+    p.rect_stroke(rect, cr(16.0), Stroke::new(1.5_f32, alpha(accent(), 0.95 * sel)), StrokeKind::Inside);
     let box_ = Rect::from_min_size(rect.min + vec2(12.0, 12.0), vec2(38.0, 38.0));
     p.rect_filled(box_, cr(10.0), Color32::from_rgb(92, 104, 112));
     paint_crosshair(p, box_.center(), &pl.crosshair, 1.5);

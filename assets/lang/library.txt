@@ -904,3 +904,8 @@ Działa: {}|Running: {}|Läuft: {}|Activo: {}
 Działają naraz antywirusy: {}. Zostaw jeden, resztę odinstaluj.|Antivirus programs running at once: {}. Keep one and uninstall the rest.|Gleichzeitig laufende Virenscanner: {}. Behalte einen und deinstalliere den Rest.|Antivirus funcionando a la vez: {}. Deja uno y desinstala el resto.
 Działa jeden antywirus, tak jak powinno.|One antivirus is running, as it should.|Ein Virenscanner läuft, wie es sein soll.|Funciona un antivirus, como debe ser.
 Nie działa żaden antywirus.|No antivirus is running.|Kein Virenscanner läuft.|No funciona ningún antivirus.
+Włączone części SMB 1. Klient i serwer to osobne funkcje Windows.|Parts of SMB 1 that are on. The client and the server are separate Windows features.|Eingeschaltete Teile von SMB 1. Client und Server sind getrennte Windows-Funktionen.|Partes de SMB 1 activadas. El cliente y el servidor son funciones distintas de Windows.
+starsze wersje NEXUS nie zapisywały, które części działały|older versions of NEXUS didn't save which parts were on|ältere NEXUS-Versionen haben nicht gespeichert, welche Teile an waren|las versiones antiguas de NEXUS no guardaban qué partes estaban activadas
+Windows włącza też części, których wcześniej nie było|Windows also turns on parts that weren't on before|Windows schaltet auch Teile ein, die vorher aus waren|Windows activa también partes que antes no lo estaban
+Windows nie wyłączył SMB 1.|Windows didn't turn SMB 1 off.|Windows hat SMB 1 nicht ausgeschaltet.|Windows no desactivó SMB 1.
+Windows nie włączył SMB 1.|Windows didn't turn SMB 1 on.|Windows hat SMB 1 nicht eingeschaltet.|Windows no activó SMB 1.

@@ -13,6 +13,7 @@ use eframe::egui::{
 use std::sync::atomic::AtomicI32;
 use crate::scripts::{Kind as ScriptKind, Target};
 use crate::lang::{self, tx, Lang};
+use crate::theme::{self, accent, Look, Theme};
 
 /// Every text on the screen is made here, so it always goes through the translation.
 struct RichText;
@@ -45,6 +46,11 @@ pub use feedback_ui::FeedbackUi;
 #[path = "ui_memory.rs"]
 mod memory_ui;
 pub use memory_ui::MemoryUi;
+#[path = "ui_look.rs"]
+mod look_ui;
+#[path = "ui_config.rs"]
+mod config_ui;
+pub use config_ui::ConfigUi;
 
 // ───────────────────────────── palette (Apple dark system colours) ─────────────────────────────
 pub const TEXT: Color32 = Color32::from_rgb(245, 245, 247);
@@ -87,6 +93,7 @@ pub enum Page {
     Benchmark, Privacy, Recovery, Updates, Tweaks,
     // each of these used to be a sub-tab; now every one has its own place in the menu
     Fps, GpuTune, Fans, Cs2, GamePing, Stability, Crashes, Bios,
+    Look, Config,
 }
 
 impl Page {
@@ -100,12 +107,13 @@ impl Page {
             Page::Updates => ("⬇", GRAY), Page::Tweaks => ("🎚", GREEN),
             Page::Fps => ("📊", GREEN), Page::GpuTune => ("⚡", PINK), Page::Fans => ("🌀", TEAL), Page::Cs2 => ("🎯", ORANGE),
             Page::GamePing => ("📡", BLUE), Page::Stability => ("🔥", RED), Page::Crashes => ("⚠", ORANGE), Page::Bios => ("💾", INDIGO),
+            Page::Look => ("🎨", PURPLE), Page::Config => ("📁", TEAL),
         }
     }
-    pub(super) const ALL: [Page; 25] = [
+    pub(super) const ALL: [Page; 27] = [
         Page::Dashboard, Page::Recommendations, Page::Activity, Page::System, Page::Hardware, Page::Drivers, Page::Library, Page::Gaming, Page::Apps,
         Page::Network, Page::Storage, Page::Monitor, Page::Benchmark, Page::Privacy, Page::Recovery, Page::Updates, Page::Tweaks,
-        Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2, Page::GamePing, Page::Stability, Page::Crashes, Page::Bios,
+        Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2, Page::GamePing, Page::Stability, Page::Crashes, Page::Bios, Page::Look, Page::Config,
     ];
     /// The sub-tab of the Gaming screens that draws this page.
     pub(super) fn gaming_tab(self) -> Option<usize> {
@@ -140,6 +148,8 @@ impl Page {
             Page::Hardware => "sprzęt hardware podzespoły components",
             Page::Drivers => "sterowniki drivers aktualizacja",
             Page::Updates => "aktualizacje updates wersja version",
+            Page::Look => "wygląd wyglad motyw motywy theme themes kolor kolory color colors bloom poświata poswiata glow tło background appearance",
+            Page::Config => "konfiguracja configuration config konfig plik file eksport export import przenieś przenies pendrive udostępnij share",
             _ => "",
         }
     }
@@ -153,7 +163,7 @@ impl LogEntry { pub fn at(&self) -> String { clock_at(self.ts) } }
 pub struct Toast { pub level: Level, pub title: String, pub text: String, pub born: Option<f64> }
 
 #[derive(Clone, Copy, PartialEq)]
-pub enum BgKind { Tweaks, Script, Checkup, Maintenance, Setup, Engine, Restart }
+pub enum BgKind { Config, Tweaks, Script, Checkup, Maintenance, Setup, Engine, Restart }
 /// A long-running change executed off the UI thread so the window never freezes.
 pub struct BgTask { pub label: String, pub kind: BgKind, pub names: Vec<String>, pub rx: Receiver<Result<String, String>> }
 
@@ -184,6 +194,19 @@ fn clock_at(ts: i64) -> String {
 }
 
 // ───────────────────────────── setup: fonts, style, icon ─────────────────────────────
+/// Puts a look on the whole window: drawing code reads it from [`theme`], egui's own widgets from their style.
+pub fn put_on(ctx: &egui::Context, look: Look) {
+    theme::set(look);
+    let a = look.color();
+    ctx.style_mut(|s| {
+        let v = &mut s.visuals;
+        v.hyperlink_color = lerp_color(a, Color32::WHITE, if a == BLUE { 0.0 } else { 0.35 });
+        v.selection.bg_fill = alpha(a, 0.45);
+        v.selection.stroke = Stroke::new(1.0_f32, a);
+        v.text_cursor.stroke = Stroke::new(2.0_f32, a);
+        v.widgets.active.bg_stroke = Stroke::new(1.0_f32, alpha(a, 0.8));
+    });
+}
 pub fn setup(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     let windir = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".into());
@@ -229,22 +252,18 @@ pub fn setup(ctx: &egui::Context) {
         v.extreme_bg_color = Color32::from_rgba_premultiplied(0, 0, 0, 70);
         v.faint_bg_color = Color32::from_white_alpha(10);
         v.code_bg_color = INSET;
-        v.hyperlink_color = BLUE;
         v.window_stroke = Stroke::new(1.0_f32, Color32::from_white_alpha(26));
         v.window_corner_radius = CornerRadius::same(22);
         v.menu_corner_radius = CornerRadius::same(14);
         v.window_shadow = Shadow { offset: [0, 18], blur: 50, spread: 0, color: Color32::from_black_alpha(170) };
         v.popup_shadow = Shadow { offset: [0, 10], blur: 30, spread: 0, color: Color32::from_black_alpha(150) };
-        v.selection.bg_fill = alpha(BLUE, 0.45);
-        v.selection.stroke = Stroke::new(1.0_f32, BLUE);
-        v.text_cursor.stroke = Stroke::new(2.0_f32, BLUE);
         v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, SEP);
         v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, TEXT);
         v.widgets.noninteractive.corner_radius = CornerRadius::same(10);
         for (w, fill, stroke) in [
             (&mut v.widgets.inactive, Color32::from_white_alpha(16), Color32::from_white_alpha(18)),
             (&mut v.widgets.hovered, Color32::from_white_alpha(26), Color32::from_white_alpha(40)),
-            (&mut v.widgets.active, Color32::from_white_alpha(34), alpha(BLUE, 0.8)),
+            (&mut v.widgets.active, Color32::from_white_alpha(34), alpha(accent(), 0.8)),
             (&mut v.widgets.open, Color32::from_white_alpha(26), Color32::from_white_alpha(40)),
         ] {
             w.bg_fill = fill;
@@ -492,18 +511,12 @@ fn draw_arc(p: &Painter, c: Pos2, r: f32, a0: f32, a1: f32, stroke: Stroke) {
 type Blob = (Pos2, f32, [f32; 3], f32);
 
 /// The wallpaper is an analytic function, so glass panes can sample (and "refract") exactly what lies beneath them.
-fn scene_blobs(r: Rect, t: f32) -> [Blob; 6] {
-    let spec: [(Color32, f32, f32, f32, f32, f32); 6] = [
-        (BLUE, 0.70, 0.10, 0.06, 0.72, 0.050),
-        (INDIGO, 0.60, 0.55, 0.42, 0.55, 0.031),
-        (PURPLE, 0.55, 0.94, 0.10, 0.60, 0.037),
-        (PINK, 0.42, 0.84, 1.00, 0.56, 0.043),
-        (TEAL, 0.36, 0.04, 0.98, 0.52, 0.027),
-        (ORANGE, 0.22, 0.46, 1.08, 0.38, 0.034),
-    ];
+fn scene_blobs(r: Rect, t: f32, theme: &Theme) -> [Blob; 6] {
+    // where each light sits, how far it reaches and how fast it drifts
+    const PLACES: [(f32, f32, f32, f32); 6] = [(0.10, 0.06, 0.72, 0.050), (0.55, 0.42, 0.55, 0.031), (0.94, 0.10, 0.60, 0.037), (0.84, 1.00, 0.56, 0.043), (0.04, 0.98, 0.52, 0.027), (0.46, 1.08, 0.38, 0.034)];
     let size = r.width().max(r.height());
     let mut out = [(Pos2::ZERO, 1.0, [0.0; 3], 0.0); 6];
-    for (i, (c, a, fx, fy, rad, sp)) in spec.into_iter().enumerate() {
+    for (i, ((fx, fy, rad, sp), (c, a))) in PLACES.into_iter().zip(theme.lights).enumerate() {
         let ph = i as f32 * 1.7;
         let cx = r.left() + r.width() * (fx + 0.08 * (t * sp * 1.3 + ph).sin());
         let cy = r.top() + r.height() * (fy + 0.08 * (t * sp + ph).cos());
@@ -512,11 +525,14 @@ fn scene_blobs(r: Rect, t: f32) -> [Blob; 6] {
     }
     out
 }
-fn scene(ctx: &egui::Context) -> [Blob; 6] { scene_blobs(ctx.screen_rect(), ctx.input(|i| i.time) as f32) }
+fn scene(ctx: &egui::Context) -> [Blob; 6] {
+    let look = theme::now();
+    scene_blobs(ctx.screen_rect(), if look.motion { ctx.input(|i| i.time) as f32 } else { 0.0 }, look.theme())
+}
 
 /// Wallpaper colour at a point (rgb 0..255).
-fn bg_rgb(blobs: &[Blob], p: Pos2) -> [f32; 3] {
-    let mut c = [4.0f32, 5.0, 12.0];
+fn bg_rgb(blobs: &[Blob], base: [f32; 3], p: Pos2) -> [f32; 3] {
+    let mut c = base;
     for (bc, r, col, a) in blobs {
         let k = (p - *bc).length() / r;
         if k < 1.0 {
@@ -529,24 +545,23 @@ fn bg_rgb(blobs: &[Blob], p: Pos2) -> [f32; 3] {
 fn rgb(c: [f32; 3]) -> Color32 { Color32::from_rgb(c[0].clamp(0.0, 255.0) as u8, c[1].clamp(0.0, 255.0) as u8, c[2].clamp(0.0, 255.0) as u8) }
 
 /// The living wallpaper behind the glass (smooth grid mesh, slow Lissajous drift).
-fn paint_aurora(p: &Painter, r: Rect, blobs: &[Blob]) {
-    const NX: u32 = 44;
-    const NY: u32 = 28;
+fn paint_aurora(p: &Painter, r: Rect, blobs: &[Blob], base: [f32; 3]) { p.add(aurora_mesh(r, 0.0, blobs, base, 44, 28)); }
+fn aurora_mesh(r: Rect, radius: f32, blobs: &[Blob], base: [f32; 3], nx: u32, ny: u32) -> Shape {
     let mut mesh = egui::Mesh::default();
-    for y in 0..=NY {
-        for x in 0..=NX {
-            let q = pos2(r.left() + r.width() * x as f32 / NX as f32, r.top() + r.height() * y as f32 / NY as f32);
-            mesh.colored_vertex(q, rgb(bg_rgb(blobs, q)));
+    for y in 0..=ny {
+        for x in 0..=nx {
+            let q = pos2(r.left() + r.width() * x as f32 / nx as f32, r.top() + r.height() * y as f32 / ny as f32);
+            mesh.colored_vertex(if radius > 0.0 { clamp_rrect(q, r, radius) } else { q }, rgb(bg_rgb(blobs, base, q)));
         }
     }
-    for y in 0..NY {
-        for x in 0..NX {
-            let i = y * (NX + 1) + x;
-            mesh.add_triangle(i, i + 1, i + NX + 2);
-            mesh.add_triangle(i, i + NX + 2, i + NX + 1);
+    for y in 0..ny {
+        for x in 0..nx {
+            let i = y * (nx + 1) + x;
+            mesh.add_triangle(i, i + 1, i + nx + 2);
+            mesh.add_triangle(i, i + nx + 2, i + nx + 1);
         }
     }
-    p.add(Shape::mesh(mesh));
+    Shape::mesh(mesh)
 }
 
 // ───────────────────────────── native glass for the overlay window ─────────────────────────────
@@ -677,6 +692,8 @@ fn paint_clear_glass(p: &Painter, r: Rect, radius: f32, tint: f32) {
 // ───────────────────────────── pointer light ─────────────────────────────
 /// Updates the smoothed cursor "light" once per frame: position glides after the pointer, intensity fades in/out.
 fn update_pointer_light(ctx: &egui::Context) {
+    // the user may not want any light under the mouse
+    if !theme::now().glow { ctx.data_mut(|d| d.remove::<(Pos2, f32)>(Id::new("pl"))); return; }
     let target = ctx.input(|i| i.pointer.hover_pos());
     let a = smooth(ctx, Id::new("pl_a"), if target.is_some() { 1.0 } else { 0.0 }, 8.0);
     let last = ctx.data(|d| d.get_temp::<Pos2>(Id::new("pl_last")));
@@ -746,6 +763,7 @@ fn light_near(ctx: &egui::Context, rect: Rect) -> Option<(Pos2, f32)> {
 /// `dim` (0..1) darkens the pane when a modal backdrop sits underneath it.
 fn glass_shapes(ctx: &egui::Context, rect: Rect, radius: f32, hover: f32, tint: Option<Color32>, dim: f32) -> Vec<Shape> {
     let blobs = scene(ctx);
+    let Theme { base, pane, .. } = *theme::now().theme();
     let corner = cr(radius);
     let mut v = Vec::with_capacity(5);
     v.push(Shape::from(Shadow { offset: [0, 16], blur: (44.0 + 12.0 * hover) as u8, spread: 0, color: Color32::from_black_alpha((60.0 + 20.0 * hover) as u8) }.as_shape(rect, corner)));
@@ -760,10 +778,10 @@ fn glass_shapes(ctx: &egui::Context, rect: Rect, radius: f32, hover: f32, tint: 
         for q in &perim {
             let d = (*q - c) * s;
             let sample = c + d * (1.0 + 0.30 * s.powi(5));
-            let b = bg_rgb(&blobs, sample);
+            let b = bg_rgb(&blobs, base, sample);
             let edge = 0.06 * s.powi(14);
             let o: [f32; 3] = std::array::from_fn(|j| {
-                let mut x = b[j] * 0.52 + [22.0, 22.0, 30.0][j] * 0.48;
+                let mut x = b[j] * 0.52 + pane[j] * 0.48;
                 if let Some(t) = tint_rgb { x = x * 0.88 + t[j] * 0.12; }
                 (x + 255.0 * (lift + edge)) * (1.0 - dim)
             });
@@ -922,11 +940,11 @@ fn button_w(ui: &mut Ui, text: &str, kind: Btn, enabled: bool, width: Option<f32
         let rad = r.height() / 2.0;
         let fill = match (enabled, kind) {
             (false, _) => Color32::from_black_alpha(70),
-            (true, Btn::Primary) => lerp_color(BLUE, Color32::from_rgb(52, 152, 255), hov),
+            (true, Btn::Primary) => lerp_color(accent(), Color32::WHITE, 0.17 * hov),
             (true, Btn::Danger) => lerp_color(RED, Color32::from_rgb(255, 99, 88), hov),
             (true, Btn::Ghost) => white(0.05 + 0.06 * hov),
         };
-        if enabled && hov > 0.01 {
+        if enabled && hov > 0.01 && theme::now().glow {
             // bloom: the button softly lights up its surroundings while hovered
             let bloom = if kind == Btn::Ghost { white(0.04 * hov) } else { alpha(fill, 0.22 * hov) };
             p.add(Shape::from(Shadow { offset: [0, 0], blur: (8.0 + 8.0 * hov) as u8, spread: 0, color: bloom }.as_shape(r, cr(rad))));
@@ -958,8 +976,8 @@ fn pill_button(ui: &mut Ui, text: &str) -> egui::Response {
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, text));
     let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
-    ui.painter().rect_filled(r, cr(15.0), alpha(BLUE, 0.22 + 0.45 * hov));
-    ui.painter().rect_stroke(r, cr(15.0), Stroke::new(1.0_f32, lerp_color(alpha(BLUE, 0.9), white(0.75), hov)), StrokeKind::Inside);
+    ui.painter().rect_filled(r, cr(15.0), alpha(accent(), 0.22 + 0.45 * hov));
+    ui.painter().rect_stroke(r, cr(15.0), Stroke::new(1.0_f32, lerp_color(alpha(accent(), 0.9), white(0.75), hov)), StrokeKind::Inside);
     ui.painter().galley(r.center() - g.size() / 2.0, g, Color32::WHITE);
     focus_ring(ui, &resp, r, 15.0);
     resp
@@ -1029,7 +1047,7 @@ fn chip(ui: &mut Ui, text: &str, selected: bool) -> bool {
     let hov = smooth(ui.ctx(), resp.id.with("h"), if resp.hovered() { 1.0 } else { 0.0 }, 16.0);
     let sel = smooth(ui.ctx(), resp.id.with("s"), if selected { 1.0 } else { 0.0 }, 14.0);
     let p = ui.painter();
-    p.rect_filled(rect, cr(15.0), lerp_color(white(0.07 + 0.05 * hov), BLUE, sel));
+    p.rect_filled(rect, cr(15.0), lerp_color(white(0.07 + 0.05 * hov), accent(), sel));
     p.rect_stroke(rect, cr(15.0), Stroke::new(1.0_f32, white(0.08 + 0.06 * hov)), StrokeKind::Inside);
     p.galley(rect.center() - galley.size() / 2.0, galley, lerp_color(MUTED, Color32::WHITE, sel.max(hov * 0.5)));
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
@@ -1193,7 +1211,7 @@ fn progress_bar(ui: &mut Ui, id: Id, frac: f32, height: f32, active: bool) {
     p.rect_filled(r, cr(height / 2.0), white(0.10));
     if shown > 0.0 {
         let fr = Rect::from_min_size(r.min, vec2((r.width() * shown).max(height), height));
-        p.add(grad_shape(fr, height / 2.0, BLUE, TEAL, false));
+        p.add(grad_shape(fr, height / 2.0, accent(), if accent() == BLUE { TEAL } else { lerp_color(accent(), Color32::WHITE, 0.45) }, false));
         if active {
             let t = (ui.input(|i| i.time) as f32 * 0.6).fract();
             let x = fr.left() - 80.0 + (fr.width() + 160.0) * t;
@@ -1462,7 +1480,7 @@ fn floating_bar(ctx: &egui::Context, id: &str, area: Rect, visible: bool, text: 
             let bg = ui.painter().add(Shape::Noop);
             let ir = Frame::new().inner_margin(Margin { left: 20, right: 7, top: 7, bottom: 7 }).show(ui, |ui| {
                 ui.horizontal(|ui| {
-                    pulse_dot(ui, BLUE, true);
+                    pulse_dot(ui, accent(), true);
                     ui.label(bold(text, 15.0).color(TEXT));
                     ui.add_space(14.0);
                     if button(ui, action, Btn::Primary, enabled && visible).clicked() { clicked = true; }
@@ -1669,6 +1687,7 @@ impl App {
         if task.kind == BgKind::Script { return self.script_done(&result); }
         if task.kind == BgKind::Checkup { return self.checkup_done(); }
         if task.kind == BgKind::Restart { return self.restart_done(result); }
+        if task.kind == BgKind::Config { return self.config_done(result); }
         let repaired = task.kind == BgKind::Engine && result.is_ok();
         match (&result, task.kind) {
             (Ok(msg), BgKind::Tweaks) => {
@@ -1676,7 +1695,7 @@ impl App {
                 self.changes.retain(|c| !task.names.contains(&c.name));
                 for n in &task.names { self.log(Level::Ok, format!("{} {n}", if en { "Applied:" } else { "Zastosowano:" })); }
             }
-            (Ok(_), BgKind::Script | BgKind::Checkup | BgKind::Restart) => {}
+            (Ok(_), BgKind::Script | BgKind::Checkup | BgKind::Restart | BgKind::Config) => {}
             (Ok(msg), BgKind::Maintenance) => { self.maintenance_status = msg.clone(); }
             (Err(e), BgKind::Maintenance) => { self.maintenance_status = e.clone(); }
             (Ok(msg), BgKind::Setup) => { self.setup_status = msg.clone(); }
@@ -1768,10 +1787,12 @@ impl eframe::App for App {
         }
         update_pointer_light(ctx);
         let bgp = ctx.layer_painter(egui::LayerId::background());
-        paint_aurora(&bgp, ctx.screen_rect(), &scene(ctx));
+        paint_aurora(&bgp, ctx.screen_rect(), &scene(ctx), theme::now().theme().base);
         if let Some((pl, a)) = pointer_light(ctx) { bgp.add(glow_mesh(ctx.screen_rect(), 0.0, pl, 240.0 * light_scale(ctx), white(0.02 * a))); }
         self.overlay_viewport(ctx);
         if !self.agreement_accepted { self.agreement_screen(ctx); return; }
+        if self.first_look { self.first_look_screen(ctx); return; }
+        self.poll_config(ctx);
 
         self.sidebar(ctx);
         let area = ctx.available_rect();
@@ -1810,6 +1831,8 @@ impl eframe::App for App {
                                 Page::Privacy => self.page_privacy(ui),
                                 Page::Recovery => self.page_recovery(ui),
                                 Page::Updates => self.page_updates(ui),
+                                Page::Look => self.page_look(ui),
+                                Page::Config => self.page_config(ui),
                             }
                             ui.add_space(100.0);
                         });
@@ -1863,7 +1886,7 @@ impl App {
                     });
                     ui.add_space(12.0);
                     // search field (filters the sidebar)
-                    Frame::new().fill(Color32::from_black_alpha(55)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
+                    Frame::new().fill(Color32::from_black_alpha(55)).stroke(Stroke::new(1.0_f32, white(0.07))).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 4)).show(ui, |ui| {
                         ui.horizontal(|ui| {
                             ui.label(RichText::new("🔍").size(13.0).color(MUTED));
                             ui.add(egui::TextEdit::singleline(&mut self.nav_search).frame(false).hint_text(RichText::new(if en { "Search" } else { "Szukaj" }).color(MUTED)).desired_width(f32::INFINITY));
@@ -1911,6 +1934,10 @@ impl App {
                             (Page::Crashes, if en { "Crashes and blue screens" } else { "Awarie i niebieskie ekrany" }, None),
                             (Page::Bios, if en { "CPU, RAM and GPU (BIOS)" } else { "Procesor, RAM i karta (BIOS)" }, None),
                         ]),
+                        (if en { "Your NEXUS" } else { "Twój NEXUS" }, vec![
+                            (Page::Look, if en { "Appearance" } else { "Wygląd" }, None),
+                            (Page::Config, if en { "Configuration file" } else { "Plik konfiguracji" }, None),
+                        ]),
                         (if en { "Safety" } else { "Bezpieczeństwo" }, vec![
                             (Page::Recovery, if en { "Backups & restore" } else { "Kopie i przywracanie" }, None),
                             (Page::Activity, if en { "Activity log" } else { "Dziennik zdarzeń" }, log_badge),
@@ -1948,8 +1975,8 @@ impl App {
                             let y = spring(ui.ctx(), Id::new("nav_hl"), r.top() - origin, 0.05);
                             let hr = Rect::from_min_size(pos2(r.left(), origin + y), r.size());
                             ui.painter().set(hl, Shape::Vec(vec![
-                                Shape::from(Shadow { offset: [0, 2], blur: 14, spread: 0, color: alpha(BLUE, 0.35) }.as_shape(hr, cr(10.0))),
-                                Shape::rect_filled(hr, cr(10.0), lerp_color(Color32::from_rgb(24, 34, 60), BLUE, 0.55)),
+                                Shape::from(Shadow { offset: [0, 2], blur: 14, spread: 0, color: alpha(accent(), 0.35) }.as_shape(hr, cr(10.0))),
+                                Shape::rect_filled(hr, cr(10.0), lerp_color(Color32::from_rgb(24, 34, 60), accent(), 0.55)),
                                 Shape::closed_line(rounded_points(hr.shrink(0.5), 10.0), PathStroke::new_uv(1.0_f32, move |_r, p| {
                                     let d = (hr.center().y - p.y) / (hr.height() / 2.0);
                                     white(0.04 + 0.14 * d.max(0.0))
@@ -2470,7 +2497,7 @@ impl App {
                         ui.horizontal(|ui| {
                             if button(ui, "Akceptuję i przechodzę dalej", Btn::Primary, self.agreement_checked).clicked() {
                                 match save_agreement_acceptance() {
-                                    Ok(()) => { self.agreement_accepted = true; self.log(Level::Ok, "Zaakceptowano User Agreement"); self.updates(); }
+                                    Ok(()) => { self.agreement_accepted = true; self.first_look = true; self.log(Level::Ok, "Zaakceptowano User Agreement"); self.updates(); }
                                     Err(e) => self.rollback_note = format!("Nie udało się zapisać akceptacji: {e}"),
                                 }
                             }
@@ -2532,7 +2559,7 @@ fn nav_choice(ui: &mut Ui, text: &str, selected: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 32.0), Sense::click());
     let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
     resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::SelectableLabel, true, selected, text));
-    if selected || resp.hovered() { ui.painter().rect_filled(rect, cr(9.0), if selected { alpha(BLUE, 0.45) } else { white(0.08) }); }
+    if selected || resp.hovered() { ui.painter().rect_filled(rect, cr(9.0), if selected { alpha(accent(), 0.45) } else { white(0.08) }); }
     ui.painter().text(pos2(rect.left() + 12.0, rect.center().y), Align2::LEFT_CENTER, text, FontId::new(14.0, if selected { bf() } else { FontFamily::Proportional }), TEXT);
     focus_ring(ui, &resp, rect, 9.0);
     resp.clicked()
@@ -2620,8 +2647,8 @@ impl App {
         // ── the main tools, one click away ──
         section(ui, if en { "Top tools" } else { "Najważniejsze narzędzia" });
         let tools: [(Page, &str, &str); 6] = [
-            (Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, if en { "More FPS or a cooler card" } else { "Więcej FPS albo chłodniejsza karta" }),
-            (Page::Benchmark, "Benchmark", if en { "How fast your PC really is" } else { "Jak szybki jest naprawdę Twój PC" }),
+            (Page::GpuTune, if en { "GPU overclocking" } else { "Podkręcanie karty" }, if en { "More FPS or less heat" } else { "Więcej FPS albo mniej ciepła" }),
+            (Page::Benchmark, "Benchmark", if en { "How fast your PC is" } else { "Jak szybki jest Twój PC" }),
             (Page::Fps, if en { "FPS counter" } else { "Licznik FPS" }, if en { "FPS and 1% low in any game" } else { "FPS i 1% low w każdej grze" }),
             (Page::Stability, if en { "Stability test" } else { "Test stabilności" }, if en { "Looks for errors under load" } else { "Szuka błędów pod obciążeniem" }),
             (Page::GamePing, if en { "Game ping" } else { "Ping w grach" }, if en { "Ping to your games' servers" } else { "Ping do serwerów Twoich gier" }),
@@ -3135,7 +3162,7 @@ impl App {
         let mut clear = (1.0 - self.overlay_tint) * 100.0;
         let mut refract = self.overlay_refract;
         group(ui, Id::new("mon_overlay"), |ui| {
-            row(ui, RowSpec { icon: "📺", color: RED, title: if en { "Performance overlay" } else { "Overlay wydajności" }, subtitle: if en { "Small always-on-top glass window with CPU, RAM and GPU — useful while gaming. Drag it by the header. FPS needs game API integration (not yet)." } else { "Małe szklane okno zawsze na wierzchu z CPU, RAM i GPU — przydatne podczas gry. Przeciągnij je za nagłówek. FPS wymaga integracji z API gier (jeszcze nie)." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut on, true); });
+            row(ui, RowSpec { icon: "📺", color: RED, title: if en { "Performance overlay" } else { "Overlay wydajności" }, subtitle: if en { "Small always-on-top glass window with CPU, RAM and GPU — useful while gaming. Drag it by the header. To see FPS, turn on the FPS counter." } else { "Małe szklane okno zawsze na wierzchu z CPU, RAM i GPU — przydatne podczas gry. Przeciągnij je za nagłówek. FPS pokaże się po włączeniu Licznika FPS." }, sep: true, clickable: false }, |ui| { toggle(ui, &mut on, true); });
             let glass_mode = self.overlay_glass.as_ref().map(|g| g.mode());
             let glass_sub = match (glass_mode, en) {
                 (Some(glass::Mode::VisibleInCapture), false) => "Załamuje obraz pod overlayem jak Liquid Glass w Apple. ✔ Widoczne w OBS, Discordzie i na zrzutach ekranu.",

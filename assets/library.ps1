@@ -17,6 +17,14 @@ function Add-Undo($item) {
     New-Item -ItemType Directory -Force (Split-Path $undoFile) | Out-Null
     ConvertTo-Json -InputObject @($list + [pscustomobject]$item) -Depth 5 | Set-Content $undoFile -Encoding UTF8
 }
+#@include smb1
+# Włączone części SMB 1. Klient i serwer to osobne funkcje Windows.
+function Get-Smb1 {
+    foreach ($n in 'SMB1Protocol', 'SMB1Protocol-Client', 'SMB1Protocol-Server', 'SMB1Protocol-Deprecation') {
+        if ("$((Get-WindowsOptionalFeature -Online -FeatureName $n -ErrorAction SilentlyContinue).State)" -in 'Enabled', 'EnablePending') { $n }
+        elseif ($n -eq 'SMB1Protocol') { return }
+    }
+}
 #@include reg
 # Ustawia wartość rejestru i zapamiętuje poprzednią.
 function Set-Reg($path, $name, $value, $type = 'DWord') {
@@ -1844,13 +1852,28 @@ if (-not (Get-CimInstance Win32_ComputerSystem).AutomaticManagedPagefile) { thro
 #d Wyłącza stary protokół SMB 1.
 #w Bardzo stare dyski sieciowe i drukarki mogą przestać działać.
 #include undo
-Add-Undo @{ key = 'smb1' }
+#include smb1
+$on = @(Get-Smb1)
+if (-not $on.Count) { 'Już wyłączone, nic nie zmieniono.'; exit }
+Add-Undo @{ key = 'smb1'; on = $on }
 Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart -WarningAction SilentlyContinue | Out-Null
+if (@(Get-Smb1).Count) { throw 'Windows nie wyłączył SMB 1.' }
 'Wyłączono SMB 1. Zadziała w pełni po restarcie.'
 #undo
 #include undo
-Read-Undo | Out-Null
-Enable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart -WarningAction SilentlyContinue | Out-Null
+#include smb1
+foreach ($i in (Read-Undo)) {
+    $on = @($i.on | Where-Object { $_ -match '^SMB1Protocol(-\w+)?$' })
+    # starsze wersje NEXUS nie zapisywały, które części działały
+    $all = -not $on.Count
+    if ($all) { $on = @('SMB1Protocol') }
+    Enable-WindowsOptionalFeature -Online -FeatureName $on -All -NoRestart -WarningAction SilentlyContinue | Out-Null
+    # Windows włącza też części, których wcześniej nie było
+    $extra = @(Get-Smb1 | Where-Object { $_ -notin $on })
+    if ($extra.Count -and -not $all) { Disable-WindowsOptionalFeature -Online -FeatureName $extra -NoRestart -WarningAction SilentlyContinue | Out-Null }
+    $now = @(Get-Smb1)
+    if (@($on | Where-Object { $_ -notin $now }).Count) { throw 'Windows nie włączył SMB 1.' }
+}
 'Włączono SMB 1.'
 
 #@ proxy_off change

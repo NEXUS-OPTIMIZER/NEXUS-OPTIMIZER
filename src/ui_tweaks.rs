@@ -59,6 +59,8 @@ pub struct TweaksUi {
     sizes: Vec<Size>,
     sizing: Option<Receiver<Vec<Size>>>,
     picked: Vec<bool>,
+    /// Test hook: what to do with a configuration file in the first frame.
+    pub(super) test: u8,
     /// Tweak whose script was asked for.
     script: Option<String>,
 }
@@ -121,6 +123,15 @@ fn tag_badges(ui: &mut Ui, t: &Tweak, build: u32, en: bool) {
 
 fn category_look(c: &str) -> Color32 { match c { "ai" => PURPLE, "privacy" => INDIGO, "gaming" => PINK, "comfort" => TEAL, _ => BLUE } }
 
+/// Sets the servers of an adapter, but only ones that answer.
+pub(super) fn switch_dns(e: &Engine, a: &Adapter, name: &str, mut servers: DnsServers) -> Result<String, String> {
+    let reset = servers == DnsServers::default();
+    if !reset && !dns::answers_any(&servers.ipv4) { return Err(format!("{name} nie odpowiada. DNS nie został zmieniony.")); }
+    // IPv6 servers that don't answer here would only slow lookups down: leave that part alone
+    if !reset && !servers.ipv6.is_empty() && !(a.ipv6 && dns::answers_any(&servers.ipv6)) { servers.ipv6 = e.dns.read_dns(&a.guid)?.ipv6; }
+    e.apply_dns(&a.guid, &a.name, name, &servers)
+}
+
 fn title_of(id: &str, en: bool) -> String {
     if let Some(p) = id.strip_prefix("gpu:") { return format!("{} {}", if en { "High-performance GPU:" } else { "Wydajna karta graficzna:" }, p.rsplit('\\').next().unwrap_or(p)); }
     if id == games::SESSION { return if en { "Quiet mode during a game" } else { "Cisza podczas gry" }.into(); }
@@ -137,7 +148,7 @@ pub(super) fn local_time(iso: &str) -> String {
 }
 
 pub(super) fn search_box(ui: &mut Ui, text: &mut String, hint: &str) {
-    Frame::new().fill(Color32::from_black_alpha(70)).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
+    Frame::new().fill(Color32::from_black_alpha(70)).stroke(Stroke::new(1.0_f32, white(0.07))).corner_radius(CornerRadius::same(10)).inner_margin(Margin::symmetric(10, 6)).show(ui, |ui| {
         ui.add(egui::TextEdit::singleline(text).frame(false).hint_text(tx(hint)).desired_width(f32::INFINITY));
     });
 }
@@ -323,6 +334,19 @@ impl App {
             "games" => self.tab = Page::Gaming,
             "memory" => { self.tab = Page::Storage; if id == "run" { self.compact_ram(); } }
             "feedback" => { if id == "panic" { panic!("test"); } else if id == "error" { self.open_feedback(Some(r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)")); } else if id == "log" { self.tab = Page::Activity; self.notify(Level::Err, "Test", r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)"); } else { self.open_feedback(None); } }
+            // the first start, or the preview of a configuration file
+            "firstlook" => self.first_look = true,
+            // `config:<file>` shows the preview, `config:<file>!` also loads it, `configundo` takes the last one back
+            "config" => { self.open_config(std::path::Path::new(id.trim_end_matches('!'))); if id.ends_with('!') { self.tw.test = 1; } }
+            // `configsave:<file>` writes this computer's configuration and shows how long collecting it took
+            "configsave" => {
+                self.tab = Page::Config;
+                self.tw.load();
+                let t = std::time::Instant::now();
+                let c = self.my_config();
+                self.notify(Level::Ok, &format!("{} ms", t.elapsed().as_millis()), &format!("{:?}", c.save(std::path::Path::new(id))));
+            }
+            "configundo" => { self.tab = Page::Config; self.tw.test = 2; }
             "page" => if let Some(p) = Page::ALL.into_iter().find(|p| format!("{p:?}").eq_ignore_ascii_case(id)) { self.tab = p; },
             "library" => { self.tab = Page::Library; if !id.is_empty() { self.open_test_script(id); } }
             "tweakscript" => { self.tab = Page::Tweaks; if let Some(t) = defs::find(id) { self.open_tweak_script(&t.id); } }
@@ -503,6 +527,8 @@ impl App {
         if on { let (a, b) = (title_of(id, self.lang_en), self.tr("To ustawienie jest już aktywne.", "This setting is already active.")); self.toast(Level::Ok, a, b); return; }
         self.tw.confirm = Some(Confirm::Apply(id.into()));
     }
+    /// Every tweak with its live state.
+    pub(super) fn tweak_states(&mut self) -> Vec<(&'static Tweak, Live)> { self.tw.load(); defs::all().iter().zip(self.tw.live.iter().cloned()).collect() }
     /// Asks to undo the newest tweak.
     pub(super) fn undo_last_tweak(&mut self) {
         self.tw.load();
@@ -605,15 +631,9 @@ impl App {
                 Ok(out)
             }),
             Confirm::DnsRevert(g) => self.run_engine(tr("Przywracanie DNS", "Restoring DNS").into(), move |e| e.revert_dns(&g)),
-            Confirm::Dns { name, mut servers, .. } => {
+            Confirm::Dns { name, servers, .. } => {
                 let Some(a) = self.tw.dns.adapters.get(self.tw.dns.selected).cloned() else { return };
-                self.run_engine(format!("DNS: {name}"), move |e| {
-                    let reset = servers == DnsServers::default();
-                    if !reset && !dns::answers_any(&servers.ipv4) { return Err(format!("{name} nie odpowiada. DNS nie został zmieniony.")); }
-                    // IPv6 servers that don't answer here would only slow lookups down: leave that part alone
-                    if !reset && !servers.ipv6.is_empty() && !(a.ipv6 && dns::answers_any(&servers.ipv6)) { servers.ipv6 = e.dns.read_dns(&a.guid)?.ipv6; }
-                    e.apply_dns(&a.guid, &a.name, &name, &servers)
-                });
+                self.run_engine(format!("DNS: {name}"), move |e| switch_dns(e, &a, &name, servers));
             }
         }
     }

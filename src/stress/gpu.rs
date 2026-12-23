@@ -46,12 +46,17 @@ struct Card { dev: ID3D11Device, ctx: ID3D11DeviceContext, adapter: IDXGIAdapter
 /// A finished piece of work: its query, the copied error counter, and what it was.
 struct Slot { done: ID3D11Query, out: ID3D11Buffer }
 
+/// Measures on the card itself how long a piece takes, so that waiting for other programs isn't counted.
+struct Watch { valid: ID3D11Query, start: ID3D11Query, end: ID3D11Query }
+
 const W: u32 = 1920;
 const H: u32 = 1080;
 const PREVIEW: (u32, u32) = (480, 270);
 /// How many different pictures the 3D test repeats.
 const SCENES: usize = 4;
 const CHUNK: u32 = 128 << 20;
+/// Groups of 64 threads in a timed calculation.
+const PROBE: u32 = 4096;
 
 impl Card {
     fn open(want: &Adapter) -> Res<Card> {
@@ -103,6 +108,33 @@ impl Card {
             self.ctx.Unmap(&slot.out, 0);
             Ok(v)
         }
+    }
+    fn watch(&self) -> Res<Watch> {
+        let query = |what: D3D11_QUERY| -> Res<ID3D11Query> {
+            let mut q = None;
+            // SAFETY: the out parameter is set on success.
+            unsafe { self.dev.CreateQuery(&D3D11_QUERY_DESC { Query: what, MiscFlags: 0 }, Some(&mut q))?; }
+            Ok(q.expect("created"))
+        };
+        Ok(Watch { valid: query(D3D11_QUERY_TIMESTAMP_DISJOINT)?, start: query(D3D11_QUERY_TIMESTAMP)?, end: query(D3D11_QUERY_TIMESTAMP)? })
+    }
+    fn start(&self, w: &Watch) {
+        // SAFETY: live queries; the first one encloses both times.
+        unsafe { self.ctx.Begin(&w.valid); self.ctx.End(&w.start); }
+    }
+    fn end(&self, w: &Watch) {
+        // SAFETY: as in `start`.
+        unsafe { self.ctx.End(&w.end); self.ctx.End(&w.valid); }
+    }
+    /// Seconds between the two marks of a finished piece; `None` when the card's clock was not steady meanwhile.
+    fn seconds(&self, w: &Watch) -> Option<f64> {
+        let (mut v, mut t) = (D3D11_QUERY_DATA_TIMESTAMP_DISJOINT::default(), [0u64; 2]);
+        // SAFETY: each result is written into a variable of its size; a result that isn't ready leaves zeros.
+        unsafe {
+            self.ctx.GetData(&w.valid, Some((&mut v as *mut D3D11_QUERY_DATA_TIMESTAMP_DISJOINT).cast()), std::mem::size_of_val(&v) as u32, 0).ok()?;
+            for (q, t) in [&w.start, &w.end].into_iter().zip(&mut t) { self.ctx.GetData(q, Some((t as *mut u64).cast()), 8, 0).ok()?; }
+        }
+        (!v.Disjoint.as_bool() && v.Frequency > 0 && t[0] > 0 && t[1] > t[0]).then(|| (t[1] - t[0]) as f64 / v.Frequency as f64)
     }
     fn compute(&self, entry: &str) -> Res<ID3D11ComputeShader> {
         let code = compile(entry, "cs_5_0")?;
@@ -248,14 +280,20 @@ fn stress_inner(sh: &Shared, adapter: &Adapter) -> Res<()> {
     let small = scene.target(PREVIEW)?;
     let copies = [scene.texture(PREVIEW, DXGI_FORMAT_R8G8B8A8_UNORM, D3D11_USAGE_STAGING, 0, D3D11_CPU_ACCESS_READ.0)?];
     let slots = [card.slot()?, card.slot()?, card.slot()?];
-    let burn = if sh.cfg.light { 0 } else { scene.calibrate(&frame, &slots[0], &counter)? };
+    let burn = match sh.cfg.burn { _ if sh.cfg.light => 0, Some(b) => b, None => scene.calibrate(&frame, &slots[0], &counter)? };
+    sh.burn.store(burn as u64, Ordering::Relaxed);
     let firsts = (0..SCENES).map(|i| {
         let t = scene.target((W, H))?;
         scene.draw(&t, i as f32 * 3.0 + 1.0, burn);
         Ok(t)
     }).collect::<Res<Vec<_>>>()?;
-    // 24 operations per turn: two groups of four numbers, 3 each
-    let work = W as u64 * H as u64 * burn as u64 * 24;
+    // 24 operations per turn: two groups of four numbers, 3 each; the light scene has no turns and counts its points
+    let work = W as u64 * H as u64 * (burn as u64 * 24).max(1);
+    let watches = if sh.cfg.timed { vec![card.watch()?, card.watch()?, card.watch()?] } else { vec![] };
+    // a short calculation between the pictures: the desktop, drawn many times a second, always gets into a whole picture
+    let probe = card.compute("flops")?;
+    let turns = (work / 15 / (PROBE as u64 * 64 * 48)).max(1) as u32;
+    let probed = PROBE as f64 * 64.0 * 48.0 * turns as f64 / 1e9;
     let mut spoil = super::spoiled("gpu");
     let (mut seen, mut queued, mut next_preview) = (0, [false; 3], Instant::now());
     for n in 0usize.. {
@@ -264,18 +302,30 @@ fn stress_inner(sh: &Shared, adapter: &Adapter) -> Res<()> {
         if std::mem::take(&mut queued[slot]) {
             let (count, bits) = card.wait(&slots[slot])?;
             if count != seen { sh.fault(Fault::Gpu { bits: bits as u64 }, (count.wrapping_sub(seen)) as u64); seen = count; }
+            if let Some(t) = watches.get(slot).and_then(|w| card.seconds(w)) { if sh.cfg.light { sh.time((n - slots.len()) % SCENES, t); } else { sh.time(0, t / probed); } }
             sh.gpu_ops.fetch_add(work, Ordering::Relaxed);
             sh.frames.fetch_add(1, Ordering::Relaxed);
             sh.checks.fetch_add(1, Ordering::Relaxed);
         }
         let i = n % SCENES;
         let wrong = if n > 60 && std::mem::take(&mut spoil) { 0.001 } else { 0.0 };
+        let watch = watches.get(slot);
+        if let Some(w) = watch.filter(|_| sh.cfg.light) { card.start(w); }
         scene.draw(&frame, i as f32 * 3.0 + 1.0 + wrong, burn);
         // SAFETY: live objects; the pictures are only read here.
         unsafe {
             card.ctx.CSSetShader(&compare, None);
             card.ctx.CSSetShaderResources(0, Some(&[Some(frame.read.clone()), Some(firsts[i].read.clone())]));
             card.ctx.Dispatch(W / 8, H / 8, 1);
+        }
+        if let Some(w) = watch {
+            if !sh.cfg.light {
+                card.start(w);
+                card.set(Params { time: 0.5, burn: turns, ..Default::default() });
+                // SAFETY: live shader; its output is the error counter.
+                unsafe { card.ctx.CSSetShader(&probe, None); card.ctx.Dispatch(PROBE, 1, 1); }
+            }
+            card.end(w);
         }
         let show = Instant::now() >= next_preview;
         if show {
@@ -328,6 +378,8 @@ fn vram_inner(sh: &Shared, adapter: &Adapter) -> Res<Result<(), End>> {
     if chunks.is_empty() { return Ok(Err(End::NoMemory)); }
     sh.tested_bytes.store(chunks.len() as u64 * CHUNK as u64, Ordering::Relaxed);
     let slots = [card.slot()?, card.slot()?];
+    let watches = if sh.cfg.timed { vec![card.watch()?, card.watch()?] } else { vec![] };
+    let mut kinds = [0; 2];
     let groups = (CHUNK / 16).div_ceil(256);
     let mut spoil = super::spoiled("vram");
     let (mut seen, mut queued, mut slot) = (0, [0u64; 2], 0);
@@ -338,15 +390,18 @@ fn vram_inner(sh: &Shared, adapter: &Adapter) -> Res<Result<(), End>> {
                     if sh.halted() { return Ok(Ok(())); }
                     let shift = if step == 1 && round > 0 && std::mem::take(&mut spoil) { 1 } else { 0 };
                     card.set(Params { burn: pattern, seed: round * 31 + i as u32 + shift, words: CHUNK / 4, ..Default::default() });
+                    if let Some(w) = watches.get(slot).filter(|_| queued[slot] == 0) { card.start(w); }
                     // SAFETY: live view of a buffer with `words` numbers.
                     unsafe { card.ctx.CSSetShader(shader, None); card.ctx.CSSetUnorderedAccessViews(1, 1, Some(&Some(chunk.clone())), None); card.ctx.Dispatch(groups, 1, 1); }
                     queued[slot] += CHUNK as u64;
                     // half a gigabyte at a time, or the last piece
                     if queued[slot] < 512 << 20 && i + 1 < chunks.len() { continue; }
+                    if let Some(w) = watches.get(slot) { card.end(w); kinds[slot] = step; }
                     card.submit(&slots[slot], &counter);
                     slot = 1 - slot;
                     if queued[slot] > 0 {
                         let (count, bits) = card.wait(&slots[slot])?;
+                        if let Some(t) = watches.get(slot).and_then(|w| card.seconds(w)) { sh.time(kinds[slot], t / (queued[slot] as f64 / 1e9)); }
                         if count != seen { sh.fault(Fault::Vram { bits: bits as u64 }, count.wrapping_sub(seen) as u64); seen = count; }
                         sh.vram_bytes.fetch_add(queued[slot], Ordering::Relaxed);
                         queued[slot] = 0;
