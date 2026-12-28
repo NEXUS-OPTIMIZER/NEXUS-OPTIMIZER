@@ -127,6 +127,23 @@ Pomysł: NEXUS sam szuka ustawienia małymi krokami. Po każdym uruchamia nasz t
 
 Karty AMD i Intel wymagają osobnej obsługi i nie były sprawdzane.
 
+## 8. Współpraca z innymi programami (28.12.2026)
+
+### Zrobione (28.12.2026, opis: `docs/GAMING.md`)
+
+1. **OBS: czy nagranie gubiło klatki.** Sekcja „Nagrania z OBS” na stronie licznika FPS.
+2. **Czy anticheat wpuści do gry.** Sekcja na stronie „Gry i profile” [22, 23, 25–30].
+3. **CapFrameX: zapis pomiaru FPS do pliku.** Przycisk „Zapisz klatki” przy pomiarze. Układ pliku sprawdzony w kodzie CapFrameX, nie w samym programie [31].
+4. **Skróty zmieniające ustawienia karty.** Ikony na pulpicie: ciszej, więcej FPS, fabryczne.
+
+### Nie ma sensu
+
+- **Wczytywanie profili MSI Afterburnera.** Zapisuje krzywą napięcia jako ciąg bajtów, a NEXUS napięcia nie ustawia, więc wynik byłby inny. Ostrzeżenie, gdy działają oba programy, już jest.
+- **HWiNFO jako źródło odczytów.** Darmowa wersja wyłącza udostępnianie po 12 godzinach [24], a NEXUS czyta czujniki sam.
+- **Status albo bot na Discordzie.** Wystarczy wkleić obrazek z wynikiem.
+- **Nakładka RTSS.** Mamy własną.
+- **Podmiana plików DLSS w grach.** To podmiana plików gry, więc ryzyko z anticheatem.
+
 ## Źródła
 
 Część to fora i poradniki. Liczby pochodzą z wyników wyszukiwania, nie zawsze z pełnego artykułu.
@@ -152,3 +169,14 @@ Część to fora i poradniki. Liczby pochodzą z wyników wyszukiwania, nie zaws
 19. https://www.tomshardware.com/software/windows/microsoft-blocks-the-registry-hack-trick-that-unlocked-native-nvme-performance-on-windows-11
 20. https://hexhardware.com/should-you-disable-memory-integrity-for-gaming/
 21. https://nvprofileinspector.com/shader-cache/
+22. https://www.ghacks.net/2025/08/07/call-of-duty-and-battlefield-6-require-secure-boot-and-tpm-2-0/
+23. https://support.faceit.com/hc/en-us/articles/23117181142556
+24. https://www.ghacks.net/2021/03/09/hwinfo64-7-00-split-into-free-and-commercial-versions/
+25. https://esportsinsider.com/?p=215712 (FACEIT: Windows 11 od 14.10.2026, TPM 2.0 i Secure Boot dla wszystkich)
+26. https://support.riotgames.com/riot/performance/vanguard-security-requirements
+27. https://www.tomshardware.com/video-games/pc-gaming/riot-vanguard-adds-an-on-demand-mode-that-stops-anti-cheat-loading-at-boot-on-secured-windows-11-pcs
+28. https://www.ea.com/en/games/battlefield/battlefield-6/news/get-ready-for-battlefield-6
+29. https://support.activision.com/articles/trusted-platform-module-and-secure-boot
+30. https://www.fortnite.com/news/new-fortnite-anti-cheat-pc-requirements-and-latest-legal-action
+31. https://github.com/CXWorld/CapFrameX/blob/master/source/CapFrameX.Data/FileRecordInfo.cs
+32. https://obsproject.com/kb/encoding-performance-troubleshooting

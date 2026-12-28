@@ -13,6 +13,17 @@ pub struct Reading {
     pub gpu_mhz: Option<f32>,
     pub gpu_temp: Option<f32>,
     pub gpu_watts: Option<f32>,
+    pub gpu_volts: Option<f32>,
+    pub memory_mhz: Option<f32>,
+    /// Performance state: 0 is the fastest.
+    pub gpu_state: Option<u8>,
+    /// Percent and turns per minute.
+    pub fan: Option<f32>,
+    pub fan_rpm: Option<u32>,
+    pub memory_temp: Option<f32>,
+    pub hotspot: Option<f32>,
+    /// What holds the clock down, as bits of NVML.
+    pub limits: Option<u64>,
     /// The driver itself slows the card down because of heat.
     pub gpu_hot: bool,
 }
@@ -163,13 +174,13 @@ impl Drop for Job {
     }
 }
 
-pub struct Sensors { counters: Option<Counters>, luid: Option<i64>, smi: Option<(Child, Option<Job>)>, nvidia: Arc<Mutex<Option<Reading>>> }
+pub struct Sensors { counters: Option<Counters>, luid: Option<i64>, smi: Option<(Child, Option<Job>)>, nvidia: Arc<Mutex<Option<Reading>>>, more: Option<crate::gputune::More> }
 impl Sensors {
     /// `luid` is the tested card and `nvidia` its name if NVIDIA made it; the NVIDIA tool keeps printing one line a second.
     pub fn new(luid: Option<i64>, nvidia: Option<&str>) -> Sensors {
         let last = Arc::new(Mutex::new(None));
         let smi = nvidia.and_then(|want| {
-            let fields = "--query-gpu=name,temperature.gpu,clocks.gr,power.draw,utilization.gpu,clocks_throttle_reasons.active";
+            let fields = "--query-gpu=name,temperature.gpu,clocks.gr,power.draw,utilization.gpu,clocks_throttle_reasons.active,clocks.mem,fan.speed,pstate";
             let mut child = crate::nvidia_smi_command().args([fields, "--format=csv,noheader,nounits", "-l", "1"]).stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null()).spawn().ok()?;
             let (out, last, want) = (child.stdout.take()?, last.clone(), want.to_string());
             std::thread::spawn(move || for line in BufReader::new(out).lines().map_while(Result::ok) {
@@ -178,11 +189,12 @@ impl Sensors {
             let job = Job::holding(&child);
             Some((child, job))
         });
-        Sensors { counters: Counters::new(), luid, smi, nvidia: last }
+        Sensors { counters: Counters::new(), luid, smi, nvidia: last, more: nvidia.map(crate::gputune::More::open) }
     }
     pub fn read(&self) -> Reading {
         let mut r = self.nvidia.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or_default();
         if r.gpu_temp.is_none() { r.gpu_temp = self.luid.and_then(adapter_temp); }
+        if let Some(m) = &self.more { m.read(&mut r); }
         if let Some(c) = &self.counters { (r.cpu_load, r.cpu_mhz) = c.read(); }
         r.cpu_temp = crate::board::cpu_temp().or_else(|| shared("Global\\HWiNFO_SENS_SM2", 4 << 20).as_deref().and_then(hwinfo))
             .or_else(|| shared("CoreTempMappingObjectEx", 1 << 16).or_else(|| shared("CoreTempMappingObject", 1 << 16)).as_deref().and_then(core_temp));
@@ -197,8 +209,9 @@ fn nvidia_line(line: &str, want: &str) -> Option<Reading> {
     let f: Vec<&str> = line.split(',').map(str::trim).collect();
     if f.len() < 6 || !(want.contains(f[0]) || f[0].contains(want)) { return None; }
     let n = |i: usize| f[i].parse::<f32>().ok();
-    let reasons = u64::from_str_radix(f[5].trim_start_matches("0x"), 16).unwrap_or(0);
-    Some(Reading { gpu_temp: n(1), gpu_mhz: n(2), gpu_watts: n(3), gpu_load: n(4), gpu_hot: reasons & 0x60 != 0, ..Default::default() })
+    let limits = u64::from_str_radix(f[5].trim_start_matches("0x"), 16).ok();
+    let last = |i: usize| f.get(i).copied().unwrap_or_default();
+    Some(Reading { gpu_temp: n(1), gpu_mhz: n(2), gpu_watts: n(3), gpu_load: n(4), gpu_hot: limits.unwrap_or(0) & 0x60 != 0, limits, memory_mhz: last(6).parse().ok(), fan: last(7).parse().ok(), gpu_state: last(8).strip_prefix('P').and_then(|p| p.parse().ok()), ..Default::default() })
 }
 
 #[cfg(test)]
@@ -209,6 +222,10 @@ mod tests {
     fn nvidia_lines_are_read() {
         let r = nvidia_line("NVIDIA GeForce RTX 5060 Ti, 49.21, 2850, 47.81, 18, 0x0000000000000400", "NVIDIA GeForce RTX 5060 Ti").unwrap();
         assert_eq!((r.gpu_temp, r.gpu_mhz, r.gpu_watts, r.gpu_load, r.gpu_hot), (Some(49.21), Some(2850.0), Some(47.81), Some(18.0), false));
+        assert_eq!((r.memory_mhz, r.fan, r.gpu_state, r.limits), (None, None, None, Some(0x400)));
+        let r = nvidia_line("X, 69, 3045, 165.1, 98, 0x0000000000000400, 14626, 47, P0", "X").unwrap();
+        assert_eq!((r.memory_mhz, r.fan, r.gpu_state), (Some(14626.0), Some(47.0), Some(0)));
+        assert!(nvidia_line("X, 69, 1, 2, 3, 0x0, 14626, [N/A], P8", "X").is_some_and(|r| r.fan.is_none() && r.gpu_state == Some(8)));
         assert!(nvidia_line("X, [N/A], 1, [N/A], 2, 0x20", "X").is_some_and(|r| r.gpu_hot && r.gpu_temp.is_none()));
         assert!(nvidia_line("Other, 1, 2, 3, 4, 0x0", "NVIDIA GeForce").is_none() && nvidia_line("No devices were found", "X").is_none());
     }

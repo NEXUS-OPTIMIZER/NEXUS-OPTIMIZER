@@ -128,9 +128,9 @@ impl Page {
     /// Extra words the menu search understands, so "oc" or "bsod" finds the right place.
     fn keywords(self) -> &'static str {
         match self {
-            Page::GpuTune => "oc overclock overclocking undervolt undervolting podkręcanie podkrecanie karta gpu nvidia zegar clock msi afterburner",
+            Page::GpuTune => "oc overclock overclocking undervolt undervolting podkręcanie podkrecanie karta gpu nvidia zegar clock msi afterburner skrót skrot skróty shortcut shortcuts stream deck cicho quiet",
             Page::Fans => "wentylatory fan fans krzywa curve rpm obroty chłodzenie cooling temperatura",
-            Page::Fps => "fps klatki frames 1% low frametime czas klatki licznik counter overlay",
+            Page::Fps => "fps klatki frames 1% low frametime czas klatki licznik counter overlay obs nagrywanie nagrania recording stream transmisja capframex csv",
             Page::Cs2 => "cs2 counter-strike cs go config configi pro gracze players hltv crosshair celownik",
             Page::GamePing => "ping lag opóźnienie latency serwery servers faceit valorant fortnite",
             Page::Benchmark => "benchmark wynik score szybkość speed wydajność performance test",
@@ -144,7 +144,7 @@ impl Page {
             Page::Recovery => "cofnij undo kopia backup przywróć restore",
             Page::Tweaks => "tweaki tweaks ustawienia settings rejestr registry",
             Page::Library => "biblioteka library skrypty scripts naprawy fixes",
-            Page::Gaming => "gry games profil profile game mode tryb gry dvr",
+            Page::Gaming => "gry games profil profile game mode tryb gry dvr anticheat antycheat vanguard faceit valorant battlefield cod warzone fortnite secure boot tpm iommu vbs",
             Page::Hardware => "sprzęt hardware podzespoły components",
             Page::Drivers => "sterowniki drivers aktualizacja",
             Page::Updates => "aktualizacje updates wersja version",
@@ -453,7 +453,7 @@ fn ease_out(t: f32) -> f32 { let t = t.clamp(0.0, 1.0); 1.0 - (1.0 - t).powi(4) 
 
 // ───────────────────────────── drawing primitives ─────────────────────────────
 pub fn bf() -> FontFamily { FontFamily::Name("bold".into()) }
-fn hf() -> FontFamily { FontFamily::Name("heavy".into()) }
+pub fn hf() -> FontFamily { FontFamily::Name("heavy".into()) }
 fn bold(text: impl Into<String>, size: f32) -> egui::RichText { RichText::new(text).family(bf()).size(size) }
 /// Large-title style: heavy weight with tight tracking (SF Pro Display feel).
 fn heavy(text: impl Into<String>, size: f32) -> egui::RichText { RichText::new(text).family(hf()).size(size).extra_letter_spacing(-size * 0.018) }
@@ -3076,6 +3076,7 @@ impl App {
         if self.rollback_note != "Brak zapisanych kopii ustawień." { ui.add_space(8.0); Self::status_callout(ui, en, &self.rollback_note.clone()); }
         ui.add_space(8.0);
         self.games_section(ui);
+        self.anticheat_section(ui, en);
         section(ui, if en { "Game detection" } else { "Wykrywanie gier" });
         if self.scan_hero(ui, Kind::Gaming, "🕹", PINK, if en { "Detect running games" } else { "Wykryj uruchomione gry" }, if en { "Looks for known game processes. Never closes anything." } else { "Szuka znanych procesów gier. Niczego nie zamyka." }, if en { "Detect" } else { "Wykryj" }) { self.start_scan(Kind::Gaming); }
         for (n, d) in &self.gaming_rows { result_card(ui, Id::new(("game", n)), n, d, true); }
@@ -3384,6 +3385,8 @@ impl App {
         self.fix_all_dialog(ctx);
         self.restart_dialog(ctx);
         self.feedback_dialog(ctx);
+        self.analyse_dialog(ctx);
+        self.picture_dialog(ctx);
         let en = self.lang_en;
         let tr = move |pl: &'static str, e: &'static str| if en { e } else { pl };
 

@@ -1,6 +1,6 @@
 # Privacy policy
 
-NEXUS Optimizer has no accounts, no telemetry and no analytics. Scan results, test results, settings and backups stay on your computer in `%APPDATA%\NEXUS-OPTIMIZER`.
+NEXUS Optimizer has no accounts, no telemetry and no analytics. Scan results, test results, settings and backups stay on your computer in `%APPDATA%\NEXUS-OPTIMIZER`. If you use OBS, the FPS page reads its newest logs on your computer to show lost frames; nothing from them is stored or sent.
 
 Like every connection to a server, the connections below show your IP address to that server. NEXUS adds no name, no computer details and no identifier; it introduces itself only as `NEXUS-OPTIMIZER`.
 

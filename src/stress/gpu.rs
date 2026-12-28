@@ -11,7 +11,7 @@ use windows::Win32::{Foundation::HMODULE, Graphics::{Direct3D::{Fxc::D3DCompile,
 #[derive(Clone, Debug, PartialEq)]
 pub struct Adapter { pub name: String, pub luid: i64, pub nvidia: bool, /** Dedicated memory in bytes. */ pub memory: u64 }
 
-type Res<T> = windows::core::Result<T>;
+pub(super) type Res<T> = windows::core::Result<T>;
 
 fn each_adapter() -> Res<Vec<(IDXGIAdapter1, Adapter)>> {
     // SAFETY: plain COM calls; the descriptions are copied out.
@@ -30,6 +30,15 @@ fn each_adapter() -> Res<Vec<(IDXGIAdapter1, Adapter)>> {
         Ok(out)
     }
 }
+pub(super) fn find(want: &Adapter) -> Res<IDXGIAdapter1> { each_adapter()?.into_iter().find(|(_, a)| a.luid == want.luid).map(|(a, _)| a).ok_or_else(|| windows::core::Error::new(DXGI_ERROR_NOT_FOUND, "no such adapter")) }
+/// Memory of the card that programs may still use.
+fn free_of(adapter: &IDXGIAdapter1) -> u64 {
+    let mut i = DXGI_QUERY_VIDEO_MEMORY_INFO::default();
+    // SAFETY: the structure is written by the call.
+    let ok = adapter.cast::<IDXGIAdapter3>().is_ok_and(|a| unsafe { a.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut i) }.is_ok());
+    if ok { i.Budget.saturating_sub(i.CurrentUsage) } else { 0 }
+}
+pub(super) fn free_now(adapter: Option<&Adapter>) -> u64 { adapter.and_then(|a| find(a).ok()).map_or(0, |a| free_of(&a)) }
 /// Real graphics cards, the one with the most memory first.
 pub fn adapters() -> Vec<Adapter> {
     let mut v: Vec<Adapter> = each_adapter().unwrap_or_default().into_iter().map(|(_, a)| a).collect();
@@ -39,7 +48,7 @@ pub fn adapters() -> Vec<Adapter> {
 
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
-struct Params { time: f32, burn: u32, size: [f32; 2], seed: u32, words: u32, unused: [u32; 2] }
+pub(super) struct Params { pub time: f32, pub burn: u32, pub size: [f32; 2], pub seed: u32, pub words: u32, pub unused: [u32; 2] }
 
 struct Card { dev: ID3D11Device, ctx: ID3D11DeviceContext, adapter: IDXGIAdapter1, params: ID3D11Buffer }
 
@@ -60,7 +69,7 @@ const PROBE: u32 = 4096;
 
 impl Card {
     fn open(want: &Adapter) -> Res<Card> {
-        let adapter = each_adapter()?.into_iter().find(|(_, a)| a.luid == want.luid).map(|(a, _)| a).ok_or_else(|| windows::core::Error::new(DXGI_ERROR_NOT_FOUND, "no such adapter"))?;
+        let adapter = find(want)?;
         let (mut dev, mut ctx) = (None, None);
         // SAFETY: the out parameters are valid options; both are set on success.
         unsafe { D3D11CreateDevice(&adapter, D3D_DRIVER_TYPE_UNKNOWN, HMODULE::default(), D3D11_CREATE_DEVICE_FLAG(0), Some(&[D3D_FEATURE_LEVEL_11_0]), D3D11_SDK_VERSION, Some(&mut dev), None, Some(&mut ctx))?; }
@@ -165,13 +174,7 @@ impl Card {
         unsafe { self.ctx.ClearUnorderedAccessViewUint(&v, &[0; 4]); self.ctx.CSSetUnorderedAccessViews(0, 1, Some(&Some(v)), None); }
         Ok(b)
     }
-    /// Free memory of the card that programs may still use.
-    fn free(&self) -> u64 {
-        let mut i = DXGI_QUERY_VIDEO_MEMORY_INFO::default();
-        // SAFETY: the structure is written by the call.
-        let ok = self.adapter.cast::<IDXGIAdapter3>().is_ok_and(|a| unsafe { a.QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_LOCAL, &mut i) }.is_ok());
-        if ok { i.Budget.saturating_sub(i.CurrentUsage) } else { 0 }
-    }
+    fn free(&self) -> u64 { free_of(&self.adapter) }
 }
 
 fn buffer(dev: &ID3D11Device, bytes: u32, usage: D3D11_USAGE, bind: i32, cpu: i32) -> Res<ID3D11Buffer> {
@@ -183,7 +186,7 @@ fn buffer(dev: &ID3D11Device, bytes: u32, usage: D3D11_USAGE, bind: i32, cpu: i3
 }
 
 /// Compiles one function of `gpu.hlsl`.
-fn compile(entry: &str, target: &str) -> Res<Vec<u8>> {
+pub(super) fn compile(entry: &str, target: &str) -> Res<Vec<u8>> {
     let src = include_str!("gpu.hlsl");
     let (entry, target) = (format!("{entry}\0"), format!("{target}\0"));
     let (mut code, mut errors) = (None, None);
@@ -264,7 +267,7 @@ impl Scene {
     }
 }
 
-fn lost(sh: &Shared, e: windows::core::Error) -> End {
+pub(super) fn lost(sh: &Shared, e: windows::core::Error) -> End {
     let text = format!("{} ({:#010X})", e.message().trim(), e.code().0);
     if sh.checks.load(Ordering::Relaxed) + sh.vram_bytes.load(Ordering::Relaxed) == 0 { End::NotStarted(text) } else { End::GpuLost(text) }
 }
@@ -305,6 +308,7 @@ fn stress_inner(sh: &Shared, adapter: &Adapter) -> Res<()> {
             if let Some(t) = watches.get(slot).and_then(|w| card.seconds(w)) { if sh.cfg.light { sh.time((n - slots.len()) % SCENES, t); } else { sh.time(0, t / probed); } }
             sh.gpu_ops.fetch_add(work, Ordering::Relaxed);
             sh.frames.fetch_add(1, Ordering::Relaxed);
+            if sh.cfg.timed { sh.picture(); }
             sh.checks.fetch_add(1, Ordering::Relaxed);
         }
         let i = n % SCENES;
@@ -327,7 +331,8 @@ fn stress_inner(sh: &Shared, adapter: &Adapter) -> Res<()> {
             }
             card.end(w);
         }
-        let show = Instant::now() >= next_preview;
+        // nobody looks at a timed run, and the small picture would be its slowest 1 %
+        let show = !sh.cfg.timed && Instant::now() >= next_preview;
         if show {
             next_preview = Instant::now() + Duration::from_millis(33);
             scene.draw(&small, sh.started.elapsed().as_secs_f32(), 0);

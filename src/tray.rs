@@ -29,6 +29,9 @@ struct Shared {
 }
 static SHARED: OnceLock<Arc<Shared>> = OnceLock::new();
 
+/// A notification from a program without a window: its icon stays next to the clock only as long as the message.
+pub fn tell(title: &str, text: &str, bad: bool) { platform::tell(title, text, bad); }
+
 /// Handle to the running tray icon; dropping it removes the icon.
 pub struct Tray { hwnd: isize, pub icon_added: bool }
 
@@ -171,14 +174,29 @@ mod platform {
         ok
     }
 
-    pub fn balloon(hwnd: isize, title: &str, text: &str) {
+    pub fn tell(title: &str, text: &str, bad: bool) {
+        // SAFETY: a never-shown window of a system class, made and destroyed on this thread, only to own the icon.
+        unsafe {
+            let hwnd = CreateWindowExW(0x80, wide("STATIC").as_ptr(), std::ptr::null(), 0x8000_0000, 0, 0, 0, 0, 0, 0, GetModuleHandleW(std::ptr::null()), std::ptr::null());
+            if hwnd == 0 || !add_icon(hwnd) { return; }
+            message(hwnd, title, text, if bad { 2 } else { 1 });
+            std::thread::sleep(std::time::Duration::from_secs(6));
+            let d = icon_data(hwnd);
+            Shell_NotifyIconW(NIM_DELETE, &d);
+            DestroyWindow(hwnd);
+        }
+    }
+
+    pub fn balloon(hwnd: isize, title: &str, text: &str) { message(hwnd, title, text, 2); }
+    /// `kind`: 1 a plain message, 2 a warning.
+    fn message(hwnd: isize, title: &str, text: &str, kind: u32) {
         // SAFETY: the structure is zeroed and sized; the texts are cut to fit their fixed buffers.
         unsafe {
             let mut d = icon_data(hwnd);
             d.flags = NIF_INFO;
             for (dst, src) in d.info_title.iter_mut().zip(title.encode_utf16().take(63)) { *dst = src; }
             for (dst, src) in d.info.iter_mut().zip(text.encode_utf16().take(255)) { *dst = src; }
-            d.info_flags = 2; // NIIF_WARNING
+            d.info_flags = kind;
             Shell_NotifyIconW(NIM_MODIFY, &d);
         }
     }
@@ -372,6 +390,7 @@ mod platform {
 mod platform {
     pub fn spawn() -> Option<(isize, bool)> { None }
     pub fn close(_hwnd: isize) {}
+    pub fn tell(_title: &str, _text: &str, _bad: bool) {}
     pub fn balloon(_hwnd: isize, _title: &str, _text: &str) {}
     pub fn signal_running_instance() -> bool { false }
     pub fn own_window(_title: &str) -> Option<isize> { None }

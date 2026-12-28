@@ -9,6 +9,7 @@ Strona „Testy sprzętu” ma dwie części: test stabilności i benchmark.
 | Procesor | Obraca pary liczb na każdym wątku (SSE2, AVX2 lub AVX-512) | Suma kontrolna rundy jest stałą w kodzie. Taki sam wynik daje każdy sprawny procesor |
 | Pamięć RAM | Zapisuje wolną pamięć sześcioma wzorami | Odczyt musi być identyczny |
 | Karta graficzna | Rysuje cztery sceny 3D i długie obliczenia | Shader porównuje każdy piksel z pierwszym rysowaniem, bit po bicie |
+| Karta w DirectX 12 | Rysuje, liczy i przenosi pamięć trzema kolejkami naraz. Co 5 s: 3 s mocno, 1,6 s lekko, 0,4 s przerwy | Każdy piksel i każdy blok pamięci musi być identyczny |
 | Pamięć karty | Zapisuje wolną pamięć karty tymi samymi wzorami | Odczyt musi być identyczny |
 | Zasilacz | Procesor i karta naraz | Jak wyżej, a restart komputera jest zgłaszany po ponownym starcie |
 
@@ -35,7 +36,7 @@ Około 30 sekund: procesor (sortowanie i obliczenia), RAM (odczyt, zapis, kopiow
 
 ## Dla programistów
 
-- `NEXUS_TEST_FAULT=cpu|ram|gpu|vram` psuje jeden wynik, żeby sprawdzić wykrywanie.
+- `NEXUS_TEST_FAULT=cpu|ram|gpu|vram|gpu12|vram12` psuje jeden wynik, żeby sprawdzić wykrywanie.
 - `NEXUS_TEST_PAGE=stress:cpu NEXUS_SECONDS=10` uruchamia test od razu po starcie.
-- `cargo test --release -- --ignored --nocapture short_real_run` przechodzi przez wszystkie testy i benchmark na prawdziwym sprzęcie.
+- `cargo test --release -- --ignored --nocapture short_real_run` przechodzi przez wszystkie testy i benchmark na prawdziwym sprzęcie. `NEXUS_ONLY=0Dx12 NEXUS_SECONDS=30 NEXUS_ALL=1` puszcza jeden test i pokazuje każdą sekundę.
 - Historia: `%APPDATA%\NEXUS-OPTIMIZER\hardware-tests.json`.

@@ -5,7 +5,7 @@
 //! it raises the offset in small steps and checks each one with the error-finding load from [`crate::stress`].
 //! No errors isn't enough: a card short of voltage may show a high clock and quietly do less work ("clock stretching"),
 //! and memory pushed too far repeats its transfers. So each step must also do the work its clock promises.
-use crate::{agent::{self, Ask}, stress};
+use crate::{agent::{self, Ask}, gpulog::{self, Ended}, stress};
 use serde::{Deserialize, Serialize};
 use std::{ffi::{c_char, c_void, CStr}, path::PathBuf, sync::{atomic::{AtomicBool, Ordering}, Arc, Mutex, MutexGuard}, time::Duration};
 
@@ -78,6 +78,18 @@ impl Nvml {
             _ => States::open().map_or(MISSING, |s| s.set(kind, offset)),
         }
     }
+    fn driver(&self) -> Result<String, String> {
+        let mut text = [0 as c_char; 96];
+        // SAFETY: the buffer length is passed; NVML terminates the text.
+        Ok(unsafe { self.get::<unsafe extern "C" fn(*mut c_char, u32) -> i32>(b"nvmlSystemGetDriverVersion\0")?(text.as_mut_ptr(), 96); CStr::from_ptr(text.as_ptr()) }.to_string_lossy().into_owned())
+    }
+    fn fan_rpm(&self) -> Option<u32> {
+        #[repr(C)]
+        struct Rpm { version: u32, fan: u32, speed: u32 }
+        let mut r = Rpm { version: std::mem::size_of::<Rpm>() as u32 | 1 << 24, fan: 0, speed: 0 };
+        // SAFETY: the structure carries its version and size (nvmlFanSpeedInfo_t); older drivers don't have the function.
+        unsafe { (self.get::<unsafe extern "C" fn(Device, *mut Rpm) -> i32>(b"nvmlDeviceGetFanSpeedRPM\0").ok()?(self.device, &mut r) == 0).then_some(r.speed) }
+    }
     fn set_power(&self, watts: i32) -> i32 {
         // SAFETY: signature from nvml.h; milliwatts.
         unsafe { self.get::<unsafe extern "C" fn(Device, u32) -> i32>(b"nvmlDeviceSetPowerManagementLimit\0").map_or(MISSING, |f| f(self.device, watts as u32 * 1000)) }
@@ -99,13 +111,30 @@ impl Drop for Nvml {
 /// NVML's current function, its older one, and NVAPI.
 const WAYS: usize = 3;
 
+/// Readings that `nvidia-smi` doesn't give.
+pub(crate) struct More { states: Option<States>, nvml: Option<Nvml>, series: u32 }
+impl More {
+    pub(crate) fn open(card: &str) -> More { More { states: States::open(), nvml: Nvml::open().ok(), series: series(card) } }
+    pub(crate) fn read(&self, r: &mut stress::sensors::Reading) {
+        r.fan_rpm = self.nvml.as_ref().and_then(|n| n.fan_rpm());
+        let Some(s) = &self.states else { return };
+        r.gpu_volts = s.volts();
+        // the memory sensor has another place on older cards; on this one it was seen to work
+        if self.series == 50 { r.memory_temp = s.thermal(2); }
+        // the RTX 50 has no hotspot sensor: the same place repeats the temperature of the chip
+        else { r.hotspot = s.thermal(1).filter(|h| r.gpu_temp.is_some_and(|t| *h > t + 1.0)); }
+    }
+}
+/// 50 for "RTX 5060 Ti", 16 for "GTX 1660 Ti".
+fn series(card: &str) -> u32 { card.split_whitespace().find_map(|w| w.parse::<u32>().ok().filter(|_| w.len() == 4)).map_or(0, |n| n / 100) }
+
 /// The clock table of the card's performance states in NVAPI, the driver's other library. Some cards only follow this one.
-struct States { query: unsafe extern "C" fn(u32) -> *const c_void, gpu: *mut c_void }
+pub(crate) struct States { query: unsafe extern "C" fn(u32) -> *const c_void, gpu: *mut c_void }
 /// The table as 32-bit words: five of header, then 16 states of 114 words, then voltages.
 type Table = [u32; 1854];
 const TABLE_VERSION: u32 = std::mem::size_of::<Table>() as u32 | 2 << 16;
 impl States {
-    fn open() -> Option<States> {
+    pub(crate) fn open() -> Option<States> {
         use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryExW, LOAD_LIBRARY_SEARCH_SYSTEM32};
         let name: Vec<u16> = "nvapi64.dll\0".encode_utf16().collect();
         // SAFETY: loaded only from System32; signatures from NVIDIA's nvapi.h, the list has room for its 64 cards.
@@ -128,6 +157,24 @@ impl States {
         assert_eq!(std::mem::size_of::<T>(), std::mem::size_of::<usize>());
         // SAFETY: the caller vouches for the number and the type.
         unsafe { let f = (self.query)(id); (!f.is_null()).then(|| std::mem::transmute_copy(&f)) }
+    }
+    /// Core voltage now. NVIDIA doesn't describe this function; monitoring programs have read it this way for years.
+    /// A card or driver without it gives nothing.
+    pub(crate) fn volts(&self) -> Option<f32> {
+        let mut s = [0u32; 19];
+        s[0] = std::mem::size_of_val(&s) as u32 | 1 << 16;
+        // SAFETY: the structure carries its version and size; the driver only fills it.
+        let code = unsafe { self.get::<unsafe extern "C" fn(*mut c_void, *mut [u32; 19]) -> i32>(0x465F_9BCF)?(self.gpu, &mut s) };
+        // microvolts
+        (code == 0 && (300_000..2_000_000).contains(&s[10])).then(|| s[10] as f32 / 1e6)
+    }
+    /// One of the thermal sensors, also not described by NVIDIA. A sensor the card doesn't have shows 255.
+    fn thermal(&self, sensor: usize) -> Option<f32> {
+        let mut s = [0i32; 42];
+        (s[0], s[1]) = (std::mem::size_of_val(&s) as i32 | 2 << 16, 1 << sensor);
+        // SAFETY: the structure carries its version and size; the driver only fills it.
+        let code = unsafe { self.get::<unsafe extern "C" fn(*mut c_void, *mut [i32; 42]) -> i32>(0x65FE_3AAD)?(self.gpu, &mut s) };
+        Some(s[10 + sensor] as f32 / 256.0).filter(|t| code == 0 && (1.0..150.0).contains(t))
     }
     fn offset(&self, kind: i32) -> Option<Range> {
         let mut t: Table = [0; 1854];
@@ -224,7 +271,7 @@ const MAX_CORE: i32 = 400;
 const MAX_MEMORY: i32 = 2000;
 
 /// Checks a change against the driver's limits and ours.
-fn allowed(c: &Change, card: &Card) -> Result<(), String> {
+pub(crate) fn allowed(c: &Change, card: &Card) -> Result<(), String> {
     let inside = |v: Option<i32>, r: Option<Range>, max: i32| match (v, r) { (None | Some(0), _) => true, (Some(v), Some(r)) => v >= r.min.max(-max) && v <= r.max.min(max), _ => false };
     if c.power.is_some_and(|p| card.power.is_none_or(|r| p < r.min || p > r.max)) || !inside(c.core, card.core, MAX_CORE) || !inside(c.memory, card.memory, MAX_MEMORY)
         || c.ceiling.is_some_and(|v| v != 0 && (v < 500 || card.max_clock.is_some_and(|m| v > m + MAX_CORE as u32))) { return Err("Wartość poza zakresem tej karty.".into()); }
@@ -313,9 +360,7 @@ pub fn stock(card: &Card) -> Change { Change { power: card.power.map(|_| card.po
 /// the present values are written.
 pub fn report(probe: bool) -> Result<String, String> {
     let n = Nvml::open()?;
-    let mut driver = [0 as c_char; 96];
-    // SAFETY: the buffer length is passed; NVML terminates the text.
-    let driver = unsafe { n.get::<unsafe extern "C" fn(*mut c_char, u32) -> i32>(b"nvmlSystemGetDriverVersion\0")?(driver.as_mut_ptr(), 96); CStr::from_ptr(driver.as_ptr()) }.to_string_lossy().into_owned();
+    let driver = n.driver()?;
     let s = States::open();
     let seen = |kind: i32| format!("nvml {:?} nvapi {:?}", n.offset(kind).map(|r| r.now), s.as_ref().and_then(|s| s.offset(kind)).map(|r| r.now));
     Ok(format!("NEXUS {} | driver {driver} | laptop {}\ncore {}\nmemory {}\n{}", env!("CARGO_PKG_VERSION"), crate::power::here() == crate::power::Why::Laptop, seen(CORE), seen(MEMORY), tries(&n, probe)?))
@@ -358,7 +403,11 @@ pub struct Found { pub at: String, pub card: String, pub goal: Goal, pub change:
 
 #[derive(Clone, Default, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Memory {
+    /// The newest result.
     pub found: Option<Found>,
+    /// The last result for the other goal, so that both can be used without searching again.
+    #[serde(default)]
+    pub other: Option<Found>,
     /// Present while a step is tested. Still there at the next start means the computer froze on it.
     #[serde(default)]
     trying: Option<(i32, i32)>,
@@ -375,6 +424,15 @@ pub fn save(m: &Memory) -> Result<(), String> {
     std::io::Write::write_all(&mut f, serde_json::to_string(m).map_err(|e| e.to_string())?.as_bytes()).and_then(|_| f.sync_all()).map_err(|e| e.to_string())
 }
 impl Memory {
+    fn keep(&mut self, f: Found) {
+        let fits = |o: &Found| !o.imported && o.goal != f.goal && o.card == f.card;
+        self.other = self.found.take().filter(fits).or(self.other.take().filter(fits));
+        self.found = Some(f);
+    }
+    /// Everything known for this card, the newest first.
+    pub fn results(&self, card: &str) -> Vec<Found> { self.found.iter().chain(&self.other).filter(|f| f.card == card).cloned().collect() }
+    /// The settings found by a search on this card for this goal.
+    pub fn tested(&self, card: &str, goal: Goal) -> Option<Change> { self.results(card).into_iter().find(|f| f.goal == goal && !f.imported).map(|f| f.change) }
     /// Turns a step that never finished into a limit for next time.
     fn settle(&mut self) -> Option<i32> {
         let (core, _) = self.trying.take()?;
@@ -414,7 +472,7 @@ fn even(now: f32, best: f32) -> bool { no_gain(now, best) && now * GAIN >= best 
 pub enum Outcome { Passed, /** Wrong results, or the card stopped answering. */ Errors, /** No errors, but less work than the clock promises. */ Slower, /** The card doesn't take the value. */ Refused }
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
-pub enum Stage { #[default] Baseline, Core, Memory, Final }
+pub enum Stage { #[default] Warmup, Baseline, Core, Memory, Final }
 #[derive(Clone, Default)]
 pub struct Progress {
     pub stage: Stage,
@@ -424,8 +482,9 @@ pub struct Progress {
     pub before: Option<Reading>,
     pub end: Option<Result<Found, String>>,
 }
-pub struct Search { stop: AtomicBool, progress: Mutex<Progress>, /** The load running now, for the charts. */ pub load: Mutex<Option<Arc<stress::Shared>>> }
+pub struct Search { stop: AtomicBool, progress: Mutex<Progress>, /** The load running now, for the charts. */ pub load: Mutex<Option<Arc<stress::Shared>>>, /** Every load so far, for [`gpulog`]. */ runs: Mutex<Vec<gpulog::Run>> }
 impl Search {
+    fn new() -> Search { Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None), runs: Mutex::default() } }
     pub fn stop(&self) { self.stop.store(true, Ordering::Relaxed); if let Some(l) = lock(&self.load).as_ref() { l.stop(); } }
     pub fn get(&self) -> Progress { lock(&self.progress).clone() }
     fn stopped(&self) -> Result<(), String> { if self.stop.load(Ordering::Relaxed) { Err(STOPPED.into()) } else { Ok(()) } }
@@ -434,7 +493,7 @@ pub const STOPPED: &str = "Przerwano. Przywrócono poprzednie ustawienia karty."
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> { m.lock().unwrap_or_else(|e| e.into_inner()) }
 
 /// What the search needs from the outside, so that it can be tested without a card.
-trait Bench { fn set(&self, c: &Change) -> Result<(), String>; /** Runs a load; `None` means errors were found. */ fn run(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String>; fn note(&self, trying: Option<(i32, i32)>); }
+trait Bench { fn set(&self, c: &Change) -> Result<(), String>; /** Runs a load; `None` means errors were found. */ fn run(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String>; /** The changing load of [`stress::Test::Dx12`]; `false` means errors were found. */ fn jumps(&self, seconds: u64) -> Result<bool, String>; fn note(&self, trying: Option<(i32, i32)>); }
 
 /// Highest passing value from `steps`, testing one after another until the first failure.
 fn climb(steps: impl Iterator<Item = i32>, mut passes: impl FnMut(i32) -> Result<bool, String>) -> Result<i32, String> {
@@ -456,7 +515,7 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         Ok(if bad(&again) { Err(Outcome::Slower) } else { Ok(Reading { mhz: again.mhz, speed: again.speed, ..r }) })
     };
     let mut base = stock(card);
-    step(Stage::Baseline, base);
+    step(Stage::Warmup, base);
     // laptops may show a power limit and not let it change; the clocks can still be tuned
     let fixed = Card { power: None, ..card.clone() };
     let mut card = card;
@@ -465,8 +524,35 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         (base, card) = (stock(&fixed), &fixed);
         b.set(&base)?;
     }
+    // a cold card with a resting fan is quicker and quieter than the same card a minute later, and every later step is
+    // measured warm; so work until the temperature stands still, at most 80 s
+    let mut last = f32::NAN;
+    for _ in 0..4 {
+        let r = b.run(false, false, 20)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?;
+        s.stopped()?;
+        if (r.temp - last).abs() < 1.0 { break; }
+        last = r.temp;
+    }
+    step(Stage::Baseline, base);
     let before = b.run(false, false, 25)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?;
     lock(&s.progress).before = Some(before);
+    s.stopped()?;
+    // only for the log: the other loads at factory settings, to compare the result with
+    b.run(true, false, 8)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?;
+    s.stopped()?;
+    let vram = match b.run(false, true, 12) {
+        Ok(r) => { r.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?; true }
+        // no room for the memory test: only the search that changes the memory can't do without it
+        Err(e) if goal == Goal::Faster => return Err(e),
+        Err(_) => false,
+    };
+    s.stopped()?;
+    // some cards pass every steady load and fail in newer games, where the load jumps; without Direct3D 12 the search does without it
+    let dx12 = match b.jumps(15) {
+        Ok(true) => true,
+        Ok(false) => return Err("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.".into()),
+        Err(_) => false,
+    };
     s.stopped()?;
     let per_mhz = |r: &Reading| if r.mhz > 0.0 { r.speed / r.mhz } else { 0.0 };
     let usual = per_mhz(&before);
@@ -485,7 +571,8 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
             if b.set(&more).is_ok() { best = more; }
         }
     }
-    // how fast the light scene runs before any offset
+    // how fast the light scene runs before any offset, but already with the new limits
+    step(Stage::Core, best);
     let light = b.run(true, false, 8)?.ok_or("Karta robi błędy już na fabrycznych ustawieniach. Zrób test stabilności.")?.speed;
     s.stopped()?;
     // `work`: calculations per second to keep up with, `scene`: the same for the light scene
@@ -493,7 +580,7 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         let hot = match load(false, false, seconds * 6 / 10, &|r| lost(per_mhz(r), usual) || lost(r.speed, work))? { Ok(r) => r, Err(o) => return Ok(Err(o)) };
         // a light scene lets the clock go to the top, where too little voltage shows first; it depends on memory too,
         // so it is compared as a whole and not per MHz
-        Ok(load(true, false, seconds * 4 / 10, &|r| lost(r.speed, scene))?.map(|l| (hot, l)))
+        Ok(load(true, false, (seconds * 4 / 10).max(8), &|r| lost(r.speed, scene))?.map(|l| (hot, l)))
     };
     // the best so far of the light scene, and the speed of the memory and of calculations before the memory is touched
     let (scene, memory_speed, work) = (std::cell::Cell::new(light), std::cell::Cell::new(0.0), std::cell::Cell::new(0.0));
@@ -557,7 +644,10 @@ fn search(goal: Goal, card: &Card, froze_at: Option<i32>, b: &dyn Bench, s: &Sea
         step(Stage::Final, best);
         b.set(&best)?;
         b.note(Some((best.core.unwrap_or(0), best.memory.unwrap_or(0))));
-        let r = full(180, 0.0, light)?;
+        // first the load that finds a too low voltage the quickest
+        let mut r = if dx12 && !b.jumps(60)? { Err(Outcome::Errors) } else { s.stopped()?; full(180, 0.0, light)? };
+        // the memory last, so that the result can be compared with the factory settings under every load
+        if vram && r.is_ok() { if let Err(o) = load(false, true, 12, &|_| false)? { r = Err(o); } }
         b.note(None);
         lock(&s.progress).tried.push((best, r.err().unwrap_or(Outcome::Passed)));
         if let Ok((after, _)) = r { return Ok((best, before, after)); }
@@ -578,25 +668,41 @@ fn note_line(line: &str, first: bool) {
     if let Ok(mut f) = file { let _ = writeln!(f, "{line}"); }
 }
 
-struct Real<'a> { s: &'a Search, gpu: stress::gpu::Adapter, /** Calculation per picture found by the first run; the same in every step, or their speeds can't be compared. */ burn: std::cell::Cell<Option<u32>> }
+struct Real<'a> { s: &'a Search, gpu: stress::gpu::Adapter, /** Calculation per picture found by the first run; the same in every step, or their speeds can't be compared. */ burn: std::cell::Cell<Option<u32>>, started: std::time::Instant, head: gpulog::Head, /** The log on the disk, during a load. */ live: std::cell::RefCell<Option<gpulog::Live>> }
 impl Bench for Real<'_> {
     fn set(&self, c: &Change) -> Result<(), String> { let r = agent::ask(Ask::Gpu(*c)); note_line(&format!("{c:?} {r:?}"), false); r }
-    fn run(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String> {
-        let r = self.measure(light, vram, seconds);
-        note_line(&format!("  {} {seconds} s: {r:?}", if vram { "memory" } else if light { "light" } else { "full" }), false);
-        r
-    }
+    fn run(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String> { self.go(light, vram, false, seconds) }
+    fn jumps(&self, seconds: u64) -> Result<bool, String> { Ok(self.go(false, false, true, seconds)?.is_some()) }
     fn note(&self, trying: Option<(i32, i32)>) { let mut m = load(); m.trying = trying; let _ = save(&m); }
 }
 impl Real<'_> {
-    fn measure(&self, light: bool, vram: bool, seconds: u64) -> Result<Option<Reading>, String> {
-        let test = if vram { stress::Test::Vram } else { stress::Test::Gpu };
-        let load = stress::start(stress::Config { test, limit: Some(Duration::from_secs(seconds)), mode: stress::cpu::Mode::Small, isa: stress::cpu::Isa::Sse, gpu: Some(self.gpu.clone()), gpu_limit: 87.0, light, burn: self.burn.get(), timed: true });
+    fn go(&self, light: bool, vram: bool, dx12: bool, seconds: u64) -> Result<Option<Reading>, String> {
+        let p = self.s.get();
+        let run = gpulog::Run { stage: p.stage, change: p.now, light, vram, dx12, at: self.started.elapsed().as_secs_f32(), samples: vec![], score: 0.0, typical: None, low: None, end: Ended::Running, step: p.tried.len() };
+        *self.live.borrow_mut() = gpulog::Live::begin(&self.head, &lock(&self.s.runs), &p, &run);
+        let r = self.measure(light, vram, dx12, seconds);
+        *self.live.borrow_mut() = None;
+        let done = lock(&self.s.load).clone();
+        let samples = done.as_ref().map(|l| l.live().samples.clone()).unwrap_or_default();
+        let (typical, low) = done.map_or((None, None), |l| (l.typical(), l.low()));
+        let end = if self.s.stopped().is_err() { Ended::Stopped } else if matches!(r, Ok(Some(_))) { Ended::Ok } else { Ended::Errors };
+        lock(&self.s.runs).push(gpulog::Run { samples, score: r.as_ref().ok().and_then(|r| r.as_ref()).filter(|_| !dx12).map_or(0.0, |r| r.speed), typical, low, end, ..run });
+        note_line(&format!("  {} {seconds} s: {r:?}", if dx12 { "dx12" } else if vram { "memory" } else if light { "light" } else { "full" }), false);
+        r
+    }
+    fn measure(&self, light: bool, vram: bool, dx12: bool, seconds: u64) -> Result<Option<Reading>, String> {
+        let test = if dx12 { stress::Test::Dx12 } else if vram { stress::Test::Vram } else { stress::Test::Gpu };
+        let load = stress::start(stress::Config { test, limit: Some(Duration::from_secs(seconds)), mode: stress::cpu::Mode::Small, isa: stress::cpu::Isa::Sse, gpu: Some(self.gpu.clone()), gpu_limit: 87.0, light, burn: self.burn.get(), timed: !dx12 });
         *lock(&self.s.load) = Some(load.clone());
         // a card at a clock it can't take may stop answering without an error: then the load never ends
         let started = std::time::Instant::now();
         while load.live().end.is_none() {
             std::thread::sleep(Duration::from_millis(50));
+            if let Some(log) = &mut *self.live.borrow_mut() {
+                // copied first, so that a slow disk doesn't hold up the load
+                let new = { let l = load.live(); (l.samples.len() > log.seen()).then(|| l.samples.clone()) };
+                if let Some(s) = new { log.add(&s); }
+            }
             if hung(started.elapsed(), seconds) {
                 load.stop();
                 let asked = std::time::Instant::now();
@@ -606,7 +712,7 @@ impl Real<'_> {
                 return Ok(None);
             }
         }
-        if !light && !vram && self.burn.get().is_none() { self.burn.set(Some(load.burn.load(Ordering::Relaxed) as u32).filter(|b| *b > 0)); }
+        if !light && !vram && !dx12 && self.burn.get().is_none() { self.burn.set(Some(load.burn.load(Ordering::Relaxed) as u32).filter(|b| *b > 0)); }
         let quickest = load.quickest();
         let l = load.live();
         match &l.end {
@@ -624,20 +730,42 @@ impl Real<'_> {
 }
 
 /// Starts the search. The card keeps what was found; after an error or a stop it goes back to how it was.
+const SEARCHING: &str = "Local\\NEXUS-Optimizer-CardSearch";
+/// Held while a search runs, so that nothing else changes the card in the meantime.
+struct Searching(windows_sys::Win32::Foundation::HANDLE);
+impl Searching {
+    fn begin() -> Searching {
+        let name: Vec<u16> = SEARCHING.encode_utf16().chain(Some(0)).collect();
+        // SAFETY: a NUL-terminated name; the handle is closed once, when this is dropped.
+        Searching(unsafe { windows_sys::Win32::System::Threading::CreateMutexW(std::ptr::null(), 0, name.as_ptr()) })
+    }
+}
+impl Drop for Searching { fn drop(&mut self) { if !self.0.is_null() { unsafe { windows_sys::Win32::Foundation::CloseHandle(self.0); } } } }
+/// Whether any NEXUS of this user is searching right now.
+pub fn searching() -> bool {
+    use windows_sys::Win32::{Foundation::CloseHandle, System::Threading::OpenMutexW};
+    let name: Vec<u16> = SEARCHING.encode_utf16().chain(Some(0)).collect();
+    // SAFETY: a NUL-terminated name; an opened handle is closed right away. 0x0010_0000 is SYNCHRONIZE.
+    unsafe { let h = OpenMutexW(0x0010_0000, 0, name.as_ptr()); if h.is_null() { false } else { CloseHandle(h); true } }
+}
+
 pub fn start(goal: Goal, gpu: stress::gpu::Adapter) -> Arc<Search> {
-    let s = Arc::new(Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) });
+    let s = Arc::new(Search::new());
     let me = s.clone();
     std::thread::spawn(move || {
+        let _alone = Searching::begin();
+        gpulog::forget();
+        let head = gpulog::Head { card: gpu.name.clone(), driver: Nvml::open().and_then(|n| n.driver()).unwrap_or_default(), goal };
         let run = || -> Result<Found, String> {
             let (card, before) = (read()?, current()?);
             if !gpu.name.contains(&card.name) && !card.name.contains(&gpu.name) { return Err("Nie znaleziono sterownika NVIDIA.".into()); }
             agent::ask(Ask::Hold(true))?;
             note_line(&format!("NEXUS {} {} {goal:?}", env!("CARGO_PKG_VERSION"), card.name), true);
-            let r = search(goal, &card, load().froze_at, &Real { s: &me, gpu: gpu.clone(), burn: Default::default() }, &me);
+            let r = search(goal, &card, load().froze_at, &Real { s: &me, gpu: gpu.clone(), burn: Default::default(), started: std::time::Instant::now(), head: head.clone(), live: Default::default() }, &me);
             let mut m = load();
             m.trying = None;
             let r = match r {
-                Ok((change, b, a)) => { let f = Found { at: crate::tweaks::state::now(), card: card.name, goal, change, before: b, after: a, imported: false }; m.found = Some(f.clone()); Ok(f) }
+                Ok((change, b, a)) => { let f = Found { at: crate::tweaks::state::now(), card: card.name, goal, change, before: b, after: a, imported: false }; m.keep(f.clone()); Ok(f) }
                 Err(e) => agent::ask(Ask::Gpu(before)).and(Err(e)),
             };
             save(&m)?;
@@ -646,6 +774,9 @@ pub fn start(goal: Goal, gpu: stress::gpu::Adapter) -> Arc<Search> {
         };
         let r = run();
         *lock(&me.load) = None;
+        let runs = std::mem::take(&mut *lock(&me.runs));
+        // the table is ready before the window hears that the search has ended
+        if !runs.is_empty() { let _ = gpulog::keep(&gpulog::table(&head, &runs, &Progress { end: Some(r.clone()), ..me.get() })); }
         lock(&me.progress).end = Some(r);
     });
     s
@@ -658,15 +789,17 @@ mod tests {
 
     fn card() -> Card { Card { name: "X".into(), power: Some(Range { now: 180, min: 150, max: 220 }), power_default: 180, core: Some(Range { now: 0, min: -1000, max: 1000 }), memory: Some(Range { now: 0, min: -2000, max: 6000 }), max_clock: Some(3000), bar1_mib: None } }
     /// A card that fails above the given offsets.
-    struct Fake { core: i32, memory: i32, now: Cell<Change>, notes: RefCell<Vec<Option<(i32, i32)>>> }
+    struct Fake { core: i32, memory: i32, /** The same for the changing load, or that it can't run at all. */ jumps: Result<i32, String>, now: Cell<Change>, notes: RefCell<Vec<Option<(i32, i32)>>> }
     impl Bench for Fake {
         fn set(&self, c: &Change) -> Result<(), String> { allowed(c, &card())?; self.now.set(*c); Ok(()) }
         fn run(&self, _: bool, _: bool, _: u64) -> Result<Option<Reading>, String> { let c = self.now.get(); Ok((c.core.unwrap_or(0) <= self.core && c.memory.unwrap_or(0) <= self.memory).then_some(Reading { mhz: 2790.0, ..Default::default() })) }
+        fn jumps(&self, _: u64) -> Result<bool, String> { self.jumps.clone().map(|top| self.now.get().core.unwrap_or(0) <= top) }
         fn note(&self, t: Option<(i32, i32)>) { self.notes.borrow_mut().push(t); }
     }
-    fn run(goal: Goal, core: i32, memory: i32, froze: Option<i32>) -> Result<Change, String> {
-        let f = Fake { core, memory, now: Cell::new(Change::default()), notes: RefCell::default() };
-        let s = Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) };
+    fn run(goal: Goal, core: i32, memory: i32, froze: Option<i32>) -> Result<Change, String> { run_jumps(goal, core, memory, Ok(9000), froze) }
+    fn run_jumps(goal: Goal, core: i32, memory: i32, jumps: Result<i32, String>, froze: Option<i32>) -> Result<Change, String> {
+        let f = Fake { core, memory, jumps, now: Cell::new(Change::default()), notes: RefCell::default() };
+        let s = Search::new();
         let r = search(goal, &card(), froze, &f, &s).map(|r| r.0);
         assert!(f.notes.borrow().last().is_none_or(|n| n.is_none()), "nothing is left marked as running");
         r
@@ -705,6 +838,16 @@ mod tests {
         fn ceiling(&self, _: u32) -> i32 { self.calls.borrow_mut().push("ceiling"); self.ceiling }
     }
 
+    #[test]
+    fn a_load_that_jumps_has_the_last_word() {
+        let core = |jumps| run_jumps(Goal::Quiet, 900, 9000, jumps, None).map(|c| c.core);
+        // passes every steady load at +255, but only +230 when the load jumps: one margin lower
+        assert_eq!((core(Ok(9000)), core(Ok(230))), (Ok(Some(255)), Ok(Some(210))));
+        // errors at factory settings end the search; a computer without Direct3D 12 does without this load
+        assert!(core(Ok(-1)).is_err());
+        assert_eq!(core(Err("no".into())), Ok(Some(255)));
+    }
+
     /// A card that never makes an error: above `stretch` the shown clock still rises and the work falls, above `repeats` the memory does.
     struct Sly { stretch: i32, repeats: i32, /** Memory offsets up to this one change nothing. */ idle: i32, /** Runs that another program slows down, by their number. */ busy: Vec<usize>, now: Cell<Change>, runs: Cell<usize> }
     impl Bench for Sly {
@@ -719,12 +862,13 @@ mod tests {
             let speed = if vram { 370.0 + (memory.min(self.repeats) - (memory - self.repeats).max(0)) as f32 / 80.0 } else if light { real / 900.0 } else { real * 5.14 };
             Ok(Some(Reading { mhz, speed: if self.busy.contains(&n) { speed * 0.9 } else { speed }, ..Default::default() }))
         }
+        fn jumps(&self, _: u64) -> Result<bool, String> { Ok(true) }
         fn note(&self, _: Option<(i32, i32)>) {}
     }
     fn watch(goal: Goal, stretch: i32, repeats: i32, busy: Vec<usize>) -> (Change, Vec<(i32, i32, Outcome)>) { watch_idle(goal, stretch, repeats, 0, busy) }
     fn watch_idle(goal: Goal, stretch: i32, repeats: i32, idle: i32, busy: Vec<usize>) -> (Change, Vec<(i32, i32, Outcome)>) {
         let b = Sly { stretch, repeats, idle, busy, now: Cell::default(), runs: Cell::default() };
-        let s = Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) };
+        let s = Search::new();
         let r = search(goal, &card(), None, &b, &s).unwrap().0;
         (r, s.get().tried.iter().map(|(c, o)| (c.core.unwrap(), c.memory.unwrap(), *o)).collect())
     }
@@ -742,8 +886,54 @@ mod tests {
         assert_eq!(watch(Goal::Faster, 180, 0, vec![]).0.memory, Some(0));
         // an honest card goes as far as before
         assert_eq!(watch(Goal::Faster, 900, 9000, vec![]).0, Change { power: Some(220), core: Some(255), memory: Some(1250), ceiling: Some(0) });
-        // a short disturbance (runs: base, light, then two per step) is measured again and changes nothing
-        assert_eq!(watch(Goal::Faster, 900, 9000, vec![2, 6, 10]).0.core, Some(255));
+        // a short disturbance (runs: two of warm-up, base, light, memory, light with limits, then two per step) is measured again and changes nothing
+        assert_eq!(watch(Goal::Faster, 900, 9000, vec![6, 10, 14]).0.core, Some(255));
+    }
+
+    /// The log names the settings of every load, so what is shown must be what the card runs with.
+    struct Honest<'a> { s: &'a Search, now: Cell<Change>, factory: RefCell<Vec<(bool, bool)>>, last: RefCell<Vec<(bool, bool)>> }
+    impl Bench for Honest<'_> {
+        fn set(&self, c: &Change) -> Result<(), String> { self.now.set(*c); Ok(()) }
+        fn run(&self, light: bool, vram: bool, _: u64) -> Result<Option<Reading>, String> {
+            let p = self.s.get();
+            assert_eq!(p.now, self.now.get());
+            assert_eq!(matches!(p.stage, Stage::Warmup | Stage::Baseline), p.now == stock(&card()), "{p:?}", p = (p.stage, p.now));
+            if p.stage == Stage::Baseline { self.factory.borrow_mut().push((light, vram)); }
+            if p.stage == Stage::Final { self.last.borrow_mut().push((light, vram)); }
+            Ok((p.now.core.unwrap_or(0) <= 200).then_some(Reading { mhz: 2790.0, ..Default::default() }))
+        }
+        fn jumps(&self, _: u64) -> Result<bool, String> { Ok(true) }
+        fn note(&self, _: Option<(i32, i32)>) {}
+    }
+    /// Every load is this much warmer than the one before.
+    struct Heating { by: f32, temp: Cell<f32>, s: Search, warmups: Cell<usize> }
+    impl Bench for Heating {
+        fn set(&self, _: &Change) -> Result<(), String> { Ok(()) }
+        fn run(&self, _: bool, _: bool, _: u64) -> Result<Option<Reading>, String> {
+            if self.s.get().stage == Stage::Warmup { self.warmups.set(self.warmups.get() + 1); }
+            self.temp.set(self.temp.get() + self.by);
+            Ok(Some(Reading { mhz: 2790.0, temp: self.temp.get(), ..Default::default() }))
+        }
+        fn jumps(&self, _: u64) -> Result<bool, String> { Ok(true) }
+        fn note(&self, _: Option<(i32, i32)>) {}
+    }
+    #[test]
+    fn the_card_is_warm_before_the_first_measurement() {
+        let warmups = |by| { let b = Heating { by, temp: Cell::new(40.0), s: Search::new(), warmups: Cell::default() }; search(Goal::Quiet, &card(), None, &b, &b.s).unwrap(); b.warmups.get() };
+        // steady at once, and a card that never settles
+        assert_eq!((warmups(0.2), warmups(3.0)), (2, 4));
+    }
+
+    #[test]
+    fn every_load_is_shown_with_its_settings() {
+        for goal in [Goal::Quiet, Goal::Faster] {
+            let s = Search::new();
+            let b = Honest { s: &s, now: Cell::default(), factory: RefCell::default(), last: RefCell::default() };
+            search(goal, &card(), None, &b, &s).unwrap();
+            // every load of the search has a factory measurement to compare with
+            assert_eq!(*b.factory.borrow(), [(false, false), (true, false), (false, true)]);
+            assert_eq!(b.last.borrow().iter().rev().take(3).rev().copied().collect::<Vec<_>>(), [(false, false), (true, false), (false, true)]);
+        }
     }
 
     #[test]
@@ -793,11 +983,12 @@ mod tests {
     impl Bench for Refusing {
         fn set(&self, c: &Change) -> Result<(), String> { set_all(&self.h, c) }
         fn run(&self, _: bool, _: bool, _: u64) -> Result<Option<Reading>, String> { let c = self.h.card.borrow(); let now = |r: Option<Range>| r.map_or(0, |r| r.now); Ok((now(c.core) <= 200 && now(c.memory) <= 1100).then_some(Reading { mhz: 1900.0, ..Default::default() })) }
+        fn jumps(&self, _: u64) -> Result<bool, String> { Ok(true) }
         fn note(&self, _: Option<(i32, i32)>) {}
     }
     fn seek(goal: Goal, card: Card, h: impl Fn(Picky) -> Picky) -> Result<Change, String> {
         let b = Refusing { h: h(Picky::new(card.clone())), card };
-        search(goal, &b.card, None, &b, &Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) }).map(|r| r.0)
+        search(goal, &b.card, None, &b, &Search::new()).map(|r| r.0)
     }
 
     #[test]
@@ -840,6 +1031,31 @@ mod tests {
         let (n, s) = (Nvml::open().unwrap(), States::open().unwrap());
         for kind in [CORE, MEMORY] { println!("{:?} {:?}", n.offset(kind), s.offset(kind)); assert_eq!(n.offset(kind), s.offset(kind)); }
     }
+
+    /// Three short loads at the present settings, then the table a search would leave, in the file named by `NEXUS_LOG`. Changes nothing on the card.
+    /// `NEXUS_ROUNDS` repeats them, to see how much the numbers move by themselves.
+    #[test]
+    #[ignore]
+    fn log_here() {
+        let gpu = stress::gpu::adapters().into_iter().find(|a| a.nvidia).unwrap();
+        let s = Search::new();
+        let head = gpulog::Head { card: gpu.name.clone(), driver: Nvml::open().unwrap().driver().unwrap(), goal: Goal::Quiet };
+        lock(&s.progress).now = current().unwrap();
+        let b = Real { s: &s, gpu, burn: Default::default(), started: std::time::Instant::now(), head: head.clone(), live: Default::default() };
+        let rounds = std::env::var("NEXUS_ROUNDS").ok().and_then(|r| r.parse().ok()).unwrap_or(1);
+        for (light, vram) in std::iter::repeat_n([(false, false), (true, false), (false, true)], rounds).flatten() { b.run(light, vram, 8).unwrap().unwrap(); }
+        let t = gpulog::table(&head, &lock(&s.runs), &s.get());
+        std::fs::write(std::env::var("NEXUS_LOG").unwrap(), &t).unwrap();
+        println!("{t}");
+    }
+
+    /// Only reads: `cargo test --release -- --ignored --nocapture voltage_here`
+    #[test]
+    #[ignore]
+    fn voltage_here() { let s = States::open().unwrap(); for _ in 0..4 { println!("{:?} V", s.volts()); std::thread::sleep(Duration::from_millis(500)); } assert!(s.volts().is_some()); }
+
+    #[test]
+    fn card_series() { assert_eq!(["NVIDIA GeForce RTX 5060 Ti", "NVIDIA GeForce GTX 1660 Ti", "NVIDIA GeForce RTX 4090 Laptop GPU", "Quadro"].map(series), [50, 16, 40, 0]); }
 
     #[test]
     fn a_known_ceiling_is_brought_back() {
@@ -884,13 +1100,28 @@ mod tests {
         assert_eq!((m.settle(), m.froze_at, m.settle()), (Some(210), Some(210), None));
     }
 
+    #[test]
+    fn both_goals_are_remembered() {
+        let f = |goal, core, imported| Found { at: String::new(), card: "X".into(), goal, change: Change { core: Some(core), ..Default::default() }, before: Reading::default(), after: Reading::default(), imported };
+        let mut m = Memory::default();
+        for x in [f(Goal::Quiet, 1, false), f(Goal::Faster, 2, false), f(Goal::Faster, 3, false)] { m.keep(x); }
+        assert_eq!([Goal::Quiet, Goal::Faster].map(|g| m.tested("X", g).and_then(|c| c.core)), [Some(1), Some(3)]);
+        assert_eq!((m.results("X").len(), m.results("Y").len()), (2, 0));
+        // settings from a file are never "tested" and aren't kept as the other result
+        m.found = Some(f(Goal::Faster, 9, true));
+        assert_eq!(m.tested("X", Goal::Faster), None);
+        m.keep(f(Goal::Quiet, 4, false));
+        assert_eq!((m.tested("X", Goal::Quiet).and_then(|c| c.core), m.other), (Some(4), None));
+    }
+
     /// How much the measured speed wavers here by itself; changes nothing: `cargo test --release -- --ignored --nocapture speed_wavers`
     #[test]
     #[ignore]
     fn speed_wavers() {
         let gpu = stress::gpu::adapters().into_iter().find(|a| a.nvidia).unwrap();
-        let s = Search { stop: AtomicBool::new(false), progress: Mutex::default(), load: Mutex::new(None) };
-        let b = Real { s: &s, gpu, burn: Default::default() };
+        let s = Search::new();
+        let head = gpulog::Head { card: gpu.name.clone(), driver: String::new(), goal: Goal::Quiet };
+        let b = Real { s: &s, gpu, burn: Default::default(), started: std::time::Instant::now(), head, live: Default::default() };
         for (what, light, vram, seconds) in [("full", false, false, 7), ("light", true, false, 6), ("memory", false, true, 7)] {
             for _ in 0..3 { let r = b.run(light, vram, seconds).unwrap().unwrap(); println!("{what:6} {:8.2} at {:6.1} MHz = {:.5} per MHz, {:.0} W {:.0}°C", r.speed, r.mhz, r.speed / r.mhz, r.watts, r.temp); let l = lock(&s.load).clone().unwrap(); let l = l.live(); let tail = &l.samples[l.samples.len() / 2..]; println!("       counted by hand {:.4}", tail.iter().map(|s| if vram { s.memory_speed } else { s.gpu_speed }).sum::<f32>() / tail.len() as f32); }
         }

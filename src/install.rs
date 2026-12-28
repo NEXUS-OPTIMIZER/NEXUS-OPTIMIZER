@@ -77,6 +77,25 @@ pub fn create_shortcut(kind: Shortcut) -> Result<PathBuf, String> {
     if lnk.is_file() { Ok(lnk) } else { Err(String::from_utf8_lossy(&out.stderr).trim().to_string()) }
 }
 
+/// Shortcuts on the desktop that switch the graphics card: file name and the word after `--card`. The old ones go first,
+/// whatever they are called, so an empty list removes them.
+pub fn card_shortcuts(list: &[(String, &str)]) -> Result<(), String> {
+    let script = "$ws = New-Object -ComObject WScript.Shell; $d = [Environment]::GetFolderPath('Desktop'); \
+                  Get-ChildItem -LiteralPath $d -Filter '*.lnk' | ForEach-Object { $o = $ws.CreateShortcut($_.FullName); if ($o.Arguments -like '--card *' -and $o.TargetPath -like '*nexus*') { Remove-Item -LiteralPath $_.FullName } }; \
+                  foreach ($l in ($env:NX_LIST -split '[|]' | Where-Object { $_ })) { $n, $w = $l -split '[*]'; $s = $ws.CreateShortcut((Join-Path $d ($n + '.lnk'))); \
+                  $s.TargetPath = $env:NX_TARGET; $s.Arguments = '--card ' + $w; $s.WorkingDirectory = $env:NX_DIR; $s.IconLocation = $env:NX_TARGET + ',0'; $s.Description = 'NEXUS Optimizer'; $s.Save(); \
+                  if (-not (Test-Path -LiteralPath (Join-Path $d ($n + '.lnk')))) { exit 1 } }";
+    let target = std::env::current_exe().map_err(|e| e.to_string())?;
+    let out = crate::powershell_command()
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .env("NX_LIST", list.iter().map(|(n, w)| format!("{n}*{w}")).collect::<Vec<_>>().join("|"))
+        .env("NX_TARGET", &target)
+        .env("NX_DIR", target.parent().unwrap_or(&target))
+        .output()
+        .map_err(|e| e.to_string())?;
+    if out.status.success() { Ok(()) } else { Err("Nie udało się utworzyć skrótów na pulpicie.".into()) }
+}
+
 pub fn autostart_enabled() -> bool {
     crate::hidden_command("reg").args(["query", RUN_KEY, "/v", RUN_VALUE]).output().map(|o| o.status.success()).unwrap_or(false)
 }

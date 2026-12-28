@@ -4,6 +4,7 @@
 //! test, so a computer that restarts in the middle is reported at the next start (see [`take_crash`]).
 pub mod cpu;
 pub mod gpu;
+mod gpu12;
 pub mod ram;
 pub mod sensors;
 
@@ -14,10 +15,10 @@ use serde::{Deserialize, Serialize};
 use std::{path::PathBuf, sync::{atomic::{AtomicBool, AtomicU64, Ordering}, Arc, Mutex, MutexGuard}, time::{Duration, Instant}};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Test { Cpu, Ram, Gpu, Vram, /** Processor and graphics card at once. */ Power }
+pub enum Test { Cpu, Ram, Gpu, Vram, /** Processor and graphics card at once. */ Power, /** The graphics card the way Direct3D 12 games use it. */ Dx12 }
 impl Test {
-    pub const ALL: [Test; 5] = [Test::Cpu, Test::Ram, Test::Gpu, Test::Vram, Test::Power];
-    pub fn uses_gpu(self) -> bool { matches!(self, Test::Gpu | Test::Vram | Test::Power) }
+    pub const ALL: [Test; 6] = [Test::Cpu, Test::Ram, Test::Gpu, Test::Dx12, Test::Vram, Test::Power];
+    pub fn uses_gpu(self) -> bool { matches!(self, Test::Gpu | Test::Dx12 | Test::Vram | Test::Power) }
     pub fn uses_cpu(self) -> bool { matches!(self, Test::Cpu | Test::Power) }
 }
 
@@ -68,6 +69,8 @@ pub struct Sample {
     pub gpu_speed: f32,
     /// Gigabytes per second.
     pub memory_speed: f32,
+    /// Pictures of the test scene per second.
+    pub fps: f32,
 }
 
 pub struct Preview { pub size: [usize; 2], pub rgba: Vec<u8> }
@@ -104,11 +107,13 @@ pub struct Shared {
     live: Mutex<Live>,
     /// When a piece ended, its kind, and how long a unit of its work took.
     times: Mutex<Vec<(f32, usize, f64)>>,
+    /// When each picture was ready, in units of 100 ns; only in a timed run.
+    pictures: Mutex<Vec<i64>>,
 }
 impl Shared {
     fn new(cfg: Config) -> Shared {
         let n = || AtomicU64::new(0);
-        Shared { cfg, started: Instant::now(), cores: cpu::cores().len(), stop: AtomicBool::new(false), halt: AtomicBool::new(false), cpu_ops: n(), gpu_ops: n(), frames: n(), burn: n(), ram_bytes: n(), vram_bytes: n(), tested_bytes: n(), checks: n(), live: Mutex::default(), times: Mutex::default() }
+        Shared { cfg, started: Instant::now(), cores: cpu::cores().len(), stop: AtomicBool::new(false), halt: AtomicBool::new(false), cpu_ops: n(), gpu_ops: n(), frames: n(), burn: n(), ram_bytes: n(), vram_bytes: n(), tested_bytes: n(), checks: n(), live: Mutex::default(), times: Mutex::default(), pictures: Mutex::default() }
     }
     pub fn stop(&self) { self.stop.store(true, Ordering::Relaxed); }
     pub fn stopping(&self) -> bool { self.stop.load(Ordering::Relaxed) }
@@ -116,9 +121,19 @@ impl Shared {
     pub fn live(&self) -> MutexGuard<'_, Live> { self.live.lock().unwrap_or_else(|e| e.into_inner()) }
     fn time(&self, kind: usize, unit: f64) { self.times.lock().unwrap_or_else(|e| e.into_inner()).push((self.started.elapsed().as_secs_f32(), kind, unit)); }
     /// Work per second of the card alone, from the second half of a timed run.
-    pub fn quickest(&self) -> Option<f32> {
+    pub fn quickest(&self) -> Option<f32> { self.speed(QUICK) }
+    /// The same from the middle piece instead of the quick ones. A card that slows down only now and then shows here first,
+    /// but so do other programs.
+    pub fn typical(&self) -> Option<f32> { self.speed(0.5) }
+    fn speed(&self, share: f32) -> Option<f32> {
         let half = self.live().seconds / 2.0;
-        quickest(self.times.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|t| t.0 >= half).map(|t| (t.1, t.2)))
+        speed(self.times.lock().unwrap_or_else(|e| e.into_inner()).iter().filter(|t| t.0 >= half).map(|t| (t.1, t.2)), share)
+    }
+    fn picture(&self) { self.pictures.lock().unwrap_or_else(|e| e.into_inner()).push((self.started.elapsed().as_nanos() / 100) as i64); }
+    /// Frames per second during the slowest 1 % of pictures, without the first seconds.
+    pub fn low(&self) -> Option<f32> {
+        let from = (STEADY * 1e7) as i64;
+        crate::fps::stats(&crate::fps::lengths(self.pictures.lock().unwrap_or_else(|e| e.into_inner()).iter().copied().filter(|t| *t >= from))).map(|s| s.low)
     }
     /// Notes wrong results; the same kind of fault stays one entry.
     fn fault(&self, fault: Fault, count: u64) {
@@ -127,13 +142,16 @@ impl Shared {
     }
 }
 
+/// Clock and power need this many seconds after the start of a load.
+pub const STEADY: f32 = 3.0;
+const QUICK: f32 = 0.25;
 /// Other programs only ever make a piece longer, so the quicker quarter shows what the card can do by itself.
 /// Each kind of piece counts the same.
-fn quickest(times: impl Iterator<Item = (usize, f64)>) -> Option<f32> {
+fn speed(times: impl Iterator<Item = (usize, f64)>, share: f32) -> Option<f32> {
     let mut kinds: std::collections::BTreeMap<usize, Vec<f64>> = Default::default();
     for (k, t) in times { kinds.entry(k).or_default().push(t); }
     if kinds.is_empty() || kinds.values().any(|v| v.len() < 20) { return None; }
-    let sum: f64 = kinds.values_mut().map(|v| { v.sort_by(f64::total_cmp); v[v.len() / 4] }).sum();
+    let sum: f64 = kinds.values_mut().map(|v| { v.sort_by(f64::total_cmp); v[(v.len() as f32 * share) as usize] }).sum();
     Some((kinds.len() as f64 / sum) as f32)
 }
 
@@ -150,7 +168,7 @@ fn add_fault(list: &mut Vec<Found>, at: f32, fault: Fault, count: u64) {
     list.push(Found { at, fault, count });
 }
 
-/// Test hook: `NEXUS_TEST_FAULT=cpu|ram|gpu|vram` spoils one result.
+/// Test hook: `NEXUS_TEST_FAULT=cpu|ram|gpu|vram|gpu12|vram12` spoils one result.
 fn spoiled(part: &str) -> bool { std::env::var("NEXUS_TEST_FAULT").is_ok_and(|v| v == part) }
 
 /// Starts the test. Its threads end by themselves after [`Shared::stop`], the time limit, or a problem.
@@ -192,7 +210,7 @@ fn run(sh: &Arc<Shared>) {
         let (tx, rx) = std::sync::mpsc::channel();
         let (sh, g) = (sh.clone(), g.clone());
         std::thread::spawn(move || {
-            let r = if sh.cfg.test == Test::Vram { gpu::vram(&sh, &g) } else { gpu::stress(&sh, &g) };
+            let r = match sh.cfg.test { Test::Vram => gpu::vram(&sh, &g), Test::Dx12 => gpu12::stress(&sh, &g), _ => gpu::stress(&sh, &g) };
             if r.is_err() { sh.halt.store(true, Ordering::Relaxed); }
             let _ = tx.send(r);
         });
@@ -232,7 +250,7 @@ fn run(sh: &Arc<Shared>) {
 
 /// Takes a reading every second until something ends the test.
 fn watch(sh: &Shared, sensors: &Sensors) -> End {
-    let (mut last, mut before) = (Instant::now(), [0u64; 3]);
+    let (mut last, mut before) = (Instant::now(), [0u64; 4]);
     let card = sh.cfg.gpu.is_some() && sh.cfg.test.uses_gpu();
     let (mut done, mut heard) = (0, Instant::now());
     loop {
@@ -249,9 +267,9 @@ fn watch(sh: &Shared, sensors: &Sensors) -> End {
         let dt = last.elapsed().as_secs_f32();
         if dt < 1.0 { continue; }
         last = Instant::now();
-        let now = [sh.cpu_ops.load(Ordering::Relaxed), sh.gpu_ops.load(Ordering::Relaxed), sh.ram_bytes.load(Ordering::Relaxed) + sh.vram_bytes.load(Ordering::Relaxed)];
+        let now = [sh.cpu_ops.load(Ordering::Relaxed), sh.gpu_ops.load(Ordering::Relaxed), sh.ram_bytes.load(Ordering::Relaxed) + sh.vram_bytes.load(Ordering::Relaxed), sh.frames.load(Ordering::Relaxed)];
         let rate = |i: usize| (now[i] - before[i]) as f32 / dt / 1e9;
-        let s = Sample { t: t.as_secs_f32(), r: sensors.read(), cpu_speed: rate(0), gpu_speed: rate(1), memory_speed: rate(2) };
+        let s = Sample { t: t.as_secs_f32(), r: sensors.read(), cpu_speed: rate(0), gpu_speed: rate(1), memory_speed: rate(2), fps: rate(3) * 1e9 };
         before = now;
         let count = { let mut l = sh.live(); l.samples.push(s); l.samples.len() };
         if count % 5 == 0 { mark(sh, s.t); }
@@ -363,6 +381,8 @@ pub fn verdict(r: &Record) -> Verdict {
 
 /// Compares the best ten seconds of the first minute with the last ten. Steady loads only, at least a minute and a half.
 pub fn slowdown(samples: &[Sample], cfg: &Config) -> Option<f32> {
+    // the load of this one changes all the time on purpose
+    if cfg.test == Test::Dx12 { return None; }
     if samples.len() < 90 || (cfg.test.uses_cpu() && matches!(cfg.mode, Mode::Variable | Mode::Cores)) { return None; }
     let part = |get: fn(&Sample) -> f32| {
         let avg = |s: &[Sample]| s.iter().map(get).sum::<f32>() / s.len() as f32;
@@ -540,8 +560,8 @@ mod tests {
         // two kinds of work, 2 and 4 seconds a unit; most pieces were held up by something else
         let held = |n: usize| if n % 3 == 0 { 0.0 } else { n as f64 % 7.0 + 1.0 };
         let v: Vec<_> = (0..300).flat_map(|n| [(0, 2.0 + held(n)), (1, 4.0 + held(n + 1))]).collect();
-        assert_eq!(quickest(v.into_iter()), Some(2.0 / 6.0));
-        assert_eq!((quickest([].into_iter()), quickest([(0, 1.0); 5].into_iter())), (None, None));
+        assert_eq!(speed(v.into_iter(), QUICK), Some(2.0 / 6.0));
+        assert_eq!((speed([].into_iter(), QUICK), speed([(0, 1.0); 5].into_iter(), QUICK)), (None, None));
     }
 
     /// Real hardware for a few seconds: `cargo test --release -- --ignored --nocapture short_real_run`
@@ -558,6 +578,7 @@ mod tests {
                 while sh.live().end.is_none() { std::thread::sleep(Duration::from_millis(50)); }
                 let l = sh.live();
                 println!("{test:?}: {:?} found {:?} logged {:?} checks {:?} tested {:.1} GB frames {:?}\n   {:?}", l.end, l.found, l.logged, sh.checks, sh.tested_bytes.load(Ordering::Relaxed) as f64 / 1e9, sh.frames, l.samples.last());
+                if std::env::var_os("NEXUS_ALL").is_some() { for s in &l.samples { println!("{:5.1} s {:4.0} MHz {:5.1} W {:.3} V {:3.0}% {:6.0} GFLOPS {:5.0} GB/s {:5.0} fps", s.t, s.r.gpu_mhz.unwrap_or(0.0), s.r.gpu_watts.unwrap_or(0.0), s.r.gpu_volts.unwrap_or(0.0), s.r.gpu_load.unwrap_or(0.0), s.gpu_speed, s.memory_speed, s.fps); } }
             }
         }
         if only.is_empty() || only == "bench" {

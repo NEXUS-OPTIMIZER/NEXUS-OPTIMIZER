@@ -196,7 +196,7 @@ pub fn show_time(secs: f32, en: bool) -> String {
 }
 
 // ───────────────────────────── running ─────────────────────────────
-fn powershell(code: &str, elevated: bool) -> Result<String, String> {
+pub fn powershell(code: &str, elevated: bool) -> Result<String, String> {
     let mut c: Command = crate::hidden_command(system32("WindowsPowerShell\\v1.0\\powershell.exe"));
     if elevated {
         // these variables may come from the user's own settings

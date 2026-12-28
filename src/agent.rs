@@ -2,7 +2,7 @@
 //!
 //! NEXUS opens two pipes and starts its own EXE through UAC. Both sides check who is at the other end. The helper
 //! accepts only the jobs in [`Ask`], each with limits checked on its side, and ends when NEXUS closes the pipe.
-use crate::{board, etw, fans, gputune, nvidia};
+use crate::{board, etw, fans, gputune, nvidia, startup};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashMap, VecDeque},
@@ -31,6 +31,10 @@ pub enum Ask {
     /// Processor temperature and motherboard fans, read only.
     /// Holds the path of the reader; `None` ends the readings.
     Board(Option<String>),
+    /// Set the card after every start of Windows, or stop doing it.
+    Startup(Option<startup::Plan>),
+    /// Shortcuts that switch the card between tested settings.
+    Presets(Option<startup::Presets>),
 }
 #[derive(Serialize, Deserialize, Debug)]
 enum Answer { Done(u64, Result<String, String>), /** Process and the times of its frames in units of 100 ns. */ Frames(u32, Vec<i64>), Board(board::Readings) }
@@ -254,6 +258,10 @@ fn serve(name: &str, owner: u32) -> Option<()> {
             Ask::Board(None) => { reader = None; Ok(()) }
             Ask::Board(Some(_)) if reader.is_some() => Ok(()),
             Ask::Board(Some(file)) => { let up = up.clone(); board::Reader::start(&file, move |r| { say(&up, &Answer::Board(r)); }).map(|r| reader = Some(r)) }
+            Ask::Startup(Some(p)) => startup::enable(&p),
+            Ask::Startup(None) => startup::disable(),
+            Ask::Presets(Some(p)) => startup::enable_presets(&p),
+            Ask::Presets(None) => startup::disable_presets(),
             Ask::FansAlive => if control.as_ref().is_some_and(|c| c.alive()) { Ok(()) } else { Err(String::new()) },
         };
         if !say(&up, &Answer::Done(id, r.map(|_| std::mem::take(&mut text)))) { break; }

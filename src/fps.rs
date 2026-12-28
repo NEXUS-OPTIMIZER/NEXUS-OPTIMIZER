@@ -75,7 +75,7 @@ pub const LENGTH: Duration = Duration::from_secs(60);
 #[derive(Clone, Copy, Debug, PartialEq, Default)]
 pub enum Phase { #[default] /** The game isn't in front yet. */ Waiting, WarmUp(f32), Running(f32) }
 pub struct Measure { pub kind: Kind, game: Option<(Game, Instant)>, from: Option<i64> }
-pub enum Step { Going(Phase), Done(Record), /** The game was left or closed too early. */ Broken }
+pub enum Step { Going(Phase), /** The result and the length of every frame in milliseconds. */ Done(Record, Vec<f32>), /** The game was left or closed too early. */ Broken }
 impl Measure {
     pub fn new(kind: Kind) -> Measure { Measure { kind, game: None, from: None } }
     pub fn poll(&mut self) -> Step { let g = game(); self.step(g, Instant::now()) }
@@ -97,7 +97,7 @@ impl Measure {
         if t < LENGTH { return Step::Going(Phase::Running(t.as_secs_f32() / LENGTH.as_secs_f32())); }
         let from = self.from.unwrap_or(i64::MAX);
         let ms = agent::frames().get(&g.pid).map(|s| lengths(s.times.iter().copied().filter(|t| *t >= from))).unwrap_or_default();
-        match stats(&ms) { Some(stats) => Step::Done(Record { at: crate::tweaks::state::now(), exe: g.exe, kind: self.kind, stats, seconds: ms.iter().sum::<f32>() / 1000.0 }), None => Step::Broken }
+        match stats(&ms) { Some(stats) => Step::Done(Record { at: crate::tweaks::state::now(), exe: g.exe, kind: self.kind, stats, seconds: ms.iter().sum::<f32>() / 1000.0 }, ms), None => Step::Broken }
     }
 }
 
@@ -119,9 +119,99 @@ pub fn pair(list: &[Record]) -> Option<(&Record, Option<&Record>)> {
 pub const NOISE: f32 = 4.0;
 pub fn percent(before: f32, after: f32) -> f32 { if before > 0.0 { (after / before - 1.0) * 100.0 } else { 0.0 } }
 
+// ───────────────────────────── every frame, for other programs ─────────────────────────────
+
+/// Measurements whose frames are kept. A minute at 200 FPS takes 48 KB.
+const KEPT: usize = 20;
+fn frames_dir() -> PathBuf { crate::install::app_data_dir().join("fps-frames") }
+fn frames_file(at: &str) -> String { at.chars().filter(char::is_ascii_digit).collect::<String>() + ".f32" }
+/// Saves the frames of the newest measurement and deletes those that are no longer on the list.
+pub fn keep_frames(list: &[Record], ms: &[f32]) -> Result<(), String> { keep_in(&frames_dir(), list, ms) }
+fn keep_in(dir: &std::path::Path, list: &[Record], ms: &[f32]) -> Result<(), String> {
+    if let Some(r) = list.first().filter(|_| !ms.is_empty()) {
+        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        std::fs::write(dir.join(frames_file(&r.at)), ms.iter().flat_map(|v| v.to_le_bytes()).collect::<Vec<u8>>()).map_err(|e| e.to_string())?;
+    }
+    let keep: Vec<String> = list.iter().take(KEPT).map(|r| frames_file(&r.at)).collect();
+    for f in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let name = f.file_name().to_string_lossy().into_owned();
+        if name.ends_with(".f32") && !keep.contains(&name) { let _ = std::fs::remove_file(f.path()); }
+    }
+    Ok(())
+}
+fn frames_in(dir: &std::path::Path, r: &Record) -> Option<Vec<f32>> {
+    let b = std::fs::read(dir.join(frames_file(&r.at))).ok()?;
+    let ms: Vec<f32> = b.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]])).collect();
+    (ms.len() as u32 == r.stats.frames && ms.iter().all(|v| v.is_finite() && *v > 0.0)).then_some(ms)
+}
+/// Which measurements still have their frames.
+pub fn framed(list: &[Record]) -> Vec<String> { list.iter().take(KEPT).filter(|r| frames_dir().join(frames_file(&r.at)).is_file()).map(|r| r.at.clone()).collect() }
+/// A table with every frame in the layout of PresentMon and OCAT, which CapFrameX reads. NEXUS measures only when
+/// the game hands a picture over, so the column about the screen stays empty instead of being guessed.
+fn csv(r: &Record, ms: &[f32], computer: &str) -> String {
+    let clean = |s: &str| s.chars().filter(|c| !matches!(c, ',' | '"') && !c.is_control()).collect::<String>().trim().to_string();
+    let pick = |key: &str| computer.lines().find_map(|l| l.strip_prefix(key)).map(clean).unwrap_or_default();
+    let about = [computer.lines().nth(1).map(clean).unwrap_or_default(), pick("CPU: "), pick("GPU: "), format!("NEXUS OPTIMIZER {} {}", crate::VERSION, if r.kind == Kind::Before { "before" } else { "after" })];
+    let (exe, mut t) = (clean(&r.exe), 0f64);
+    let mut out = String::from("Application,ProcessID,SwapChainAddress,Runtime,Dropped,TimeInSeconds,MsBetweenPresents,MsBetweenDisplayChange,OS,Processor,GPU,Comment\r\n");
+    for (i, v) in ms.iter().enumerate() {
+        t += *v as f64 / 1000.0;
+        // the description belongs only to the first line, like in OCAT
+        out += &format!("{exe},0,0x0,Other,0,{t:.6},{v:.4},,{}\r\n", if i == 0 { about.join(",") } else { ",,,".into() });
+    }
+    out
+}
+/// Writes the frames of a measurement to a file the user picked.
+pub fn export(r: &Record, to: &std::path::Path) -> Result<(), String> {
+    let ms = frames_in(&frames_dir(), r).ok_or("Ten pomiar nie ma już zapisanych klatek.")?;
+    std::fs::write(to, csv(r, &ms, &crate::feedback::computer())).map_err(|e| e.to_string())
+}
+/// Suggested name, in the captures of CapFrameX when that program is here: it shows new files by itself.
+pub fn export_name(r: &Record) -> String {
+    let game: String = r.exe.trim_end_matches(".exe").chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_')).collect();
+    let at: String = r.at.chars().filter(char::is_ascii_digit).take(12).collect();
+    let name = format!("NEXUS {game} {at} {}.csv", if r.kind == Kind::Before { "before" } else { "after" });
+    let documents = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Shell Folders").and_then(|k| k.get_value::<String, _>("Personal"));
+    let captures = documents.map(|d| PathBuf::from(d).join("CapFrameX").join("Captures")).ok().filter(|d| d.is_dir());
+    captures.map_or(name.clone(), |d| d.join(&name).to_string_lossy().into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The same conditions as in CapFrameX (FileRecordInfo.StandardIsValid and RecordManager), so a change here can't
+    /// quietly make a file that it skips.
+    #[test]
+    fn the_table_is_what_capframex_accepts() {
+        let ms: Vec<f32> = (0..600).map(|i| if i % 50 == 0 { 20.5 } else { 5.25 }).collect();
+        let r = Record { at: "2026-12-28T14:05:09Z".into(), exe: "my, \"game\".exe".into(), kind: Kind::After, stats: stats(&ms).unwrap(), seconds: 3.3 };
+        let t = csv(&r, &ms, "NEXUS 1.0\nWindows 11 25H2 (26200)\nCPU: AMD Ryzen 9, 12-Core\nGPU: NVIDIA GeForce (1.2)\nRAM: 32 GB\n");
+        let lines: Vec<&str> = t.lines().collect();
+        assert!(lines.len() == 601 && lines[0].starts_with("Application") && !lines[0].contains("//"));
+        let head: Vec<&str> = lines[0].split(',').collect();
+        for c in ["Application", "Dropped", "TimeInSeconds", "MsBetweenPresents", "MsBetweenDisplayChange", "SwapChainAddress"] { assert!(head.contains(&c), "{c}"); }
+        let at = |l: &str, c: &str| l.split(',').nth(head.iter().position(|h| *h == c).unwrap()).unwrap().to_string();
+        assert!(lines[1..].iter().all(|l| l.split(',').count() == head.len() && at(l, "Dropped") == "0" && at(l, "Application") == "my game.exe"));
+        assert_eq!((at(lines[1], "Processor"), at(lines[1], "GPU"), at(lines[1], "OS")), ("AMD Ryzen 9 12-Core".into(), "NVIDIA GeForce (1.2)".into(), "Windows 11 25H2 (26200)".into()));
+        // the times add up to the last line, and give the same average as NEXUS shows
+        let last: f64 = at(lines[600], "TimeInSeconds").parse().unwrap();
+        let sum: f64 = lines[1..].iter().map(|l| at(l, "MsBetweenPresents").parse::<f64>().unwrap()).sum();
+        assert!((last * 1000.0 - sum).abs() < 0.1 && (600_000.0 / sum - r.stats.avg as f64).abs() < 0.05);
+    }
+    #[test]
+    fn frames_stay_with_their_measurement() {
+        let dir = std::env::temp_dir().join(format!("nexus-frames-{}", std::process::id()));
+        let r = |n: usize| Record { at: format!("2026-12-28T14:00:{n:02}Z"), exe: "cs2.exe".into(), kind: Kind::Before, stats: Stats { frames: 40, ..Default::default() }, seconds: 1.0 };
+        let mut list = vec![];
+        for n in 0..25 { list.insert(0, r(n)); keep_in(&dir, &list, &[n as f32 + 1.0; 40]).unwrap(); }
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), KEPT);
+        assert_eq!(frames_in(&dir, &r(24)), Some(vec![25.0; 40]));
+        assert!(frames_in(&dir, &r(4)).is_none());
+        keep_in(&dir, &[], &[]).unwrap();
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0);
+        let _ = std::fs::remove_dir(&dir);
+    }
 
     #[test]
     fn statistics() {
@@ -148,7 +238,7 @@ mod tests {
         agent::frames().insert(4_000_000, agent::Stream { times: (0..8000i64).map(|i| i * 100_000).collect(), seen: Instant::now() });
         assert!(matches!(m.step(g(true), t + Duration::from_secs(11)), Step::Going(Phase::Running(_))));
         agent::frames().get_mut(&4_000_000).unwrap().times.extend((8000..14000i64).map(|i| i * 100_000));
-        match m.step(g(true), t + Duration::from_secs(71)) { Step::Done(r) => assert!((r.stats.avg - 100.0).abs() < 0.5 && (r.seconds - 60.0).abs() < 0.2), _ => panic!() }
+        match m.step(g(true), t + Duration::from_secs(71)) { Step::Done(r, ms) => assert!((r.stats.avg - 100.0).abs() < 0.5 && (r.seconds - 60.0).abs() < 0.2 && ms.len() as u32 == r.stats.frames), _ => panic!() }
         assert!(matches!(m.step(None, t + Duration::from_secs(30)), Step::Broken));
         agent::frames().remove(&4_000_000);
     }

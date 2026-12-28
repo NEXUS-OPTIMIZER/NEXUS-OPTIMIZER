@@ -872,6 +872,17 @@ Measure after|Nachher messen|Medir después
 Measure before|Vorher messen|Medir antes
 Measure, make one change, then measure again in the same place of the game. Each takes 70 seconds, and a sound tells you when it ends.|Messen, eine Sache ändern, an derselben Stelle im Spiel erneut messen. Jede Messung dauert 70 Sekunden, ein Ton meldet das Ende.|Mide, haz un solo cambio y mide otra vez en el mismo lugar del juego. Cada medición dura 70 segundos y un sonido avisa del final.
 Measurements|Messungen|Mediciones
+Compare profiles|Profile vergleichen|Comparar perfiles
+Compare different profiles|Verschiedene Profile vergleichen|Comparar distintos perfiles
+Open the website  ↗|Website öffnen  ↗|Abrir la web  ↗
+See in charts what each setting gives: factory, quieter and faster.|Sieh in Diagrammen, was jede Einstellung bringt: ab Werk, leiser und schneller.|Mira en gráficos qué aporta cada ajuste: de fábrica, más silencioso y más rápido.
+Save the log after every search, one for “Quieter” and one for “More FPS”.|Speichere das Protokoll nach jeder Suche, eines für „Leiser“ und eines für „Mehr FPS“.|Guarda el registro después de cada búsqueda, uno para «Más silencioso» y otro para «Más FPS».
+Open the website and drag the saved files onto it. Several at once are fine.|Öffne die Website und ziehe die gespeicherten Dateien darauf. Auch mehrere auf einmal.|Abre la web y arrastra los archivos guardados. Pueden ser varios a la vez.
+Save the last log|Letztes Protokoll speichern|Guardar el último registro
+This is a separate website, not part of NEXUS. Its author states that the files are read only in your browser and are not sent anywhere.|Das ist eine eigene Website und kein Teil von NEXUS. Ihr Autor gibt an, dass die Dateien nur in deinem Browser gelesen und nirgendwohin gesendet werden.|Es una web aparte, no forma parte de NEXUS. Su autor asegura que los archivos solo se leen en tu navegador y no se envían a ningún sitio.
+The browser didn't open.|Der Browser wurde nicht geöffnet.|El navegador no se abrió.
+Comparing profiles|Profilvergleich|Comparación de perfiles
+Warming up the card|Die Karte wird aufgewärmt|Calentando la tarjeta
 Measuring the card at factory settings|Messe die Karte mit Werkseinstellungen|Midiendo la tarjeta con valores de fábrica
 Measuring, left {} s|Messung läuft, noch {} s|Midiendo, quedan {} s
 Memory: its full speed|RAM: volle Geschwindigkeit|RAM: toda su velocidad
@@ -923,7 +934,7 @@ Run the memory test for at least 30 minutes.|Den RAM-Test mindestens 30 Minuten 
 Run the processor test for 15 minutes. It must pass before you change anything.|Den Prozessortest 15 Minuten laufen lassen. Er muss bestehen, bevor du etwas änderst.|Haz la prueba del procesador durante 15 minutos. Debe pasar antes de cambiar nada.
 Save, start Windows and run the test in One by one mode for at least 30 minutes.|Speichern, Windows starten und im Modus Einzeln mindestens 30 Minuten testen.|Guarda, inicia Windows y haz la prueba en modo Uno a uno durante al menos 30 minutos.
 Search still works: press Start and type.|Die Suche geht weiterhin: Start drücken und tippen.|La búsqueda sigue funcionando: pulsa Inicio y escribe.
-Search · about 10 min|Suchen · etwa 10 min|Buscar · unos 10 min
+Search · about 12 min|Suchen · etwa 12 min|Buscar · unos 12 min
 Seconds in the clock|Sekunden in der Uhr|Segundos en el reloj
 Sensitivity|Empfindlichkeit|Sensibilidad
 Set All Cores, Negative, 10. Change nothing else.|All Cores, Negative, 10 einstellen. Sonst nichts ändern.|Pon All Cores, Negative, 10. No cambies nada más.
@@ -952,6 +963,7 @@ Test the processor|Prozessor testen|Probar el procesador
 Texture filtering|Texturfilterung|Filtrado de texturas
 The PC froze while testing|Der PC ist beim Test eingefroren|El PC se bloqueó durante la prueba
 The PC froze while testing {} MHz. The setting was gone after the restart, and the next search will stop lower.|Der PC ist beim Test von {} MHz eingefroren. Nach dem Neustart war die Einstellung weg, die nächste Suche endet niedriger.|El PC se bloqueó al probar {} MHz. Tras reiniciar el ajuste desapareció y la próxima búsqueda parará antes.
+The PC froze while testing {} MHz. The setting was gone after the restart, and the next search will stop lower. You can save the log up to the last second on the GPU overclocking page.|Der PC ist beim Test von {} MHz eingefroren. Nach dem Neustart war die Einstellung weg, die nächste Suche endet niedriger. Das Protokoll bis zur letzten Sekunde kannst du auf der Seite GPU-Übertaktung speichern.|El PC se bloqueó al probar {} MHz. Tras reiniciar el ajuste desapareció y la próxima búsqueda parará antes. Puedes guardar el registro hasta el último segundo en la página Overclock de GPU.
 The PC turned off or restarted without a blue screen: a power cut, the power supply, overheating, the Reset button or a complete freeze.|Der PC ging ohne Bluescreen aus oder startete neu: Stromausfall, Netzteil, Überhitzung, Reset-Taste oder kompletter Stillstand.|El PC se apagó o reinició sin pantalla azul: corte de luz, fuente, sobrecalentamiento, botón Reset o bloqueo total.
 The PC was turned off by holding the power button, usually after a freeze.|Der PC wurde über den gehaltenen Netzschalter ausgeschaltet, meist nach einem Einfrieren.|El PC se apagó manteniendo el botón de encendido, normalmente tras un bloqueo.
 The Win+Tab shortcut still works.|Die Tastenkombination Win+Tab geht weiterhin.|El atajo Win+Tab sigue funcionando.
@@ -1244,3 +1256,78 @@ Choose a file or drop it on this window. First you'll see what's inside and pick
 From a configuration file|Aus einer Konfigurationsdatei|De un archivo de configuración
 Apply selected|Auswahl anwenden|Aplicar la selección
 Done.|Fertig.|Listo.
+Voltage|Spannung|Voltaje
+Save search log|Suchprotokoll speichern|Guardar registro de la búsqueda
+A CSV file with every second of the last search: clock, voltage, power, temperature and speed. Good for comparing settings. It holds no personal data.|Eine CSV-Datei mit jeder Sekunde der letzten Suche: Takt, Spannung, Leistung, Temperatur und Geschwindigkeit. Gut zum Vergleichen von Einstellungen. Sie enthält keine persönlichen Daten.|Un archivo CSV con cada segundo de la última búsqueda: frecuencia, voltaje, consumo, temperatura y velocidad. Sirve para comparar ajustes. No contiene datos personales.
+You can save the log up to the last second on the GPU overclocking page.|Das Protokoll bis zur letzten Sekunde kannst du auf der Seite GPU-Übertaktung speichern.|Puedes guardar el registro hasta el último segundo en la página Overclock de GPU.
+Power draw|Leistung|Consumo
+before|vorher|antes
+power limit|Leistungslimit|límite de potencia
+File saved|Datei gespeichert|Archivo guardado
+After the recent trouble the card was left at factory settings. See the GPU overclocking page.|Nach den letzten Problemen blieb die Karte auf Werkseinstellungen. Mehr dazu auf der Seite GPU-Übertaktung.|Tras los últimos problemas, la tarjeta se quedó con los valores de fábrica. Más detalles en la página Overclocking de la GPU.
+Undervolting and light overclocking. Your settings come back by themselves after Windows starts.|Undervolting und leichte Übertaktung. Deine Einstellungen kommen nach dem Windows-Start von selbst zurück.|Undervolt y overclock ligero. Tus ajustes vuelven solos al iniciar Windows.
+Check your games: if one crashes, restore factory settings.|In Spielen prüfen: Bei Abstürzen Werkseinstellungen laden.|Pruébalo en tus juegos: si alguno se cierra, restaura los valores de fábrica.
+After Windows starts|Nach dem Windows-Start|Al iniciar Windows
+The graphics driver stopped and Windows restarted it, so the card was left at factory settings. If it keeps happening, run the search again.|Der Grafiktreiber ist hängen geblieben und Windows hat ihn neu gestartet. Deshalb blieb die Karte auf Werkseinstellungen. Wenn das öfter passiert, starte die Suche noch einmal.|El controlador gráfico se bloqueó y Windows lo reinició, así que la tarjeta se quedó con los valores de fábrica. Si se repite, haz la búsqueda otra vez.
+The PC suddenly turned off or restarted, so the card was left at factory settings. If it was a power cut or the Reset button, you can turn them on again.|Der PC ging plötzlich aus oder startete neu. Deshalb blieb die Karte auf Werkseinstellungen. War es ein Stromausfall oder die Reset-Taste, kannst du deine Einstellungen wieder einschalten.|El PC se apagó o se reinició de golpe, así que la tarjeta se quedó con los valores de fábrica. Si fue un corte de luz o el botón Reset, puedes volver a activar los tuyos.
+Turn on again|Wieder einschalten|Activar de nuevo
+Leave factory settings|Werkseinstellungen lassen|Dejar los valores de fábrica
+It didn't work the last time:|Beim letzten Mal hat es nicht geklappt:|La última vez no funcionó:
+There is another card in the PC now:|Im PC steckt jetzt eine andere Karte:|Ahora hay otra tarjeta en el PC:
+On. The last start went well.|Ein. Der letzte Start lief gut.|Activado. El último inicio fue bien.
+On. Works from the next start of Windows.|Ein. Gilt ab dem nächsten Windows-Start.|Activado. Funciona desde el próximo inicio de Windows.
+NEXUS sets the card by itself a moment after you sign in. If the PC suddenly turns off, the card stays at factory settings until you decide.|NEXUS stellt die Karte kurz nach der Anmeldung selbst ein. Geht der PC plötzlich aus, bleibt die Karte auf Werkseinstellungen, bis du entscheidest.|NEXUS ajusta la tarjeta solo, un momento después de iniciar sesión. Si el PC se apaga de golpe, la tarjeta se queda con los valores de fábrica hasta que tú decidas.
+These settings come from a file. Run the search on this card first.|Diese Einstellungen stammen aus einer Datei. Starte zuerst die Suche mit dieser Karte.|Estos ajustes vienen de un archivo. Haz antes la búsqueda con esta tarjeta.
+Turn on after Windows starts|Nach dem Windows-Start einschalten|Activar al iniciar Windows
+Picture of the result|Bild mit dem Ergebnis|Imagen con el resultado
+Save the picture|Bild speichern|Guardar la imagen
+Copy the picture|Bild kopieren|Copiar la imagen
+Paste it in Discord or save the file. It holds only what you see.|Füge es in Discord ein oder speichere die Datei. Darauf ist nur, was du siehst.|Pégala en Discord o guarda el archivo. Solo contiene lo que ves.
+The picture is on the clipboard.|Das Bild ist in der Zwischenablage.|La imagen está en el portapapeles.
+Measured by the NEXUS test. Games may differ.|Gemessen mit dem NEXUS-Test. Spiele können abweichen.|Medido con la prueba de NEXUS. En los juegos puede variar.
+Before and after the changes, 60 seconds of play each|Vor und nach den Änderungen, je 60 Sekunden Spiel|Antes y después de los cambios, 60 segundos de juego cada vez
+One PC, one measurement. Yours may differ.|Ein PC, eine Messung. Bei dir kann es anders sein.|Un PC, una medición. En el tuyo puede variar.
+Card in DirectX 12|Karte in DirectX 12|Tarjeta en DirectX 12
+Loads the card like new games do: it draws, calculates and moves memory at once, and the load keeps jumping. Finds errors the plain test won't show.|Belastet die Karte wie neue Spiele: Sie zeichnet, rechnet und verschiebt Speicher gleichzeitig, und die Last springt ständig. Findet Fehler, die der normale Test nicht zeigt.|Carga la tarjeta como los juegos nuevos: dibuja, calcula y mueve memoria a la vez, y la carga cambia sin parar. Encuentra errores que la prueba normal no muestra.
+Shortcuts|Verknüpfungen|Accesos directos
+Shortcuts on the desktop|Verknüpfungen auf dem Desktop|Accesos directos en el escritorio
+Three icons: quiet, more FPS and factory. They switch the card without opening NEXUS, from a Stream Deck too.|Drei Symbole: leiser, mehr FPS und Werkseinstellungen. Sie stellen die Karte um, ohne NEXUS zu öffnen, auch vom Stream Deck.|Tres iconos: silencio, más FPS y valores de fábrica. Cambian la tarjeta sin abrir NEXUS, también desde un Stream Deck.
+Two icons: quiet and factory. “More FPS” joins them after that search. They switch the card without opening NEXUS, from a Stream Deck too.|Zwei Symbole: leiser und Werkseinstellungen. „Mehr FPS“ kommt nach dieser Suche dazu. Sie stellen die Karte um, ohne NEXUS zu öffnen, auch vom Stream Deck.|Dos iconos: silencio y valores de fábrica. «Más FPS» se añade después de esa búsqueda. Cambian la tarjeta sin abrir NEXUS, también desde un Stream Deck.
+Two icons: more FPS and factory. “Quiet” joins them after that search. They switch the card without opening NEXUS, from a Stream Deck too.|Zwei Symbole: mehr FPS und Werkseinstellungen. „Leiser“ kommt nach dieser Suche dazu. Sie stellen die Karte um, ohne NEXUS zu öffnen, auch vom Stream Deck.|Dos iconos: más FPS y valores de fábrica. «Silencio» se añade después de esa búsqueda. Cambian la tarjeta sin abrir NEXUS, también desde un Stream Deck.
+NEXUS quiet|NEXUS leiser|NEXUS silencio
+NEXUS more FPS|NEXUS mehr FPS|NEXUS más FPS
+NEXUS factory settings|NEXUS Werkseinstellungen|NEXUS valores de fábrica
+Save frames|Frames speichern|Guardar fotogramas
+“Save frames” makes a CSV file with the time of every frame, in the layout that CapFrameX reads.|„Frames speichern“ erstellt eine CSV-Datei mit der Zeit jedes Frames, in dem Aufbau, den CapFrameX liest.|«Guardar fotogramas» crea un archivo CSV con el tiempo de cada fotograma, en el formato que lee CapFrameX.
+OBS recordings|OBS-Aufnahmen|Grabaciones de OBS
+Recording|Aufnahme|Grabación
+Stream|Stream|Directo
+Smooth|Flüssig|Fluida
+Lost frames:|Verlorene Frames:|Fotogramas perdidos:
+NEXUS reads this from the OBS logs. None of these lost frames.|NEXUS liest das aus den OBS-Protokollen. Keine davon hat Frames verloren.|NEXUS lo lee de los registros de OBS. Ninguna perdió fotogramas.
+The graphics card was fully busy with the game and had no time for OBS. Limit the FPS in the game, or run OBS as administrator: Windows then gives it priority.|Die Grafikkarte war mit dem Spiel voll ausgelastet und hatte keine Zeit für OBS. Begrenze die FPS im Spiel oder starte OBS als Administrator: Windows gibt ihm dann Vorrang.|La tarjeta gráfica estaba totalmente ocupada con el juego y no tenía tiempo para OBS. Limita los FPS en el juego o abre OBS como administrador: Windows le da entonces prioridad.
+The processor couldn't encode in time. Pick your graphics card as the encoder in OBS, or a faster x264 preset.|Der Prozessor kam mit dem Kodieren nicht nach. Wähle in OBS die Grafikkarte als Encoder oder ein schnelleres x264-Preset.|El procesador no codificaba a tiempo. Elige en OBS la tarjeta gráfica como codificador o un preajuste x264 más rápido.
+The encoder on the graphics card couldn't keep up. In OBS turn off Look-ahead and multipass, pick a faster preset, or record fewer frames per second.|Der Encoder der Grafikkarte kam nicht nach. Schalte in OBS Look-ahead und Multipass aus, wähle ein schnelleres Preset oder nimm weniger Bilder pro Sekunde auf.|El codificador de la tarjeta gráfica no daba abasto. En OBS desactiva Look-ahead y el modo multipaso, elige un preajuste más rápido o graba menos fotogramas por segundo.
+The encoder on the graphics card couldn't keep up. In OBS pick a faster preset, a smaller picture, or fewer frames per second.|Der Encoder der Grafikkarte kam nicht nach. Wähle in OBS ein schnelleres Preset, ein kleineres Bild oder weniger Bilder pro Sekunde.|El codificador de la tarjeta gráfica no daba abasto. Elige en OBS un preajuste más rápido, una imagen más pequeña o menos fotogramas por segundo.
+The connection didn't keep up with the stream. Lower the bitrate in OBS, or use a cable instead of Wi-Fi.|Die Verbindung kam mit dem Stream nicht nach. Verringere die Bitrate in OBS oder nimm ein Kabel statt WLAN.|La conexión no daba abasto para el directo. Baja la tasa de bits en OBS o usa un cable en lugar de wifi.
+Anti-cheats: will you get into the game|Anti-Cheats: Kommst du ins Spiel?|Antitrampas: ¿podrás entrar al juego?
+Checking this PC…|Dieser PC wird geprüft…|Comprobando este PC…
+Missing:|Es fehlt:|Falta:
+Everything it asks for is on.|Alles, was verlangt wird, ist eingeschaltet.|Todo lo que pide está activado.
+Partly|Teilweise|En parte
+Won't let you in|Kein Zutritt|No te deja entrar
+Windows didn't tell everything.|Windows hat nicht alles verraten.|Windows no lo ha dicho todo.
+Unknown|Unbekannt|Desconocido
+What to turn on|Was einzuschalten ist|Qué activar
+Windows runs in the old BIOS mode and won't start with Secure Boot. The disk has to be converted to GPT first. Make a backup before that.|Windows läuft im alten BIOS-Modus und startet nicht mit Secure Boot. Zuerst muss die Festplatte in GPT umgewandelt werden. Mach vorher eine Sicherung.|Windows funciona en el modo BIOS antiguo y no arrancará con Secure Boot. Primero hay que convertir el disco a GPT. Haz antes una copia de seguridad.
+Turn it on in the BIOS, usually in the Boot or Security tab.|Im BIOS einschalten, meist unter Boot oder Security.|Actívalo en la BIOS, normalmente en la pestaña Boot o Security.
+In the BIOS turn on fTPM (AMD) or PTT (Intel).|Schalte im BIOS fTPM (AMD) oder PTT (Intel) ein.|Activa en la BIOS fTPM (AMD) o PTT (Intel).
+In the BIOS turn on IOMMU (AMD) or VT-d (Intel).|Schalte im BIOS IOMMU (AMD) oder VT-d (Intel) ein.|Activa en la BIOS IOMMU (AMD) o VT-d (Intel).
+Turn on Memory integrity in Windows Security, under Core isolation. It may cost a few percent of FPS, so do it only when a game asks.|Schalte in der Windows-Sicherheit unter Kernisolierung die Speicherintegrität ein. Das kann ein paar Prozent FPS kosten, also nur, wenn ein Spiel es verlangt.|Activa Integridad de memoria en Seguridad de Windows, en Aislamiento del núcleo. Puede costar un pequeño porcentaje de FPS, así que hazlo solo si un juego lo pide.
+FACEIT no longer works on Windows 10.|FACEIT läuft nicht mehr unter Windows 10.|FACEIT ya no funciona en Windows 10.
+Is the disk encrypted with BitLocker? Save the recovery key before you change anything in the BIOS, or Windows may ask for it.|Ist die Festplatte mit BitLocker verschlüsselt? Sichere den Wiederherstellungsschlüssel, bevor du im BIOS etwas änderst, denn Windows könnte danach fragen.|¿El disco está cifrado con BitLocker? Guarda la clave de recuperación antes de cambiar nada en la BIOS, porque Windows podría pedirla.
+On this PC Vanguard can run only while you play, without starting together with Windows.|Auf diesem PC kann Vanguard nur während des Spielens laufen, ohne mit Windows zu starten.|En este PC Vanguard puede funcionar solo mientras juegas, sin iniciarse con Windows.
+Requirements published by the makers, as of December 2026. NEXUS only checks and changes nothing.|Anforderungen laut Herstellern, Stand Dezember 2026. NEXUS prüft nur und ändert nichts.|Requisitos publicados por los fabricantes, a diciembre de 2026. NEXUS solo comprueba y no cambia nada.
+IOMMU and VBS: above 3000 Elo, and step by step for other players.|IOMMU und VBS: über 3000 Elo, für andere Spieler schrittweise.|IOMMU y VBS: por encima de 3000 de Elo y, por fases, para otros jugadores.
+IOMMU and VBS: only when Vanguard itself asks for them.|IOMMU und VBS: nur wenn Vanguard selbst danach fragt.|IOMMU y VBS: solo cuando Vanguard lo pida.
+Only tournaments. Normal matches work without it.|Nur Turniere. Normale Spiele gehen auch ohne.|Solo torneos. Las partidas normales funcionan sin ello.

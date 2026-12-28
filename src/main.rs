@@ -9,6 +9,7 @@ mod dns;
 mod games;
 mod nettest;
 mod agent;
+mod anticheat;
 mod board;
 mod crashes;
 mod feedback;
@@ -18,11 +19,15 @@ mod etw;
 mod fans;
 mod fps;
 mod gputune;
+mod gpulog;
 mod nvidia;
+mod obs;
 mod power;
 mod stress;
 mod gameping;
 mod scripts;
+mod share;
+mod startup;
 mod lang;
 mod cache;
 mod config;
@@ -325,7 +330,7 @@ mod tests{
 
 fn main()->eframe::Result<()>{
  // started by NEXUS itself through UAC for one change: do it and exit, no window
- if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper).or_else(agent::run_if_helper){std::process::exit(code);}
+ if let Some(code)=tweaks::elevate::run_if_helper().or_else(scripts::run_if_helper).or_else(agent::run_if_helper).or_else(startup::run_if_task){std::process::exit(code);}
  if std::env::args().nth(1).as_deref()==Some("--agent-test"){agent::self_test();return Ok(());}
  if std::env::args().nth(1).as_deref()==Some("--sensors-hash"){println!("{}",board::HASH);return Ok(());}
  update::wait_for_previous();

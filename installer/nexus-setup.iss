@@ -94,6 +94,8 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchNow}"; Flags: nowait 
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/IM {#MyAppExeName} /F"; Flags: runhidden; RunOnceId: "StopNexus"
+; card settings after a start of Windows: asks for an administrator only when they were turned on
+Filename: "{app}\{#MyAppExeName}"; Parameters: "--forget-card"; RunOnceId: "ForgetCard"
 
 [UninstallDelete]
 ; previous-version backups left by the self-updater

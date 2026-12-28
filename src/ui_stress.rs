@@ -47,13 +47,13 @@ const MODES: [(Mode, &str, &str, &str, &str); 4] = [
 ];
 
 fn look(t: Test) -> (&'static str, Color32) {
-    match t { Test::Cpu => ("🔥", ORANGE), Test::Ram => ("📏", GREEN), Test::Gpu => ("🎮", PURPLE), Test::Vram => ("💾", TEAL), Test::Power => ("⚡", YELLOW) }
+    match t { Test::Cpu => ("🔥", ORANGE), Test::Ram => ("📏", GREEN), Test::Gpu => ("🎮", PURPLE), Test::Dx12 => ("🎯", BLUE), Test::Vram => ("💾", TEAL), Test::Power => ("⚡", YELLOW) }
 }
 fn name(t: Test, en: bool) -> &'static str {
     match (t, en) {
         (Test::Cpu, false) => "Procesor", (Test::Cpu, true) => "Processor", (Test::Ram, false) => "Pamięć RAM", (Test::Ram, true) => "Memory",
         (Test::Gpu, false) => "Karta graficzna", (Test::Gpu, true) => "Graphics card", (Test::Vram, false) => "Pamięć karty", (Test::Vram, true) => "Video memory",
-        (Test::Power, false) => "Zasilacz", (Test::Power, true) => "Power supply",
+        (Test::Dx12, false) => "Karta w DirectX 12", (Test::Dx12, true) => "Card in DirectX 12", (Test::Power, false) => "Zasilacz", (Test::Power, true) => "Power supply",
     }
 }
 fn about(t: Test, en: bool) -> &'static str {
@@ -64,6 +64,8 @@ fn about(t: Test, en: bool) -> &'static str {
         (Test::Ram, true) => "Fills almost all free memory and checks that the same comes back. Memory used by Windows can't be tested.",
         (Test::Gpu, false) => "Rysuje te same sceny 3D i porównuje je bit po bicie. Rozgrzewa kartę mocniej niż większość gier.",
         (Test::Gpu, true) => "Draws the same 3D scenes and compares them bit by bit. Heats the card more than most games.",
+        (Test::Dx12, false) => "Obciąża kartę tak jak nowe gry: rysuje, liczy i przenosi pamięć naraz, a obciążenie ciągle skacze. Znajduje błędy, których zwykły test nie pokaże.",
+        (Test::Dx12, true) => "Loads the card like new games do: it draws, calculates and moves memory at once, and the load keeps jumping. Finds errors the plain test won't show.",
         (Test::Vram, false) => "Zapisuje wolną pamięć karty i sprawdza, czy wróci to samo.",
         (Test::Vram, true) => "Fills the card's free memory and checks that the same comes back.",
         (Test::Power, false) => "Procesor i karta naraz, czyli największy pobór prądu. Słaby zasilacz wyłączy lub zrestartuje komputer.",
@@ -281,7 +283,7 @@ impl App {
     /// Test hook: `stress[:cpu|:ram|:gpu|:vram|:power|:bench]`, for `NEXUS_SECONDS` seconds.
     pub(super) fn start_test_stress(&mut self, what: &str) {
         self.st.adapters = Some(stress::gpu::adapters());
-        self.st.test = match what { "ram" => Test::Ram, "gpu" => Test::Gpu, "vram" => Test::Vram, "power" => Test::Power, _ => Test::Cpu };
+        self.st.test = match what { "ram" => Test::Ram, "gpu" => Test::Gpu, "vram" => Test::Vram, "dx12" => Test::Dx12, "power" => Test::Power, _ => Test::Cpu };
         match what {
             "" => {}
             "crashes" => self.st.tab = 2,
@@ -320,7 +322,8 @@ impl App {
     fn stress_setup(&mut self, ui: &mut Ui, en: bool) {
         let gpus = self.st.adapters.clone().unwrap_or_default();
         let gap = 10.0;
-        let columns = ((ui.available_width() + gap) / (150.0 + gap)).floor().clamp(2.0, 5.0);
+        // six tests: one row, two or three, never a single one left over
+        let columns = match ((ui.available_width() + gap) / (150.0 + gap)) as u32 { 6.. => 6.0, 3..=5 => 3.0, _ => 2.0_f32 };
         let size = vec2((ui.available_width() - gap * (columns - 1.0)) / columns, 84.0);
         for tests in Test::ALL.chunks(columns as usize) {
             ui.horizontal(|ui| {
@@ -447,7 +450,7 @@ impl App {
             Graph { title: if en { "Card speed" } else { "Szybkość karty" }, unit: "GFLOPS", color: BLUE, get: |s| Some(s.gpu_speed), top: 0.0 },
             Graph { title: if en { "Memory speed" } else { "Szybkość pamięci" }, unit: "GB/s", color: GREEN, get: |s| Some(s.memory_speed), top: 0.0 },
         ];
-        let wanted = |i: usize| match i { 0 | 1 => cfg.test.uses_cpu() || cfg.test == Test::Ram, 2 => cfg.test.uses_cpu(), 3..=5 => cfg.test.uses_gpu(), 6 => matches!(cfg.test, Test::Gpu | Test::Power), _ => matches!(cfg.test, Test::Ram | Test::Vram) };
+        let wanted = |i: usize| match i { 0 | 1 => cfg.test.uses_cpu() || cfg.test == Test::Ram, 2 => cfg.test.uses_cpu(), 3..=5 => cfg.test.uses_gpu(), 6 => matches!(cfg.test, Test::Gpu | Test::Power), _ => matches!(cfg.test, Test::Ram | Test::Vram | Test::Dx12) };
         let shown: Vec<&Graph> = graphs.iter().enumerate().filter(|(i, g)| wanted(*i) && live.samples.iter().any(|s| (g.get)(s).is_some())).map(|(_, g)| g).collect();
         if !shown.is_empty() {
             let gap = 10.0;
