@@ -1,6 +1,6 @@
 # Skrypty
 
-Każda z 170 pozycji Biblioteki i każde zalecenie Smart Scan ma skrypt PowerShell. Program pokazuje go w całości i uruchamia dokładnie ten tekst.
+Każda ze 172 pozycji Biblioteki i każde zalecenie Smart Scan ma skrypt PowerShell. Program pokazuje go w całości i uruchamia dokładnie ten tekst.
 
 | Plik | Rola |
 |---|---|

@@ -21,6 +21,7 @@ Po teście NEXUS czyta też dziennik Windows: błędy sprzętu (WHEA) i restarty
 
 - Test kończy się przy wybranej temperaturze karty (80, 85 lub 90°C). Procesor chroni się sam.
 - Część RAM i pamięci karty zostaje wolna dla Windows.
+- Gdy w trakcie testu inny program zajmie pamięć karty (np. gra albo stream), szybkość spada niemal do zera i nic nie jest naprawdę sprawdzane. NEXUS zauważa to po 1–2 sekundach i testuje dalej o połowę mniej pamięci, a gdy nie ma miejsca nawet na 512 MB, kończy test i prosi o zamknięcie programów.
 - Praca idzie do karty w kawałkach po około 6 ms i z najniższym priorytetem, więc okno pozostaje płynne.
 - Plik `stress-running.json` oznacza trwający test. Jeśli komputer się zrestartuje, NEXUS zgłosi to przy starcie.
 

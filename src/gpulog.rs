@@ -185,7 +185,7 @@ mod tests {
         let sample = |t| Sample { t, fps: 61.26, r: sensors::Reading { gpu_temp: Some(66.0), gpu_mhz: Some(2670.0), gpu_volts: Some(0.915), gpu_watts: Some(140.25), gpu_load: Some(98.0), memory_mhz: Some(14626.0), gpu_state: Some(0), fan: Some(34.0), fan_rpm: Some(1193), memory_temp: Some(54.0), limits: Some(0x400), ..Default::default() }, ..Default::default() };
         let run = |stage, change, step, end| Run { stage, change, light: false, vram: false, dx12: false, at: 10.0, samples: vec![sample(1.0), sample(3.0)], score: 20736.414, typical: Some(20700.0), low: Some(55.0), end, step };
         let runs = [run(Stage::Baseline, stock, 0, Ended::Ok), run(Stage::Core, at(60), 0, Ended::Ok), run(Stage::Core, at(90), 1, Ended::Ok), run(Stage::Core, at(120), 2, Ended::Errors), run(Stage::Final, at(45), 3, Ended::Ok)];
-        let found = Found { at: String::new(), card: "X".into(), goal: Goal::Quiet, change: at(45), before: Reading::default(), after: Reading::default(), imported: false };
+        let found = Found { at: String::new(), card: "X".into(), goal: Goal::Quiet, change: at(45), before: Reading::default(), after: Reading::default(), imported: false, crowded: false };
         let p = Progress { tried: vec![(at(60), Outcome::Passed), (at(90), Outcome::Slower), (at(120), Outcome::Errors), (at(45), Outcome::Passed)], end: Some(Ok(found)), ..Default::default() };
         let head = Head { card: "X".into(), driver: "621.47".into(), goal: Goal::Quiet };
         let t = table(&head, &runs, &p);

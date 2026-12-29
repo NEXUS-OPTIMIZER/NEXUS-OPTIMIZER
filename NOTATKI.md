@@ -395,9 +395,25 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 # DZIENNIK ZMIAN
 
+### 29.12.2026: Claude (Opus 5.6), test pamięci karty, brakujące ikony i opis prywatności (wydane jako 1.1.1)
+- W „Zaleceniach” przed pierwszą kontrolą i w „Czyszczeniu” zamiast ikony był pusty kwadrat (🩺 i 🧹 nie ma w czcionkach egui). Zamienione, pilnuje tego test `every_icon_is_in_the_fonts`.
+- `PRIVACY.md` i pytanie „Czy NEXUS zbiera dane?” na stronie wymieniają teraz też cotygodniową kontrolę: sama sprawdza łącze (router, 1.1.1.1, DNS) i aktualizacje Windows.
+- Zmierzone na wydanym 1.1 (Ryzen 9 9900X3D): schowany przy zegarze 0% procesora i 53 MB, okno zwinięte do paska 0,2-0,3% i około 120 MB, bo rysuje się dalej 4 razy na sekundę.
+- Komputer z RTX 5060 Ti był przed NEXUSEM zoptymalizowany AtlasOS-em i ręcznie. Wynik CS2 304 → 313 FPS (+3%) to samo podkręcenie karty, więc nie pokazuje, ile dają tweaki. Do tego potrzebny jest czysty Windows.
+- Logi z GTX 1660 (stacjonarny, NEXUS 1.1.0, sterownik 621.47), trzecia karta sprawdzona na żywo. Ciszej: zegar do 1800, rdzeń +75: 81 → 60 W, 63 → 57°C, 1,031 → 0,875 V, szybkość −4,4%. Więcej FPS: rdzeń +45, pamięć +750: 85 → 89 W, 64 → 66°C, szybkość +2,9%. `fan_rpm` i hotspot działają.
+- **Naprawione w 1.1.1: test pamięci karty, który nic nie sprawdził.** Na tym GTX 1660 (6 GB) test zrobił 0,35–0,53 GB/s zamiast 169, karta była w spoczynku (P5/P8), a oba testy końcowe dostały `ok`. Z tego komputera szedł wtedy stream na Discordzie. Gdy inny program zajmie pamięć karty, Windows przerzuca nasze bloki do RAM. Odtworzone na RTX 5060 Ti testem `a_card_taken_by_another_program`: 377 → 2,7 GB/s, po poprawce wraca do około 250 GB/s na mniejszej ilości pamięci.
+  - `stress/gpu.rs`, `Room`: mniej niż 5 GB/s (`CROWDED`) albo mniej niż 1/10 najlepszej szybkości, dwa razy z rzędu po pół sekundy = o połowę mniej pamięci w teście, najmniej 512 MB. Gdy i to się nie mieści, test kończy się `NoMemory`. Karty bez własnej pamięci porównują się tylko ze sobą.
+  - `gputune::search`: pomiar pamięci musi mieć co najmniej 5 GB/s i połowę szybkości fabrycznej (`checked`), inaczej jest powtarzany, a potem krok odpada (`Slower`). Podkręcona pamięć, której nie sprawdził test końcowy, wraca do 0 i test końcowy idzie jeszcze raz. `Found::crowded` pokazuje pod wynikiem, co zamknąć. Brak miejsca (`NoMemory`) nie jest już zgłaszany jako błąd karty.
+  - Niesprawdzone: całe szukanie na GTX 1660 z tą poprawką.
+- `score` tej samej karty na fabrycznych ustawieniach różni się między dwoma plikami z GTX 1660 o 2,7% (4930 i 4800), a na RTX 5060 Ti o 0,2%. Na słabszych kartach porównywać tylko w obrębie jednego pliku.
+
+### 28.12.2026: Claude (Opus 5.6), strona do analizy logów karty (wydane w 1.1.1)
+- Przycisk „Przeanalizuj różne profile” na stronie „Podkręcanie karty” jest widoczny: adresy (PL i EN) w `ANALYSER_PL` i `ANALYSER_EN` w `src/ui_gaming.rs`. Prowadzi na stronę TechManiacHD, która czyta logi 1.0 i 1.1 razem z `load=dx12`.
+- Sprawdzone na niej: log z 1.1, trzy starsze (quiet-2, cut, porownanie) i dwa sztuczne (błędy w dx12, laptop z `power+heat`). Liczby zgadzają się z naszymi, a po wczytaniu pliku strona nie wysłała żadnego żądania.
+
 ### 28.12.2026: Claude (Opus 5.6), karta po starcie, skróty, DirectX 12, obrazek, OBS, anticheaty, CapFrameX (wydane jako 1.1)
 - Ustawienia karty mogą włączać się same po starcie Windows (`src/startup.rs`, opis: `docs/GAMING.md`). Domyślnie wyłączone; po nagłym wyłączeniu komputera albo restarcie sterownika karta zostaje na fabrycznych.
-- Drugi test karty, w DirectX 12 (`src/stress/gpu12.rs`). Jest na stronie testów i w szukaniu ustawień: 15 s na fabrycznych i 60 s przed testem końcowym. W logu to `load=dx12`. Autor strony do analizy logów jeszcze o tym nie wie.
+- Drugi test karty, w DirectX 12 (`src/stress/gpu12.rs`). Jest na stronie testów i w szukaniu ustawień: 15 s na fabrycznych i 60 s przed testem końcowym. W logu to `load=dx12`.
 - Obrazek PNG „przed i po” (`src/share.rs`) dla ustawień karty i pomiaru FPS: kopiowanie do schowka albo zapis. Rysuje go własny mały renderer trójkątów z egui, bez okna i karty graficznej.
 - Po niemiecku pamięć karty nie nazywa się już „Arbeitsspeicher”.
 - Skróty na pulpicie: ciszej, więcej FPS, fabryczne (`src/startup.rs`, `src/install.rs`). NEXUS pamięta teraz oba wyniki szukania naraz, wcześniej nowy kasował poprzedni.

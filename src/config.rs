@@ -36,7 +36,7 @@ impl Gpu {
             && c.power.is_none_or(|p| (1..=1000).contains(&p)) && c.core.is_none_or(|v| (0..=300).contains(&v)) && c.memory.is_none_or(|v| (0..=1500).contains(&v)) && c.ceiling.is_none_or(|v| v == 0 || (500..=4000).contains(&v))
             && [self.before, self.after].iter().all(|r| [r.watts, r.temp, r.mhz, r.speed].iter().all(|v| v.is_finite() && (0.0..1e9).contains(v)))
     }
-    pub fn found(&self) -> Found { Found { at: crate::tweaks::state::now(), card: self.card.clone(), goal: self.goal, change: self.change, before: self.before, after: self.after, imported: true } }
+    pub fn found(&self) -> Found { Found { at: crate::tweaks::state::now(), card: self.card.clone(), goal: self.goal, change: self.change, before: self.before, after: self.after, imported: true, crowded: false } }
 }
 
 #[derive(Clone, Default, PartialEq, Debug, Serialize, Deserialize)]
@@ -153,7 +153,7 @@ mod tests {
 
     fn entry(status: Status, drift: bool) -> Entry { Entry { status, drift_detected: drift, applied_at: "2026-12-23T10:00:00Z".into(), last_verified_at: String::new(), source: "NEXUS".into(), nexus_version: "0".into(), os_build: 26200, changes: vec![] } }
     fn dns_entry(name: &str, at: &str, servers: DnsServers) -> DnsEntry { DnsEntry { status: Status::Applied, drift_detected: false, applied_at: at.into(), adapter_name: "Ethernet Jana".into(), preset: name.into(), before: DnsServers::default(), after: servers } }
-    fn found() -> Found { Found { at: "2026-12-23T19:55:18Z".into(), card: "NVIDIA GeForce RTX 5060 Ti".into(), goal: Goal::Faster, change: Change { power: Some(220), core: Some(255), memory: Some(1250), ceiling: Some(0) }, before: Reading::default(), after: Reading { watts: 161.0, temp: 66.0, mhz: 3038.0, speed: 22632.0 }, imported: false } }
+    fn found() -> Found { Found { at: "2026-12-23T19:55:18Z".into(), card: "NVIDIA GeForce RTX 5060 Ti".into(), goal: Goal::Faster, change: Change { power: Some(220), core: Some(255), memory: Some(1250), ceiling: Some(0) }, before: Reading::default(), after: Reading { watts: 161.0, temp: 66.0, mhz: 3038.0, speed: 22632.0 }, imported: false, crowded: false } }
     fn state() -> State {
         let p = &dns::presets()[2];
         let mut s = State { quiet_games: true, eco_apps: vec!["chrome.exe".into()], ..Default::default() };

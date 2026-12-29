@@ -3129,7 +3129,7 @@ impl App {
         self.cache_section(ui);
         ui.add_space(8.0);
         section(ui, if en { "Bigger cleanup" } else { "Większe sprzątanie" });
-        self.script_rows(ui, "big_clean", &[("🔍", "big_check", BLUE), ("🧹", "big_clean", GREEN)]);
+        self.script_rows(ui, "big_clean", &[("🔍", "big_check", BLUE), ("🗑", "big_clean", GREEN)]);
     }
 
     fn page_monitor(&mut self, ui: &mut Ui) {
@@ -3614,6 +3614,21 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A sign that no font has shows as an empty square.
+    #[test]
+    fn every_icon_is_in_the_fonts() {
+        let ctx = egui::Context::default();
+        setup(&ctx);
+        let _ = ctx.run(Default::default(), |_| {});
+        for f in std::fs::read_dir("src").unwrap().flatten().filter(|f| f.path().is_file()) {
+            for (n, line) in std::fs::read_to_string(f.path()).unwrap().lines().enumerate().filter(|(_, l)| !l.trim_start().starts_with("//")) {
+                for c in line.chars().filter(|c| *c as u32 >= 0x2000 && *c != '\u{fe0f}') {
+                    assert!(ctx.fonts(|x| x.has_glyph(&FontId::proportional(14.0), c)), "{c} in {:?}, line {}", f.path(), n + 1);
+                }
+            }
+        }
+    }
     #[test]
     fn messages_become_one_sentence() {
         let v = status_view("Niepowodzenie: Windows Defender nie potwierdził aktualizacji: Update-MpSignature : update was completed with errors. At line:1 char:33");

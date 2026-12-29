@@ -30,6 +30,7 @@ Licznik FPS i ustawianie karty wymagają uprawnień administratora. NEXUS urucha
 - Gdy DirectX 12 nie działa na karcie, szukanie obywa się bez niego. Błędy już na ustawieniach fabrycznych kończą szukanie.
 - Sam brak błędów nie wystarcza. Krok odpada też, gdy karta robi mniej, niż wynika z zegara (clock stretching: ponad 2% mniej obliczeń na MHz niż fabrycznie albo wolniejsza lekka scena), gdy pamięć nie jest szybsza o co najmniej 0,5% od poprzedniego kroku (sama powtarza transfery; jeden krok bez zmiany szybkości jest pomijany i nie kończy szukania) albo gdy przez pamięć rdzeń liczy ponad 2% wolniej. Szybkość mierzy sama karta (znaczniki czasu Direct3D, liczy się szybsza ćwiartka krótkich kawałków), więc tapeta czy pulpit w tle jej nie zaniżają, a podejrzany wynik i tak mierzymy drugi raz. Wszystkie pomiary ostatniego szukania są w `gpu-search.txt` w folderze danych. Mikroprzycięć w grach to nie wykrywa, do tego jest licznik z 1% low.
 - Przycisk „Zapisz log szukania” zapisuje CSV z każdą sekundą: zegar, napięcie, pobór prądu, temperatura i szybkość każdego kroku. Format: `docs/LOG-KARTY.md`.
+- Przycisk „Przeanalizuj różne profile” pokazuje, jak porównać takie logi na wykresach, i otwiera stronę TechManiacHD. NEXUS niczego tam nie wysyła, pliki wybiera użytkownik.
 - Próbowany krok jest zapisywany na dysku. Jeśli komputer się zawiesi, następne szukanie zatrzyma się niżej.
 - Gdy NEXUS zniknie w trakcie, pomocnik przywraca poprzednie wartości.
 - Używana jest pierwsza karta NVIDIA. AMD i Intel nie są obsługiwane.

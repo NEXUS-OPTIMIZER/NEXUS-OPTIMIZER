@@ -377,7 +377,7 @@ impl App {
         let sc = &self.sc;
         glass(ui, Id::new("checkup"), 20.0, Margin::same(20), false, None, |ui| {
             ui.horizontal(|ui| {
-                let (icon, color) = if sc.checkup.is_some() { ("🔍", BLUE) } else if seen == 0 { ("🩺", BLUE) } else if problems.is_empty() { ("✔", GREEN) } else { ("🔧", ORANGE) };
+                let (icon, color) = if sc.checkup.is_some() { ("🔍", BLUE) } else if seen == 0 { ("🔍", BLUE) } else if problems.is_empty() { ("✔", GREEN) } else { ("🔧", ORANGE) };
                 squircle(ui, icon, color, 46.0);
                 ui.add_space(8.0);
                 ui.vertical(|ui| {

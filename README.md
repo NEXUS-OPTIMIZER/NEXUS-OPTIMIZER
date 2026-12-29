@@ -54,7 +54,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 
 ### Skanowanie i diagnostyka
 - Skan systemu, podzespołów, sterowników i urządzeń PnP.
-- Biblioteka 170 pozycji: 42 wykonują zmiany, 116 sprawdza, a 12 otwiera właściwe okno lub wymaga restartu.
+- Biblioteka 172 pozycji: 44 wykonują zmiany, 116 sprawdza, a 12 otwiera właściwe okno lub wymaga restartu.
 - Raporty diagnostyczne, testy systemu plików, dysków, sieci, usług, zdarzeń Windows, pamięci, sterowników, zabezpieczeń, audio i monitorów.
 - Diagnostyka nie zmienia ustawień systemu.
 

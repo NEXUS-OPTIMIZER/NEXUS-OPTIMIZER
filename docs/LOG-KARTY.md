@@ -4,6 +4,8 @@ Po każdym szukaniu (Podkręcanie karty → Szukaj) NEXUS ma gotową tabelę CSV
 
 W pliku jest nazwa karty, wersja sterownika i wersja NEXUSA. Nie ma nazwy użytkownika, komputera, daty, numerów seryjnych ani listy programów.
 
+Logi czyta i porównuje strona TechManiacHD: [po polsku](https://www.techmaniachd.pl/p/diagnostyka-pc-hwinfo.html?mode=nexus), [po angielsku](https://www.techmaniachd.pl/p/en-pc-diagnostics-hwinfo.html?mode=nexus). Gdy zmieniasz format, daj znać jej autorowi.
+
 ## Format, wersja 1
 
 UTF-8 bez BOM, kolumny rozdziela przecinek, ułamki mają kropkę. Puste pole oznacza brak odczytu. Na początku są linie z `#`:
@@ -30,14 +32,14 @@ Potem nagłówek i dane:
 | `clock_limit_mhz` | ustawiony najwyższy zegar; puste = bez ograniczenia |
 | `gpu_temp_c`, `gpu_clock_mhz`, `gpu_voltage_v`, `gpu_power_w`, `gpu_load_pct` | odczyty z karty |
 | `fps` | klatki sceny testowej na sekundę, nie FPS w grze; puste przy `memory`, a przy `dx12` skacze razem z obciążeniem |
-| `score` | szybkość zmierzona przez samą kartę, jedna na całe obciążenie: `full` w miliardach obliczeń na sekundę, `light` w obrazach na sekundę pracy karty, `memory` w GB/s; puste przy `dx12` |
+| `score` | szybkość zmierzona przez samą kartę, jedna na całe obciążenie: `full` w miliardach obliczeń na sekundę, `light` w obrazach na sekundę pracy karty, `memory` w GB/s; puste przy `dx12` oraz przy `memory`, gdy pamięć karty zajmował inny program i nic nie zostało sprawdzone (do 1.1.0 stoi tam wartość bliska zera, np. 0,44) |
 | `result` | `ok`, `errors` (błędy albo brak odpowiedzi), `slower` (bez błędów, ale za mało pracy, np. clock stretching), `running` (tylko w pliku wziętym w trakcie), `stopped`, `cut` (tu log się urwał: komputer się zawiesił, uruchomił ponownie albo NEXUS został zamknięty) |
 | `chosen` | `1` przy ustawieniach, które NEXUS wybrał |
 | `steady` | `1` od 3. sekundy pomiaru, gdy obciążenie karty wynosi co najmniej 90%; średnie licz tylko z tych wierszy |
 | `mem_clock_mhz`, `pstate` | rzeczywisty zegar pamięci i stan wydajności (`P0` = najszybszy) |
 | `fan_pct`, `fan_rpm` | wentylator: procent i obroty na minutę; `fan_rpm` wymaga nowego sterownika |
 | `gpu_mem_temp_c` | temperatura pamięci; na razie tylko RTX 50 (sprawdzone na RTX 5060 Ti) |
-| `gpu_hotspot_temp_c` | hotspot; RTX 50 go nie podaje, na innych kartach niesprawdzone |
+| `gpu_hotspot_temp_c` | hotspot; RTX 50 go nie podaje, na GTX 1660 działa, na innych kartach niesprawdzone |
 | `limits` | co trzyma zegar, patrz niżej |
 | `fps_1pct_low` | FPS najwolniejszego 1% klatek od 3. sekundy, jedna wartość na pomiar; puste przy `memory` i `dx12` |
 | `score_median` | jak `score`, ale ze środkowego kawałka pracy, a nie z szybszej ćwiartki |
@@ -67,7 +69,7 @@ RTX 5060 Ti ze sterownikiem 621.47 zgłasza `0x400` bez przerwy, także w spoczy
 - Pierwsze sekundy każdego `run` to rozgrzewka: zegar i pobór prądu jeszcze się zmieniają. Do średnich bierz wiersze ze `steady=1`.
 - `score` bierze szybszą ćwiartkę kawałków, więc nie widzi chwilowych spowolnień. `score_median` sam z siebie skacze o około 1,5%, więc pojedynczej różnicy nie traktuj jako spowolnienia.
 - Małe różnice (poniżej 2%) w jednym pliku lepiej widać na średnim `fps` niż na `score`. Na RTX 5060 Ti przy tym samym zegarze 2662 MHz +255 dawało średnio o 0,7% (`full`) i 0,8% (`light`) mniej `fps` niż +60, w każdej z pięciu powtórek, a `score` prawie się nie różnił.
-- `fps` z różnych plików nie porównuj: ilość pracy na klatkę dobiera się na początku każdego szukania. `score` można.
+- `fps` z różnych plików nie porównuj: ilość pracy na klatkę dobiera się na początku każdego szukania. `score` można, ale nie co do procenta: na RTX 5060 Ti te same ustawienia różniły się między plikami o 0,2%, a na GTX 1660 o 2,7%.
 - Powtórki tego samego na RTX 5060 Ti: `score` i `fps` wahają się o mniej niż 1%, `fps_1pct_low` o kilka procent. W porównaniu +60 i +255 `fps_1pct_low` spadło o 2,4% (`full`, 4 z 5 par) i 2,2% (`light`, 5 z 5 par).
 - Szukanie zaczyna od rozgrzewki (`warmup`): od 2 do 4 pomiarów po 20 s, aż średnia temperatura zmieni się o mniej niż 1°C. Wentylator może się potem jeszcze powoli rozpędzać.
 - Po rozgrzewce idą ustawienia fabryczne (`full`, `light`, `memory`). Potem 15 s `dx12`. Na końcu wybrane ustawienia przechodzą 60 s `dx12` i te same trzy obciążenia. Gdy test pamięci nie może ruszyć (np. brak wolnej pamięci karty), `quiet` obywa się bez niego. Pierwszy pomiar `core` ma przesunięcie 0 i już nowe ograniczenie: najwyższy zegar przy `quiet`, wyższy limit mocy przy `faster`.

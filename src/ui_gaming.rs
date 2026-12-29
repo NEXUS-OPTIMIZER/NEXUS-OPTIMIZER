@@ -43,8 +43,6 @@ pub struct GamesUi {
     log: bool,
     /// The window about comparing logs on a website is open.
     analyse: bool,
-    /// Test hook: shows the window before there is an address.
-    analyse_example: Option<Analyser>,
     /// Name of the table or picture that was just saved, filled by a job.
     log_saved: Arc<std::sync::Mutex<Option<String>>>,
     /// The result as a picture, while its window is open: pixels, what the window shows, and a file name.
@@ -73,14 +71,12 @@ pub struct GamesUi {
     /// Shader cache size in the NVIDIA global settings.
     shader: Option<Result<Option<u32>, String>>,
 }
-/// A website that reads the logs of the search, by language.
-#[derive(Clone, Copy)]
-struct Analyser { pl: &'static str, en: &'static str }
-/// Its author is still working on it. With an address here the button appears.
-const ANALYSER: Option<Analyser> = None;
+/// A website of TechManiacHD that reads the logs of the search, by language.
+const ANALYSER_PL: &str = "https://www.techmaniachd.pl/p/diagnostyka-pc-hwinfo.html?mode=nexus";
+const ANALYSER_EN: &str = "https://www.techmaniachd.pl/p/en-pc-diagnostics-hwinfo.html?mode=nexus";
 impl Default for GamesUi {
     fn default() -> Self {
-        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, framed: vec![], playing: None, obs: vec![], obs_read: None, pc: None, pc_rx: None, card: None, report: Arc::default(), draft: Change::default(), memory: gputune::Memory::default(), kept: None, kept_read: None, kept_told: false, presets: None, used: None, used_read: None, picture: None, picture_example: None, log: false, analyse: false, analyse_example: None, log_saved: Arc::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None, shader: None }
+        GamesUi { tab: 0, job: None, counting: false, measure: None, phase: fps::Phase::Waiting, measured_at: None, records: None, framed: vec![], playing: None, obs: vec![], obs_read: None, pc: None, pc_rx: None, card: None, report: Arc::default(), draft: Change::default(), memory: gputune::Memory::default(), kept: None, kept_read: None, kept_told: false, presets: None, used: None, used_read: None, picture: None, picture_example: None, log: false, analyse: false, log_saved: Arc::default(), goal: Goal::Quiet, search: None, player: 0, parts: cs2::Parts::default(), dpi: 800, cs2_undo: None, open: None, fans: None, fan_state: None, fan_read: None, fan_checked: None, dragged: false, board: false, names: Default::default(), naming: None, driver: None, shader: None }
     }
 }
 
@@ -500,7 +496,7 @@ impl App {
                 (Goal::Faster, true) => "Overclocks the core and memory at the highest power limit. Usually a few percent more FPS, but hotter and louder.",
             };
             ui.add(egui::Label::new(RichText::new(text)).wrap());
-            ui.add(egui::Label::new(RichText::new(if en { "NEXUS raises the clock step by step, checks every calculation and measures whether the card really works faster. When it doesn't, or makes an error, NEXUS steps back and runs a longer test. Close games and videos for that time. The PC may freeze once, so save your work. After a restart the card is normal again." } else { "NEXUS podnosi zegar krok po kroku, sprawdza każde obliczenie i mierzy, czy karta naprawdę pracuje szybciej. Jeśli nie albo gdy pojawi się błąd, cofa się i robi dłuższy test. Na ten czas zamknij gry i filmy. Komputer może się raz zawiesić, więc zapisz pracę. Po restarcie karta znów działa normalnie." }).size(13.0).color(MUTED)).wrap());
+            ui.add(egui::Label::new(RichText::new(if en { "NEXUS raises the clock step by step, checks every calculation and measures whether the card really works faster. When it doesn't, or makes an error, NEXUS steps back and runs a longer test. Close games, videos and streams (for example on Discord) for that time. The PC may freeze once, so save your work. After a restart the card is normal again." } else { "NEXUS podnosi zegar krok po kroku, sprawdza każde obliczenie i mierzy, czy karta naprawdę pracuje szybciej. Jeśli nie albo gdy pojawi się błąd, cofa się i robi dłuższy test. Na ten czas zamknij gry, filmy i transmisje (np. na Discordzie). Komputer może się raz zawiesić, więc zapisz pracę. Po restarcie karta znów działa normalnie." }).size(13.0).color(MUTED)).wrap());
             ui.add_space(8.0);
             if button(ui, if en { "Search · about 12 min" } else { "Szukaj · około 12 min" }, Btn::Primary, idle).clicked() { begin = Some(self.gm.goal); }
         });
@@ -514,6 +510,7 @@ impl App {
                 ui.label(RichText::new(format!("{} · {}", tweaks_ui::local_time(&f.at), tx(if f.goal == Goal::Quiet { if en { "Quieter and cooler" } else { "Ciszej i chłodniej" } } else if en { "More FPS" } else { "Więcej FPS" }))).size(13.0).color(MUTED));
                 ui.add_space(6.0);
                 readings(ui, &f.before, &f.after, en);
+                if f.crowded { ui.add_space(6.0); ui.add(egui::Label::new(RichText::new(if en { "Another program was using the video memory, so NEXUS couldn't check it properly and didn't raise it any further. Close games, browsers and streams (for example on Discord) and search again." } else { "Inny program zajmował pamięć karty, więc NEXUS nie mógł jej dokładnie sprawdzić i nie podkręcił jej bardziej. Zamknij gry, przeglądarkę i transmisje (np. na Discordzie) i poszukaj jeszcze raz." }).size(13.0).color(ORANGE)).wrap()); }
                 ui.add_space(8.0);
                 if !f.imported && pill_button(ui, if en { "Picture of the result" } else { "Obrazek z wynikiem" }).clicked() { picture = true; }
                 ui.add_space(8.0);
@@ -539,7 +536,8 @@ impl App {
                 ui.add(egui::Label::new(RichText::new(if en { "A CSV file with every second of the last search: clock, voltage, power, temperature and speed. Good for comparing settings. It holds no personal data." } else { "Plik CSV z każdą sekundą ostatniego szukania: zegar, napięcie, pobór prądu, temperatura i szybkość. Do porównywania ustawień. Nie ma w nim danych osobowych." }).size(13.0).color(MUTED)).wrap());
             });
             if save { self.save_log(&info.name); }
-            if ANALYSER.is_some() { ui.add_space(6.0); if button(ui, if en { "Compare profiles" } else { "Przeanalizuj różne profile" }, Btn::Ghost, true).clicked() { self.gm.analyse = true; } }
+            ui.add_space(6.0);
+            if button(ui, if en { "Compare profiles" } else { "Przeanalizuj różne profile" }, Btn::Ghost, true).clicked() { self.gm.analyse = true; }
         }
         ui.add_space(8.0);
         section(ui, if en { "Manually" } else { "Ręcznie" });
@@ -700,7 +698,6 @@ impl App {
         if !self.gm.analyse { return; }
         let en = self.lang_en;
         let tr = |pl: &'static str, e: &'static str| if en { e } else { pl };
-        let Some(site) = ANALYSER.or(self.gm.analyse_example) else { self.gm.analyse = false; return };
         let mut save = false;
         let r = confirm_modal(ctx, ModalSpec { id: "dlg_analyse", icon: "📊", title: tr("Przeanalizuj różne profile", "Compare different profiles"), accent: BLUE, width: 600.0, confirm: tr("Otwórz stronę  ↗", "Open the website  ↗"), cancel: tr("Zamknij", "Close"), can_confirm: true, danger: false }, |ui| {
             ui.add(egui::Label::new(RichText::new(tr("Zobacz na wykresach, co daje każde ustawienie: fabryczne, cichsze i szybsze.", "See in charts what each setting gives: factory, quieter and faster.")).size(15.0)).wrap());
@@ -710,12 +707,12 @@ impl App {
             step(ui, "2", tr("Otwórz stronę i przeciągnij na nią zapisane pliki. Może być kilka naraz.", "Open the website and drag the saved files onto it. Several at once are fine."));
             if self.gm.log { ui.add_space(2.0); save = pill_button(ui, tr("Zapisz ostatni log", "Save the last log")).clicked(); ui.add_space(4.0); }
             ui.add_space(6.0);
-            callout(ui, BLUE, "ℹ", tr("To osobna strona, nie część NEXUSA. Jej autor zapewnia, że pliki są czytane tylko w Twojej przeglądarce i nigdzie nie są wysyłane.", "This is a separate website, not part of NEXUS. Its author states that the files are read only in your browser and are not sent anywhere."));
+            callout(ui, BLUE, "ℹ", tr("To strona TechManiacHD, nie część NEXUSA. Są na niej reklamy. Autor zapewnia, że pliki są czytane tylko w Twojej przeglądarce i nigdzie nie są wysyłane.", "This is a website by TechManiacHD, not part of NEXUS. It shows ads. Its author states that the files are read only in your browser and are not sent anywhere."));
         });
         if save { if let Some(c) = self.card_name() { self.save_log(&c); } }
         let Some(open) = r else { return };
         self.gm.analyse = false;
-        if open { if let Err(e) = open_url(if en { site.en } else { site.pl }) { self.notify(Level::Err, tr("Analiza profili", "Comparing profiles"), &format!("{} ({e})", tx(tr("Nie udało się otworzyć przeglądarki.", "The browser didn't open.")))); } }
+        if open { if let Err(e) = open_url(if en { ANALYSER_EN } else { ANALYSER_PL }) { self.notify(Level::Err, tr("Analiza profili", "Comparing profiles"), &format!("{} ({e})", tx(tr("Nie udało się otworzyć przeglądarki.", "The browser didn't open.")))); } }
     }
 
     /// Asks where to put the table of the last search.
@@ -1085,20 +1082,21 @@ impl App {
             return;
         }
         self.tab = Page::from_gaming_tab(match what { "fps" => { self.start_counting(); 1 } "card" => 2, "fans" => { if std::env::var_os("NEXUS_TEST_BOARD").is_some() { self.read_board(true); } 3 } "cs2" => 4, _ => 0 });
-        if what == "analyse" { (self.tab, self.gm.analyse) = (Page::GpuTune, true); self.gm.analyse_example = Some(Analyser { pl: "https://example.com/pl", en: "https://example.com/en" }); }
+        if what == "analyse" { (self.tab, self.gm.analyse) = (Page::GpuTune, true); }
         if let "kept" | "held" = what {
             self.tab = Page::GpuTune;
             self.gm.kept = Some((startup::Plan { change: Change { power: Some(180), core: Some(255), memory: Some(0), ceiling: Some(2670) }, card: String::new(), user: String::new(), owner: String::new() }, if what == "held" { startup::Last::Restart } else { startup::Last::Done }));
             self.gm.kept_read = Some(std::time::Instant::now());
         }
-        if what == "shortcuts" {
+        if what == "shortcuts" || what == "crowded" {
             self.tab = Page::GpuTune;
             let card = self.card_name().unwrap_or_default();
             let r = |watts, temp, mhz, speed| Reading { watts, temp, mhz, speed };
-            let found = |at: &str, goal, change, after| gputune::Found { at: at.into(), card: card.clone(), goal, change, before: r(155.0, 68.0, 2745.0, 100.0), after, imported: false };
+            let found = |at: &str, goal, change, after| gputune::Found { at: at.into(), card: card.clone(), goal, change, before: r(155.0, 68.0, 2745.0, 100.0), after, imported: false, crowded: false };
             let mut m = gputune::Memory::default();
             m.other = Some(found("2026-12-24T10:00:00Z", Goal::Quiet, Change { power: Some(180), core: Some(255), memory: Some(0), ceiling: Some(2670) }, r(104.0, 54.0, 2670.0, 95.3)));
             m.found = Some(found("2026-12-28T09:00:00Z", Goal::Faster, Change { power: Some(220), core: Some(255), memory: Some(1250), ceiling: None }, r(168.0, 62.0, 2990.0, 108.8)));
+            if let Some(f) = m.found.as_mut().filter(|_| what == "crowded") { (f.crowded, f.change.memory) = (true, Some(0)); }
             self.gm.presets = startup::Presets::of(&m, &card).ok();
             self.gm.memory = m;
             self.gm.records = Some(vec![]);
@@ -1120,7 +1118,7 @@ impl App {
         if what == "picture" {
             self.tab = Page::GpuTune;
             let r = |watts, temp, mhz, speed| Reading { watts, temp, mhz, speed };
-            let f = gputune::Found { at: String::new(), card: "NVIDIA GeForce RTX 5060 Ti".into(), goal: Goal::Quiet, change: Change { power: Some(180), core: Some(255), memory: Some(0), ceiling: Some(2670) }, before: r(155.0, 68.0, 2790.0, 20736.0), after: r(104.0, 54.0, 2662.0, 19762.0), imported: false };
+            let f = gputune::Found { at: String::new(), card: "NVIDIA GeForce RTX 5060 Ti".into(), goal: Goal::Quiet, change: Change { power: Some(180), core: Some(255), memory: Some(0), ceiling: Some(2670) }, before: r(155.0, 68.0, 2790.0, 20736.0), after: r(104.0, 54.0, 2662.0, 19762.0), imported: false, crowded: false };
             self.gm.picture_example = Some(f);
         }
         if what == "log" { self.tab = Page::GpuTune; if let Some(c) = self.card_name() { self.save_log(&c); } }

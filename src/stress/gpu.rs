@@ -64,6 +64,35 @@ const PREVIEW: (u32, u32) = (480, 270);
 /// How many different pictures the 3D test repeats.
 const SCENES: usize = 4;
 const CHUNK: u32 = 128 << 20;
+/// Gigabytes per second. Even the slowest cards move more in their own memory, so less means that another program took it and
+/// Windows keeps moving our part out of the card: then nothing is really tested. A GTX 1660 showed 0.4 instead of 169, an
+/// RTX 5060 Ti 2.7 instead of 377.
+pub const CROWDED: f32 = 5.0;
+/// The memory test doesn't go below half a gigabyte.
+const FEWEST: usize = 4;
+/// Notices a card without enough room, from how fast the work goes.
+struct Room { /** Slower than this is never right. */ least: f64, best: f64, since: Option<Instant>, bytes: u64, slow: i32 }
+#[derive(PartialEq, Debug)]
+enum Fit { Good, /** Go on with this many blocks. */ Fewer(usize), /** Not even the smallest test fits. */ None }
+impl Room {
+    fn new(least: f32) -> Room { Room { least: least as f64, best: 0.0, since: None, bytes: 0, slow: 0 } }
+    /// A piece of `bytes` ended `now`. Looks at half a second at a time; once may be a coincidence, twice in a row is not.
+    fn piece(&mut self, bytes: u64, now: Instant, blocks: usize) -> Fit {
+        // the first piece also covers the start of the card
+        let Some(since) = self.since else { self.since = Some(now); return Fit::Good };
+        self.bytes += bytes;
+        let seconds = now.duration_since(since).as_secs_f64();
+        if seconds < 0.5 { return Fit::Good; }
+        let speed = std::mem::take(&mut self.bytes) as f64 / 1e9 / seconds;
+        self.since = Some(now);
+        self.best = self.best.max(speed);
+        self.slow = if speed < self.least || speed < self.best / 10.0 { self.slow + 1 } else { 0 };
+        if self.slow < 2 { return Fit::Good; }
+        // what is left needs a moment to come back into the card
+        (self.since, self.slow) = (None, -1);
+        if blocks > FEWEST { Fit::Fewer((blocks / 2).max(FEWEST)) } else { Fit::None }
+    }
+}
 /// Groups of 64 threads in a timed calculation.
 const PROBE: u32 = 4096;
 
@@ -368,7 +397,8 @@ fn vram_inner(sh: &Shared, adapter: &Adapter) -> Res<Result<(), End>> {
     let (fill, check) = (card.compute("fill")?, card.compute("check")?);
     // a tenth, and at least 512 MB, stays for the desktop
     let free = card.free();
-    let room = if free > adapter.memory / 4 * 5 {
+    let borrowed = free > adapter.memory / 4 * 5;
+    let room = if borrowed {
         // a card without its own memory takes it from the computer's
         let mut m = sysinfo::System::new();
         m.refresh_memory();
@@ -387,9 +417,9 @@ fn vram_inner(sh: &Shared, adapter: &Adapter) -> Res<Result<(), End>> {
     let mut kinds = [0; 2];
     let groups = (CHUNK / 16).div_ceil(256);
     let mut spoil = super::spoiled("vram");
-    let (mut seen, mut queued, mut slot) = (0, [0u64; 2], 0);
+    let (mut seen, mut queued, mut slot, mut fit) = (0, [0u64; 2], 0, Room::new(if borrowed { 0.0 } else { CROWDED }));
     for round in 0u32.. {
-        for pattern in 0..super::ram::PATTERNS as u32 {
+        'pattern: for pattern in 0..super::ram::PATTERNS as u32 {
             for (step, shader) in [&fill, &check].into_iter().enumerate() {
                 for (i, chunk) in chunks.iter().enumerate() {
                     if sh.halted() { return Ok(Ok(())); }
@@ -409,7 +439,17 @@ fn vram_inner(sh: &Shared, adapter: &Adapter) -> Res<Result<(), End>> {
                         if let Some(t) = watches.get(slot).and_then(|w| card.seconds(w)) { sh.time(kinds[slot], t / (queued[slot] as f64 / 1e9)); }
                         if count != seen { sh.fault(Fault::Vram { bits: bits as u64 }, count.wrapping_sub(seen) as u64); seen = count; }
                         sh.vram_bytes.fetch_add(queued[slot], Ordering::Relaxed);
-                        queued[slot] = 0;
+                        let done = std::mem::take(&mut queued[slot]);
+                        match fit.piece(done, Instant::now(), chunks.len()) {
+                            Fit::Good => {}
+                            Fit::None => return Ok(Err(End::NoMemory)),
+                            Fit::Fewer(n) => {
+                                chunks.truncate(n);
+                                sh.tested_bytes.store(n as u64 * CHUNK as u64, Ordering::Relaxed);
+                                // every pattern starts by filling, so nothing old is compared
+                                continue 'pattern;
+                            }
+                        }
                     }
                 }
             }
@@ -486,6 +526,66 @@ pub fn bench(adapter: &Adapter, what: Bench, seconds: f64, stop: &dyn Fn() -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_full_card_is_tested_in_smaller_parts() {
+        const PIECE: u64 = 512 << 20;
+        // every piece takes this many milliseconds
+        let run = |ms: &[u64], blocks: usize| {
+            let (mut room, mut now, mut blocks, mut seen) = (Room::new(CROWDED), Instant::now(), blocks, Vec::<usize>::new());
+            for ms in ms {
+                now += Duration::from_millis(*ms);
+                match room.piece(PIECE, now, blocks) { Fit::Good => {} Fit::Fewer(n) => { blocks = n; seen.push(n); } Fit::None => { seen.push(0); break; } }
+            }
+            seen
+        };
+        let (fast, old) = ([3; 2000], [45; 200]);
+        // 170 GB/s, and a slow card with 12 GB/s: nothing to do, also when the first piece waits for the card to wake up
+        assert!(run(&[&[900], &fast[..]].concat(), 40).is_empty() && run(&[&[900], &old[..]].concat(), 8).is_empty());
+        // one slow moment is a coincidence, and so is a card that has to share its time
+        assert!(run(&[&fast[..], &[1400], &fast[..], &[1400], &fast[..], &[12; 500]].concat(), 40).is_empty());
+        // 0.4 GB/s as on the GTX 1660: half the memory each time, until it fits
+        assert_eq!(run(&[&[1400; 4], &fast[..]].concat(), 40), vec![20]);
+        // memory taken in the middle of the test; 9 GB/s is too much for an old card's limit but far below what this one did
+        assert_eq!(run(&[&fast[..], &[60; 30], &fast[..]].concat(), 40), vec![20]);
+        // never enough: down to half a gigabyte, then the test says that there is no room
+        assert_eq!(run(&[1400; 40], 40), vec![20, 10, 5, 4, 0]);
+        assert_eq!(run(&[1400; 40], 3), vec![0]);
+    }
+
+    /// Real hardware, about 15 s, the desktop may stutter: another device takes `NEXUS_GB` (8) of the card's memory during the
+    /// memory test. `cargo test --release -- --ignored --nocapture a_card_taken_by_another_program`
+    #[test]
+    #[ignore]
+    fn a_card_taken_by_another_program() {
+        let gb = std::env::var("NEXUS_GB").ok().and_then(|s| s.parse().ok()).unwrap_or(8);
+        let g = adapters().remove(0);
+        let sh = super::super::start(super::super::Config { test: super::super::Test::Vram, limit: Some(Duration::from_secs(14)), mode: super::super::cpu::Mode::Small, isa: super::super::cpu::Isa::Sse, gpu: Some(g.clone()), gpu_limit: 87.0, light: false, burn: None, timed: true });
+        std::thread::sleep(Duration::from_secs(3));
+        let card = Card::open(&g).unwrap();
+        let (counter, fill, slot) = (card.counter().unwrap(), card.compute("fill").unwrap(), card.slot().unwrap());
+        let blocks: Vec<_> = (0..gb * 8).map_while(|_| card.raw(CHUNK).ok()).collect();
+        println!("taken: {} blocks", blocks.len());
+        let mut size = 0;
+        while sh.live().end.is_none() {
+            let now = sh.tested_bytes.load(Ordering::Relaxed);
+            if now != size { println!("{:5.1} s: testing {:.1} GB", sh.started.elapsed().as_secs_f32(), now as f64 / 1e9); size = now; }
+            for (_, view) in &blocks {
+                card.set(Params { words: CHUNK / 4, ..Default::default() });
+                // SAFETY: live view of a buffer with `words` numbers.
+                unsafe { card.ctx.CSSetShader(&fill, None); card.ctx.CSSetUnorderedAccessViews(1, 1, Some(&Some(view.clone())), None); card.ctx.Dispatch((CHUNK / 16).div_ceil(256), 1, 1); }
+                card.submit(&slot, &counter);
+                if card.wait(&slot).is_err() { break; }
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        for s in &sh.live().samples { println!("{:5.1} s {:6.1} GB/s {:3.0}% {}", s.t, s.memory_speed, s.r.gpu_load.unwrap_or(0.0), s.r.gpu_state.map(|p| format!("P{p}")).unwrap_or_default()); }
+        let speed = sh.quickest();
+        let (end, found) = { let l = sh.live(); (l.end.clone(), l.found.len()) };
+        println!("{end:?}, errors {found}, speed {speed:?}");
+        // it went on in what was left of the card
+        assert!(end == Some(End::Done) && found == 0 && speed.is_some_and(|s| s > CROWDED));
+    }
 
     #[test]
     fn shaders_compile() {
