@@ -60,6 +60,8 @@ Pierwszy pasujący powód wygrywa:
 4. `voltage`: żaden z powyższych, a sterownik zgłasza bit `0x400` (NVIDIA nazywa go „reliability”).
 5. `none`: sterownik nie zgłasza niczego. Puste pole: brak odczytu.
 
+GTX 1660 ze sterownikiem 621.47 zgłasza `idle` prawie bez przerwy, także przy obciążeniu powyżej 90%, więc przy wysokim `gpu_load_pct` nie bierz `idle` pod uwagę.
+
 RTX 5060 Ti ze sterownikiem 621.47 zgłasza `0x400` bez przerwy, także w spoczynku, dlatego `idle` i `clock_setting` trzeba liczyć osobno, a samo `voltage` niewiele mówi. NVAPI (`0x3D358A0C`) też zwraca tam na stałe napięcie. `power` i `heat` nie pojawiły się na tej karcie w żadnym logu.
 
 ## Jak porównywać profile

@@ -707,7 +707,7 @@ impl App {
             step(ui, "2", tr("Otwórz stronę i przeciągnij na nią zapisane pliki. Może być kilka naraz.", "Open the website and drag the saved files onto it. Several at once are fine."));
             if self.gm.log { ui.add_space(2.0); save = pill_button(ui, tr("Zapisz ostatni log", "Save the last log")).clicked(); ui.add_space(4.0); }
             ui.add_space(6.0);
-            callout(ui, BLUE, "ℹ", tr("To strona TechManiacHD, nie część NEXUSA. Są na niej reklamy. Autor zapewnia, że pliki są czytane tylko w Twojej przeglądarce i nigdzie nie są wysyłane.", "This is a website by TechManiacHD, not part of NEXUS. It shows ads. Its author states that the files are read only in your browser and are not sent anywhere."));
+            callout(ui, BLUE, "ℹ", tr("Analizator dostępny pod tym linkiem jest niezależnym narzędziem diagnostycznym stworzonym przez TechManiacHD (nie jest oficjalną częścią projektu NEXUS). Jego autor dodał obsługę logów generowanych przez NEXUSA, a cała analiza odbywa się lokalnie w przeglądarce. Na stronie są reklamy.", "The analyzer at this link is an independent diagnostic tool created by TechManiacHD (it is not an official part of the NEXUS project). Its author added support for NEXUS log files, and all analysis runs locally in your browser. The website shows ads."));
         });
         if save { if let Some(c) = self.card_name() { self.save_log(&c); } }
         let Some(open) = r else { return };

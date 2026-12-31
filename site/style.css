@@ -149,6 +149,7 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: .88em; padd
 .faq summary::after { content: "+"; color: var(--dim); font-size: 22px; line-height: 1; transition: transform .35s; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { color: var(--muted); padding-bottom: 20px; margin-top: -6px; }
+.more-answers { margin-top: 28px; }
 
 /* ── final download ── */
 .final { margin-top: 110px; padding: 70px 30px; text-align: center; overflow: hidden; }

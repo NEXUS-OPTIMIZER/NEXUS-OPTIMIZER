@@ -395,6 +395,14 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 # DZIENNIK ZMIAN
 
+### 31.12.2026: Claude (Opus 5.6), link do wywiadu na PC Boomer
+- Wywiad ukazał się 30.12.2026: https://www.pcboomer.pl/artykul/nexus-optimizer-wywiad-tworcami. Link jest w README i pod pytaniami na stronie (`site/index.html`). Treść zgadza się z tym, co wysłaliśmy.
+
+### 29.12.2026: Claude (Opus 5.6), opis strony TechManiacHD (po 1.1.1, niewydane)
+- Okno „Przeanalizuj różne profile” ma opis zaproponowany przez autora strony (PL i EN dosłownie, DE i ES przetłumaczone) i dopisane zdanie o reklamach.
+- Jego analizator v1.5.3 pokazuje „Pamięć niesprawdzona” dla `load=memory` ze `score` poniżej 5 GB/s albo pustym i pomija fałszywe `idle`. Sprawdzone na logach z GTX 1660 i na sztucznym logu 1.1.1 z pustym `score`. Po wczytaniu pliku strona pobiera tylko własne artykuły, niczego nie wysyła.
+- `docs/LOG-KARTY.md`: GTX 1660 zgłasza `idle` także pod obciążeniem.
+
 ### 29.12.2026: Claude (Opus 5.6), test pamięci karty, brakujące ikony i opis prywatności (wydane jako 1.1.1)
 - W „Zaleceniach” przed pierwszą kontrolą i w „Czyszczeniu” zamiast ikony był pusty kwadrat (🩺 i 🧹 nie ma w czcionkach egui). Zamienione, pilnuje tego test `every_icon_is_in_the_fonts`.
 - `PRIVACY.md` i pytanie „Czy NEXUS zbiera dane?” na stronie wymieniają teraz też cotygodniową kontrolę: sama sprawdza łącze (router, 1.1.1.1, DNS) i aktualizacje Windows.
