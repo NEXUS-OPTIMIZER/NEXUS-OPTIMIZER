@@ -2,6 +2,8 @@
 
 NEXUS Optimizer has no accounts, no telemetry and no analytics. Scan results, test results, settings and backups stay on your computer in `%APPDATA%\NEXUS-OPTIMIZER`. If you use OBS, the FPS page reads its newest logs on your computer to show lost frames; nothing from them is stored or sent.
 
+The background watch on the Hidden miners page is off until you turn it on. It writes down which programs load the computer while nobody uses it and which ones go quiet when Task Manager opens: the program's file, its signature, its load and how long it lasted. It reads only the time since the keyboard or mouse was last used, never what was typed or clicked. The list (`load.json`) stays on your computer, is never part of a bug report or a configuration file, and the "Clear" button deletes it.
+
 Like every connection to a server, the connections below show your IP address to that server. NEXUS adds no name, no computer details and no identifier; it introduces itself only as `NEXUS-OPTIMIZER`.
 
 ## Connections NEXUS makes by itself

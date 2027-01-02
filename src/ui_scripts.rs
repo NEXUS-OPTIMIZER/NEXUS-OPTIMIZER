@@ -296,7 +296,7 @@ impl App {
     /// Once a week, a few minutes after start and never during a game, the quick checks run by themselves.
     pub(super) fn weekly_checkup(&mut self, time: f64) {
         let from = *self.sc.weekly_from.get_or_insert(time + WEEKLY_DELAY);
-        if time < from || !self.settings.auto_checkup || !self.agreement_accepted || self.locked() || self.sc.checkup.is_some() { return; }
+        if time < from || !self.settings.auto_checkup || !self.agreement_accepted || self.locked() || self.load_busy() || self.sc.checkup.is_some() { return; }
         if crate::tweaks::state::load(&crate::tweaks::state::default_path()).is_ok_and(|s| s.tweaks.contains_key(crate::games::SESSION)) { self.sc.weekly_from = Some(time + 600.0); return; }
         self.sc.weekly_from = Some(f64::INFINITY);
         let newest = self.runs().iter().filter(|(k, r)| r.ok && scripts::find(k).is_some_and(|s| s.kind == ScriptKind::Check)).map(|(_, r)| r.at.clone()).max();

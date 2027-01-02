@@ -386,6 +386,7 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 - Rust stable `x86_64-pc-windows-gnu`; potrzebny `dlltool` (katalog `self-contained` toolchaina) i `as.exe` (np. WinLibs MinGW) w PATH.
 - (28.12.2026) Windows wyczyścił folder Temp razem z MinGW i zbudowanymi zależnościami. Na komputerze właściciela, w folderze `tools/` obok repo, leży zamiennik: własny `as.exe` (źródło `as.rs`, składa kod przez rustc), kopia `dlltool.exe` i `libdwmapi.a`. Wystarcza do profilu debug: `cargo test --offline --bins`, `cargo build --offline --bins`, `cargo clippy`. Profil release i zmiana wersji albo ikony potrzebują gcc i windres, więc wydania buduje CI.
+- (2.01.2027) Temp został znów częściowo wyczyszczony. Biblioteka `ring` potrzebuje gcc, więc jej część w C leży teraz gotowa w `tools/lib/libring_core_0_17_14__.a`, a `.cargo/config.toml` obok repo każe cargo jej użyć. Po zmianie wersji `ring` trzeba to zrobić od nowa.
 - Zrzuty okna testowego: `tools/shots/shot.sh <NEXUS_TEST_PAGE> <plik.png> [wysokość] [sekundy] [język]`, zatrzymanie `tools/shots/stop.sh`.
 - Przy długiej ścieżce projektu ustaw krótki `CARGO_TARGET_DIR` (np. `C:\Temp\nxt`), inaczej linker przekracza limit długości ścieżki.
 - `cargo test` — 11 testów; `cargo clippy --all-targets` — `src/ui.rs` bez uwag, stare ostrzeżenia w `main.rs`.
@@ -395,12 +396,28 @@ Advanced (ostrożnie) + punkt przywracania przed zmianami. Atlas: nie robi tweak
 
 # DZIENNIK ZMIAN
 
+### 2.01.2027: Claude (Opus 5.6), ukryte koparki: test z Menedżerem zadań i czujka w tle (wydane jako 1.2.0)
+- Osobna zakładka „Ukryte koparki” w menu, grupa Bezpieczeństwo (`src/ui_load.rs`), logika w `src/load/` (`mod.rs` test, czujka i ocena; `meter.rs` pomiar; `program.rs` podpis i miejsce pliku).
+- **Test** (około 3 minut, za zgodą w okienku): minuta pomiaru, NEXUS otwiera Menedżera zadań, pomiar przy otwartym, prośba o zamknięcie, pomiar po. Alarm tylko wtedy, gdy obciążenie spadło i wróciło. Menedżera zamyka użytkownik, bo działa z wyższymi uprawnieniami niż NEXUS.
+- **Czujka** (`watch_load` w ustawieniach, domyślnie wyłączona): odczyt co 5 s, także w zasobniku. Zapisuje w `load.json` programy, które obciążają komputer po 3 minutach bez myszki i klawiatury, oraz te, które cichną po otwarciu Menedżera zadań i wracają po jego zamknięciu. Program na wierzchu (film, gra na padzie) jest pomijany. Najwyżej 50 programów, przycisk „Wyczyść”. Pliku nie ma w zgłoszeniach ani w pliku konfiguracji.
+- Pomiar bez uprawnień administratora i bez otwierania obcych procesów (antycheaty): `NtQuerySystemInformation` i licznik `GPU Engine`. Odczyt trwa 3 ms, czujka w zasobniku zużywa 0,05% jednego rdzenia.
+- Zasady: NEXUS nie jest antywirusem, niczego nie kończy, nie usuwa i nie pisze „masz wirusa”. Spokojny komputer to „nie było czego sprawdzić”, a nie „czysto”. Nie dodawać listy innych narzędzi (Process Explorer itp.): taka lista w EXE wygląda dla antywirusów jak ukrywanie się przed nimi.
+- Sprawdzone na udawanej koparce (4 procesy, które milkną przy `Taskmgr.exe`): znalazły ją test i czujka, także w zasobniku (`cargo test a_pretended_miner -- --ignored --nocapture --test-threads=1`, około 4,5 minuty). Prawdziwy Menedżer zadań otwiera się, NEXUS go zauważa, a obciążenie spada z 20% do 5% (test `the_real_task_manager_is_opened_and_noticed`, zamyka go człowiek). Gdy nikt go nie zamknie, test kończy się komunikatem po 3 minutach. Niesprawdzone: cały test z prawdziwym Menedżerem aż do wyniku, prawdziwa koparka, Windows 10, karty inne niż NVIDIA.
+- Ekrany do obejrzenia: `NEXUS_TEST_PAGE=load:hides | hidden | busy | quiet | watch | ask | run`. Na stronie projektu funkcja ma kartę z obrazkiem `site/img/koparki.jpg` (przykładowe dane).
+- Cotygodniowa kontrola czeka, aż test się skończy, żeby nie zaburzać pomiaru.
+
+### 31.12.2026: Claude (Opus 5.6), link do skanu VirusTotal na stronie
+- Pod przyciskiem pobierania jest link do raportu VirusTotal (`a.scan`). Pokazuje się tylko wtedy, gdy `SCANNED` w `site/app.js` to suma SHA-256 najnowszego instalatora, więc po nowym wydaniu sam znika.
+- Po każdym wydaniu: wrzucić `NEXUS-Optimizer-Setup.exe` na virustotal.com, obejrzeć wynik i dopiero wtedy wpisać jego sumę do `SCANNED`. Alarmy najpierw wyjaśnić (`docs/PODPIS-I-ANTYWIRUSY.md`). Nie pisać na stronie „0 wykryć” ani „bezpieczny na 100%”, bo wynik się zmienia.
+- Pierwszy skan instalatora 1.1.1 (31.12.2026): 2 z 69. SecureAge „Malicious” i Skyhigh „BehavesLike.Win32.ObfuscatedPoly.vc”, Microsoft i pozostałe nic. Link czeka (`SCANNED` puste), dopóki alarmy nie znikną albo właściciel nie zdecyduje inaczej. Adresy do zgłoszeń: https://docs.virustotal.com/docs/false-positive-contacts
+
 ### 31.12.2026: Claude (Opus 5.6), link do wywiadu na PC Boomer
 - Wywiad ukazał się 30.12.2026: https://www.pcboomer.pl/artykul/nexus-optimizer-wywiad-tworcami. Link jest w README i pod pytaniami na stronie (`site/index.html`). Treść zgadza się z tym, co wysłaliśmy.
 
-### 29.12.2026: Claude (Opus 5.6), opis strony TechManiacHD (po 1.1.1, niewydane)
+### 29.12.2026: Claude (Opus 5.6), opis strony TechManiacHD (wydane w 1.2.0)
 - Okno „Przeanalizuj różne profile” ma opis zaproponowany przez autora strony (PL i EN dosłownie, DE i ES przetłumaczone) i dopisane zdanie o reklamach.
 - Jego analizator v1.5.3 pokazuje „Pamięć niesprawdzona” dla `load=memory` ze `score` poniżej 5 GB/s albo pustym i pomija fałszywe `idle`. Sprawdzone na logach z GTX 1660 i na sztucznym logu 1.1.1 z pustym `score`. Po wczytaniu pliku strona pobiera tylko własne artykuły, niczego nie wysyła.
+- (2.01.2027) v1.5.4 i v1.5.5: przy niesprawdzonej pamięci nie ma już „Stan wzorowy” ani bilansu mocy, na stronie i na karcie PNG. Została ocena „Kondycja: 4/5” w tekście z „Kopiuj raport” (PL i EN), zgłoszona autorowi w mailu.
 - `docs/LOG-KARTY.md`: GTX 1660 zgłasza `idle` także pod obciążeniem.
 
 ### 29.12.2026: Claude (Opus 5.6), test pamięci karty, brakujące ikony i opis prywatności (wydane jako 1.1.1)

@@ -61,7 +61,7 @@ pub fn wait_for_previous() {
 /// Opens a web page in the user's browser.
 pub fn open_url(url: &str) -> Result<(), std::io::Error> {
     use windows_sys::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
-    if !url.starts_with("https://") && !url.starts_with("ms-settings:") { return Err(std::io::ErrorKind::InvalidInput.into()); }
+    if !url.starts_with("https://") && !url.starts_with("ms-settings:") && !url.starts_with("windowsdefender:") { return Err(std::io::ErrorKind::InvalidInput.into()); }
     let w = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
     let (verb, url) = (w("open"), w(url));
     // SAFETY: NUL-terminated strings that outlive the call. Values above 32 mean success.

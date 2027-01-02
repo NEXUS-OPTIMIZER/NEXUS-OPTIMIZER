@@ -1332,3 +1332,78 @@ Requirements published by the makers, as of December 2026. NEXUS only checks and
 IOMMU and VBS: above 3000 Elo, and step by step for other players.|IOMMU und VBS: über 3000 Elo, für andere Spieler schrittweise.|IOMMU y VBS: por encima de 3000 de Elo y, por fases, para otros jugadores.
 IOMMU and VBS: only when Vanguard itself asks for them.|IOMMU und VBS: nur wenn Vanguard selbst danach fragt.|IOMMU y VBS: solo cuando Vanguard lo pida.
 Only tournaments. Normal matches work without it.|Nur Turniere. Normale Spiele gehen auch ohne.|Solo torneos. Las partidas normales funcionan sin ello.
+Close Task Manager to begin.|Schließe den Task-Manager, um zu beginnen.|Cierra el Administrador de tareas para empezar.
+Measuring the usual load. Leave the mouse alone.|Die übliche Last wird gemessen. Lass die Maus in Ruhe.|Midiendo la carga habitual. No toques el ratón.
+Opening Task Manager. Can't see it? Press Ctrl+Shift+Esc.|Der Task-Manager wird geöffnet. Nicht zu sehen? Drücke Strg+Umschalt+Esc.|Abriendo el Administrador de tareas. ¿No lo ves? Pulsa Ctrl+Mayús+Esc.
+Measuring with Task Manager open. Don't close it.|Messung mit offenem Task-Manager. Schließe ihn nicht.|Midiendo con el Administrador de tareas abierto. No lo cierres.
+Close Task Manager now.|Schließe jetzt den Task-Manager.|Cierra ahora el Administrador de tareas.
+Checking whether the load comes back.|Es wird geprüft, ob die Last zurückkommt.|Comprobando si la carga vuelve.
+Task Manager didn't open. Start the test again and open it with Ctrl+Shift+Esc.|Der Task-Manager hat sich nicht geöffnet. Starte den Test noch einmal und öffne ihn mit Strg+Umschalt+Esc.|El Administrador de tareas no se abrió. Empieza la prueba otra vez y ábrelo con Ctrl+Mayús+Esc.
+Task Manager was closed too soon. Run the test again.|Der Task-Manager wurde zu früh geschlossen. Mach den Test noch einmal.|El Administrador de tareas se cerró demasiado pronto. Repite la prueba.
+Task Manager stayed open, so the test stopped. Close it and start again.|Der Task-Manager blieb offen, deshalb wurde der Test beendet. Schließe ihn und fang noch einmal an.|El Administrador de tareas siguió abierto, así que la prueba se detuvo. Ciérralo y empieza de nuevo.
+Windows didn't report the load. Try again.|Windows hat die Last nicht gemeldet. Versuch es noch einmal.|Windows no informó de la carga. Inténtalo otra vez.
+Something goes quiet when you look|Etwas wird still, wenn du hinsiehst|Algo se calma cuando miras
+The load fell when Task Manager opened and came back after it was closed. Miners behave like this, but it can also be chance. Run the test again. Same result? Run an offline scan in Windows Security.|Die Last fiel beim Öffnen des Task-Managers und kam nach dem Schließen zurück. So verhalten sich Miner, es kann aber auch Zufall sein. Wiederhole den Test. Gleiches Ergebnis? Mach in der Windows-Sicherheit eine Offline-Überprüfung.|La carga bajó al abrir el Administrador de tareas y volvió al cerrarlo. Así se comportan los mineros, pero también puede ser casualidad. Repite la prueba. ¿Mismo resultado? Haz un examen sin conexión en Seguridad de Windows.
+The load fell and didn't come back|Die Last fiel und kam nicht zurück|La carga bajó y no volvió
+A program may simply have finished. Run the test again when the computer gets loud.|Vielleicht ist ein Programm einfach fertig geworden. Wiederhole den Test, wenn der Computer laut wird.|Puede que un programa simplemente haya terminado. Repite la prueba cuando el ordenador haga ruido.
+Nothing hid in this test|In diesem Test hat sich nichts versteckt|En esta prueba nada se escondió
+Something loads the computer, but it does so with Task Manager open too. See below what it is.|Etwas belastet den Computer, aber auch bei offenem Task-Manager. Unten siehst du, was es ist.|Algo carga el ordenador, pero también con el Administrador de tareas abierto. Abajo ves qué es.
+The computer is calm right now|Der Computer ist gerade ruhig|El ordenador está tranquilo ahora
+There was nothing to check, so this rules nothing out. Run the test when the computer is loud. Is it loud right now? Then it's more likely the fan curve or the temperature.|Es gab nichts zu prüfen, das schließt also nichts aus. Mach den Test, wenn der Computer laut ist. Ist er es gerade jetzt? Dann liegt es eher an der Lüfterkurve oder der Temperatur.|No había nada que comprobar, así que esto no descarta nada. Haz la prueba cuando el ordenador haga ruido. ¿Hace ruido ahora mismo? Entonces será más bien la curva de los ventiladores o la temperatura.
+Programs not on the list|Programme, die nicht auf der Liste stehen|Programas que no están en la lista
+They ran very briefly or were hidden|Sie liefen sehr kurz oder waren versteckt|Funcionaron muy poco tiempo o estaban ocultos
+Part of Windows|Teil von Windows|Parte de Windows
+Signature: {}|Signatur: {}|Firma: {}
+No signature|Keine Signatur|Sin firma
+This file is gone|Diese Datei gibt es nicht mehr|Este archivo ya no existe
+Windows antivirus scan|Überprüfung durch den Windows-Virenschutz|Examen del antivirus de Windows
+Installing Windows updates|Windows-Updates werden installiert|Instalación de actualizaciones de Windows
+File index for Windows search|Dateiindex für die Windows-Suche|Índice de archivos para la búsqueda de Windows
+Windows telemetry|Windows-Telemetrie|Telemetría de Windows
+Windows prepares .NET programs|Windows bereitet .NET-Programme vor|Windows prepara programas .NET
+Disk optimization|Laufwerksoptimierung|Optimización del disco
+Windows services|Windows-Dienste|Servicios de Windows
+Windows and drivers|Windows und Treiber|Windows y controladores
+Drawing windows|Zeichnen der Fenster|Dibujo de ventanas
+Named like a part of Windows, but lies in another folder.|Heißt wie ein Teil von Windows, liegt aber in einem anderen Ordner.|Se llama como una parte de Windows, pero está en otra carpeta.
+This part of Windows usually doesn't load the computer.|Dieser Teil von Windows belastet den Computer normalerweise nicht.|Esta parte de Windows no suele cargar el ordenador.
+Has no signature and lies in a folder where unwanted programs often hide.|Hat keine Signatur und liegt in einem Ordner, in dem sich unerwünschte Programme oft verstecken.|No tiene firma y está en una carpeta donde suelen esconderse programas no deseados.
+once|1-mal|1 vez
+{} times|{}-mal|{} veces
+{} h|{} Std.|{} h
+Hidden miners|Versteckte Miner|Mineros ocultos
+Load watch|Lastwächter|Vigilante de carga
+Load watch on|Lastwächter an|Vigilante de carga activado
+Load watch off|Lastwächter aus|Vigilante de carga desactivado
+check this program|prüfe dieses Programm|revisa este programa
+Background watch|Wächter im Hintergrund|Vigilante en segundo plano
+Writes down what loads the computer while nobody is at it, and what goes quiet when Task Manager opens. Works while NEXUS is running, also in the tray. Everything stays on this computer.|Notiert, was den Computer belastet, während niemand davor sitzt, und was beim Öffnen des Task-Managers still wird. Läuft, solange NEXUS läuft, auch im Infobereich. Alles bleibt auf diesem Computer.|Anota qué carga el ordenador cuando no hay nadie delante y qué se calma al abrir el Administrador de tareas. Funciona mientras NEXUS está abierto, también en la bandeja. Todo se queda en este ordenador.
+Check whether something is hiding?|Prüfen, ob sich etwas versteckt?|¿Comprobar si algo se esconde?
+The test takes about three minutes. It tells the most when the computer is loud while you aren't doing anything on it.|Der Test dauert etwa drei Minuten. Am meisten sagt er, wenn der Computer laut ist, obwohl du nichts daran machst.|La prueba dura unos tres minutos. Dice más cuando el ordenador hace ruido sin que estés haciendo nada.
+Close games, the browser and other programs.|Schließe Spiele, den Browser und andere Programme.|Cierra los juegos, el navegador y otros programas.
+After a minute NEXUS opens Task Manager. Leave it on the screen.|Nach einer Minute öffnet NEXUS den Task-Manager. Lass ihn auf dem Bildschirm.|Después de un minuto NEXUS abre el Administrador de tareas. Déjalo en la pantalla.
+Close it when NEXUS asks you to.|Schließe ihn, wenn NEXUS dich darum bittet.|Ciérralo cuando NEXUS te lo pida.
+NEXUS only measures. It's no antivirus and deletes nothing.|NEXUS misst nur. Es ist kein Virenschutz und löscht nichts.|NEXUS solo mide. No es un antivirus y no borra nada.
+Hidden miner test|Test auf versteckte Miner|Prueba de mineros ocultos
+With Task Manager|Mit Task-Manager|Con el Administrador de tareas
+After closing it|Nach dem Schließen|Después de cerrarlo
+The list of programs doesn't show what it was.|In der Programmliste ist nicht zu sehen, was es war.|La lista de programas no muestra qué fue.
+Open Windows Security|Windows-Sicherheit öffnen|Abrir Seguridad de Windows
+Close the result|Ergebnis schließen|Cerrar el resultado
+Worth checking|Prüfenswert|Conviene revisar
+Show file|Datei zeigen|Mostrar archivo
+The first result comes after a few minutes without the mouse and keyboard.|Das erste Ergebnis kommt nach ein paar Minuten ohne Maus und Tastatur.|El primer resultado llega tras unos minutos sin ratón ni teclado.
+Checked without you:|Ohne dich geprüft:|Comprobado sin ti:
+Nothing loaded the computer heavily in that time.|In dieser Zeit hat nichts den Computer stark belastet.|En ese tiempo nada cargó mucho el ordenador.
+Went quiet when Task Manager opened:|Wurde beim Öffnen des Task-Managers still:|Se calmó al abrir el Administrador de tareas:
+Goes quiet when you return:|Wird still, wenn du zurückkommst:|Se calma cuando vuelves:
+Show less|Weniger anzeigen|Mostrar menos
+Show all|Alle anzeigen|Mostrar todo
+Windows works by itself when you leave: it installs updates, scans and tidies the disk, and stops when you return. A signature is no guarantee, and a missing one doesn't mean a virus.|Windows arbeitet von selbst, wenn du weg bist: Es installiert Updates, überprüft und räumt das Laufwerk auf und hört auf, wenn du zurückkommst. Eine Signatur ist keine Garantie, und eine fehlende bedeutet keinen Virus.|Windows trabaja solo cuando te vas: instala actualizaciones, examina y ordena el disco, y para cuando vuelves. Una firma no es garantía y que falte no significa que sea un virus.
+Programs noticed|Bemerkte Programme|Programas detectados
+See the details on the Hidden miners page.|Einzelheiten stehen auf der Seite Versteckte Miner.|Los detalles están en la página Mineros ocultos.
+A cryptocurrency miner uses your processor or graphics card to earn money for someone else, and can go quiet the moment you open Task Manager. That is what NEXUS looks for.|Ein Krypto-Miner nutzt deinen Prozessor oder deine Grafikkarte, um für jemand anderen Geld zu verdienen, und kann still werden, sobald du den Task-Manager öffnest. Genau danach sucht NEXUS.|Un minero de criptomonedas usa tu procesador o tu tarjeta gráfica para ganar dinero para otra persona y puede calmarse en cuanto abres el Administrador de tareas. Eso es lo que busca NEXUS.
+Test with Task Manager|Test mit dem Task-Manager|Prueba con el Administrador de tareas
+NEXUS measures the load before Task Manager opens, while it's open and after it's closed. Run it when the computer is loud for no reason.|NEXUS misst die Last, bevor der Task-Manager aufgeht, während er offen ist und nach dem Schließen. Mach den Test, wenn der Computer ohne Grund laut ist.|NEXUS mide la carga antes de abrir el Administrador de tareas, mientras está abierto y después de cerrarlo. Haz la prueba cuando el ordenador haga ruido sin motivo.
+Suspect a miner?|Verdacht auf einen Miner?|¿Sospechas de un minero?
+Run a full or an offline scan in Windows Security. NEXUS only measures. It's no antivirus and deletes nothing.|Mach in der Windows-Sicherheit eine vollständige oder eine Offline-Überprüfung. NEXUS misst nur. Es ist kein Virenschutz und löscht nichts.|Haz un examen completo o sin conexión en Seguridad de Windows. NEXUS solo mide. No es un antivirus y no borra nada.

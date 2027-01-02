@@ -46,6 +46,9 @@ pub use feedback_ui::FeedbackUi;
 #[path = "ui_memory.rs"]
 mod memory_ui;
 pub use memory_ui::MemoryUi;
+#[path = "ui_load.rs"]
+mod load_ui;
+pub use load_ui::LoadUi;
 #[path = "ui_look.rs"]
 mod look_ui;
 #[path = "ui_config.rs"]
@@ -93,7 +96,7 @@ pub enum Page {
     Benchmark, Privacy, Recovery, Updates, Tweaks,
     // each of these used to be a sub-tab; now every one has its own place in the menu
     Fps, GpuTune, Fans, Cs2, GamePing, Stability, Crashes, Bios,
-    Look, Config,
+    Look, Config, Miners,
 }
 
 impl Page {
@@ -107,13 +110,13 @@ impl Page {
             Page::Updates => ("⬇", GRAY), Page::Tweaks => ("🎚", GREEN),
             Page::Fps => ("📊", GREEN), Page::GpuTune => ("⚡", PINK), Page::Fans => ("🌀", TEAL), Page::Cs2 => ("🎯", ORANGE),
             Page::GamePing => ("📡", BLUE), Page::Stability => ("🔥", RED), Page::Crashes => ("⚠", ORANGE), Page::Bios => ("💾", INDIGO),
-            Page::Look => ("🎨", PURPLE), Page::Config => ("📁", TEAL),
+            Page::Look => ("🎨", PURPLE), Page::Config => ("📁", TEAL), Page::Miners => ("🔎", ORANGE),
         }
     }
-    pub(super) const ALL: [Page; 27] = [
+    pub(super) const ALL: [Page; 28] = [
         Page::Dashboard, Page::Recommendations, Page::Activity, Page::System, Page::Hardware, Page::Drivers, Page::Library, Page::Gaming, Page::Apps,
         Page::Network, Page::Storage, Page::Monitor, Page::Benchmark, Page::Privacy, Page::Recovery, Page::Updates, Page::Tweaks,
-        Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2, Page::GamePing, Page::Stability, Page::Crashes, Page::Bios, Page::Look, Page::Config,
+        Page::Fps, Page::GpuTune, Page::Fans, Page::Cs2, Page::GamePing, Page::Stability, Page::Crashes, Page::Bios, Page::Look, Page::Config, Page::Miners,
     ];
     /// The sub-tab of the Gaming screens that draws this page.
     pub(super) fn gaming_tab(self) -> Option<usize> {
@@ -138,6 +141,7 @@ impl Page {
             Page::Crashes => "bsod niebieski ekran blue screen awaria crash restart zawieszenie",
             Page::Bios => "bios xmp expo ram pamięć memory procesor cpu rebar resizable bar uefi",
             Page::Monitor => "monitor temperatura temperature zegary clocks obciążenie usage na żywo live",
+            Page::Miners => "koparka koparki kopanie kryptowaluty krypto bitcoin monero miner miners mining crypto wirus virus malware menedżer menedzer zadań zadan task manager głośny glosny loud czujka watch obciążenie load",
             Page::Network => "sieć network internet dns prędkość speed test łącza wifi",
             Page::Storage => "czyszczenie cleanup temp śmieci junk miejsce space dysk disk cache ram pamięć memory kompaktowanie kompaktuj compact zwolnij free",
             Page::Apps => "autostart startup aplikacje apps programy",
@@ -1755,6 +1759,7 @@ impl eframe::App for App {
         self.poll_nettests(ctx);
         self.poll_stress();
         self.poll_gaming();
+        self.poll_load(ctx);
         self.weekly_checkup(ctx.input(|i| i.time));
         self.desktop_integration(ctx);
         if self.in_tray {
@@ -1827,6 +1832,7 @@ impl eframe::App for App {
                                 Page::Tweaks => self.page_tweaks(ui),
                                 Page::Storage => self.page_storage(ui),
                                 Page::Monitor => self.page_monitor(ui),
+                                Page::Miners => self.page_miners(ui),
                                 Page::Benchmark | Page::Stability | Page::Crashes | Page::Bios => self.page_stress(ui),
                                 Page::Privacy => self.page_privacy(ui),
                                 Page::Recovery => self.page_recovery(ui),
@@ -1939,6 +1945,7 @@ impl App {
                             (Page::Config, if en { "Configuration file" } else { "Plik konfiguracji" }, None),
                         ]),
                         (if en { "Safety" } else { "Bezpieczeństwo" }, vec![
+                            (Page::Miners, if en { "Hidden miners" } else { "Ukryte koparki" }, None),
                             (Page::Recovery, if en { "Backups & restore" } else { "Kopie i przywracanie" }, None),
                             (Page::Activity, if en { "Activity log" } else { "Dziennik zdarzeń" }, log_badge),
                             (Page::Updates, if en { "Updates" } else { "Aktualizacje" }, if self.downloaded_update.is_some() { Some(("1".into(), GREEN)) } else { None }),
@@ -2003,7 +2010,7 @@ impl App {
     fn island(&mut self, ctx: &egui::Context, area: Rect) {
         let en = self.lang_en;
         let scanning = self.scanning();
-        let active = scanning || self.bg_task.is_some() || self.installing || self.st.busy() || self.gaming_busy();
+        let active = scanning || self.bg_task.is_some() || self.installing || self.st.busy() || self.gaming_busy() || self.load_busy();
         let t = spring(ctx, Id::new("island"), if active { 1.0 } else { 0.0 }, 0.002);
         let ta = t.clamp(0.0, 1.0);
         let w = (230.0 + 250.0 * t).min(area.width() - 40.0);
@@ -2019,7 +2026,7 @@ impl App {
             (task.label.clone(), None)
         } else if self.installing {
             (self.install_status.clone(), None)
-        } else if let Some(s) = self.stress_status().or_else(|| self.gaming_status()) {
+        } else if let Some(s) = self.stress_status().or_else(|| self.gaming_status()).or_else(|| self.load_status()) {
             s
         } else {
             (String::new(), None)
@@ -2075,7 +2082,7 @@ impl App {
                     ui.ctx().request_repaint();
                 }
             });
-        if open_log { self.tab = if self.st.busy() && !scanning && self.bg_task.is_none() { Page::from_stress_tab(self.st.tab) } else if self.gaming_busy() { Page::from_gaming_tab(self.gm.tab) } else { Page::Activity }; }
+        if open_log { self.tab = if self.st.busy() && !scanning && self.bg_task.is_none() { Page::from_stress_tab(self.st.tab) } else if self.gaming_busy() { Page::from_gaming_tab(self.gm.tab) } else if self.load_busy() && !scanning && self.bg_task.is_none() { Page::Miners } else { Page::Activity }; }
     }
 
     fn draw_toasts(&mut self, ctx: &egui::Context) {

@@ -70,6 +70,7 @@ Gotowe — NEXUS pojawi się **na pulpicie** i w **menu Start**, a po uruchomien
 - Gaming: licznik FPS z pomiarem przed i po, undervolting i podkręcanie kart NVIDIA (na życzenie włączane same po starcie Windows albo skrótem z pulpitu), obrazek z wynikiem do wysłania znajomym, zapis klatek do CSV dla CapFrameX, sprawdzanie, czy nagranie z OBS gubiło klatki i czy anticheat wpuści do gry, krzywa wentylatorów karty, temperatura procesora i obroty wentylatorów płyty, profile gier, ustawienia NVIDIA dla gry i konfigi graczy CS2. Opis: `docs/GAMING.md`.
 - Wyjaśnianie niebieskich ekranów oraz poradnik dla procesora i RAM.
 - Testy sprzętu: obciążenie procesora, RAM, karty (także w DirectX 12) i jej pamięci z wykrywaniem błędów, wykresy na żywo oraz benchmark. Opis: `docs/TESTY-SPRZETU.md`.
+- Zakładka „Ukryte koparki”: test, który sprawdza, czy obciążenie spada po otwarciu Menedżera zadań, i czujka w tle do włączenia. NEXUS tylko mierzy, nie jest antywirusem.
 - Automatyczna kontrola: NEXUS sam sprawdza i ocenia komputer, pokazuje tylko problemy i naprawia je na kliknięcie.
 - Skrypty: każda pozycja Biblioteki i każde zalecenie ma skrypt PowerShell, który można obejrzeć, uruchomić i zapisać, a program podaje szacowany czas i pamięta datę oraz wynik ostatniego uruchomienia; wiele zmian da się też cofnąć. Opis: `docs/SKRYPTY.md`.
 - Game Ping Test: ping do europejskich serwerów lub miast FACEIT, CS2, Fortnite, Valoranta, LoL-a i innych gier oraz do własnych adresów, z edytowalną listą i oceną połączenia.

@@ -3,6 +3,9 @@ document.documentElement.classList.add("js");
 const REPO = "NEXUS-OPTIMIZER/NEXUS-OPTIMIZER";
 const SETUP = `https://github.com/${REPO}/releases/latest/download/NEXUS-Optimizer-Setup.exe`;
 document.querySelectorAll("a.dl").forEach(a => a.href = SETUP);
+// SHA-256 of the installer whose VirusTotal report we have looked at. The link shows only while
+// this is still the newest installer, so it never points at a scan of an older file.
+const SCANNED = "";
 let release = null;
 
 // ── language: Polish in the page, English in data-en ──
@@ -28,6 +31,10 @@ function showRelease() {
   document.getElementById("pill-text").textContent = `${release.name || release.tag_name} · ${date}`;
   const setup = (release.assets || []).find(a => a.name === "NEXUS-Optimizer-Setup.exe");
   if (setup) document.getElementById("size").textContent = ` · ${(setup.size / 1048576).toFixed(1).replace(".", en ? "." : ",")} MB`;
+  document.querySelectorAll("a.scan").forEach(a => {
+    a.hidden = !SCANNED || !setup || setup.digest !== `sha256:${SCANNED}`;
+    if (!a.hidden) a.href = `https://www.virustotal.com/gui/file/${SCANNED}`;
+  });
 }
 fetch(`https://api.github.com/repos/${REPO}/releases/latest`).then(r => r.ok ? r.json() : null).then(r => { release = r; showRelease(); }).catch(() => {});
 

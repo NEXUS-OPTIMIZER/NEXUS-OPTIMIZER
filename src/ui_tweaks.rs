@@ -332,6 +332,8 @@ impl App {
                 self.tab = Page::Recommendations;
             }
             "games" => self.tab = Page::Gaming,
+            // `load:hides | hidden | busy | quiet | watch | ask | run`
+            "load" => self.load_test_page(id),
             "memory" => { self.tab = Page::Storage; if id == "run" { self.compact_ram(); } }
             "feedback" => { if id == "panic" { panic!("test"); } else if id == "error" { self.open_feedback(Some(r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)")); } else if id == "log" { self.tab = Page::Activity; self.notify(Level::Err, "Test", r"Nie można zapisać pliku C:\Users\Test\x.json (os error 5)"); } else { self.open_feedback(None); } }
             // the first start, or the preview of a configuration file
