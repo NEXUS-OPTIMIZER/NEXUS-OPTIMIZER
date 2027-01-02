@@ -109,6 +109,7 @@ nav .links a:hover { background: rgba(255,255,255,.08); color: var(--text); }
 .feature p { color: var(--muted); font-size: 15.5px; margin-top: 8px; }
 .feature.big { grid-column: span 2; display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: center; }
 .feature.wide { grid-column: 1 / -1; }
+.feature[hidden] { display: none !important; }
 .feature.big img { border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 7px; margin-left: 8px; vertical-align: 2px; color: var(--teal); background: rgba(100,210,255,.13); }
 
